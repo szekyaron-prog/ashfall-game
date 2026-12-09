@@ -72,7 +72,9 @@ func _ready() -> void:
 			shots = a.split("=")[1]
 	_switch(start, {})
 	if shots != "":
-		preload("res://scripts/shots.gd").new().run(self, shots)
+		var shooter = preload("res://scripts/shots.gd").new()
+		add_child(shooter)
+		shooter.run(self, shots)
 
 
 func _shader_rect(path: String) -> ColorRect:

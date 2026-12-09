@@ -1,8 +1,9 @@
-extends RefCounted
+extends Node
 ## Screenshot tour used by the automated build: visits every screen,
 ## saves a PNG of each, then quits. Run: godot -- --shots=DIR
 
 func run(main: Node, dir: String) -> void:
+	print("SHOTS START ", dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var tree = main.get_tree()
 	var steps = [
