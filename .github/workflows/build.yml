@@ -1,35 +1,73 @@
-name: Build Windows exe
+name: Build Windows exe (Godot)
 on:
   push:
-    branches: [main]
+    branches: [main, godot]
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  GODOT_VERSION: 4.7.2
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+
+      - name: Cache Godot
+        id: cache
+        uses: actions/cache@v4
         with:
-          python-version: '3.12'
-      - name: Install UPX
-        run: choco install upx -y --no-progress
-      - name: Install deps
-        run: pip install -r requirements.txt pyinstaller==6.22.3
-      - name: Build
-        run: pyinstaller --noconfirm --clean ashfall.spec
-      - name: Smoke test (imports + data)
-        run: python -c "import pygame, moderngl, json; json.load(open('assets/data/daggerheart.json', encoding='utf-8')); print('ok')"
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot and the Windows export template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          V=${GODOT_VERSION}-stable
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          curl -fsSL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip
+          unzip -q /tmp/g.zip -d ~/godot && mv ~/godot/Godot_v${V}_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/t.tpz https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
+          unzip -q -j /tmp/t.tpz templates/windows_release_x86_64.exe templates/version.txt -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          rm /tmp/g.zip /tmp/t.tpz
+
+      - name: Import project
+        run: ~/godot/godot --headless --import --path . 2>&1 | tee import.log || true
+
+      - name: Screenshot tour (catches script errors)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri > /dev/null
+          mkdir -p shots/vulkan shots/opengl
+          timeout 300 xvfb-run -a -s "-screen 0 1920x1080x24" ~/godot/godot --path . --resolution 1920x1080 --rendering-driver vulkan -- --shots=$PWD/shots/vulkan 2>&1 | tee run-vulkan.log || true
+          timeout 300 xvfb-run -a -s "-screen 0 1920x1080x24" ~/godot/godot --path . --resolution 1920x1080 --rendering-method gl_compatibility --rendering-driver opengl3 -- --shots=$PWD/shots/opengl 2>&1 | tee run-opengl.log || true
+          cp *.log shots/
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" run-*.log import.log; then echo "::error::GDScript errors"; exit 1; fi
+          grep -q "SHOTS DONE" run-vulkan.log run-opengl.log || { echo "::error::screenshot tour did not finish"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots/
+
+      - name: Export Ashfall.exe
+        run: |
+          mkdir -p build
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/Ashfall.exe 2>&1 | tee export.log
+          ls -la build
+          test -s build/Ashfall.exe
+
       - uses: actions/upload-artifact@v4
         with:
           name: Ashfall-windows
-          path: dist/Ashfall.exe
+          path: build/Ashfall.exe
+
       - name: Publish as "latest" release (direct .exe download)
         if: github.ref == 'refs/heads/main'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest -y --cleanup-tag || true
-          gh release create latest dist/Ashfall.exe --title "Ashfall (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."
+          gh release create latest build/Ashfall.exe --title "Ashfall (latest build)" --notes "Built with Godot ${GODOT_VERSION} from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."

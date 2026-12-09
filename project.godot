@@ -1,0 +1,48 @@
+; Engine configuration file.
+; Open this folder in the Godot editor (Import > select this file).
+
+config_version=5
+
+[application]
+
+config/name="Ashfall"
+config/description="Dark fantasy turn-based tactical RPG prototype (Daggerheart rules)."
+config/version="0.3"
+run/main_scene="res://scenes/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Ashfall"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://icon.svg"
+run/max_fps=60
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.02, 0.012, 0.014, 1)
+
+[autoload]
+
+Game="*res://scripts/game.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/vsync/vsync_mode=1
+
+[gui]
+
+theme/default_font_antialiasing=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+rendering_device/fallback_to_opengl3=true
+environment/defaults/default_clear_color=Color(0.02, 0.012, 0.014, 1)
+anti_aliasing/quality/msaa_3d=2
+textures/vram_compression/import_etc2_astc=false
