@@ -46,7 +46,13 @@ func run(main: Node, dir: String) -> void:
 			cr.queue_redraw()
 			await _frames(tree, 25)
 			_save(main, dir, "07d_anim_%s" % anim)
-		for b in HeroModel.body_types():
+		for k in ["warrior", "wizard", "ranger", "bard"]:
+			cr.pick("cls", k)
+			cr.step = 5
+			cr.queue_redraw()
+			await _frames(tree, 30)
+			_save(main, dir, "07f_class_%s" % k)
+		for b in HeroModel.body_types(cr.c["ancestry"]):
 			cr.pick("body", b)
 			cr.queue_redraw()
 			await _frames(tree, 30)

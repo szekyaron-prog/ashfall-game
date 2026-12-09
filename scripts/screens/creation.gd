@@ -234,10 +234,10 @@ func update(dt: float) -> void:
 		_update_real()
 	var key = "%s|%s|%s|%s|%s" % [c["ancestry"], c["cls"] if c["cls"] else "none", c["skin"], c["hair"], c["hairStyle"]]
 	if real:
-		key = "real|%s|%s" % [c["ancestry"], c["body"]]
+		key = "real|%s|%s|%s" % [c["ancestry"], c["body"], real.body_path]
 	if key != mesh_key and real:
 		mesh_key = key
-		var hs: float = CM.model_height(c["ancestry"])
+		var hs: float = _real_scale()
 		target_y = 0.52 * real.height * hs
 		dist_target = 1.0 + 2.7 * real.height * hs
 		pop = 0.0
@@ -257,22 +257,33 @@ func update(dt: float) -> void:
 	var sc = 0.92 + 0.08 * e
 	hero.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3.ZERO)
 	if real:
-		var hs: float = CM.model_height(c["ancestry"]) * sc
+		var hs: float = _real_scale() * sc
 		real.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(hs, hs, hs)), Vector3.ZERO)
 	camera.look_at_from_position(Vector3(0, target_y + 0.35, dist), Vector3(0, target_y, 0))
 	if focus >= 0:
 		queue_redraw()
 
 
+func _real_scale() -> float:
+	# an ancestry with its own model is already at true size; the shared human one is scaled
+	return 1.0 if real and real.own_body else CM.model_height(c["ancestry"])
+
+
 func _update_real() -> void:
-	var types := HeroModel.body_types()
+	var types := HeroModel.body_types(c["ancestry"])
+	if types.is_empty():
+		return
 	if not c["body"] in types:
 		c["body"] = types[0]
-	real.set_body(c["body"])
-	var styles := HeroModel.hair_styles(c["body"])
-	if not styles.is_empty() and not c["hairStyle"] in styles:
+	real.set_body(c["ancestry"], c["body"])
+	var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
+	if styles.is_empty():
+		c["hairStyle"] = ""
+	elif not c["hairStyle"] in styles:
 		c["hairStyle"] = styles[0]
 	real.set_hair(c["hairStyle"])
+	var cls = Game.by_id(d["CLASSES"], c["cls"]) if c["cls"] else null
+	real.set_class(c["cls"] if c["cls"] else "", cls["weapons"] if cls else [])
 	real.tint(Color.html(c["skin"]), Color.html(c["hair"]))
 	var face: Dictionary = c["face"]
 	for k in real.face_keys():
@@ -390,8 +401,8 @@ func randomize_all() -> void:
 	c["hair"] = CM.HAIR_COLORS.pick_random()
 	c["hairStyle"] = CM.HAIR_STYLES.pick_random()
 	if real:
-		c["body"] = HeroModel.body_types().pick_random()
-		var styles := HeroModel.hair_styles(c["body"])
+		c["body"] = HeroModel.body_types(c["ancestry"]).pick_random()
+		var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
 		if not styles.is_empty():
 			c["hairStyle"] = styles.pick_random()
 		c["face"] = {}
@@ -719,16 +730,16 @@ func draw_look_real(x: float, y: float, w: float) -> void:
 	if look_tab == 0:
 		UI.text(self, "Body type", "fell", 23, UI.BONE_DIM, Vector2(x, y))
 		y += 36
-		var bodies := HeroModel.body_types().map(func(b): return {"id": b, "name": "Feminine" if b == "female" else ("Masculine" if b == "male" else String(b).capitalize())})
+		var bodies := HeroModel.body_types(c["ancestry"]).map(func(b): return {"id": b, "name": "Feminine" if b == "female" else ("Masculine" if b == "male" else String(b).capitalize())})
 		y = tile_grid(bodies, x, y, 2, w, 44, c["body"], func(it): pick("body", it["id"]))
 		var tones = CM.skin_tones(c["ancestry"])
 		y = swatches("Skin tone", tones, "skin", x, y + 6)
 		y = swatches("Hair color", CM.HAIR_COLORS, "hair", x, y)
 		UI.text(self, "Hairstyle", "fell", 23, UI.BONE_DIM, Vector2(x, y))
 		y += 36
-		var styles := HeroModel.hair_styles(c["body"])
+		var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
 		if styles.is_empty():
-			UI.text(self, "No hairstyles found", "serif_i", 19, UI.BONE_FAINT, Vector2(x, y))
+			UI.text(self, "No hair for this ancestry", "serif_i", 19, UI.BONE_FAINT, Vector2(x, y))
 		else:
 			y = tile_grid(styles, x, y, 3, w, 44, c["hairStyle"], func(it): pick("hairStyle", it))
 	else:

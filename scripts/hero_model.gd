@@ -9,16 +9,29 @@ const ANIM_ALIASES := {
 	"Idle": ["idle"], "Walk": ["walk"], "Run": ["run"],
 	"Attack": ["melee", "attack", "slash", "swing"], "Cast": ["cast", "spell"],
 }
+const ANCESTRIES := ["clank", "drakona", "dwarf", "elf", "faerie", "faun", "firbolg", "fungril", "galapa",
+	"giant", "goblin", "halfling", "human", "infernis", "katari", "orc", "ribbet", "simiah"]
+const SEXES := ["female", "male"]
 
-static var _catalog := {}  # built once: {"bodies": {"female": path, "male": path}, "hair": {"female": {name: path}, "male": {...}}}
+## Built once from the file names (see assets/characters/README.md):
+## bodies "anc|sex", hair "sex" / "anc|sex" -> {style: path}, outfits "cls|sex" / "cls|anc|sex",
+## weapons "id" (lower case), anims "sex".
+static var _catalog := {}
 
+var ancestry := ""
 var body_type := ""
+var body_path := ""
+var cls := ""
 var body: Node3D
 var skeleton: Skeleton3D
 var player: AnimationPlayer
 var sway_player: AnimationPlayer
 var hair_node: Node3D
 var hair_name := ""
+var outfit_node: Node3D
+var outfit_path := ""
+var weapon_node: Node3D
+var weapon_key := ""
 var face_meshes: Array[MeshInstance3D] = []
 var skin_mats: Array[BaseMaterial3D] = []
 var hair_mats: Array[BaseMaterial3D] = []
@@ -27,66 +40,150 @@ var hair_base: Array[Color] = []
 var current_anim := ""
 var action_end := 0.0
 var height := 1.8
+var own_body := false  # true when the ancestry has its own model (no height scaling needed)
 
 
 static func catalog() -> Dictionary:
 	if not _catalog.is_empty():
 		return _catalog
-	var bodies := {}
-	var hair := {"female": {}, "male": {}, "any": {}}
+	_catalog = {"bodies": {}, "hair": {}, "outfits": {}, "weapons": {}, "anims": {}}
 	if DirAccess.dir_exists_absolute(DIR) or ResourceLoader.exists(DIR):
-		_scan(DIR, bodies, hair)
-	_catalog = {"bodies": bodies, "hair": hair}
+		_scan(DIR)
 	return _catalog
 
 
-static func _scan(dir: String, bodies: Dictionary, hair: Dictionary) -> void:
+static func _scan(dir: String) -> void:
 	for f in ResourceLoader.list_directory(dir):
 		var path: String = dir.path_join(f)
 		if f.ends_with("/"):
-			_scan(path.trim_suffix("/"), bodies, hair)
+			_scan(path.trim_suffix("/"))
 			continue
 		if not f.get_extension().to_lower() in ["glb", "gltf"]:
 			continue
-		var low: String = f.get_basename().to_lower()
-		var sex := "female" if "female" in low or "woman" in low else ("male" if "male" in low or "man" in low else "any")
-		if "hair" in low:
-			var nm: String = f.get_basename()
-			for cut in ["Hair_", "hair_", "Female_", "Male_", "female_", "male_", "_Female", "_Male", "_female", "_male"]:
-				nm = nm.replace(cut, "")
-			nm = nm.replace("_", " ").strip_edges().capitalize()
-			hair[sex][nm] = path
-		elif sex != "any":
-			bodies[sex] = path
+		_add_file(f.get_basename(), path)
+
+
+static func _add_file(base: String, path: String) -> void:
+	var raw := base.split("_", false)
+	var t: Array = []
+	for x in raw:
+		t.append(x.to_lower())
+	if t.is_empty():
+		return
+	var sex := "any"
+	for x in t:
+		if x in ["female", "woman", "feminine"]:
+			sex = "female"
+		elif x in ["male", "man", "masculine"] and sex == "any":
+			sex = "male"
+	var anc := ""
+	for x in t.slice(1):
+		if x in ANCESTRIES:
+			anc = x
+			break
+	var kind: String = t[0]
+	var cat := _catalog
+	if kind == "body" and anc != "" and sex != "any":
+		cat["bodies"]["%s|%s" % [anc, sex]] = path
+	elif kind == "character" and sex != "any":
+		if not cat["bodies"].has("human|" + sex):
+			cat["bodies"]["human|" + sex] = path
+	elif "hair" in kind:
+		var parts: Array = []
+		for i in raw.size():
+			if i == 0 or t[i] == sex or t[i] == anc or t[i] in ["female", "male", "woman", "man"]:
+				continue
+			parts.append(raw[i])
+		var nm: String = " ".join(parts).capitalize() if not parts.is_empty() else "Default"
+		var key: String = ("%s|%s" % [anc, sex]) if anc != "" else sex
+		if not cat["hair"].has(key):
+			cat["hair"][key] = {}
+		cat["hair"][key][nm] = path
+	elif kind == "outfit" and t.size() >= 2:
+		var key: String = ("%s|%s|%s" % [t[1], anc, sex]) if anc != "" else ("%s|%s" % [t[1], sex])
+		cat["outfits"][key] = path
+	elif kind == "weapon" and t.size() >= 2:
+		cat["weapons"]["".join(t.slice(1))] = path
+	elif kind in ["anims", "anim", "poses"]:
+		cat["anims"][sex] = path
+	elif sex != "any" and not "hair" in base.to_lower():
+		# older exports: any file naming a sex is a human body
+		if not cat["bodies"].has("human|" + sex):
+			cat["bodies"]["human|" + sex] = path
 
 
 static func available() -> bool:
 	return not catalog()["bodies"].is_empty()
 
 
-static func body_types() -> Array:
-	var b: Array = catalog()["bodies"].keys()
-	b.sort()
-	return b
-
-
-static func hair_styles(sex: String) -> Array:
-	var c: Dictionary = catalog()["hair"]
-	var out: Array = c.get(sex, {}).keys() + c["any"].keys()
+static func body_types(anc: String = "") -> Array:
+	var out := []
+	for s in SEXES:
+		if _body_for(anc, s) != "":
+			out.append(s)
 	return out
 
 
+static func _body_for(anc: String, sex: String) -> String:
+	var b: Dictionary = catalog()["bodies"]
+	if b.has("%s|%s" % [anc, sex]):
+		return b["%s|%s" % [anc, sex]]
+	if b.has("human|" + sex):
+		return b["human|" + sex]
+	for k in b:
+		if String(k).ends_with("|" + sex):
+			return b[k]
+	return ""
+
+
+static func has_own_body(anc: String, sex: String) -> bool:
+	return catalog()["bodies"].has("%s|%s" % [anc, sex])
+
+
+static func hair_styles(anc: String, sex: String) -> Array:
+	var h: Dictionary = catalog()["hair"]
+	var own: Dictionary = h.get("%s|%s" % [anc, sex], {})
+	if not own.is_empty():
+		return own.keys()
+	return h.get(sex, {}).keys() + h.get("any", {}).keys()
+
+
+static func _hair_path(anc: String, sex: String, style: String) -> String:
+	var h: Dictionary = catalog()["hair"]
+	for key in ["%s|%s" % [anc, sex], sex, "any"]:
+		if h.get(key, {}).has(style):
+			return h[key][style]
+	return ""
+
+
+static func outfit_for(klass: String, anc: String, sex: String) -> String:
+	var o: Dictionary = catalog()["outfits"]
+	return o.get("%s|%s|%s" % [klass, anc, sex], o.get("%s|%s" % [klass, sex], o.get("%s|any" % klass, "")))
+
+
+static func weapon_for(id: String) -> String:
+	return catalog()["weapons"].get(id.to_lower(), "")
+
+
 # ---------------- building ----------------
-func set_body(sex: String) -> void:
-	if sex == body_type and body:
+func set_body(anc: String, sex: String) -> void:
+	var path := _body_for(anc, sex)
+	ancestry = anc
+	if path == body_path and body:
+		body_type = sex
 		return
 	if body:
 		body.queue_free()
 		body = null
 	hair_node = null
 	hair_name = ""
+	outfit_node = null
+	outfit_path = ""
+	weapon_node = null
+	weapon_key = ""
 	body_type = sex
-	var path: String = catalog()["bodies"].get(sex, "")
+	body_path = path
+	own_body = has_own_body(anc, sex)
 	if path == "":
 		return
 	body = (load(path) as PackedScene).instantiate()
@@ -97,14 +194,15 @@ func set_body(sex: String) -> void:
 	skin_mats.clear()
 	skin_base.clear()
 	_collect_body(body)
+	_merge_shared_anims()
 	var aabb := _aabb(body)
-	height = maxf(0.5, aabb.end.y)
+	height = maxf(0.3, aabb.end.y)
 	_setup_tree()
 	play(current_anim if current_anim != "" else "Idle")
 
 
 func set_hair(style: String) -> void:
-	if style == hair_name and hair_node:
+	if style == hair_name and (hair_node or style == ""):
 		return
 	if hair_node:
 		hair_node.queue_free()
@@ -112,29 +210,12 @@ func set_hair(style: String) -> void:
 	hair_mats.clear()
 	hair_base.clear()
 	hair_name = style
-	var c: Dictionary = catalog()["hair"]
-	var path: String = c.get(body_type, {}).get(style, c["any"].get(style, ""))
+	var path := _hair_path(ancestry, body_type, style)
 	if path == "" or skeleton == null:
 		return
-	var scene: Node3D = (load(path) as PackedScene).instantiate()
-	# move the hair meshes onto the character's skeleton so they follow the head and the sway bones
-	hair_node = Node3D.new()
-	hair_node.name = "Hair"
-	skeleton.add_child(hair_node)
-	for mi in _all(scene, "MeshInstance3D"):
-		var m := mi as MeshInstance3D
-		var copy := m.duplicate() as MeshInstance3D
-		copy.transform = Transform3D.IDENTITY
-		hair_node.add_child(copy)
-		if m.skin:
-			copy.skeleton = copy.get_path_to(skeleton)
-		else:
-			# unskinned hair: pin it to the head bone
-			var att := BoneAttachment3D.new()
-			skeleton.add_child(att)
-			att.bone_name = _head_bone()
-			copy.reparent(att, false)
-			copy.global_transform = m.global_transform
+	hair_node = _attach(path, "Hair")
+	for mi in _all(hair_node, "MeshInstance3D"):
+		var copy := mi as MeshInstance3D
 		for s in (copy.mesh.get_surface_count() if copy.mesh else 0):
 			var src := copy.get_active_material(s)
 			if src == null or not "hair" in src.resource_name.to_lower():
@@ -143,8 +224,117 @@ func set_hair(style: String) -> void:
 			if mat:
 				hair_mats.append(mat)
 				hair_base.append(mat.albedo_color)
-	scene.queue_free()
 	_setup_tree()
+
+
+## Class look: outfit, the starting weapons in hand, and the class stance as idle.
+func set_class(klass: String, weapons: Array) -> void:
+	var changed := klass != cls
+	cls = klass
+	var path: String = outfit_for(klass, ancestry, body_type) if klass != "" else ""
+	if path != outfit_path or (path != "" and outfit_node == null):
+		if outfit_node:
+			outfit_node.queue_free()
+			outfit_node = null
+		outfit_path = path
+		if path != "" and skeleton:
+			outfit_node = _attach(path, "Outfit")
+		_show_body_clothes(outfit_node == null)
+	var wkey := "%s|%s" % [body_path, ",".join(weapons)]
+	if wkey != weapon_key or (weapon_node == null and not weapons.is_empty() and skeleton):
+		if weapon_node:
+			weapon_node.queue_free()
+			weapon_node = null
+		weapon_key = wkey
+		if skeleton:
+			weapon_node = Node3D.new()
+			weapon_node.name = "Weapons"
+			skeleton.add_child(weapon_node)
+			for i in weapons.size():
+				var wp := weapon_for(String(weapons[i]))
+				if wp != "":
+					_attach(wp, "Weapon_%d" % i, weapon_node, "R" if i == 0 else "L")
+	if changed and current_anim == "Idle":
+		play("Idle")
+
+
+## Instances a glb and moves its meshes onto the body skeleton: skinned meshes bind by bone name,
+## unskinned ones are pinned to the head bone (hair) or a hand bone (weapons).
+func _attach(path: String, label: String, parent: Node = null, hand: String = "") -> Node3D:
+	var scene: Node3D = (load(path) as PackedScene).instantiate()
+	var holder := Node3D.new()
+	holder.name = label
+	(parent if parent else skeleton).add_child(holder)
+	for mi in _all(scene, "MeshInstance3D"):
+		var m := mi as MeshInstance3D
+		var copy := m.duplicate() as MeshInstance3D
+		copy.transform = Transform3D.IDENTITY
+		holder.add_child(copy)
+		if m.skin:
+			copy.skeleton = copy.get_path_to(skeleton)
+		else:
+			var att := BoneAttachment3D.new()
+			holder.add_child(att)
+			att.bone_name = _hand_bone(hand) if hand != "" else _head_bone()
+			copy.reparent(att, false)
+			copy.transform = _local_to_root(m, scene)
+	scene.queue_free()
+	return holder
+
+
+static func _local_to_root(n: Node3D, root: Node3D) -> Transform3D:
+	var t := n.transform
+	var p := n.get_parent()
+	while p and p != root and p is Node3D:
+		t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t
+
+
+func _show_body_clothes(on: bool) -> void:
+	if body == null:
+		return
+	for mi in _all(body, "MeshInstance3D"):
+		var low := String((mi as Node).name).to_lower()
+		if low.begins_with("outfit") or low.begins_with("clothes") or low.begins_with("weapon"):
+			(mi as MeshInstance3D).visible = on
+
+
+## Class poses can ship in one shared Anims_{Sex}.glb: copy them into the body's player,
+## pointing the tracks at this body's skeleton. Only rotations travel (proportions differ).
+func _merge_shared_anims() -> void:
+	var path: String = catalog()["anims"].get(body_type, catalog()["anims"].get("any", ""))
+	if path == "" or player == null or skeleton == null:
+		return
+	var scene: Node = (load(path) as PackedScene).instantiate()
+	var src := _find(scene, "AnimationPlayer") as AnimationPlayer
+	if src:
+		var root := player.get_node(player.root_node)
+		var skel_path := String(root.get_path_to(skeleton))
+		var lib := AnimationLibrary.new()
+		for a in src.get_animation_list():
+			if player.has_animation(a):
+				continue
+			var anim := src.get_animation(a).duplicate() as Animation
+			for i in range(anim.get_track_count() - 1, -1, -1):
+				var tp := String(anim.track_get_path(i))
+				var bone := tp.get_slice(":", 1)
+				var keep := anim.track_get_type(i) == Animation.TYPE_ROTATION_3D
+				if anim.track_get_type(i) == Animation.TYPE_POSITION_3D and _is_root_bone(bone):
+					keep = true
+				if not keep or skeleton.find_bone(bone) < 0:
+					anim.remove_track(i)
+				else:
+					anim.track_set_path(i, NodePath(skel_path + ":" + bone))
+			lib.add_animation(String(a).get_file(), anim)
+		if not lib.get_animation_list().is_empty():
+			player.add_animation_library("shared", lib)
+	scene.free()
+
+
+func _is_root_bone(b: String) -> bool:
+	var low := b.to_lower()
+	return "hip" in low or "pelvis" in low or low == "root"
 
 
 func tint(skin: Color, hair: Color) -> void:
@@ -195,6 +385,11 @@ func anim_list() -> Array:
 func _resolve(label: String) -> String:
 	if player == null:
 		return ""
+	if label == "Idle" and cls != "":
+		for a in player.get_animation_list():
+			var low := String(a).to_lower()
+			if "pose" in low and cls in low:
+				return a
 	for a in player.get_animation_list():
 		var low := String(a).to_lower()
 		if "sway" in low:
@@ -259,7 +454,7 @@ func _setup_tree() -> void:
 func _collect_body(n: Node) -> void:
 	for mi in _all(n, "MeshInstance3D"):
 		var m := mi as MeshInstance3D
-		if "hair" in String(m.name).to_lower():
+		if "hair" in String(m.name).to_lower() and not hair_styles(ancestry, body_type).is_empty():
 			m.visible = false  # the chosen hairstyle is attached separately
 			continue
 		if m.mesh and m.get_blend_shape_count() > 0:
@@ -285,6 +480,22 @@ static func _tintable(m: MeshInstance3D, s: int) -> BaseMaterial3D:
 		m.set_surface_override_material(s, dup)
 		return dup
 	return null
+
+
+func _hand_bone(side: String) -> String:
+	var best := ""
+	for i in skeleton.get_bone_count():
+		var n := skeleton.get_bone_name(i)
+		var low := n.to_lower()
+		if not "hand" in low or "thumb" in low or "index" in low:
+			continue
+		var right := low.ends_with("r") or ".r" in low or "_r" in low or "right" in low
+		var left := low.ends_with("l") or ".l" in low or "_l" in low or "left" in low
+		if (side == "R" and right and not left) or (side == "L" and left and not right):
+			return n
+		if best == "":
+			best = n
+	return best if best != "" else _head_bone()
 
 
 func _head_bone() -> String:
