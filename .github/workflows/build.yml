@@ -60,21 +60,13 @@ jobs:
           name: shots
           path: shots/
 
-      - name: Export Ashfall.exe (full and UPX-compressed)
+      - name: Export Ashfall.exe
         run: |
-          sudo apt-get install -y -qq upx-ucl > /dev/null || true
-          mkdir -p build/full build/small
+          mkdir -p build/full
           ~/godot/godot --headless --path . --export-release "Windows Desktop" build/full/Ashfall.exe 2>&1 | tee export.log
-          # small variant: separate .pck, UPX the engine, then append the pck (Godot reads a pck appended to its own exe)
-          sed -i 's#^binary_format/embed_pck=.*#binary_format/embed_pck=false#' export_presets.cfg
-          mkdir -p build/split
-          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/split/Ashfall.exe 2>&1 | tail -3
-          if [ -s build/split/Ashfall.pck ] && upx --best --lzma -q -o build/small/Ashfall.exe build/split/Ashfall.exe; then
-            python3 tools/append_pck.py build/small/Ashfall.exe build/split/Ashfall.pck
-          fi
-          rm -rf build/split
+          grep -E "ERROR|WARNING" export.log || true
           git checkout export_presets.cfg
-          ls -la build/full build/small
+          ls -la build/full
           test -s build/full/Ashfall.exe
 
       - uses: actions/upload-artifact@v4
@@ -93,10 +85,10 @@ jobs:
         with:
           name: Ashfall-windows
           path: build
-      - name: Start each exe on Windows and keep the smallest that works
+      - name: Start the exe on Windows
         run: |
           mkdir -p final
-          for v in small full; do
+          for v in full; do
             f=build/$v/Ashfall.exe
             [ -s "$f" ] || continue
             ( timeout 120 "$f" --headless --log-file "$PWD/$v.log" --quit-after 240 || true )

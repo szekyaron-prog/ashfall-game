@@ -135,7 +135,10 @@ func set_hair(style: String) -> void:
 			att.bone_name = _head_bone()
 			copy.reparent(att, false)
 			copy.global_transform = m.global_transform
-		for s in copy.get_surface_override_material_count():
+		for s in (copy.mesh.get_surface_count() if copy.mesh else 0):
+			var src := copy.get_active_material(s)
+			if src == null or not "hair" in src.resource_name.to_lower():
+				continue
 			var mat := _tintable(copy, s)
 			if mat:
 				hair_mats.append(mat)
@@ -148,12 +151,13 @@ func tint(skin: Color, hair: Color) -> void:
 	for i in skin_mats.size():
 		skin_mats[i].albedo_color = skin_base[i] * _tone(skin)
 	for i in hair_mats.size():
-		hair_mats[i].albedo_color = hair_base[i] * _tone(hair) * 1.6
+		hair_mats[i].albedo_color = hair_base[i] * Color(hair.r * 2.4, hair.g * 2.4, hair.b * 2.4).clamp(Color(0.04, 0.04, 0.04), Color(2.2, 2.2, 2.2))
 
 
 static func _tone(c: Color) -> Color:
 	# normalize so a mid tone keeps the painted texture as is
-	return Color(c.r / 0.72, c.g / 0.6, c.b / 0.5).clamp(Color(0.05, 0.05, 0.05), Color(1.6, 1.6, 1.6))
+	var ref := Color(0.85, 0.655, 0.498)  # the default skin swatch keeps the painted texture as is
+	return Color(c.r / ref.r, c.g / ref.g, c.b / ref.b).clamp(Color(0.05, 0.05, 0.05), Color(1.6, 1.6, 1.6))
 
 
 # ---------------- face ----------------
@@ -296,7 +300,7 @@ func _collect_body(n: Node) -> void:
 			face_meshes.append(m)
 		for s in m.mesh.get_surface_count() if m.mesh else 0:
 			var mat := m.get_active_material(s)
-			if mat and _is_skin(mat.resource_name + " " + m.name):
+			if mat and _is_skin(mat.resource_name):
 				var t := _tintable(m, s)
 				if t:
 					skin_mats.append(t)
@@ -305,7 +309,7 @@ func _collect_body(n: Node) -> void:
 
 static func _is_skin(n: String) -> bool:
 	var low := n.to_lower()
-	return "skin" in low or "face" in low or "head" in low or "hand" in low
+	return "skin" in low or "body" in low
 
 
 static func _tintable(m: MeshInstance3D, s: int) -> StandardMaterial3D:
