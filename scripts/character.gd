@@ -47,7 +47,7 @@ const DARK_METAL := Color(0.22, 0.22, 0.25)
 const LEATHER := Color(0.227, 0.149, 0.094)
 const BONE := Color(0.847, 0.8, 0.706)
 
-const MB := MeshBuilder
+const MB = preload("res://scripts/mesh_builder.gd")
 
 
 static func dim(c: Color, k: float) -> Color:

@@ -10,7 +10,7 @@ const DOMAIN_COL := {"arcana": Color8(185, 138, 224), "blade": Color8(224, 106, 
 	"grace": Color8(224, 138, 192), "midnight": Color8(138, 138, 200), "sage": Color8(138, 192, 122), "splendor": Color8(232, 200, 106), "valor": Color8(224, 160, 90)}
 const KIND_COL := {"Ancestry": Color8(138, 122, 90), "Community": Color8(74, 122, 138), "Hope Feature": UI.HOPE, "Class": UI.BLOOD_BRIGHT, "Subclass": Color8(138, 74, 192)}
 const STAGE := Rect2(800, 132, 620, 840)
-const CM := CharacterModel
+const CM = preload("res://scripts/character.gd")
 
 var d: Dictionary
 var c = {}

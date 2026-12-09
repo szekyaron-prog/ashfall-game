@@ -31,12 +31,12 @@ func _ready() -> void:
 func _make_ash() -> GPUParticles2D:
 	var p = GPUParticles2D.new()
 	p.amount = 420
-	p.lifetime = 26.0
-	p.preprocess = 26.0
-	p.position = Vector2(960, -20)
+	p.lifetime = 14.0
+	p.preprocess = 14.0
+	p.position = Vector2(960, 540)
 	var m = ParticleProcessMaterial.new()
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	m.emission_box_extents = Vector3(1100, 10, 0)
+	m.emission_box_extents = Vector3(1100, 600, 0)
 	m.direction = Vector3(0.25, 1, 0)
 	m.spread = 12.0
 	m.initial_velocity_min = 18.0
@@ -58,7 +58,7 @@ func _make_ash() -> GPUParticles2D:
 	m.color_ramp = gt
 	p.process_material = m
 	p.texture = _dot_texture()
-	p.visibility_rect = Rect2(-1200, -100, 2400, 1300)
+	p.visibility_rect = Rect2(-1300, -800, 2600, 1600)
 	return p
 
 
@@ -84,4 +84,4 @@ func _process(_dt: float) -> void:
 		n.position = Vector2(960 - w / 2 - par.x * 2 * depth * 0.05 * 960, 1080 - 1080 * zoom + par.y * 2 * depth * 0.03 * 540 + push * depth * 0.05 * 540)
 		n.modulate = Color(dim, dim, dim)
 	ash.modulate = Color(dim, dim, dim)
-	ash.position.x = 960 - par.x * 30
+	ash.position = Vector2(960 - par.x * 30, 540 - par.y * 16)
