@@ -65,10 +65,14 @@ jobs:
           sudo apt-get install -y -qq upx-ucl > /dev/null || true
           mkdir -p build/full build/small
           ~/godot/godot --headless --path . --export-release "Windows Desktop" build/full/Ashfall.exe 2>&1 | tee export.log
-          TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/windows_release_x86_64.exe
-          upx --best --lzma -q -o /tmp/tpl_small.exe "$TPL" && \
-            sed -i "s#^custom_template/release=.*#custom_template/release=\"/tmp/tpl_small.exe\"#" export_presets.cfg && \
-            ~/godot/godot --headless --path . --export-release "Windows Desktop" build/small/Ashfall.exe 2>&1 | tee -a export.log || true
+          # small variant: separate .pck, UPX the engine, then append the pck (Godot reads a pck appended to its own exe)
+          sed -i 's#^binary_format/embed_pck=.*#binary_format/embed_pck=false#' export_presets.cfg
+          mkdir -p build/split
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/split/Ashfall.exe 2>&1 | tail -3
+          if [ -s build/split/Ashfall.pck ] && upx --best --lzma -q -o build/small/Ashfall.exe build/split/Ashfall.exe; then
+            python3 tools/append_pck.py build/small/Ashfall.exe build/split/Ashfall.pck
+          fi
+          rm -rf build/split
           git checkout export_presets.cfg
           ls -la build/full build/small
           test -s build/full/Ashfall.exe
