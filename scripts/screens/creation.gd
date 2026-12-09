@@ -141,7 +141,7 @@ func _add_lights() -> void:
 	key.shadow_enabled = true
 	viewport.add_child(key)
 	key.look_at_from_position(Vector3(2.5, 4.0, 3.0), Vector3.ZERO)
-	for spec in [[Vector3(-2.0, 2.6, -2.4), Color(1.0, 0.16, 0.08), 6.0], [Vector3(2.4, 1.6, -2.2), Color(1.0, 0.28, 0.12), 3.5], [Vector3(-3.0, 1.6, 3.0), Color(0.6, 0.7, 0.72), 2.5], [Vector3(0.0, 1.7, 2.6), Color(1.0, 0.9, 0.82), 1.6]]:
+	for spec in [[Vector3(-2.0, 2.6, -2.4), Color(1.0, 0.16, 0.08), 4.0], [Vector3(2.4, 1.6, -2.2), Color(1.0, 0.28, 0.12), 3.5], [Vector3(-3.0, 1.6, 3.0), Color(0.6, 0.7, 0.72), 2.5], [Vector3(0.0, 1.7, 2.6), Color(1.0, 0.9, 0.82), 1.6]]:
 		var o := OmniLight3D.new()
 		o.position = spec[0]
 		o.light_color = spec[1]

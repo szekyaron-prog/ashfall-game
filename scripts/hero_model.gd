@@ -151,7 +151,7 @@ func tint(skin: Color, hair: Color) -> void:
 	for i in skin_mats.size():
 		skin_mats[i].albedo_color = skin_base[i] * _tone(skin)
 	for i in hair_mats.size():
-		hair_mats[i].albedo_color = hair_base[i] * Color(hair.r * 2.4, hair.g * 2.4, hair.b * 2.4).clamp(Color(0.04, 0.04, 0.04), Color(2.2, 2.2, 2.2))
+		hair_mats[i].albedo_color = hair_base[i] * Color(hair.r * 1.9, hair.g * 1.9, hair.b * 1.9).clamp(Color(0.04, 0.04, 0.04), Color(2.2, 2.2, 2.2))
 
 
 static func _tone(c: Color) -> Color:
