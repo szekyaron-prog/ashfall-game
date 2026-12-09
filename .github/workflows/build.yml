@@ -48,6 +48,7 @@ jobs:
 
       - name: Push screenshots to the ci-shots branch
         if: always()
+        continue-on-error: true
         run: |
           cd shots
           git init -q -b ci-shots && git add -A
