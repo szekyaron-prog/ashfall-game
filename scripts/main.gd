@@ -71,6 +71,7 @@ func _ready() -> void:
 		elif a.begins_with("--shots="):
 			shots = a.split("=")[1]
 	_switch(start, {})
+	print("ASHFALL READY ", start)
 	if shots != "":
 		var shooter = preload("res://scripts/shots.gd").new()
 		add_child(shooter)
@@ -172,3 +173,7 @@ func _input(e: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		Game.write_store()
+	elif what == NOTIFICATION_PREDELETE:
+		for s in screens.values():
+			if is_instance_valid(s) and not s.is_inside_tree():
+				s.free()

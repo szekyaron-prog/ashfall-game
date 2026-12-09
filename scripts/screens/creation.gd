@@ -204,8 +204,8 @@ func update(dt: float) -> void:
 			mesh_cache[key] = CM.build(c["ancestry"], c["cls"] if c["cls"] else "none", c["skin"], c["hair"], c["hairStyle"])
 		hero.mesh = mesh_cache[key]
 		var h = CM.model_height(c["ancestry"])
-		target_y = 0.95 * h
-		dist_target = 2.6 + 2.1 * h
+		target_y = 0.88 * h
+		dist_target = 3.3 + 2.6 * h
 		pop = 0.0
 	pop = minf(1.0, pop + dt * 3)
 	var e = 1.0 - pow(1.0 - pop, 3)
@@ -735,15 +735,15 @@ func draw_sheet() -> void:
 	draw_rect(tr_r, UI.rgba(0, 0, 0, 90))
 	UI.rect(self, UI.rgba(236, 228, 214, 60), tr_r, true)
 	UI.text(self, "DAMAGE THRESHOLDS", "serif", 14, UI.BONE_DIM, Vector2(tr_r.get_center().x, tr_r.position.y + 8), "tc", 1)
-	var xx = tr_r.position.x + 10
+	var xx = tr_r.position.x + 6
 	for part in ["Minor", 0, "Major", 1, "Severe"]:
 		if part is String:
-			xx = UI.text(self, part, "serif", 16, UI.BONE_DIM, Vector2(xx, tr_r.position.y + 50), "ml").end.x + 6
+			xx = UI.text(self, part, "serif", 15, UI.BONE_DIM, Vector2(xx, tr_r.position.y + 50), "ml").end.x + 4
 		else:
-			var br = Rect2(xx, tr_r.position.y + 34, 36, 32)
+			var br = Rect2(xx, tr_r.position.y + 34, 34, 32)
 			UI.rect(self, UI.rgba(236, 228, 214, 140), br, true)
 			UI.text(self, str(st["thr"][part]) if st["thr"] else "·", "serif_b", 22, UI.BONE, br.get_center(), "c")
-			xx = br.end.x + 6
+			xx = br.end.x + 4
 	gloss(tr_r, "thresholds", "Defense")
 	y += 96
 	# tracks

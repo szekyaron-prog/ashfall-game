@@ -60,22 +60,55 @@ jobs:
           name: shots
           path: shots/
 
-      - name: Export Ashfall.exe
+      - name: Export Ashfall.exe (full and UPX-compressed)
         run: |
-          mkdir -p build
-          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/Ashfall.exe 2>&1 | tee export.log
-          ls -la build
-          test -s build/Ashfall.exe
+          sudo apt-get install -y -qq upx-ucl > /dev/null || true
+          mkdir -p build/full build/small
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/full/Ashfall.exe 2>&1 | tee export.log
+          TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/windows_release_x86_64.exe
+          upx --best --lzma -q -o /tmp/tpl_small.exe "$TPL" && \
+            sed -i "s#^custom_template/release=.*#custom_template/release=\"/tmp/tpl_small.exe\"#" export_presets.cfg && \
+            ~/godot/godot --headless --path . --export-release "Windows Desktop" build/small/Ashfall.exe 2>&1 | tee -a export.log || true
+          git checkout export_presets.cfg
+          ls -la build/full build/small
+          test -s build/full/Ashfall.exe
 
       - uses: actions/upload-artifact@v4
         with:
           name: Ashfall-windows
-          path: build/Ashfall.exe
+          path: build/
 
+  windows-test:
+    needs: build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ashfall-windows
+          path: build
+      - name: Start each exe on Windows and keep the smallest that works
+        run: |
+          mkdir -p final
+          for v in small full; do
+            f=build/$v/Ashfall.exe
+            [ -s "$f" ] || continue
+            ( timeout 120 "$f" --headless --log-file "$PWD/$v.log" --quit-after 240 || true )
+            echo "== $v ($(stat -c %s $f) bytes)"; cat $v.log 2>/dev/null | head -20
+            if grep -q "ASHFALL READY" $v.log 2>/dev/null && ! grep -q "SCRIPT ERROR" $v.log; then cp "$f" final/Ashfall.exe; echo "chosen: $v"; break; fi
+          done
+          test -s final/Ashfall.exe
+          ls -la final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ashfall-final
+          path: final/Ashfall.exe
       - name: Publish as "latest" release (direct .exe download)
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest -y --cleanup-tag || true
-          gh release create latest build/Ashfall.exe --title "Ashfall (latest build)" --notes "Built with Godot ${GODOT_VERSION} from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."
+          gh release delete latest -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create latest final/Ashfall.exe -R ${{ github.repository }} --title "Ashfall (latest build)" --notes "Built with Godot ${{ env.GODOT_VERSION }} from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."
