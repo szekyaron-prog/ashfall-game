@@ -10,6 +10,7 @@ const DOMAIN_COL := {"arcana": Color8(185, 138, 224), "blade": Color8(224, 106, 
 	"grace": Color8(224, 138, 192), "midnight": Color8(138, 138, 200), "sage": Color8(138, 192, 122), "splendor": Color8(232, 200, 106), "valor": Color8(224, 160, 90)}
 const KIND_COL := {"Ancestry": Color8(138, 122, 90), "Community": Color8(74, 122, 138), "Hope Feature": UI.HOPE, "Class": UI.BLOOD_BRIGHT, "Subclass": Color8(138, 74, 192)}
 const STAGE := Rect2(800, 132, 620, 840)
+const P_BOTTOM := 972.0
 const CM = preload("res://scripts/character.gd")
 
 var d: Dictionary
@@ -30,6 +31,9 @@ var mesh_cache = {}
 var viewport: SubViewport
 var camera: Camera3D
 var hero: MeshInstance3D
+var real: HeroModel  # Blender characters, when present
+var look_tab := 0
+var slider_drag := ""
 var embers: GPUParticles2D
 
 
@@ -79,6 +83,11 @@ func _build_stage() -> void:
 	hero = MeshInstance3D.new()
 	hero.material_override = mat
 	viewport.add_child(hero)
+	if HeroModel.available():
+		real = HeroModel.new()
+		viewport.add_child(real)
+		hero.visible = false
+		_add_lights()
 
 	embers = GPUParticles2D.new()
 	embers.amount = 160
@@ -115,12 +124,39 @@ func _build_stage() -> void:
 	add_child(embers)
 
 
+func _add_lights() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.32, 0.24, 0.25)
+	env.ambient_light_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	var we := WorldEnvironment.new()
+	we.environment = env
+	viewport.add_child(we)
+	var key := DirectionalLight3D.new()
+	key.light_color = Color(1.0, 0.88, 0.78)
+	key.light_energy = 1.6
+	key.shadow_enabled = true
+	viewport.add_child(key)
+	key.look_at_from_position(Vector3(2.5, 4.0, 3.0), Vector3.ZERO)
+	for spec in [[Vector3(-2.0, 2.6, -2.4), Color(1.0, 0.16, 0.08), 6.0], [Vector3(2.4, 1.6, -2.2), Color(1.0, 0.28, 0.12), 3.5], [Vector3(-3.0, 1.6, 3.0), Color(0.45, 0.62, 0.62), 1.2]]:
+		var o := OmniLight3D.new()
+		o.position = spec[0]
+		o.light_color = spec[1]
+		o.light_energy = spec[2]
+		o.omni_range = 8.0
+		viewport.add_child(o)
+
+
 func new_character() -> Dictionary:
 	var traits = {}
 	for t in d["TRAITS"]:
 		traits[t["id"]] = null
 	return {"name": "", "pronouns": "they/them", "ancestry": "human", "community": null, "cls": null, "subclass": null,
-		"traits": traits, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "Cropped", "experiences": ["", ""]}
+		"traits": traits, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "Cropped", "experiences": ["", ""], "body": "female", "face": {}}
 
 
 # ---------- rules ----------
@@ -195,8 +231,18 @@ func update(dt: float) -> void:
 		yaw_vel *= 0.94
 		yaw += yaw_vel + (dt * 0.25 if absf(yaw_vel) < 0.002 else 0.0)
 	dist += (dist_target - dist) * minf(1.0, dt * 3)
+	if real:
+		_update_real()
 	var key = "%s|%s|%s|%s|%s" % [c["ancestry"], c["cls"] if c["cls"] else "none", c["skin"], c["hair"], c["hairStyle"]]
-	if key != mesh_key:
+	if real:
+		key = "real|%s|%s" % [c["ancestry"], c["body"]]
+	if key != mesh_key and real:
+		mesh_key = key
+		var hs: float = CM.model_height(c["ancestry"])
+		target_y = 0.5 * real.height * hs
+		dist_target = 1.6 + 1.75 * real.height * hs
+		pop = 0.0
+	elif key != mesh_key:
 		mesh_key = key
 		if not mesh_cache.has(key):
 			if mesh_cache.size() > 24:
@@ -211,9 +257,32 @@ func update(dt: float) -> void:
 	var e = 1.0 - pow(1.0 - pop, 3)
 	var sc = 0.92 + 0.08 * e
 	hero.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3.ZERO)
+	if real:
+		var hs: float = CM.model_height(c["ancestry"]) * sc
+		real.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(hs, hs, hs)), Vector3.ZERO)
 	camera.look_at_from_position(Vector3(0, target_y + 0.35, dist), Vector3(0, target_y, 0))
 	if focus >= 0:
 		queue_redraw()
+
+
+func _update_real() -> void:
+	var types := HeroModel.body_types()
+	if not c["body"] in types:
+		c["body"] = types[0]
+	real.set_body(c["body"])
+	var styles := HeroModel.hair_styles(c["body"])
+	if not styles.is_empty() and not c["hairStyle"] in styles:
+		c["hairStyle"] = styles[0]
+	real.set_hair(c["hairStyle"])
+	real.tint(Color.html(c["skin"]), Color.html(c["hair"]))
+	var face: Dictionary = c["face"]
+	for k in real.face_keys():
+		real.set_face(k, float(face.get(k, 0.0)))
+
+
+func play_anim(label: String) -> void:
+	if real:
+		real.play(label)
 
 
 # ---------- input ----------
@@ -232,9 +301,12 @@ func mouse_down(pos: Vector2, button: int) -> void:
 
 func mouse_up(_pos: Vector2, _button: int) -> void:
 	dragging = false
+	slider_drag = ""
 
 
-func mouse_move(_pos: Vector2, rel: Vector2) -> void:
+func mouse_move(pos: Vector2, rel: Vector2) -> void:
+	if slider_drag != "":
+		set_slider(slider_drag, pos.x)
 	if dragging:
 		yaw += rel.x * 0.01
 		yaw_vel = rel.x * 0.01
@@ -318,6 +390,12 @@ func randomize_all() -> void:
 	c["skin"] = CM.skin_tones(a["id"]).pick_random()
 	c["hair"] = CM.HAIR_COLORS.pick_random()
 	c["hairStyle"] = CM.HAIR_STYLES.pick_random()
+	if real:
+		c["body"] = HeroModel.body_types().pick_random()
+		var styles := HeroModel.hair_styles(c["body"])
+		if not styles.is_empty():
+			c["hairStyle"] = styles.pick_random()
+		c["face"] = {}
 
 
 func pick(f: String, v) -> void:
@@ -382,6 +460,7 @@ func draw_screen() -> void:
 	draw_steps()
 	draw_choice()
 	draw_sheet()
+	draw_anim_buttons()
 	UI.text(self, "DRAG TO TURN · SCROLL TO ZOOM", "serif", 16, UI.BONE_FAINT, Vector2(STAGE.get_center().x, STAGE.position.y + 6), "tc", 3)
 	var a = Game.by_id(d["ANCESTRIES"], c["ancestry"])
 	var k = Game.by_id(d["CLASSES"], c["cls"])
@@ -591,6 +670,8 @@ func draw_choice() -> void:
 				y += h + 14
 		"traits":
 			draw_traits(x, y, w)
+		"look" when real != null:
+			draw_look_real(x, y, w)
 		"look":
 			var tones = CM.skin_tones(c["ancestry"])
 			var coat: String = {"firbolg": "Fur", "katari": "Fur", "simiah": "Fur", "clank": "Plating", "drakona": "Scales", "fungril": "Flesh"}.get(c["ancestry"], "Skin")
@@ -602,6 +683,88 @@ func draw_choice() -> void:
 			UI.para(self, "Placeholder model. Faces, body types, tattoos and scars come with the real character models.", "serif_i", 19, UI.BONE_FAINT, Vector2(x, y + 16), w)
 		"bio":
 			draw_bio(x, y, w)
+
+
+const SLIDER_X0 := 470.0
+const SLIDER_W := 270.0
+
+
+func set_look_tab(i: int) -> void:
+	look_tab = i
+
+
+func start_slider(k: String) -> void:
+	slider_drag = k
+	set_slider(k, mouse.x)
+
+
+func set_slider(k: String, mx: float) -> void:
+	c["face"][k] = clampf((mx - SLIDER_X0) / SLIDER_W, 0.0, 1.0)
+
+
+func reset_face() -> void:
+	c["face"] = {}
+
+
+func draw_look_real(x: float, y: float, w: float) -> void:
+	var tabs := ["Body & Hair", "Face"]
+	var tw := (w - 8) / 2
+	for i in 2:
+		var r := Rect2(x + i * (tw + 8), y, tw, 40)
+		var hov := btn(r, set_look_tab.bind(i))
+		var on := look_tab == i
+		draw_rect(r, UI.rgba(110, 22, 20, 150) if on else UI.rgba(0, 0, 0, 100))
+		UI.rect(self, UI.BLOOD_BRIGHT if on else (UI.rgba(236, 228, 214, 140) if hov else UI.rgba(236, 228, 214, 36)), r, true)
+		UI.text(self, tabs[i], "fell", 22, UI.BONE if on or hov else UI.BONE_DIM, r.get_center(), "c")
+	y += 56
+	if look_tab == 0:
+		UI.text(self, "Body type", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+		y += 36
+		var bodies := HeroModel.body_types().map(func(b): return {"id": b, "name": "Feminine" if b == "female" else ("Masculine" if b == "male" else String(b).capitalize())})
+		y = tile_grid(bodies, x, y, 2, w, 44, c["body"], func(it): pick("body", it["id"]))
+		var tones = CM.skin_tones(c["ancestry"])
+		y = swatches("Skin tone", tones, "skin", x, y + 6)
+		y = swatches("Hair color", CM.HAIR_COLORS, "hair", x, y)
+		UI.text(self, "Hairstyle", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+		y += 36
+		var styles := HeroModel.hair_styles(c["body"])
+		if styles.is_empty():
+			UI.text(self, "No hairstyles found", "serif_i", 19, UI.BONE_FAINT, Vector2(x, y))
+		else:
+			y = tile_grid(styles, x, y, 3, w, 44, c["hairStyle"], func(it): pick("hairStyle", it))
+	else:
+		var keys := real.face_keys()
+		if keys.is_empty():
+			UI.para(self, "This model has no face sliders yet.", "serif_i", 20, UI.BONE_FAINT, Vector2(x, y), w)
+			return
+		var face: Dictionary = c["face"]
+		var row_h := minf(34.0, (P_BOTTOM - 60 - y) / keys.size())
+		for k in keys:
+			var v := float(face.get(k, 0.0))
+			UI.text(self, String(k).replace("_", " ").capitalize(), "serif", 18, UI.BONE_DIM, Vector2(x, y + row_h / 2), "ml")
+			var bar := Rect2(SLIDER_X0, y + row_h / 2 - 3, SLIDER_W, 6)
+			btn(Rect2(SLIDER_X0 - 8, y, SLIDER_W + 16, row_h), start_slider.bind(k))
+			draw_rect(bar, UI.rgba(236, 228, 214, 40))
+			draw_rect(Rect2(bar.position, Vector2(SLIDER_W * v, 6)), UI.BLOOD)
+			UI.diamond(self, Vector2(SLIDER_X0 + SLIDER_W * v, bar.get_center().y), 8, UI.BONE)
+			y += row_h
+		var rb := Rect2(x, y + 8, 150, 40)
+		UI.button(self, rb, "Reset face", btn(rb, reset_face), true, false, 19)
+
+
+func draw_anim_buttons() -> void:
+	if real == null:
+		return
+	var labels := real.anim_list()
+	if labels.is_empty():
+		return
+	var bw := 96.0
+	var x0 := STAGE.get_center().x - (labels.size() * (bw + 6) - 6) / 2
+	for i in labels.size():
+		var r := Rect2(x0 + i * (bw + 6), STAGE.position.y + 34, bw, 34)
+		var on: bool = real.current_anim == labels[i]
+		var hov := btn(r, play_anim.bind(labels[i]))
+		UI.button(self, r, labels[i], hov, true, on, 18)
 
 
 func draw_traits(x: float, y: float, w: float) -> void:

@@ -27,6 +27,30 @@ func run(main: Node, dir: String) -> void:
 		cr.queue_redraw()
 		await _frames(tree, 20)
 		_save(main, dir, "07_create_step%d" % (i + 1))
+	# real models: face sliders and animations
+	if cr.real:
+		cr.step = 5
+		cr.look_tab = 0
+		cr.queue_redraw()
+		await _frames(tree, 30)
+		_save(main, dir, "07b_look_body")
+		cr.look_tab = 1
+		for k in cr.real.face_keys().slice(0, 4):
+			cr.c["face"][k] = 0.8
+		cr.queue_redraw()
+		await _frames(tree, 30)
+		_save(main, dir, "07c_look_face")
+		cr.look_tab = 0
+		for anim in cr.real.anim_list():
+			cr.play_anim(anim)
+			cr.queue_redraw()
+			await _frames(tree, 25)
+			_save(main, dir, "07d_anim_%s" % anim)
+		for b in HeroModel.body_types():
+			cr.pick("body", b)
+			cr.queue_redraw()
+			await _frames(tree, 30)
+			_save(main, dir, "07e_body_%s" % b)
 	# a few different ancestries on the stage
 	for a in ["drakona", "fungril", "faerie", "clank"]:
 		cr.pick("ancestry", a)
