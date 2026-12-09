@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -23,3 +25,11 @@ jobs:
         with:
           name: Ashfall-windows
           path: dist/Ashfall.exe
+      - name: Publish as "latest" release (direct .exe download)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest dist/Ashfall.exe --title "Ashfall (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."
