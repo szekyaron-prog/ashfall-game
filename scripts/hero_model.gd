@@ -12,6 +12,8 @@ const ANIM_ALIASES := {
 const ANCESTRIES := ["clank", "drakona", "dwarf", "elf", "faerie", "faun", "firbolg", "fungril", "galapa",
 	"giant", "goblin", "halfling", "human", "infernis", "katari", "orc", "ribbet", "simiah"]
 const SEXES := ["female", "male"]
+const NO_HAIR := ["clank", "drakona", "fungril", "galapa", "ribbet"]  # their own models have no hair
+const DEFAULT_OUTFIT := "warrior"  # worn before a class is chosen
 
 ## Built once from the file names (see assets/characters/README.md):
 ## bodies "anc|sex", hair "sex" / "anc|sex" -> {style: path}, outfits "cls|sex" / "cls|anc|sex",
@@ -145,6 +147,8 @@ static func hair_styles(anc: String, sex: String) -> Array:
 	var own: Dictionary = h.get("%s|%s" % [anc, sex], {})
 	if not own.is_empty():
 		return own.keys()
+	if anc in NO_HAIR and has_own_body(anc, sex):
+		return []
 	return h.get(sex, {}).keys() + h.get("any", {}).keys()
 
 
@@ -231,7 +235,7 @@ func set_hair(style: String) -> void:
 func set_class(klass: String, weapons: Array) -> void:
 	var changed := klass != cls
 	cls = klass
-	var path: String = outfit_for(klass, ancestry, body_type) if klass != "" else ""
+	var path: String = outfit_for(klass if klass != "" else DEFAULT_OUTFIT, ancestry, body_type)
 	if path != outfit_path or (path != "" and outfit_node == null):
 		if outfit_node:
 			outfit_node.queue_free()

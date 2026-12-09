@@ -46,7 +46,7 @@ func run(main: Node, dir: String) -> void:
 			cr.queue_redraw()
 			await _frames(tree, 25)
 			_save(main, dir, "07d_anim_%s" % anim)
-		for k in ["warrior", "wizard", "ranger", "bard"]:
+		for k in ["warrior", "guardian", "seraph", "rogue", "ranger", "bard", "wizard", "sorcerer", "druid"]:
 			cr.pick("cls", k)
 			cr.step = 5
 			cr.queue_redraw()
