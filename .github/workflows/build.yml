@@ -1,0 +1,25 @@
+name: Build Windows exe
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install UPX
+        run: choco install upx -y --no-progress
+      - name: Install deps
+        run: pip install -r requirements.txt pyinstaller==6.22.3
+      - name: Build
+        run: pyinstaller --noconfirm --clean ashfall.spec
+      - name: Smoke test (imports + data)
+        run: python -c "import pygame, moderngl, json; json.load(open('assets/data/daggerheart.json', encoding='utf-8')); print('ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ashfall-windows
+          path: dist/Ashfall.exe
