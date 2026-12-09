@@ -1,24 +1,27 @@
 # Ashfall of the Last Vigil (working title)
 
-Dark fantasy turn-based tactical RPG prototype. Python + pygame-ce + moderngl (OpenGL 3.3). Rules: Daggerheart SRD 1.0.
+A dark fantasy, turn-based tactical RPG prototype built on the Daggerheart rules, made with **Godot 4.7**.
 
-## Play from source
-    pip install -r requirements.txt
-    python main.py            # --screen=main|load|options|path|create to jump
+## Play
+Download **Ashfall.exe** from the [latest release](../../releases/latest) and double-click it. Nothing to install.
+Windows may warn that the file is unsigned: click **More info**, then **Run anyway**.
 
-F11 toggles fullscreen. Frame rate is capped at 60 (Options > Graphics). Settings and saves: %APPDATA%\Ashfall\save.json
+## Open it in the Godot editor
+1. Install Godot **4.7.x** (standard version, not .NET) from godotengine.org.
+2. In the Project Manager choose **Import**, pick this folder's `project.godot`, then **Edit**.
+3. Press **F5** to run.
 
-## Build the Windows .exe
-Double-click build.bat (needs Python 3.12 64-bit), or push to GitHub: .github/workflows/build.yml builds dist/Ashfall.exe.
+## How it is built
+Every push to `main` runs `.github/workflows/build.yml`: Godot imports the project, plays a screenshot tour of every screen
+(it fails on any script error), exports `Ashfall.exe` and publishes it as the `latest` release.
 
 ## Layout
-- main.py                 window, loop (60 fps cap + vsync), screen router
-- engine/gfx.py           OpenGL: sky/moon shader, parallax layers, GPU particles, 3D stage, UI composite
-- engine/art.py           procedural backdrop art + SVG ornaments (no image files shipped)
-- engine/mesh.py          tiny mesh toolkit (primitives, transforms)
-- engine/character.py     procedural placeholder character from creation choices
-- engine/ui.py            fonts, text cache, frames, tooltips
-- screens/menus.py        title, main menu, load, options, credits, choose your path
-- screens/creation.py     character creation sheet + prologue dice demo
-- assets/data/daggerheart.json  ancestries, communities, classes, weapons, armor, glossary
-- config.py               game title (placeholder)
+- `scenes/main.tscn`, `scripts/main.gd`: entry point, screen switching, overlays
+- `scripts/game.gd`: autoload `Game` (rules data, settings, saves)
+- `scripts/screens/`: title, main menu, load, options, credits, path, character creation, prologue
+- `scripts/ui.gd`, `scripts/art.gd`: drawing helpers, ornaments and the procedural backdrop
+- `scripts/mesh_builder.gd`, `scripts/character.gd`: procedural placeholder hero
+- `shaders/`: sky, vignette, grain, stage and character shaders
+- `assets/data/daggerheart.json`: ancestries, communities, classes, weapons, armor (Daggerheart SRD 1.0)
+
+Daggerheart is a trademark of Critical Role, LLC; rules content used under the Darrington Press Community Gaming License.
