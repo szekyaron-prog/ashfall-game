@@ -128,21 +128,20 @@ func _add_lights() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.32, 0.24, 0.25)
-	env.ambient_light_energy = 0.9
+	env.ambient_light_color = Color(0.42, 0.34, 0.34)
+	env.ambient_light_energy = 1.3
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.glow_enabled = true
-	env.glow_intensity = 0.6
+	env.glow_enabled = false
 	var we := WorldEnvironment.new()
 	we.environment = env
 	viewport.add_child(we)
 	var key := DirectionalLight3D.new()
 	key.light_color = Color(1.0, 0.88, 0.78)
-	key.light_energy = 1.6
+	key.light_energy = 2.2
 	key.shadow_enabled = true
 	viewport.add_child(key)
 	key.look_at_from_position(Vector3(2.5, 4.0, 3.0), Vector3.ZERO)
-	for spec in [[Vector3(-2.0, 2.6, -2.4), Color(1.0, 0.16, 0.08), 6.0], [Vector3(2.4, 1.6, -2.2), Color(1.0, 0.28, 0.12), 3.5], [Vector3(-3.0, 1.6, 3.0), Color(0.45, 0.62, 0.62), 1.2]]:
+	for spec in [[Vector3(-2.0, 2.6, -2.4), Color(1.0, 0.16, 0.08), 6.0], [Vector3(2.4, 1.6, -2.2), Color(1.0, 0.28, 0.12), 3.5], [Vector3(-3.0, 1.6, 3.0), Color(0.6, 0.7, 0.72), 2.5], [Vector3(0.0, 1.7, 2.6), Color(1.0, 0.9, 0.82), 1.6]]:
 		var o := OmniLight3D.new()
 		o.position = spec[0]
 		o.light_color = spec[1]

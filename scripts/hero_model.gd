@@ -16,7 +16,7 @@ var body_type := ""
 var body: Node3D
 var skeleton: Skeleton3D
 var player: AnimationPlayer
-var tree: AnimationTree
+var sway_player: AnimationPlayer
 var hair_node: Node3D
 var hair_name := ""
 var face_meshes: Array[MeshInstance3D] = []
@@ -221,13 +221,8 @@ func play(label: String) -> void:
 		return
 	var anim := player.get_animation(a)
 	anim.loop_mode = Animation.LOOP_LINEAR if label in ["Idle", "Walk", "Run"] else Animation.LOOP_NONE
-	action_end = Time.get_ticks_msec() / 1000.0 + anim.length - 0.05
-	if tree:
-		var bt := tree.tree_root as AnimationNodeBlendTree
-		(bt.get_node("action") as AnimationNodeAnimation).animation = a
-		tree.set("parameters/seek/seek_request", 0.0)
-	else:
-		player.play(a, 0.2)
+	action_end = Time.get_ticks_msec() / 1000.0 + anim.length - 0.1
+	player.play(a, 0.25)
 
 
 func _process(_dt: float) -> void:
@@ -236,57 +231,24 @@ func _process(_dt: float) -> void:
 		play("Idle")
 
 
-## Action animation with the hair sway layered on the hair bones only.
+## Hair sway runs on its own player: it only has hair-bone tracks, so it layers over any action.
 func _setup_tree() -> void:
-	if tree:
-		tree.queue_free()
-		tree = null
-	if player == null or player.get_animation_list().is_empty():
-		return
-	var bt := AnimationNodeBlendTree.new()
-	var act := AnimationNodeAnimation.new()
-	act.animation = _resolve(current_anim if current_anim != "" else "Idle")
-	var seek := AnimationNodeTimeSeek.new()
-	bt.add_node("action", act, Vector2(0, 0))
-	bt.add_node("seek", seek, Vector2(200, 0))
-	bt.connect_node("seek", 0, "action")
+	if sway_player:
+		sway_player.queue_free()
+		sway_player = null
 	var sway := _sway_name()
-	if sway != "":
-		var sw := AnimationNodeAnimation.new()
-		sw.animation = sway
-		var blend := AnimationNodeBlend2.new()
-		blend.filter_enabled = true
-		var sanim := player.get_animation(sway)
-		sanim.loop_mode = Animation.LOOP_LINEAR
-		for i in sanim.get_track_count():
-			blend.set_filter_path(sanim.track_get_path(i), true)
-		bt.add_node("sway", sw, Vector2(0, 200))
-		bt.add_node("blend", blend, Vector2(400, 100))
-		bt.connect_node("blend", 0, "seek")
-		bt.connect_node("blend", 1, "sway")
-		bt.connect_node("output", 0, "blend")
-	else:
-		bt.connect_node("output", 0, "seek")
-	tree = AnimationTree.new()
-	tree.tree_root = bt
-	body.add_child(tree)
-	tree.anim_player = tree.get_path_to(player)
-	# keep walk and run in place on the pedestal
-	var hips := _hips_track()
-	if hips != NodePath():
-		tree.root_motion_track = hips
-	if sway != "":
-		tree.set("parameters/blend/blend_amount", 1.0)
-	tree.active = true
-
-
-func _hips_track() -> NodePath:
-	for a in player.get_animation_list():
-		var anim := player.get_animation(a)
-		for i in anim.get_track_count():
-			if anim.track_get_type(i) == Animation.TYPE_POSITION_3D and String(anim.track_get_path(i)).to_lower().ends_with("hips"):
-				return anim.track_get_path(i)
-	return NodePath()
+	if player == null or sway == "":
+		return
+	var anim := player.get_animation(sway).duplicate() as Animation
+	anim.loop_mode = Animation.LOOP_LINEAR
+	var lib := AnimationLibrary.new()
+	lib.add_animation("sway", anim)
+	sway_player = AnimationPlayer.new()
+	player.get_parent().add_child(sway_player)
+	sway_player.root_node = sway_player.get_path_to(player.get_node(player.root_node))
+	sway_player.add_animation_library("", lib)
+	sway_player.play("sway")
+	print("hero anims: ", player.get_animation_list(), " sway on ", anim.get_track_count(), " tracks")
 
 
 # ---------------- helpers ----------------
