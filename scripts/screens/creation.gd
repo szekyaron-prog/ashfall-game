@@ -238,8 +238,8 @@ func update(dt: float) -> void:
 	if key != mesh_key and real:
 		mesh_key = key
 		var hs: float = CM.model_height(c["ancestry"])
-		target_y = 0.5 * real.height * hs
-		dist_target = 1.6 + 1.75 * real.height * hs
+		target_y = 0.52 * real.height * hs
+		dist_target = 1.0 + 2.7 * real.height * hs
 		pop = 0.0
 	elif key != mesh_key:
 		mesh_key = key

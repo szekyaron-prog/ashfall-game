@@ -20,8 +20,8 @@ var sway_player: AnimationPlayer
 var hair_node: Node3D
 var hair_name := ""
 var face_meshes: Array[MeshInstance3D] = []
-var skin_mats: Array[StandardMaterial3D] = []
-var hair_mats: Array[StandardMaterial3D] = []
+var skin_mats: Array[BaseMaterial3D] = []
+var hair_mats: Array[BaseMaterial3D] = []
 var skin_base: Array[Color] = []
 var hair_base: Array[Color] = []
 var current_anim := ""
@@ -241,6 +241,10 @@ func _setup_tree() -> void:
 		return
 	var anim := player.get_animation(sway).duplicate() as Animation
 	anim.loop_mode = Animation.LOOP_LINEAR
+	# the export keys every bone; keep only the hair bones so the body animation shows through
+	for i in range(anim.get_track_count() - 1, -1, -1):
+		if not "hair" in String(anim.track_get_path(i)).to_lower():
+			anim.remove_track(i)
 	var lib := AnimationLibrary.new()
 	lib.add_animation("sway", anim)
 	sway_player = AnimationPlayer.new()
@@ -248,7 +252,7 @@ func _setup_tree() -> void:
 	sway_player.root_node = sway_player.get_path_to(player.get_node(player.root_node))
 	sway_player.add_animation_library("", lib)
 	sway_player.play("sway")
-	print("hero anims: ", player.get_animation_list(), " sway on ", anim.get_track_count(), " tracks")
+	print("hero anims: ", player.get_animation_list(), " sway on ", anim.get_track_count(), " tracks, skin mats ", skin_mats.size(), ", hair mats ", hair_mats.size())
 
 
 # ---------------- helpers ----------------
@@ -274,10 +278,10 @@ static func _is_skin(n: String) -> bool:
 	return "skin" in low or "body" in low
 
 
-static func _tintable(m: MeshInstance3D, s: int) -> StandardMaterial3D:
+static func _tintable(m: MeshInstance3D, s: int) -> BaseMaterial3D:
 	var mat := m.get_active_material(s)
-	if mat is StandardMaterial3D:
-		var dup := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+	if mat is BaseMaterial3D:
+		var dup := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
 		m.set_surface_override_material(s, dup)
 		return dup
 	return null
