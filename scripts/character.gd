@@ -87,9 +87,9 @@ static func ears(length: float, out: float = 1.0) -> void:
 
 
 static func horn(c: Color, side: float, curl: float = 1.0, length: float = 0.18, r: float = 0.03, base: Vector3 = Vector3.ZERO, rot: Transform3D = Transform3D.IDENTITY) -> void:
-	var pts := []
+	var pts = []
 	for i in 9:
-		var t := i / 8.0
+		var t = i / 8.0
 		pts.append(Vector3(side * (t * 0.09 + sin(t * 2.2) * 0.05 * curl), t * length, -t * t * 0.12 * curl))
 	m.push(MB.chain([MB.T(base.x, base.y, base.z), rot]))
 	m.add(MB.tube(pts, r, 8, 0.85), c)
@@ -97,9 +97,9 @@ static func horn(c: Color, side: float, curl: float = 1.0, length: float = 0.18,
 
 
 static func tail(c: Color, r: float, length: float, droop: float, base: Vector3) -> void:
-	var pts := [Vector3(0, 0, 0), Vector3(0, -0.1 * droop, -0.18), Vector3(0.05, -0.25 * droop, -length * 0.55),
+	var pts = [Vector3(0, 0, 0), Vector3(0, -0.1 * droop, -0.18), Vector3(0.05, -0.25 * droop, -length * 0.55),
 		Vector3(0.12, -0.15 * droop, -length * 0.85), Vector3(0.15, 0.05, -length)]
-	var sm := []
+	var sm = []
 	for i in pts.size() - 1:
 		for k in 4:
 			sm.append((pts[i] as Vector3).lerp(pts[i + 1], k / 4.0))
@@ -121,52 +121,52 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 	var cape: bool = look[4]
 	var hood: bool = look[5]
 	m = MeshBuilder.new()
-	var short := ancestry in SHORT
+	var short = ancestry in SHORT
 	m.push(MB.S(h_scale * (1.18 if short else 1.0)))
 
-	var clank := ancestry == "clank"
+	var clank = ancestry == "clank"
 	SK = Color.html(skin)
 	if clank:
 		SK = Color(minf(1, SK.r * 1.15), minf(1, SK.g * 1.15), minf(1, SK.b * 1.15))
-	var SKD := dim(SK, 0.6)
-	var HR := Color.html(hair)
-	var CL := Color.html(look[0])
-	var TR := Color.html(look[1])
+	var SKD = dim(SK, 0.6)
+	var HR = Color.html(hair)
+	var CL = Color.html(look[0])
+	var TR = Color.html(look[1])
 
-	var hip := 0.78 if short else 0.95
-	var chest := 1.42
-	var shoulder_y := 1.45
-	var neck_y := 1.52
+	var hip = 0.78 if short else 0.95
+	var chest = 1.42
+	var shoulder_y = 1.45
+	var neck_y = 1.52
 	hr = 0.14 if short else 0.115
 	head_y = neck_y + hr * 1.25
-	var sx := 0.2 * w
-	var arm_len := 1.25 if ancestry == "simiah" else 1.0
+	var sx = 0.2 * w
+	var arm_len = 1.25 if ancestry == "simiah" else 1.0
 
 	# legs
-	var leg_c := CL if robe else LEATHER
+	var leg_c = CL if robe else LEATHER
 	for s in [-1, 1]:
-		var hipP := Vector3(s * 0.09 * w, hip, 0)
+		var hipP = Vector3(s * 0.09 * w, hip, 0)
 		if ancestry == "faun":
-			var knee := Vector3(s * 0.1 * w, hip * 0.6, 0.09)
-			var hock := Vector3(s * 0.1 * w, hip * 0.25, -0.08)
+			var knee = Vector3(s * 0.1 * w, hip * 0.6, 0.09)
+			var hock = Vector3(s * 0.1 * w, hip * 0.25, -0.08)
 			m.limb(hipP, knee, 0.075 * w, HR)
 			m.limb(knee, hock, 0.05, HR)
 			m.limb(hock, Vector3(s * 0.1 * w, 0.05, 0.02), 0.035, HR)
 			ball(0.05, DARK_METAL, s * 0.1 * w, 0.04, 0.03, 1, 0.8, 1.2)
 		else:
-			var knee := Vector3(s * 0.1 * w, hip * 0.52, 0.02)
-			var ankle := Vector3(s * 0.1 * w, 0.08, 0)
+			var knee = Vector3(s * 0.1 * w, hip * 0.52, 0.02)
+			var ankle = Vector3(s * 0.1 * w, 0.08, 0)
 			m.limb(hipP, knee, 0.07 * w, leg_c)
 			m.limb(knee, ankle, 0.055 * w, leg_c)
 			if clank:
 				ball(0.06 * w, DARK_METAL, knee.x, knee.y, knee.z)
-			var foot := SK if ancestry in ["halfling", "ribbet"] else LEATHER
+			var foot = SK if ancestry in ["halfling", "ribbet"] else LEATHER
 			ball(0.07, foot, s * 0.1 * w, 0.05, 0.05, w, 0.7, 2.4 if ancestry == "ribbet" else 1.8)
 			if not robe and armor != "cloth":
 				m.limb(Vector3(s * 0.1 * w, 0.12, 0.01), Vector3(s * 0.1 * w, 0.32, 0.03), 0.065 * w, LEATHER)
 
 	# torso
-	var torso_c := METAL if armor == "heavy" else (LEATHER if armor == "leather" else CL)
+	var torso_c = METAL if armor == "heavy" else (LEATHER if armor == "leather" else CL)
 	ball(0.17 * w, CL, 0, hip + 0.04, 0, 1, 0.7, 0.75)
 	m.limb(Vector3(0, hip + 0.12, 0), Vector3(0, chest, 0), 0.17 * w, torso_c, 0.72)
 	if armor == "heavy":
@@ -180,22 +180,22 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 	m.add(MB.torus(0.155 * w, 0.022, 24, 6), LEATHER, MB.chain([MB.T(0, hip + 0.12, 0), MB.S(1, 1, 0.78), MB.RX(PI / 2)]))
 	m.add(MB.box(0.05, 0.045, 0.02), TR, MB.T(0, hip + 0.12, 0.125 * w))
 	if robe:
-		var hh := hip - 0.05
+		var hh = hip - 0.05
 		m.add(MB.cylinder(0.3 * w, 0.16 * w, hh, 18, false), CL, MB.chain([MB.T(0, hh / 2 + 0.05, 0), MB.S(1, 1, 0.8)]))
 		m.add(MB.torus(0.3 * w, 0.012, 32, 5), TR, MB.chain([MB.T(0, 0.06, 0), MB.S(1, 1, 0.8), MB.RX(PI / 2)]))
 	else:
 		m.add(MB.cylinder(0.21 * w, 0.17 * w, 0.24, 14, false), DARK_METAL if armor == "heavy" else CL, MB.chain([MB.T(0, hip - 0.04, 0), MB.S(1, 1, 0.8)]))
 	if cape:
-		var ch := shoulder_y - 0.1
+		var ch = shoulder_y - 0.1
 		m.add(MB.cylinder(0.34 * w, 0.2 * w, ch, 16, false, PI * 0.76, PI * 1.12), dim(CL, 0.7), MB.T(0, ch / 2 + 0.12, -0.02))
 
 	# arms
-	var hands := {}
+	var hands = {}
 	for s in [-1, 1]:
-		var sh := Vector3(s * sx, shoulder_y - 0.02, 0)
-		var el := Vector3(s * (sx + 0.06), shoulder_y - 0.3 * arm_len, 0.05 if s == 1 else 0.0)
-		var wr := Vector3(s * (sx + 0.05), shoulder_y - 0.56 * arm_len, 0.16 if s == 1 else 0.08)
-		var sleeve := METAL if armor == "heavy" else (CL if robe else (LEATHER if armor == "leather" else CL))
+		var sh = Vector3(s * sx, shoulder_y - 0.02, 0)
+		var el = Vector3(s * (sx + 0.06), shoulder_y - 0.3 * arm_len, 0.05 if s == 1 else 0.0)
+		var wr = Vector3(s * (sx + 0.05), shoulder_y - 0.56 * arm_len, 0.16 if s == 1 else 0.08)
+		var sleeve = METAL if armor == "heavy" else (CL if robe else (LEATHER if armor == "leather" else CL))
 		m.limb(sh, el, 0.05 * w, sleeve)
 		m.limb(el, wr, 0.043 * w, DARK_METAL if armor == "heavy" else SK)
 		if clank:
@@ -206,8 +206,8 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 	# head
 	m.limb(Vector3(0, neck_y - 0.06, 0), Vector3(0, neck_y + 0.04, 0), 0.05 * w, SK)
 	m.push(MB.T(0, head_y, 0))
-	var skull_col := SK
-	var skull_scale := Vector3(0.92, 1.05, 1.0)
+	var skull_col = SK
+	var skull_scale = Vector3(0.92, 1.05, 1.0)
 	if ancestry in ["clank", "infernis"]:
 		eye_col = GLOW
 	elif ancestry == "katari":
@@ -215,7 +215,7 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 	else:
 		eye_col = Color(0.08, 0.06, 0.05)
 
-	var show_hair := true
+	var show_hair = true
 	match ancestry:
 		"elf":
 			ears(0.13)
@@ -242,7 +242,7 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 		"faerie":
 			eyes(0.01, 0.045, 0.022)
 			ears(0.1)
-			var wing := Color(0.55, 0.75, 0.85)
+			var wing = Color(0.55, 0.75, 0.85)
 			m.pop()
 			for s in [-1, 1]:
 				for wd in [[0.55, 0.32, 0.25], [0.32, 0.22, -0.55]]:
@@ -268,7 +268,7 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 			m.add(MB.sphere(hr * 2.3, 24, 8, TAU, PI / 2), HR, MB.chain([MB.T(0, hr * 0.55, 0), MB.S(1, 0.6, 1)]))
 			m.add(MB.cylinder(hr * 2.3, hr * 2.3, 0.005, 24), Color.html("#e8dcc8"), MB.T(0, hr * 0.55, 0))
 			for i in 7:
-				var ang := i * 2.1
+				var ang = i * 2.1
 				ball(0.025, BONE, cos(ang) * hr * 1.3, hr * 1.55 - (i % 3) * 0.04, sin(ang) * hr * 1.3, 1, 0.5, 1)
 		"galapa":
 			show_hair = false
@@ -338,7 +338,7 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 				for i in 6:
 					ball(hr * 0.22 * (1 - i * 0.08), HR, 0, -hr * 0.4 - i * hr * 0.34, -hr * 0.95 - i * 0.012)
 	if hood and not ancestry in ["fungril", "drakona", "firbolg"]:
-		var hc := dim(CL, 0.8)
+		var hc = dim(CL, 0.8)
 		ball(hr * 1.22, hc, 0, 0.025, -0.045, 1.02, 1.08, 1)
 		m.add(MB.cone(hr * 1.5, hr * 2.2, 16), hc, MB.T(0, -hr * 1.0, -0.05))
 	m.pop()  # head
@@ -375,7 +375,7 @@ static func build(ancestry: String = "human", cls: String = "none", skin: String
 			m.pop()
 			m.add(MB.cylinder(0.04, 0.05, 0.45, 10), LEATHER, MB.chain([MB.T(0.1, chest - 0.05, -0.16), MB.RZ(-0.4)]))
 	m.pop()
-	var out := m.to_mesh()
+	var out = m.to_mesh()
 	m = null
 	return out
 
@@ -419,12 +419,12 @@ static func _shield(at: Vector3, r: float) -> void:
 
 ## Stone pedestal with a glowing rune ring.
 static func pedestal() -> ArrayMesh:
-	var pm := MeshBuilder.new()
-	var stone := Color.html("#1c1819")
+	var pm = MeshBuilder.new()
+	var stone = Color.html("#1c1819")
 	pm.add(MB.cylinder(0.82, 0.76, 0.16, 12), stone, MB.T(0, -0.08, 0))
 	pm.add(MB.cylinder(1.0, 0.94, 0.12, 12), dim(stone, 0.8), MB.T(0, -0.22, 0))
 	pm.add(MB.disc(0.66, 48, 0.635), Color(2.0, 0.22, 0.1), MB.T(0, 0.003, 0))
 	for i in 12:
-		var a := i / 12.0 * TAU
+		var a = i / 12.0 * TAU
 		pm.add(MB.box(0.045, 0.002, 0.08), Color(2.2, 0.3, 0.12), MB.chain([MB.T(cos(a) * 0.72, 0.004, sin(a) * 0.72), MB.RY(-a + PI / 2)]))
 	return pm.to_mesh()

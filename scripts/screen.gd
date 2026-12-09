@@ -3,16 +3,16 @@ extends Control
 ## Base for all screens: immediate-mode drawing in draw_screen(),
 ## with clickable regions and tooltips registered while drawing.
 
-var background := "menu"  # "menu" or "stage"
-var dim := 1.0           # backdrop brightness
-var vignette := 0.85
-var push := 0.0          # backdrop zoom toward the camera on sub-screens
-var animated := false    # redraw every frame?
+var background = "menu"  # "menu" or "stage"
+var dim = 1.0           # backdrop brightness
+var vignette = 0.85
+var push = 0.0          # backdrop zoom toward the camera on sub-screens
+var animated = false    # redraw every frame?
 
-var buttons := []  # [Rect2, Callable, enabled]
-var tips := []     # [Rect2, title, body, meta, kind]
-var mouse := Vector2.ZERO
-var time := 0.0
+var buttons = []  # [Rect2, Callable, enabled]
+var tips = []     # [Rect2, title, body, meta, kind]
+var mouse = Vector2.ZERO
+var time = 0.0
 
 
 func _init() -> void:

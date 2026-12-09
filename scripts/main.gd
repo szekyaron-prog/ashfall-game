@@ -20,25 +20,25 @@ var host: CanvasLayer
 var fade: ColorRect
 var grain: ColorRect
 var bright: ColorRect
-var screens := {}
+var screens = {}
 var current: Screen
-var current_name := ""
-var pending := []
-var fading := 0.0
-var par := Vector2.ZERO
-var push := 0.0
+var current_name = ""
+var pending = []
+var fading = 0.0
+var par = Vector2.ZERO
+var push = 0.0
 
 
 func _ready() -> void:
 	Game.main = self
 	get_window().title = "%s %s %s" % Game.TITLE
-	var bg := CanvasLayer.new()
+	var bg = CanvasLayer.new()
 	bg.layer = -10
 	add_child(bg)
 	backdrop = preload("res://scripts/backdrop.gd").new()
 	bg.add_child(backdrop)
 
-	var vl := CanvasLayer.new()
+	var vl = CanvasLayer.new()
 	vl.layer = -5
 	add_child(vl)
 	vignette = _shader_rect("res://shaders/vignette.gdshader")
@@ -47,7 +47,7 @@ func _ready() -> void:
 	host = CanvasLayer.new()
 	add_child(host)
 
-	var top := CanvasLayer.new()
+	var top = CanvasLayer.new()
 	top.layer = 100
 	add_child(top)
 	bright = ColorRect.new()
@@ -63,8 +63,8 @@ func _ready() -> void:
 	top.add_child(fade)
 	apply_look()
 
-	var start := "title"
-	var shots := ""
+	var start = "title"
+	var shots = ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--screen="):
 			start = a.split("=")[1]
@@ -76,10 +76,10 @@ func _ready() -> void:
 
 
 func _shader_rect(path: String) -> ColorRect:
-	var r := ColorRect.new()
+	var r = ColorRect.new()
 	r.size = Vector2(1920, 1080)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var m := ShaderMaterial.new()
+	var m = ShaderMaterial.new()
 	m.shader = load(path)
 	r.material = m
 	return r
@@ -87,13 +87,13 @@ func _shader_rect(path: String) -> ColorRect:
 
 func apply_look() -> void:
 	(grain.material as ShaderMaterial).set_shader_parameter("amount", 0.06 if int(Game.settings["grain"]) == 1 else 0.0)
-	var b := int(Game.settings["brightness"])
+	var b = int(Game.settings["brightness"])
 	if b <= 3:
 		bright.color = Color(0, 0, 0, (3 - b) * 0.12)
 		bright.material = null
 	else:
 		bright.color = Color(1, 0.9, 0.85, (b - 3) * 0.045)
-		var cm := CanvasItemMaterial.new()
+		var cm = CanvasItemMaterial.new()
 		cm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		bright.material = cm
 
@@ -128,8 +128,8 @@ func _process(dt: float) -> void:
 	elif fading > 0:
 		fading = maxf(0.0, fading - dt * 4)
 	fade.color.a = fading
-	var m := current.get_local_mouse_position() if current else Vector2(960, 540)
-	var target := Vector2(m.x / 1920.0 - 0.5, m.y / 1080.0 - 0.5)
+	var m = current.get_local_mouse_position() if current else Vector2(960, 540)
+	var target = Vector2(m.x / 1920.0 - 0.5, m.y / 1080.0 - 0.5)
 	par += (target - par) * minf(1.0, dt * 2)
 	push += (current.push - push) * minf(1.0, dt * 2)
 	backdrop.par = par
@@ -141,12 +141,12 @@ func _process(dt: float) -> void:
 func _input(e: InputEvent) -> void:
 	if current == null:
 		return
-	var pos := current.get_local_mouse_position()
+	var pos = current.get_local_mouse_position()
 	if e is InputEventMouseMotion:
 		current.mouse_move(pos, (e as InputEventMouseMotion).relative)
 		current.queue_redraw()
 	elif e is InputEventMouseButton:
-		var mb := e as InputEventMouseButton
+		var mb = e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			if mb.pressed:
 				current.wheel(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
@@ -157,7 +157,7 @@ func _input(e: InputEvent) -> void:
 			current.mouse_up(pos, mb.button_index)
 		current.queue_redraw()
 	elif e is InputEventKey and e.pressed:
-		var k := e as InputEventKey
+		var k = e as InputEventKey
 		if k.keycode == KEY_F11 and not k.echo:
 			Game.toggle_fullscreen()
 		elif pending.is_empty():

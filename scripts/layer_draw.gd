@@ -1,6 +1,6 @@
 extends Node2D
 ## Draws one backdrop layer's draw list (cached by the engine after the first draw).
-var ops := []
+var ops = []
 
 
 func _draw() -> void:

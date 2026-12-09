@@ -31,8 +31,8 @@ const OPTIONS := {
 	],
 }
 
-var tab := 0
-var row := 0
+var tab = 0
+var row = 0
 
 
 func rows() -> Array:
@@ -44,7 +44,7 @@ func change(d: int, r: int = -1) -> void:
 		row = r
 	var o: Array = rows()[row]
 	var k: String = o[0]
-	var st := Game.settings
+	var st = Game.settings
 	if o[2] == "bar":
 		st[k] = clampi(int(st[k]) + d, 0, int(o[3]))
 	else:
@@ -62,47 +62,47 @@ func set_tab(i: int) -> void:
 
 func draw_screen() -> void:
 	UI.title_bar(self, "Options")
-	var tw := 210.0
-	var gap := 22.0
-	var x := 960 - (TABS.size() * tw + (TABS.size() - 1) * gap) / 2
+	var tw = 210.0
+	var gap = 22.0
+	var x = 960 - (TABS.size() * tw + (TABS.size() - 1) * gap) / 2
 	for i in TABS.size():
-		var r := Rect2(x + i * (tw + gap), 180, tw, 64)
-		var hov := btn(r, set_tab.bind(i))
-		var act := i == tab
+		var r = Rect2(x + i * (tw + gap), 180, tw, 64)
+		var hov = btn(r, set_tab.bind(i))
+		var act = i == tab
 		UI.frame(self, r, act, UI.rgba(20, 14, 15, 238) if act else UI.rgba(10, 7, 8, 150), 22)
 		UI.text(self, TABS[i], "fell", 32, UI.BONE if act or hov else UI.BONE_FAINT, r.get_center(), "c")
 	for kx in [["Q", x - 50], ["E", x + TABS.size() * (tw + gap) - gap + 18]]:
-		var br := Rect2(kx[1], 196, 32, 32)
+		var br = Rect2(kx[1], 196, 32, 32)
 		UI.rect(self, UI.rgba(163, 154, 141, 200), br, true)
 		UI.text(self, kx[0], "serif_b", 16, UI.BONE_DIM, br.get_center(), "c")
-	var st := Game.settings
-	var rs := rows()
+	var st = Game.settings
+	var rs = rows()
 	for i in rs.size():
 		var o: Array = rs[i]
 		var k: String = o[0]
-		var r := Rect2(510, 300 + i * 78, 900, 66)
+		var r = Rect2(510, 300 + i * 78, 900, 66)
 		if btn(r, change.bind(1, i)):
 			row = i
-		var act := i == row
+		var act = i == row
 		if act:
 			UI.frame(self, r, true, UI.rgba(18, 13, 14, 240), 0)
 		else:
 			UI.hline(self, r.position.x, r.end.x, r.end.y, UI.rgba(236, 228, 214, 26))
 		tip(r, o[1], o[4], "", "Option")
 		UI.text(self, o[1], "serif", 25, UI.BONE if act else UI.BONE_DIM, Vector2(r.position.x + 32, r.get_center().y), "ml")
-		var vc := Vector2(r.end.x - 230, r.get_center().y)
+		var vc = Vector2(r.end.x - 230, r.get_center().y)
 		if o[2] == "bar":
 			var n: int = o[3]
 			for j in n:
-				var bx := vc.x - n * 34 + j * 68
-				var pts := PackedVector2Array([Vector2(bx + 6, vc.y - 8), Vector2(bx + 56, vc.y - 8), Vector2(bx + 62, vc.y), Vector2(bx + 56, vc.y + 8), Vector2(bx + 6, vc.y + 8), Vector2(bx, vc.y)])
+				var bx = vc.x - n * 34 + j * 68
+				var pts = PackedVector2Array([Vector2(bx + 6, vc.y - 8), Vector2(bx + 56, vc.y - 8), Vector2(bx + 62, vc.y), Vector2(bx + 56, vc.y + 8), Vector2(bx + 6, vc.y + 8), Vector2(bx, vc.y)])
 				if j < int(st[k]):
 					draw_colored_polygon(pts, Color8(214, 206, 192))
 				UI.poly_outline(self, pts, UI.BONE_DIM)
 		else:
-			var v := int(st[k])
+			var v = int(st[k])
 			var vals: Array = o[3]
-			var label := ("Unlimited" if v == 0 else "%d fps" % v) if k == "fps" else str(vals[v])
+			var label = ("Unlimited" if v == 0 else "%d fps" % v) if k == "fps" else str(vals[v])
 			UI.text(self, label, "serif", 25, UI.BONE if act else UI.BONE_DIM, vc - Vector2(0, 2), "c")
 			if act:
 				var cur: int = vals.find(v) if k == "fps" else v
@@ -110,14 +110,14 @@ func draw_screen() -> void:
 					draw_circle(Vector2(vc.x - (vals.size() - 1) * 5 + j * 10, vc.y + 20), 2, UI.BONE if j == cur else UI.BONE_FAINT)
 		if act:
 			for d in [-1, 1]:
-				var ax := vc.x + 190 * d
+				var ax = vc.x + 190 * d
 				btn(Rect2(ax - 22, vc.y - 22, 44, 44), change.bind(d, i))
 				UI.arrow(self, Vector2(ax, vc.y), d, UI.BONE)
 	UI.kbd_hints(self, [["Esc", "Back"], ["Left Right", "Change"], ["Q E", "Tabs"]])
 
 
 func key(e: InputEventKey) -> void:
-	var n := rows().size()
+	var n = rows().size()
 	match e.keycode:
 		KEY_DOWN:
 			row = (row + 1) % n

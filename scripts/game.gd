@@ -9,18 +9,18 @@ const DEFAULT_SETTINGS := {"goreLevel": 3, "aiAggro": 2, "diceShow": 0, "autoEnd
 	"fps": 60, "fullscreen": 0, "brightness": 3, "grain": 1, "master": 4, "music": 3, "sfx": 4,
 	"diceSfx": 1, "camSpeed": 3, "edgePan": 0, "confirmMove": 1}
 
-var data := {}
-var settings := {}
-var saves := []
+var data = {}
+var settings = {}
+var saves = []
 var main: Node  # set by main.gd
 
 
 func _ready() -> void:
-	var f := FileAccess.open("res://assets/data/daggerheart.json", FileAccess.READ)
+	var f = FileAccess.open("res://assets/data/daggerheart.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text())
-	var store := {}
+	var store = {}
 	if FileAccess.file_exists(SAVE_PATH):
-		var sf := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		var sf = FileAccess.open(SAVE_PATH, FileAccess.READ)
 		var parsed = JSON.parse_string(sf.get_as_text())
 		if parsed is Dictionary:
 			store = parsed
@@ -33,16 +33,16 @@ func _ready() -> void:
 
 
 func write_store() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"settings": settings, "saves": saves}, " "))
 
 
 func apply_settings(save: bool = true) -> void:
 	Engine.max_fps = int(settings["fps"])
-	var fs := int(settings["fullscreen"]) == 1
-	var mode := DisplayServer.window_get_mode()
-	var is_fs := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	var fs = int(settings["fullscreen"]) == 1
+	var mode = DisplayServer.window_get_mode()
+	var is_fs = mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 	if fs != is_fs and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)
 	if main:

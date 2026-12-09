@@ -7,7 +7,7 @@ const LINES := [["h", "Created by"], ["p", "Áron"], ["h", "Rules"], ["p", "Buil
 	["i", "SIL Open Font License"], ["h", "Interface inspiration"], ["p", "Dark fantasy menu concepts by Rodrigo Bellão"],
 	["h", "Prototype code & placeholder art"], ["p", "Claude"], ["s", ""], ["i", "The dark remembers every roll."]]
 
-var t0 := 0.0
+var t0 = 0.0
 
 
 func _init() -> void:
@@ -22,11 +22,11 @@ func enter(_p: Dictionary) -> void:
 func draw_screen() -> void:
 	UI.title_bar(self, "Credits")
 	# clip the scroll to the band between title and hints
-	var clip := Rect2(0, 180, 1920, 800)
-	var y := clip.position.y + 800 - (time - t0) * 45
+	var clip = Rect2(0, 180, 1920, 800)
+	var y = clip.position.y + 800 - (time - t0) * 45
 	for ln in LINES:
-		var vis := y > clip.position.y - 60 and y < clip.end.y
-		var a := 1.0
+		var vis = y > clip.position.y - 60 and y < clip.end.y
+		var a = 1.0
 		if vis:
 			a = clampf(minf(y - clip.position.y, clip.end.y - y) / 90.0, 0.0, 1.0)
 		match ln[0]:

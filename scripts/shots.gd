@@ -4,8 +4,8 @@ extends RefCounted
 
 func run(main: Node, dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
-	var tree := main.get_tree()
-	var steps := [
+	var tree = main.get_tree()
+	var steps = [
 		["01_title", "title", {}],
 		["02_main", "main", {}],
 		["03_load", "load", {}],
@@ -53,6 +53,6 @@ func _frames(tree: SceneTree, n: int) -> void:
 
 
 func _save(main: Node, dir: String, name: String) -> void:
-	var img := main.get_viewport().get_texture().get_image()
+	var img = main.get_viewport().get_texture().get_image()
 	img.save_png(dir.path_join(name + ".png"))
 	print("shot ", name)
