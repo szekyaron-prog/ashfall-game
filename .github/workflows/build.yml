@@ -107,5 +107,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest -y --cleanup-tag -R ${{ github.repository }} || true
-          gh release create latest final/Ashfall.exe -R ${{ github.repository }} --title "Ashfall (latest build)" --notes "Built with Godot ${{ env.GODOT_VERSION }} from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."
+          R=${{ github.repository }}
+          NOTES="Built with Godot ${{ env.GODOT_VERSION }} from ${GITHUB_SHA::7}. Download Ashfall.exe and double-click it."
+          # Update the existing release in place: deleting the release with its 200 MB asset
+          # started failing with HTTP 500 on GitHub's side (2026-12-10).
+          if gh release view latest -R $R > /dev/null 2>&1; then
+            gh release upload latest final/Ashfall.exe --clobber -R $R
+            gh release edit latest -R $R --title "Ashfall (latest build)" --notes "$NOTES"
+          else
+            gh release create latest final/Ashfall.exe -R $R --title "Ashfall (latest build)" --notes "$NOTES"
+          fi
