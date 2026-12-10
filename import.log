@@ -1,0 +1,1954 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+WARNING: Detected another project.godot at res://launcher. The folder will be ignored.
+     at: _should_skip_directory (editor/file_system/editor_file_system.cpp:3497)
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (20 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | SubScreen[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | Art[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | CharacterModel[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | HeroModel[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | MeshBuilder[39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | Screen[39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | UI[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (466 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female.glb[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_brown_eye.webp[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_eyebrow006.webp[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_eyelashes02.webp[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_eye_hazel.webp[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_female_body_normal.webp[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_N_SkinPores.webp[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_skin_aetheris_female.webp[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Female_young_lightskinned_female_diffuse_Body_Skin_aetheris_Female.webp[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male.glb[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_brown_eye.webp[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_eyebrow002.webp[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_eyelashes02.webp[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_eye_hazel.webp[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_male_body_normal.webp[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_N_SkinPores.webp[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_skin_aetheris_male.webp[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | Body_aetheris_Male_young_lightskinned_male_diffuse_Body_Skin_aetheris_Male.webp[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | Body_clank_Female.glb[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | Body_clank_Female_eyebrow006.webp[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | Body_clank_Female_eyelashes02.webp[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | Body_clank_Female_eye_hazel.webp[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | Body_clank_Female_female_body_normal.webp[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | Body_clank_Female_skin_clank_female.webp[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | Body_clank_Male.glb[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | Body_clank_Male_eyebrow002.webp[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | Body_clank_Male_eyelashes02.webp[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | Body_clank_Male_eye_hazel.webp[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | Body_clank_Male_male_body_normal.webp[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | Body_clank_Male_skin_clank_male.webp[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | Body_drakona_Female.glb[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | Body_drakona_Female_female_body_normal.webp[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | Body_drakona_Female_Image_0.webp[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | Body_drakona_Female_Image_1.webp[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | Body_drakona_Female_normal.webp[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | Body_drakona_Female_skin_drakona_female.webp[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | Body_drakona_Male.glb[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | Body_drakona_Male_Image_0.webp[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | Body_drakona_Male_Image_1.webp[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | Body_drakona_Male_male_body_normal.webp[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | Body_drakona_Male_normal.webp[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | Body_drakona_Male_skin_drakona_male.webp[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Female.glb[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Female_eyebrow006.webp[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Female_eyelashes02.webp[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Female_eye_hazel.webp[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Female_female_body_normal.webp[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Female_skin_dwarf_female.webp[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Male.glb[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Male_eyebrow002.webp[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Male_eyelashes02.webp[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Male_eye_hazel.webp[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Male_male_body_normal.webp[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | Body_dwarf_Male_skin_dwarf_male.webp[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female.glb[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_brown_eye.webp[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_eyebrow006.webp[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_eyelashes02.webp[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_eye_hazel.webp[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_female_body_normal.webp[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_N_SkinPores.webp[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_skin_earthkin_female.webp[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Female_young_lightskinned_female_diffuse_Body_Skin_earthkin_Female.webp[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male.glb[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_brown_eye.webp[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_eyebrow002.webp[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_eyelashes02.webp[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_eye_hazel.webp[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_male_body_normal.webp[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_N_SkinPores.webp[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_skin_earthkin_male.webp[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | Body_earthkin_Male_young_lightskinned_male_diffuse_Body_Skin_earthkin_Male.webp[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | Body_elf_Female.glb[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | Body_elf_Female_eyebrow006.webp[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | Body_elf_Female_eyelashes02.webp[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | Body_elf_Female_eye_hazel.webp[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | Body_elf_Female_female_body_normal.webp[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | Body_elf_Female_skin_elf_female.webp[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | Body_elf_Male.glb[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | Body_elf_Male_eyebrow002.webp[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | Body_elf_Male_eyelashes02.webp[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | Body_elf_Male_eye_hazel.webp[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | Body_elf_Male_male_body_normal.webp[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | Body_elf_Male_skin_elf_male.webp[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female.glb[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_brown_eye.webp[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_eyebrow006.webp[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_eyelashes02.webp[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_eye_hazel.webp[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_female_body_normal.webp[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_N_SkinPores.webp[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_skin_emberkin_female.webp[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Female_young_lightskinned_female_diffuse_Body_Skin_emberkin_Female.webp[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male.glb[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_brown_eye.webp[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_eyebrow002.webp[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_eyelashes02.webp[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_eye_hazel.webp[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_male_body_normal.webp[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_N_SkinPores.webp[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_skin_emberkin_male.webp[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | Body_emberkin_Male_young_lightskinned_male_diffuse_Body_Skin_emberkin_Male.webp[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | Body_faerie_Female.glb[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | Body_faerie_Female_eyebrow006.webp[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | Body_faerie_Female_eyelashes02.webp[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | Body_faerie_Female_eye_hazel.webp[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | Body_faerie_Female_female_body_normal.webp[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | Body_faerie_Female_skin_faerie_female.webp[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | Body_faerie_Male.glb[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | Body_faerie_Male_eyebrow002.webp[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | Body_faerie_Male_eyelashes02.webp[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | Body_faerie_Male_eye_hazel.webp[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | Body_faerie_Male_male_body_normal.webp[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | Body_faerie_Male_skin_faerie_male.webp[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | Body_faun_Female.glb[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | Body_faun_Female_eyebrow006.webp[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | Body_faun_Female_eyelashes02.webp[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | Body_faun_Female_eye_hazel.webp[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | Body_faun_Female_female_body_normal.webp[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | Body_faun_Female_skin_faun_female.webp[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | Body_faun_Male.glb[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | Body_faun_Male_eyebrow002.webp[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | Body_faun_Male_eyelashes02.webp[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | Body_faun_Male_eye_hazel.webp[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | Body_faun_Male_male_body_normal.webp[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | Body_faun_Male_skin_faun_male.webp[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Female.glb[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Female_female_body_normal.webp[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Female_Image_0.webp[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Female_Image_1.webp[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Female_normal.webp[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Female_skin_firbolg_female.webp[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Male.glb[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Male_Image_0.webp[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Male_Image_1.webp[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Male_male_body_normal.webp[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Male_normal.webp[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | Body_firbolg_Male_skin_firbolg_male.webp[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | Body_fungril_Female.glb[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | Body_fungril_Female_female_body_normal.webp[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | Body_fungril_Female_Image_0.webp[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | Body_fungril_Female_Image_1.webp[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | Body_fungril_Female_normal.webp[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | Body_fungril_Female_skin_fungril_female.webp[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | Body_fungril_Male.glb[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | Body_fungril_Male_Image_0.webp[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | Body_fungril_Male_Image_1.webp[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | Body_fungril_Male_male_body_normal.webp[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | Body_fungril_Male_normal.webp[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | Body_fungril_Male_skin_fungril_male.webp[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | Body_galapa_Female.glb[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | Body_galapa_Female_female_body_normal.webp[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | Body_galapa_Female_Image_0.webp[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | Body_galapa_Female_Image_1.webp[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | Body_galapa_Female_normal.webp[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | Body_galapa_Female_skin_galapa_female.webp[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | Body_galapa_Male.glb[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | Body_galapa_Male_Image_0.webp[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | Body_galapa_Male_Image_1.webp[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | Body_galapa_Male_male_body_normal.webp[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | Body_galapa_Male_normal.webp[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | Body_galapa_Male_skin_galapa_male.webp[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | Body_giant_Female.glb[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | Body_giant_Female_eyebrow006.webp[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | Body_giant_Female_eyelashes02.webp[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | Body_giant_Female_eye_hazel.webp[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | Body_giant_Female_female_body_normal.webp[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | Body_giant_Female_skin_giant_female.webp[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | Body_giant_Male.glb[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | Body_giant_Male_eyebrow002.webp[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | Body_giant_Male_eyelashes02.webp[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | Body_giant_Male_eye_hazel.webp[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | Body_giant_Male_male_body_normal.webp[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | Body_giant_Male_skin_giant_male.webp[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | Body_gnome_Female.glb[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | Body_gnome_Female_eyebrow006.webp[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | Body_gnome_Female_eyelashes02.webp[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | Body_gnome_Female_eye_hazel.webp[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | Body_gnome_Female_female_body_normal.webp[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | Body_gnome_Female_skin_gnome_female.webp[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | Body_gnome_Male.glb[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | Body_gnome_Male_eyebrow002.webp[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | Body_gnome_Male_eyelashes02.webp[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | Body_gnome_Male_eye_hazel.webp[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | Body_gnome_Male_male_body_normal.webp[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | Body_gnome_Male_skin_gnome_male.webp[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | Body_goblin_Female.glb[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | Body_goblin_Female_eyebrow006.webp[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | Body_goblin_Female_eyelashes02.webp[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | Body_goblin_Female_eye_hazel.webp[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | Body_goblin_Female_female_body_normal.webp[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | Body_goblin_Female_skin_goblin_female.webp[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | Body_goblin_Male.glb[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | Body_goblin_Male_eyebrow002.webp[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | Body_goblin_Male_eyelashes02.webp[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | Body_goblin_Male_eye_hazel.webp[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | Body_goblin_Male_male_body_normal.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | Body_goblin_Male_skin_goblin_male.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | Body_halfling_Female.glb[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | Body_halfling_Female_eyebrow006.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | Body_halfling_Female_eyelashes02.webp[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | Body_halfling_Female_eye_hazel.webp[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | Body_halfling_Female_female_body_normal.webp[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | Body_halfling_Female_skin_halfling_female.webp[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | Body_halfling_Male.glb[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | Body_halfling_Male_eyebrow002.webp[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | Body_halfling_Male_eyelashes02.webp[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | Body_halfling_Male_eye_hazel.webp[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | Body_halfling_Male_male_body_normal.webp[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | Body_halfling_Male_skin_halfling_male.webp[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | Body_Human_Female.glb[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | Body_Human_Female_eyebrow006.webp[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | Body_Human_Female_eyelashes02.webp[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | Body_Human_Female_eye_hazel.webp[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | Body_Human_Female_female_body_diffuse.webp[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | Body_Human_Female_female_body_normal.webp[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | Body_Human_Male.glb[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | Body_Human_Male_eyebrow002.webp[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | Body_Human_Male_eyelashes02.webp[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | Body_Human_Male_eye_hazel.webp[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | Body_Human_Male_male_body_diffuse.webp[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | Body_Human_Male_male_body_normal.webp[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | Body_infernis_Female.glb[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | Body_infernis_Female_eyebrow006.webp[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | Body_infernis_Female_eyelashes02.webp[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | Body_infernis_Female_eye_hazel.webp[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | Body_infernis_Female_female_body_normal.webp[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | Body_infernis_Female_skin_infernis_female.webp[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | Body_infernis_Male.glb[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | Body_infernis_Male_eyebrow002.webp[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | Body_infernis_Male_eyelashes02.webp[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | Body_infernis_Male_eye_hazel.webp[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | Body_infernis_Male_male_body_normal.webp[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | Body_infernis_Male_skin_infernis_male.webp[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | Body_katari_Female.glb[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | Body_katari_Female_female_body_normal.webp[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | Body_katari_Female_Image_0.webp[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | Body_katari_Female_Image_1.webp[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | Body_katari_Female_normal.webp[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | Body_katari_Female_skin_katari_female.webp[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | Body_katari_Male.glb[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | Body_katari_Male_Image_0.webp[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | Body_katari_Male_Image_1.webp[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | Body_katari_Male_male_body_normal.webp[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | Body_katari_Male_normal.webp[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | Body_katari_Male_skin_katari_male.webp[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | Body_orc_Female.glb[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | Body_orc_Female_eyebrow006.webp[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | Body_orc_Female_eyelashes02.webp[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | Body_orc_Female_eye_hazel.webp[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | Body_orc_Female_female_body_normal.webp[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | Body_orc_Female_skin_orc_female.webp[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | Body_orc_Male.glb[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | Body_orc_Male_eyebrow002.webp[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | Body_orc_Male_eyelashes02.webp[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | Body_orc_Male_eye_hazel.webp[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | Body_orc_Male_male_body_normal.webp[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Body_orc_Male_skin_orc_male.webp[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Female.glb[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Female_female_body_normal.webp[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Female_Image_0.webp[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Female_Image_1.webp[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Female_normal.webp[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Female_skin_ribbet_female.webp[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Male.glb[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Male_Image_0.webp[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Male_Image_1.webp[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Male_male_body_normal.webp[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Male_normal.webp[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | Body_ribbet_Male_skin_ribbet_male.webp[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | Body_simiah_Female.glb[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | Body_simiah_Female_female_body_normal.webp[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | Body_simiah_Female_Image_0.webp[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | Body_simiah_Female_Image_1.webp[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | Body_simiah_Female_normal.webp[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | Body_simiah_Female_skin_simiah_female.webp[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | Body_simiah_Male.glb[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | Body_simiah_Male_Image_0.webp[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | Body_simiah_Male_Image_1.webp[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | Body_simiah_Male_male_body_normal.webp[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | Body_simiah_Male_normal.webp[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | Body_simiah_Male_skin_simiah_male.webp[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female.glb[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_brown_eye.webp[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_eyebrow006.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_eyelashes02.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_eye_hazel.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_female_body_normal.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_N_SkinPores.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_skin_skykin_female.webp[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | Body_skykin_Female_young_lightskinned_female_diffuse_Body_Skin_skykin_Female.webp[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male.glb[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_brown_eye.webp[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_eyebrow002.webp[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_eyelashes02.webp[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_eye_hazel.webp[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_male_body_normal.webp[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_N_SkinPores.webp[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_skin_skykin_male.webp[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | Body_skykin_Male_young_lightskinned_male_diffuse_Body_Skin_skykin_Male.webp[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female.glb[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_brown_eye.webp[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_eyebrow006.webp[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_eyelashes02.webp[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_eye_hazel.webp[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_female_body_normal.webp[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_N_SkinPores.webp[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_skin_tidekin_female.webp[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Female_young_lightskinned_female_diffuse_Body_Skin_tidekin_Female.webp[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male.glb[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_brown_eye.webp[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_eyebrow002.webp[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_eyelashes02.webp[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_eye_hazel.webp[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_male_body_normal.webp[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_N_SkinPores.webp[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_skin_tidekin_male.webp[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | Body_tidekin_Male_young_lightskinned_male_diffuse_Body_Skin_tidekin_Male.webp[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | Hair_Female_Bob.glb[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | Hair_Female_Bob_T_HairCap.webp[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | Hair_Female_Bob_T_HairTidy.webp[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | Hair_Female_Long.glb[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | Hair_Female_Long_T_HairCap.webp[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | Hair_Female_Long_T_HairTidy.webp[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | Hair_Female_Ponytail.glb[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | Hair_Female_Ponytail_A_Leather_Dark.webp[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | Hair_Female_Ponytail_N_Leather.webp[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | Hair_Female_Ponytail_R_Leather.webp[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | Hair_Female_Ponytail_T_HairCap.webp[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | Hair_Female_Ponytail_T_HairTidy.webp[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | Hair_Male_Short.glb[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | Hair_Male_Short_T_HairCap.webp[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | Hair_Male_Short_T_HairTidy.webp[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | Hair_Male_Swept.glb[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | Hair_Male_Swept_T_HairCap.webp[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | Hair_Male_Swept_T_HairTidy.webp[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | Hair_Male_Tied.glb[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | Hair_Male_Tied_A_Leather_Dark.webp[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | Hair_Male_Tied_N_Leather.webp[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | Hair_Male_Tied_R_Leather.webp[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | Hair_Male_Tied_T_HairCap.webp[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | Hair_Male_Tied_T_HairTidy.webp[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Female.glb[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Female_Image_0.webp[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Female_Image_1.webp[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Female_normal.webp[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Male.glb[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Male_Image_0.webp[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Male_Image_1.webp[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | Outfit_Bard_Male_normal.webp[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Female.glb[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Female_Image_0.webp[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Female_Image_1.webp[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Female_normal.webp[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Male.glb[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Male_Image_0.webp[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Male_Image_1.webp[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | Outfit_Druid_Male_normal.webp[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Female.glb[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Female_Image_0.webp[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Female_Image_1.webp[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Female_normal.webp[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Male.glb[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Male_Image_0.webp[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Male_Image_1.webp[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | Outfit_Guardian_Male_normal.webp[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Female.glb[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Female_Image_0.webp[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Female_Image_1.webp[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Female_normal.webp[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Male.glb[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Male_Image_0.webp[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Male_Image_1.webp[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | Outfit_Ranger_Male_normal.webp[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Female.glb[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Female_Image_0.webp[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Female_Image_1.webp[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Female_normal.webp[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Male.glb[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Male_Image_0.webp[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Male_Image_1.webp[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | Outfit_Rogue_Male_normal.webp[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Female.glb[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Female_Image_0.webp[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Female_Image_1.webp[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Female_normal.webp[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Male.glb[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Male_Image_0.webp[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Male_Image_1.webp[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | Outfit_Seraph_Male_normal.webp[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Female.glb[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Female_Image_0.webp[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Female_Image_1.webp[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Female_normal.webp[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Male.glb[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Male_Image_0.webp[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Male_Image_1.webp[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | Outfit_Sorcerer_Male_normal.webp[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Female.glb[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Female_Image_0.webp[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Female_Image_1.webp[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Female_normal.webp[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Male.glb[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Male_Image_0.webp[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Male_Image_1.webp[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | Outfit_Warrior_Male_normal.webp[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Female.glb[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Female_Image_0.webp[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Female_Image_1.webp[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Female_normal.webp[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Male.glb[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Male_Image_0.webp[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Male_Image_1.webp[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | Outfit_Wizard_Male_normal.webp[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | Weapon_battleaxe.glb[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | Weapon_battleaxe_Image_0.webp[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | Weapon_battleaxe_Image_1.webp[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | Weapon_battleaxe_Image_2.webp[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | Weapon_dagger.glb[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | Weapon_dagger_Image_0.webp[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | Weapon_dagger_Image_1.webp[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | Weapon_dagger_normal.webp[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | Weapon_dualstaff.glb[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | Weapon_dualstaff_Image_0.webp[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | Weapon_dualstaff_Image_1.webp[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | Weapon_dualstaff_normal.webp[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | Weapon_greatstaff.glb[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | Weapon_greatstaff_Image_0.webp[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | Weapon_greatstaff_Image_1.webp[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | Weapon_greatstaff_normal.webp[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | Weapon_hallowedAxe.glb[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | Weapon_hallowedAxe_Image_0.webp[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | Weapon_hallowedAxe_Image_1.webp[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | Weapon_hallowedAxe_normal.webp[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | Weapon_longsword.glb[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | Weapon_longsword_Image_0.webp[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | Weapon_longsword_Image_1.webp[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | Weapon_longsword_normal.webp[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | Weapon_rapier.glb[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | Weapon_rapier_Image_0.webp[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | Weapon_rapier_Image_1.webp[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | Weapon_rapier_normal.webp[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | Weapon_roundShield.glb[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | Weapon_roundShield_Image_0.webp[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | Weapon_roundShield_Image_1.webp[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | Weapon_roundShield_normal.webp[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | Weapon_shortbow.glb[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | Weapon_shortbow_Image_0.webp[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | Weapon_shortbow_Image_1.webp[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | Weapon_shortbow_normal.webp[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | Weapon_shortstaff.glb[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | Weapon_shortstaff_Image_0.webp[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | Weapon_shortstaff_Image_1.webp[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | Weapon_shortstaff_normal.webp[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | Weapon_smallDagger.glb[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | Weapon_smallDagger_Image_0.webp[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | Weapon_smallDagger_Image_1.webp[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | Weapon_smallDagger_normal.webp[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | cormorant.ttf[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | cormorant_bold.ttf[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | cormorant_italic.ttf[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | fell.ttf[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | fell_italic.ttf[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | grenze.ttf[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | icon.png[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | icon.svg[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (466 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Started Preparing scenes for reload (1 steps)[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Analyzing scene [empty][39m[0m
+[  50% ] [90m[1mpreload_reimporting_scene[22m | Preparation done.[39m[0m
+[92m[ DONE ][39m [1mpreload_reimporting_scene[22m
+[0m
+[   0% ] [90m[1mreimport[22m | grenze.ttf[39m[0m
+[   0% ] [90m[1mreimport[22m | fell_italic.ttf[39m[0m
+[   0% ] [90m[1mreimport[22m | fell.ttf[39m[0m
+[   0% ] [90m[1mreimport[22m | cormorant_italic.ttf[39m[0m
+[   0% ] [90m[1mreimport[22m | cormorant_bold.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | cormorant.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | grenze.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | fell_italic.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | fell.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | cormorant_italic.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | cormorant_bold.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | cormorant.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | Body_skykin_Female_eyebrow006.webp[39m[0m
+[   2% ] [90m[1mreimport[22m | Body_skykin_Female_eyelashes02.webp[39m[0m
+[   2% ] [90m[1mreimport[22m | Body_skykin_Female_eye_hazel.webp[39m[0m
+[   3% ] [90m[1mreimport[22m | Body_skykin_Female_female_body_normal.webp[39m[0m
+[   3% ] [90m[1mreimport[22m | Body_skykin_Female_N_SkinPores.webp[39m[0m
+[   3% ] [90m[1mreimport[22m | Body_skykin_Female_skin_skykin_female.webp[39m[0m
+[   3% ] [90m[1mreimport[22m | Body_skykin_Female_young_lightskinned_female_diffuse_Body_Skin_skykin_Female.webp[39m[0m
+[   4% ] [90m[1mreimport[22m | Body_skykin_Male_brown_eye.webp[39m[0m
+[   4% ] [90m[1mreimport[22m | Body_skykin_Male_eyebrow002.webp[39m[0m
+[   4% ] [90m[1mreimport[22m | Body_skykin_Male_eyelashes02.webp[39m[0m
+[   4% ] [90m[1mreimport[22m | Body_skykin_Male_eye_hazel.webp[39m[0m
+[   4% ] [90m[1mreimport[22m | Body_skykin_Male_male_body_normal.webp[39m[0m
+[   5% ] [90m[1mreimport[22m | Body_skykin_Female_brown_eye.webp[39m[0m
+[   5% ] [90m[1mreimport[22m | Body_simiah_Male_skin_simiah_male.webp[39m[0m
+[   5% ] [90m[1mreimport[22m | Body_simiah_Male_normal.webp[39m[0m
+[   5% ] [90m[1mreimport[22m | Body_simiah_Male_male_body_normal.webp[39m[0m
+[   5% ] [90m[1mreimport[22m | Body_simiah_Male_Image_1.webp[39m[0m
+[   6% ] [90m[1mreimport[22m | Body_simiah_Male_Image_0.webp[39m[0m
+[   6% ] [90m[1mreimport[22m | Body_simiah_Female_skin_simiah_female.webp[39m[0m
+[   6% ] [90m[1mreimport[22m | Body_simiah_Female_normal.webp[39m[0m
+[   6% ] [90m[1mreimport[22m | Body_simiah_Female_Image_1.webp[39m[0m
+[   7% ] [90m[1mreimport[22m | Body_simiah_Female_Image_0.webp[39m[0m
+[   7% ] [90m[1mreimport[22m | Body_simiah_Female_female_body_normal.webp[39m[0m
+[   7% ] [90m[1mreimport[22m | Body_ribbet_Male_skin_ribbet_male.webp[39m[0m
+[   7% ] [90m[1mreimport[22m | Body_ribbet_Male_normal.webp[39m[0m
+[   7% ] [90m[1mreimport[22m | Hair_Female_Ponytail_N_Leather.webp[39m[0m
+[   8% ] [90m[1mreimport[22m | Hair_Female_Ponytail_A_Leather_Dark.webp[39m[0m
+[   8% ] [90m[1mreimport[22m | Hair_Female_Long_T_HairTidy.webp[39m[0m
+[   8% ] [90m[1mreimport[22m | Hair_Female_Long_T_HairCap.webp[39m[0m
+[   8% ] [90m[1mreimport[22m | Hair_Female_Bob_T_HairTidy.webp[39m[0m
+[   8% ] [90m[1mreimport[22m | Hair_Female_Bob_T_HairCap.webp[39m[0m
+[   9% ] [90m[1mreimport[22m | Body_tidekin_Male_young_lightskinned_male_diffuse_Body_Skin_tidekin_Male.webp[39m[0m
+[   9% ] [90m[1mreimport[22m | Body_tidekin_Male_skin_tidekin_male.webp[39m[0m
+[   9% ] [90m[1mreimport[22m | Body_tidekin_Male_N_SkinPores.webp[39m[0m
+[   9% ] [90m[1mreimport[22m | Body_tidekin_Male_male_body_normal.webp[39m[0m
+[  10% ] [90m[1mreimport[22m | Body_tidekin_Male_eye_hazel.webp[39m[0m
+[  10% ] [90m[1mreimport[22m | Body_tidekin_Male_eyelashes02.webp[39m[0m
+[  10% ] [90m[1mreimport[22m | Body_tidekin_Male_eyebrow002.webp[39m[0m
+[  10% ] [90m[1mreimport[22m | Body_tidekin_Male_brown_eye.webp[39m[0m
+[  10% ] [90m[1mreimport[22m | Body_tidekin_Female_young_lightskinned_female_diffuse_Body_Skin_tidekin_Female.webp[39m[0m
+[  11% ] [90m[1mreimport[22m | Body_tidekin_Female_skin_tidekin_female.webp[39m[0m
+[  11% ] [90m[1mreimport[22m | Body_tidekin_Female_N_SkinPores.webp[39m[0m
+[  11% ] [90m[1mreimport[22m | Body_tidekin_Female_female_body_normal.webp[39m[0m
+[  11% ] [90m[1mreimport[22m | Body_tidekin_Female_eye_hazel.webp[39m[0m
+[  11% ] [90m[1mreimport[22m | Body_tidekin_Female_eyelashes02.webp[39m[0m
+[  12% ] [90m[1mreimport[22m | Body_tidekin_Female_eyebrow006.webp[39m[0m
+[  12% ] [90m[1mreimport[22m | Body_tidekin_Female_brown_eye.webp[39m[0m
+[  12% ] [90m[1mreimport[22m | Body_skykin_Male_young_lightskinned_male_diffuse_Body_Skin_skykin_Male.webp[39m[0m
+[  12% ] [90m[1mreimport[22m | Body_skykin_Male_skin_skykin_male.webp[39m[0m
+[  13% ] [90m[1mreimport[22m | Body_skykin_Male_N_SkinPores.webp[39m[0m
+[  13% ] [90m[1mreimport[22m | Body_katari_Female_Image_1.webp[39m[0m
+[  13% ] [90m[1mreimport[22m | Body_katari_Female_Image_0.webp[39m[0m
+[  13% ] [90m[1mreimport[22m | Body_katari_Female_female_body_normal.webp[39m[0m
+[  13% ] [90m[1mreimport[22m | Body_infernis_Male_skin_infernis_male.webp[39m[0m
+[  14% ] [90m[1mreimport[22m | Body_infernis_Male_male_body_normal.webp[39m[0m
+[  14% ] [90m[1mreimport[22m | Body_infernis_Male_eye_hazel.webp[39m[0m
+[  14% ] [90m[1mreimport[22m | Body_infernis_Male_eyelashes02.webp[39m[0m
+[  14% ] [90m[1mreimport[22m | Body_infernis_Male_eyebrow002.webp[39m[0m
+[  14% ] [90m[1mreimport[22m | Body_infernis_Female_skin_infernis_female.webp[39m[0m
+[  15% ] [90m[1mreimport[22m | Body_infernis_Female_female_body_normal.webp[39m[0m
+[  15% ] [90m[1mreimport[22m | Body_infernis_Female_eye_hazel.webp[39m[0m
+[  15% ] [90m[1mreimport[22m | Body_infernis_Female_eyelashes02.webp[39m[0m
+[  15% ] [90m[1mreimport[22m | Body_infernis_Female_eyebrow006.webp[39m[0m
+[  16% ] [90m[1mreimport[22m | Body_Human_Male_male_body_normal.webp[39m[0m
+[  16% ] [90m[1mreimport[22m | Body_Human_Male_male_body_diffuse.webp[39m[0m
+[  16% ] [90m[1mreimport[22m | Body_Human_Male_eye_hazel.webp[39m[0m
+[  16% ] [90m[1mreimport[22m | Body_Human_Male_eyelashes02.webp[39m[0m
+[  16% ] [90m[1mreimport[22m | Body_Human_Male_eyebrow002.webp[39m[0m
+[  17% ] [90m[1mreimport[22m | Body_Human_Female_female_body_normal.webp[39m[0m
+[  17% ] [90m[1mreimport[22m | Body_Human_Female_female_body_diffuse.webp[39m[0m
+[  17% ] [90m[1mreimport[22m | Body_Human_Female_eye_hazel.webp[39m[0m
+[  17% ] [90m[1mreimport[22m | Body_Human_Female_eyelashes02.webp[39m[0m
+[  17% ] [90m[1mreimport[22m | Body_Human_Female_eyebrow006.webp[39m[0m
+[  18% ] [90m[1mreimport[22m | Body_halfling_Male_skin_halfling_male.webp[39m[0m
+[  18% ] [90m[1mreimport[22m | Body_halfling_Male_male_body_normal.webp[39m[0m
+[  18% ] [90m[1mreimport[22m | Body_ribbet_Male_male_body_normal.webp[39m[0m
+[  18% ] [90m[1mreimport[22m | Body_ribbet_Male_Image_1.webp[39m[0m
+[  19% ] [90m[1mreimport[22m | Body_ribbet_Male_Image_0.webp[39m[0m
+[  19% ] [90m[1mreimport[22m | Body_ribbet_Female_skin_ribbet_female.webp[39m[0m
+[  19% ] [90m[1mreimport[22m | Body_ribbet_Female_normal.webp[39m[0m
+[  19% ] [90m[1mreimport[22m | Body_ribbet_Female_Image_1.webp[39m[0m
+[  19% ] [90m[1mreimport[22m | Body_ribbet_Female_Image_0.webp[39m[0m
+[  20% ] [90m[1mreimport[22m | Body_ribbet_Female_female_body_normal.webp[39m[0m
+[  20% ] [90m[1mreimport[22m | Body_orc_Male_skin_orc_male.webp[39m[0m
+[  20% ] [90m[1mreimport[22m | Body_orc_Male_male_body_normal.webp[39m[0m
+[  20% ] [90m[1mreimport[22m | Body_orc_Male_eye_hazel.webp[39m[0m
+[  20% ] [90m[1mreimport[22m | Body_orc_Male_eyelashes02.webp[39m[0m
+[  21% ] [90m[1mreimport[22m | Body_orc_Male_eyebrow002.webp[39m[0m
+[  21% ] [90m[1mreimport[22m | Body_orc_Female_skin_orc_female.webp[39m[0m
+[  21% ] [90m[1mreimport[22m | Body_orc_Female_female_body_normal.webp[39m[0m
+[  21% ] [90m[1mreimport[22m | Body_orc_Female_eye_hazel.webp[39m[0m
+[  22% ] [90m[1mreimport[22m | Body_orc_Female_eyelashes02.webp[39m[0m
+[  22% ] [90m[1mreimport[22m | Body_orc_Female_eyebrow006.webp[39m[0m
+[  22% ] [90m[1mreimport[22m | Body_katari_Male_skin_katari_male.webp[39m[0m
+[  22% ] [90m[1mreimport[22m | Body_katari_Male_normal.webp[39m[0m
+[  22% ] [90m[1mreimport[22m | Body_katari_Male_male_body_normal.webp[39m[0m
+[  23% ] [90m[1mreimport[22m | Body_katari_Male_Image_1.webp[39m[0m
+[  23% ] [90m[1mreimport[22m | Body_katari_Male_Image_0.webp[39m[0m
+[  23% ] [90m[1mreimport[22m | Body_katari_Female_skin_katari_female.webp[39m[0m
+[  23% ] [90m[1mreimport[22m | Body_katari_Female_normal.webp[39m[0m
+[  23% ] [90m[1mreimport[22m | Weapon_greatstaff_Image_0.webp[39m[0m
+[  24% ] [90m[1mreimport[22m | Weapon_dualstaff_normal.webp[39m[0m
+[  24% ] [90m[1mreimport[22m | Weapon_dualstaff_Image_1.webp[39m[0m
+[  24% ] [90m[1mreimport[22m | Weapon_dualstaff_Image_0.webp[39m[0m
+[  24% ] [90m[1mreimport[22m | Weapon_dagger_normal.webp[39m[0m
+[  25% ] [90m[1mreimport[22m | Weapon_dagger_Image_1.webp[39m[0m
+[  25% ] [90m[1mreimport[22m | Weapon_dagger_Image_0.webp[39m[0m
+[  25% ] [90m[1mreimport[22m | Weapon_battleaxe_Image_2.webp[39m[0m
+[  25% ] [90m[1mreimport[22m | Weapon_battleaxe_Image_1.webp[39m[0m
+[  25% ] [90m[1mreimport[22m | Weapon_battleaxe_Image_0.webp[39m[0m
+[  26% ] [90m[1mreimport[22m | Outfit_Wizard_Male_normal.webp[39m[0m
+[  26% ] [90m[1mreimport[22m | Outfit_Wizard_Male_Image_1.webp[39m[0m
+[  26% ] [90m[1mreimport[22m | Outfit_Wizard_Male_Image_0.webp[39m[0m
+[  26% ] [90m[1mreimport[22m | Outfit_Wizard_Female_normal.webp[39m[0m
+[  26% ] [90m[1mreimport[22m | Outfit_Wizard_Female_Image_1.webp[39m[0m
+[  27% ] [90m[1mreimport[22m | Outfit_Wizard_Female_Image_0.webp[39m[0m
+[  27% ] [90m[1mreimport[22m | Outfit_Warrior_Male_normal.webp[39m[0m
+[  27% ] [90m[1mreimport[22m | Outfit_Warrior_Male_Image_1.webp[39m[0m
+[  27% ] [90m[1mreimport[22m | Outfit_Warrior_Male_Image_0.webp[39m[0m
+[  28% ] [90m[1mreimport[22m | Outfit_Warrior_Female_normal.webp[39m[0m
+[  28% ] [90m[1mreimport[22m | Outfit_Warrior_Female_Image_1.webp[39m[0m
+[  28% ] [90m[1mreimport[22m | Outfit_Warrior_Female_Image_0.webp[39m[0m
+[  28% ] [90m[1mreimport[22m | Outfit_Sorcerer_Male_normal.webp[39m[0m
+[  28% ] [90m[1mreimport[22m | Outfit_Sorcerer_Male_Image_1.webp[39m[0m
+[  29% ] [90m[1mreimport[22m | Outfit_Sorcerer_Male_Image_0.webp[39m[0m
+[  29% ] [90m[1mreimport[22m | icon.svg[39m[0m
+[  29% ] [90m[1mreimport[22m | icon.png[39m[0m
+[  29% ] [90m[1mreimport[22m | Weapon_smallDagger_normal.webp[39m[0m
+[  29% ] [90m[1mreimport[22m | Weapon_smallDagger_Image_1.webp[39m[0m
+[  30% ] [90m[1mreimport[22m | Weapon_smallDagger_Image_0.webp[39m[0m
+[  30% ] [90m[1mreimport[22m | Weapon_shortstaff_normal.webp[39m[0m
+[  30% ] [90m[1mreimport[22m | Weapon_shortstaff_Image_1.webp[39m[0m
+[  30% ] [90m[1mreimport[22m | Weapon_shortstaff_Image_0.webp[39m[0m
+[  31% ] [90m[1mreimport[22m | Weapon_shortbow_normal.webp[39m[0m
+[  31% ] [90m[1mreimport[22m | Weapon_shortbow_Image_1.webp[39m[0m
+[  31% ] [90m[1mreimport[22m | Weapon_shortbow_Image_0.webp[39m[0m
+[  31% ] [90m[1mreimport[22m | Weapon_roundShield_normal.webp[39m[0m
+[  31% ] [90m[1mreimport[22m | Weapon_roundShield_Image_1.webp[39m[0m
+[  32% ] [90m[1mreimport[22m | Weapon_roundShield_Image_0.webp[39m[0m
+[  32% ] [90m[1mreimport[22m | Weapon_rapier_normal.webp[39m[0m
+[  32% ] [90m[1mreimport[22m | Weapon_rapier_Image_1.webp[39m[0m
+[  32% ] [90m[1mreimport[22m | Weapon_rapier_Image_0.webp[39m[0m
+[  32% ] [90m[1mreimport[22m | Weapon_longsword_normal.webp[39m[0m
+[  33% ] [90m[1mreimport[22m | Weapon_longsword_Image_1.webp[39m[0m
+[  33% ] [90m[1mreimport[22m | Weapon_longsword_Image_0.webp[39m[0m
+[  33% ] [90m[1mreimport[22m | Weapon_hallowedAxe_normal.webp[39m[0m
+[  33% ] [90m[1mreimport[22m | Weapon_hallowedAxe_Image_1.webp[39m[0m
+[  34% ] [90m[1mreimport[22m | Weapon_hallowedAxe_Image_0.webp[39m[0m
+[  34% ] [90m[1mreimport[22m | Weapon_greatstaff_normal.webp[39m[0m
+[  34% ] [90m[1mreimport[22m | Weapon_greatstaff_Image_1.webp[39m[0m
+[  34% ] [90m[1mreimport[22m | Outfit_Guardian_Female_Image_0.webp[39m[0m
+[  34% ] [90m[1mreimport[22m | Outfit_Druid_Male_normal.webp[39m[0m
+[  35% ] [90m[1mreimport[22m | Outfit_Druid_Male_Image_1.webp[39m[0m
+[  35% ] [90m[1mreimport[22m | Outfit_Druid_Male_Image_0.webp[39m[0m
+[  35% ] [90m[1mreimport[22m | Outfit_Druid_Female_normal.webp[39m[0m
+[  35% ] [90m[1mreimport[22m | Outfit_Druid_Female_Image_1.webp[39m[0m
+[  35% ] [90m[1mreimport[22m | Outfit_Druid_Female_Image_0.webp[39m[0m
+[  36% ] [90m[1mreimport[22m | Outfit_Bard_Male_normal.webp[39m[0m
+[  36% ] [90m[1mreimport[22m | Outfit_Bard_Male_Image_1.webp[39m[0m
+[  36% ] [90m[1mreimport[22m | Outfit_Bard_Male_Image_0.webp[39m[0m
+[  36% ] [90m[1mreimport[22m | Outfit_Bard_Female_normal.webp[39m[0m
+[  37% ] [90m[1mreimport[22m | Outfit_Bard_Female_Image_1.webp[39m[0m
+[  37% ] [90m[1mreimport[22m | Outfit_Bard_Female_Image_0.webp[39m[0m
+[  37% ] [90m[1mreimport[22m | Hair_Male_Tied_T_HairTidy.webp[39m[0m
+[  37% ] [90m[1mreimport[22m | Hair_Male_Tied_T_HairCap.webp[39m[0m
+[  37% ] [90m[1mreimport[22m | Hair_Male_Tied_R_Leather.webp[39m[0m
+[  38% ] [90m[1mreimport[22m | Hair_Male_Tied_N_Leather.webp[39m[0m
+[  38% ] [90m[1mreimport[22m | Hair_Male_Tied_A_Leather_Dark.webp[39m[0m
+[  38% ] [90m[1mreimport[22m | Hair_Male_Swept_T_HairTidy.webp[39m[0m
+[  38% ] [90m[1mreimport[22m | Hair_Male_Swept_T_HairCap.webp[39m[0m
+[  38% ] [90m[1mreimport[22m | Hair_Male_Short_T_HairTidy.webp[39m[0m
+[  39% ] [90m[1mreimport[22m | Hair_Male_Short_T_HairCap.webp[39m[0m
+[  39% ] [90m[1mreimport[22m | Hair_Female_Ponytail_T_HairTidy.webp[39m[0m
+[  39% ] [90m[1mreimport[22m | Hair_Female_Ponytail_T_HairCap.webp[39m[0m
+[  39% ] [90m[1mreimport[22m | Hair_Female_Ponytail_R_Leather.webp[39m[0m
+[  40% ] [90m[1mreimport[22m | Outfit_Sorcerer_Female_normal.webp[39m[0m
+[  40% ] [90m[1mreimport[22m | Outfit_Sorcerer_Female_Image_1.webp[39m[0m
+[  40% ] [90m[1mreimport[22m | Outfit_Sorcerer_Female_Image_0.webp[39m[0m
+[  40% ] [90m[1mreimport[22m | Outfit_Seraph_Male_normal.webp[39m[0m
+[  40% ] [90m[1mreimport[22m | Outfit_Seraph_Male_Image_1.webp[39m[0m
+[  41% ] [90m[1mreimport[22m | Outfit_Seraph_Male_Image_0.webp[39m[0m
+[  41% ] [90m[1mreimport[22m | Outfit_Seraph_Female_normal.webp[39m[0m
+[  41% ] [90m[1mreimport[22m | Outfit_Seraph_Female_Image_1.webp[39m[0m
+[  41% ] [90m[1mreimport[22m | Outfit_Seraph_Female_Image_0.webp[39m[0m
+[  41% ] [90m[1mreimport[22m | Outfit_Rogue_Male_normal.webp[39m[0m
+[  42% ] [90m[1mreimport[22m | Outfit_Rogue_Male_Image_1.webp[39m[0m
+[  42% ] [90m[1mreimport[22m | Outfit_Rogue_Male_Image_0.webp[39m[0m
+[  42% ] [90m[1mreimport[22m | Outfit_Rogue_Female_normal.webp[39m[0m
+[  42% ] [90m[1mreimport[22m | Outfit_Rogue_Female_Image_1.webp[39m[0m
+[  43% ] [90m[1mreimport[22m | Outfit_Rogue_Female_Image_0.webp[39m[0m
+[  43% ] [90m[1mreimport[22m | Outfit_Ranger_Male_normal.webp[39m[0m
+[  43% ] [90m[1mreimport[22m | Outfit_Ranger_Male_Image_1.webp[39m[0m
+[  43% ] [90m[1mreimport[22m | Outfit_Ranger_Male_Image_0.webp[39m[0m
+[  43% ] [90m[1mreimport[22m | Outfit_Ranger_Female_normal.webp[39m[0m
+[  44% ] [90m[1mreimport[22m | Outfit_Ranger_Female_Image_1.webp[39m[0m
+[  44% ] [90m[1mreimport[22m | Outfit_Ranger_Female_Image_0.webp[39m[0m
+[  44% ] [90m[1mreimport[22m | Outfit_Guardian_Male_normal.webp[39m[0m
+[  44% ] [90m[1mreimport[22m | Outfit_Guardian_Male_Image_1.webp[39m[0m
+[  44% ] [90m[1mreimport[22m | Outfit_Guardian_Male_Image_0.webp[39m[0m
+[  45% ] [90m[1mreimport[22m | Outfit_Guardian_Female_normal.webp[39m[0m
+[  45% ] [90m[1mreimport[22m | Outfit_Guardian_Female_Image_1.webp[39m[0m
+[  45% ] [90m[1mreimport[22m | Body_faerie_Female_skin_faerie_female.webp[39m[0m
+[  45% ] [90m[1mreimport[22m | Body_faerie_Female_female_body_normal.webp[39m[0m
+[  46% ] [90m[1mreimport[22m | Body_faerie_Female_eye_hazel.webp[39m[0m
+[  46% ] [90m[1mreimport[22m | Body_faerie_Female_eyelashes02.webp[39m[0m
+[  46% ] [90m[1mreimport[22m | Body_clank_Male_skin_clank_male.webp[39m[0m
+[  46% ] [90m[1mreimport[22m | Body_faerie_Female_eyebrow006.webp[39m[0m
+[  46% ] [90m[1mreimport[22m | Body_drakona_Female_female_body_normal.webp[39m[0m
+[  47% ] [90m[1mreimport[22m | Body_emberkin_Male_young_lightskinned_male_diffuse_Body_Skin_emberkin_Male.webp[39m[0m
+[  47% ] [90m[1mreimport[22m | Body_emberkin_Male_skin_emberkin_male.webp[39m[0m
+[  47% ] [90m[1mreimport[22m | Body_emberkin_Male_N_SkinPores.webp[39m[0m
+[  47% ] [90m[1mreimport[22m | Body_emberkin_Male_male_body_normal.webp[39m[0m
+[  47% ] [90m[1mreimport[22m | Body_emberkin_Male_eye_hazel.webp[39m[0m
+[  48% ] [90m[1mreimport[22m | Body_emberkin_Male_eyelashes02.webp[39m[0m
+[  48% ] [90m[1mreimport[22m | Body_emberkin_Male_eyebrow002.webp[39m[0m
+[  48% ] [90m[1mreimport[22m | Body_drakona_Female_Image_0.webp[39m[0m
+[  48% ] [90m[1mreimport[22m | Body_emberkin_Male_brown_eye.webp[39m[0m
+[  49% ] [90m[1mreimport[22m | Body_drakona_Female_Image_1.webp[39m[0m
+[  49% ] [90m[1mreimport[22m | Body_emberkin_Female_young_lightskinned_female_diffuse_Body_Skin_emberkin_Female.webp[39m[0m
+[  49% ] [90m[1mreimport[22m | Body_drakona_Female_normal.webp[39m[0m
+[  49% ] [90m[1mreimport[22m | Body_emberkin_Female_skin_emberkin_female.webp[39m[0m
+[  49% ] [90m[1mreimport[22m | Body_emberkin_Female_N_SkinPores.webp[39m[0m
+[  50% ] [90m[1mreimport[22m | Body_emberkin_Female_female_body_normal.webp[39m[0m
+[  50% ] [90m[1mreimport[22m | Body_firbolg_Female_Image_1.webp[39m[0m
+[  50% ] [90m[1mreimport[22m | Body_firbolg_Female_Image_0.webp[39m[0m
+[  50% ] [90m[1mreimport[22m | Body_firbolg_Female_female_body_normal.webp[39m[0m
+[  50% ] [90m[1mreimport[22m | Body_clank_Female_skin_clank_female.webp[39m[0m
+[  51% ] [90m[1mreimport[22m | Body_faun_Male_skin_faun_male.webp[39m[0m
+[  51% ] [90m[1mreimport[22m | Body_faun_Male_male_body_normal.webp[39m[0m
+[  51% ] [90m[1mreimport[22m | Body_faun_Male_eye_hazel.webp[39m[0m
+[  51% ] [90m[1mreimport[22m | Body_faun_Male_eyelashes02.webp[39m[0m
+[  52% ] [90m[1mreimport[22m | Body_faun_Male_eyebrow002.webp[39m[0m
+[  52% ] [90m[1mreimport[22m | Body_clank_Male_eyebrow002.webp[39m[0m
+[  52% ] [90m[1mreimport[22m | Body_faun_Female_skin_faun_female.webp[39m[0m
+[  52% ] [90m[1mreimport[22m | Body_faun_Female_female_body_normal.webp[39m[0m
+[  52% ] [90m[1mreimport[22m | Body_faun_Female_eye_hazel.webp[39m[0m
+[  53% ] [90m[1mreimport[22m | Body_faun_Female_eyelashes02.webp[39m[0m
+[  53% ] [90m[1mreimport[22m | Body_faun_Female_eyebrow006.webp[39m[0m
+[  53% ] [90m[1mreimport[22m | Body_faerie_Male_skin_faerie_male.webp[39m[0m
+[  53% ] [90m[1mreimport[22m | Body_clank_Male_eyelashes02.webp[39m[0m
+[  53% ] [90m[1mreimport[22m | Body_faerie_Male_male_body_normal.webp[39m[0m
+[  54% ] [90m[1mreimport[22m | Body_faerie_Male_eye_hazel.webp[39m[0m
+[  54% ] [90m[1mreimport[22m | Body_clank_Male_eye_hazel.webp[39m[0m
+[  54% ] [90m[1mreimport[22m | Body_faerie_Male_eyelashes02.webp[39m[0m
+[  54% ] [90m[1mreimport[22m | Body_faerie_Male_eyebrow002.webp[39m[0m
+[  55% ] [90m[1mreimport[22m | Body_clank_Male_male_body_normal.webp[39m[0m
+[  55% ] [90m[1mreimport[22m | Body_earthkin_Male_male_body_normal.webp[39m[0m
+[  55% ] [90m[1mreimport[22m | Body_earthkin_Male_eye_hazel.webp[39m[0m
+[  55% ] [90m[1mreimport[22m | Body_earthkin_Male_eyelashes02.webp[39m[0m
+[  55% ] [90m[1mreimport[22m | Body_earthkin_Male_eyebrow002.webp[39m[0m
+[  56% ] [90m[1mreimport[22m | Body_dwarf_Female_eyebrow006.webp[39m[0m
+[  56% ] [90m[1mreimport[22m | Body_earthkin_Male_brown_eye.webp[39m[0m
+[  56% ] [90m[1mreimport[22m | Body_earthkin_Female_young_lightskinned_female_diffuse_Body_Skin_earthkin_Female.webp[39m[0m
+[  56% ] [90m[1mreimport[22m | Body_dwarf_Female_eyelashes02.webp[39m[0m
+[  56% ] [90m[1mreimport[22m | Body_earthkin_Female_skin_earthkin_female.webp[39m[0m
+[  57% ] [90m[1mreimport[22m | Body_earthkin_Female_N_SkinPores.webp[39m[0m
+[  57% ] [90m[1mreimport[22m | Body_earthkin_Female_female_body_normal.webp[39m[0m
+[  57% ] [90m[1mreimport[22m | Body_dwarf_Female_eye_hazel.webp[39m[0m
+[  57% ] [90m[1mreimport[22m | Body_earthkin_Female_eye_hazel.webp[39m[0m
+[  58% ] [90m[1mreimport[22m | Body_earthkin_Female_eyelashes02.webp[39m[0m
+[  58% ] [90m[1mreimport[22m | Body_earthkin_Female_eyebrow006.webp[39m[0m
+[  58% ] [90m[1mreimport[22m | Body_dwarf_Female_female_body_normal.webp[39m[0m
+[  58% ] [90m[1mreimport[22m | Body_earthkin_Female_brown_eye.webp[39m[0m
+[  58% ] [90m[1mreimport[22m | Body_dwarf_Male_skin_dwarf_male.webp[39m[0m
+[  59% ] [90m[1mreimport[22m | Body_dwarf_Female_skin_dwarf_female.webp[39m[0m
+[  59% ] [90m[1mreimport[22m | Body_dwarf_Male_male_body_normal.webp[39m[0m
+[  59% ] [90m[1mreimport[22m | Body_dwarf_Male_eye_hazel.webp[39m[0m
+[  59% ] [90m[1mreimport[22m | Body_dwarf_Male_eyelashes02.webp[39m[0m
+[  59% ] [90m[1mreimport[22m | Body_dwarf_Male_eyebrow002.webp[39m[0m
+[  60% ] [90m[1mreimport[22m | Body_emberkin_Female_eye_hazel.webp[39m[0m
+[  60% ] [90m[1mreimport[22m | Body_emberkin_Female_eyelashes02.webp[39m[0m
+[  60% ] [90m[1mreimport[22m | Body_emberkin_Female_eyebrow006.webp[39m[0m
+[  60% ] [90m[1mreimport[22m | Body_drakona_Female_skin_drakona_female.webp[39m[0m
+[  61% ] [90m[1mreimport[22m | Body_emberkin_Female_brown_eye.webp[39m[0m
+[  61% ] [90m[1mreimport[22m | Body_elf_Male_skin_elf_male.webp[39m[0m
+[  61% ] [90m[1mreimport[22m | Body_drakona_Male_Image_0.webp[39m[0m
+[  61% ] [90m[1mreimport[22m | Body_elf_Male_male_body_normal.webp[39m[0m
+[  61% ] [90m[1mreimport[22m | Body_elf_Male_eye_hazel.webp[39m[0m
+[  62% ] [90m[1mreimport[22m | Body_elf_Male_eyelashes02.webp[39m[0m
+[  62% ] [90m[1mreimport[22m | Body_elf_Male_eyebrow002.webp[39m[0m
+[  62% ] [90m[1mreimport[22m | Body_drakona_Male_Image_1.webp[39m[0m
+[  62% ] [90m[1mreimport[22m | Body_elf_Female_skin_elf_female.webp[39m[0m
+[  62% ] [90m[1mreimport[22m | Body_drakona_Male_male_body_normal.webp[39m[0m
+[  63% ] [90m[1mreimport[22m | Body_elf_Female_female_body_normal.webp[39m[0m
+[  63% ] [90m[1mreimport[22m | Body_elf_Female_eye_hazel.webp[39m[0m
+[  63% ] [90m[1mreimport[22m | Body_elf_Female_eyelashes02.webp[39m[0m
+[  63% ] [90m[1mreimport[22m | Body_drakona_Male_normal.webp[39m[0m
+[  64% ] [90m[1mreimport[22m | Body_elf_Female_eyebrow006.webp[39m[0m
+[  64% ] [90m[1mreimport[22m | Body_earthkin_Male_young_lightskinned_male_diffuse_Body_Skin_earthkin_Male.webp[39m[0m
+[  64% ] [90m[1mreimport[22m | Body_drakona_Male_skin_drakona_male.webp[39m[0m
+[  64% ] [90m[1mreimport[22m | Body_earthkin_Male_skin_earthkin_male.webp[39m[0m
+[  64% ] [90m[1mreimport[22m | Body_earthkin_Male_N_SkinPores.webp[39m[0m
+[  65% ] [90m[1mreimport[22m | Body_aetheris_Female_skin_aetheris_female.webp[39m[0m
+[  65% ] [90m[1mreimport[22m | Body_gnome_Male_skin_gnome_male.webp[39m[0m
+[  65% ] [90m[1mreimport[22m | Body_aetheris_Female_young_lightskinned_female_diffuse_Body_Skin_aetheris_Female.webp[39m[0m
+[  65% ] [90m[1mreimport[22m | Body_gnome_Male_male_body_normal.webp[39m[0m
+[  65% ] [90m[1mreimport[22m | Body_gnome_Male_eye_hazel.webp[39m[0m
+[  66% ] [90m[1mreimport[22m | Body_gnome_Male_eyelashes02.webp[39m[0m
+[  66% ] [90m[1mreimport[22m | Body_gnome_Male_eyebrow002.webp[39m[0m
+[  66% ] [90m[1mreimport[22m | Body_aetheris_Male_brown_eye.webp[39m[0m
+[  66% ] [90m[1mreimport[22m | Body_gnome_Female_skin_gnome_female.webp[39m[0m
+[  67% ] [90m[1mreimport[22m | Body_gnome_Female_female_body_normal.webp[39m[0m
+[  67% ] [90m[1mreimport[22m | Body_gnome_Female_eye_hazel.webp[39m[0m
+[  67% ] [90m[1mreimport[22m | Body_gnome_Female_eyelashes02.webp[39m[0m
+[  67% ] [90m[1mreimport[22m | Body_gnome_Female_eyebrow006.webp[39m[0m
+[  67% ] [90m[1mreimport[22m | Body_aetheris_Male_eyebrow002.webp[39m[0m
+[  68% ] [90m[1mreimport[22m | Body_giant_Male_skin_giant_male.webp[39m[0m
+[  68% ] [90m[1mreimport[22m | Body_giant_Male_male_body_normal.webp[39m[0m
+[  68% ] [90m[1mreimport[22m | Body_giant_Male_eye_hazel.webp[39m[0m
+[  68% ] [90m[1mreimport[22m | Body_giant_Male_eyelashes02.webp[39m[0m
+[  68% ] [90m[1mreimport[22m | Body_aetheris_Male_eyelashes02.webp[39m[0m
+[  69% ] [90m[1mreimport[22m | Body_giant_Male_eyebrow002.webp[39m[0m
+[  69% ] [90m[1mreimport[22m | Body_aetheris_Male_eye_hazel.webp[39m[0m
+[  69% ] [90m[1mreimport[22m | Body_giant_Female_skin_giant_female.webp[39m[0m
+[  69% ] [90m[1mreimport[22m | Body_giant_Female_female_body_normal.webp[39m[0m
+[  70% ] [90m[1mreimport[22m | Body_halfling_Male_eye_hazel.webp[39m[0m
+[  70% ] [90m[1mreimport[22m | Body_halfling_Male_eyelashes02.webp[39m[0m
+[  70% ] [90m[1mreimport[22m | Body_halfling_Male_eyebrow002.webp[39m[0m
+[  70% ] [90m[1mreimport[22m | Body_aetheris_Female_brown_eye.webp[39m[0m
+[  70% ] [90m[1mreimport[22m | Body_halfling_Female_skin_halfling_female.webp[39m[0m
+[  71% ] [90m[1mreimport[22m | Body_halfling_Female_female_body_normal.webp[39m[0m
+[  71% ] [90m[1mreimport[22m | Body_halfling_Female_eye_hazel.webp[39m[0m
+[  71% ] [90m[1mreimport[22m | Body_halfling_Female_eyelashes02.webp[39m[0m
+[  71% ] [90m[1mreimport[22m | Body_aetheris_Female_eyebrow006.webp[39m[0m
+[  71% ] [90m[1mreimport[22m | Body_halfling_Female_eyebrow006.webp[39m[0m
+[  72% ] [90m[1mreimport[22m | Body_aetheris_Female_eyelashes02.webp[39m[0m
+[  72% ] [90m[1mreimport[22m | Body_goblin_Male_skin_goblin_male.webp[39m[0m
+[  72% ] [90m[1mreimport[22m | Body_goblin_Male_male_body_normal.webp[39m[0m
+[  72% ] [90m[1mreimport[22m | Body_goblin_Male_eye_hazel.webp[39m[0m
+[  73% ] [90m[1mreimport[22m | Body_aetheris_Female_eye_hazel.webp[39m[0m
+[  73% ] [90m[1mreimport[22m | Body_goblin_Male_eyelashes02.webp[39m[0m
+[  73% ] [90m[1mreimport[22m | Body_goblin_Male_eyebrow002.webp[39m[0m
+[  73% ] [90m[1mreimport[22m | Body_aetheris_Female_female_body_normal.webp[39m[0m
+[  73% ] [90m[1mreimport[22m | Body_goblin_Female_skin_goblin_female.webp[39m[0m
+[  74% ] [90m[1mreimport[22m | Body_goblin_Female_female_body_normal.webp[39m[0m
+[  74% ] [90m[1mreimport[22m | Body_aetheris_Female_N_SkinPores.webp[39m[0m
+[  74% ] [90m[1mreimport[22m | Body_goblin_Female_eye_hazel.webp[39m[0m
+[  74% ] [90m[1mreimport[22m | Body_goblin_Female_eyelashes02.webp[39m[0m
+[  74% ] [90m[1mreimport[22m | Body_goblin_Female_eyebrow006.webp[39m[0m
+[  75% ] [90m[1mreimport[22m | Body_galapa_Female_female_body_normal.webp[39m[0m
+[  75% ] [90m[1mreimport[22m | Body_aetheris_Male_young_lightskinned_male_diffuse_Body_Skin_aetheris_Male.webp[39m[0m
+[  75% ] [90m[1mreimport[22m | Body_fungril_Male_skin_fungril_male.webp[39m[0m
+[  75% ] [90m[1mreimport[22m | Body_fungril_Male_normal.webp[39m[0m
+[  76% ] [90m[1mreimport[22m | Body_fungril_Male_male_body_normal.webp[39m[0m
+[  76% ] [90m[1mreimport[22m | Body_fungril_Male_Image_1.webp[39m[0m
+[  76% ] [90m[1mreimport[22m | Body_fungril_Male_Image_0.webp[39m[0m
+[  76% ] [90m[1mreimport[22m | Body_clank_Female_eyebrow006.webp[39m[0m
+[  76% ] [90m[1mreimport[22m | Body_fungril_Female_skin_fungril_female.webp[39m[0m
+[  77% ] [90m[1mreimport[22m | Body_fungril_Female_normal.webp[39m[0m
+[  77% ] [90m[1mreimport[22m | Body_fungril_Female_Image_1.webp[39m[0m
+[  77% ] [90m[1mreimport[22m | Body_fungril_Female_Image_0.webp[39m[0m
+[  77% ] [90m[1mreimport[22m | Body_fungril_Female_female_body_normal.webp[39m[0m
+[  77% ] [90m[1mreimport[22m | Body_clank_Female_eyelashes02.webp[39m[0m
+[  78% ] [90m[1mreimport[22m | Body_firbolg_Male_skin_firbolg_male.webp[39m[0m
+[  78% ] [90m[1mreimport[22m | Body_clank_Female_eye_hazel.webp[39m[0m
+[  78% ] [90m[1mreimport[22m | Body_firbolg_Male_normal.webp[39m[0m
+[  78% ] [90m[1mreimport[22m | Body_firbolg_Male_male_body_normal.webp[39m[0m
+[  79% ] [90m[1mreimport[22m | Body_firbolg_Male_Image_1.webp[39m[0m
+[  79% ] [90m[1mreimport[22m | Body_firbolg_Male_Image_0.webp[39m[0m
+[  79% ] [90m[1mreimport[22m | Body_clank_Female_female_body_normal.webp[39m[0m
+[  79% ] [90m[1mreimport[22m | Body_firbolg_Female_skin_firbolg_female.webp[39m[0m
+[  79% ] [90m[1mreimport[22m | Body_firbolg_Female_normal.webp[39m[0m
+[  80% ] [90m[1mreimport[22m | Body_giant_Female_eye_hazel.webp[39m[0m
+[  80% ] [90m[1mreimport[22m | Body_giant_Female_eyelashes02.webp[39m[0m
+[  80% ] [90m[1mreimport[22m | Body_giant_Female_eyebrow006.webp[39m[0m
+[  80% ] [90m[1mreimport[22m | Body_aetheris_Male_male_body_normal.webp[39m[0m
+[  80% ] [90m[1mreimport[22m | Body_galapa_Male_skin_galapa_male.webp[39m[0m
+[  81% ] [90m[1mreimport[22m | Body_galapa_Male_normal.webp[39m[0m
+[  81% ] [90m[1mreimport[22m | Body_aetheris_Male_N_SkinPores.webp[39m[0m
+[  81% ] [90m[1mreimport[22m | Body_galapa_Male_male_body_normal.webp[39m[0m
+[  81% ] [90m[1mreimport[22m | Body_galapa_Male_Image_1.webp[39m[0m
+[  82% ] [90m[1mreimport[22m | Body_drakona_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  82% ] [90m[1mreimport[22m | Body_dwarf_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  82% ] [90m[1mreimport[22m | Weapon_shortstaff.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  82% ] [90m[1mreimport[22m | Weapon_rapier.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  82% ] [90m[1mreimport[22m | Body_aetheris_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  83% ] [90m[1mreimport[22m | Body_dwarf_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  83% ] [90m[1mreimport[22m | Weapon_hallowedAxe.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  83% ] [90m[1mreimport[22m | Outfit_Wizard_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  83% ] [90m[1mreimport[22m | Body_aetheris_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  83% ] [90m[1mreimport[22m | Weapon_dualstaff.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  84% ] [90m[1mreimport[22m | Weapon_battleaxe.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  84% ] [90m[1mreimport[22m | Body_clank_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  84% ] [90m[1mreimport[22m | Weapon_longsword.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  84% ] [90m[1mreimport[22m | Weapon_shortbow.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  85% ] [90m[1mreimport[22m | Body_clank_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  85% ] [90m[1mreimport[22m | Weapon_greatstaff.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  85% ] [90m[1mreimport[22m | Body_drakona_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  85% ] [90m[1mreimport[22m | Weapon_roundShield.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  85% ] [90m[1mreimport[22m | Weapon_smallDagger.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  86% ] [90m[1mreimport[22m | Outfit_Wizard_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  86% ] [90m[1mreimport[22m | Weapon_dagger.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  86% ] [90m[1mreimport[22m | Body_faun_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  86% ] [90m[1mreimport[22m | Body_tidekin_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  86% ] [90m[1mreimport[22m | Body_firbolg_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  87% ] [90m[1mreimport[22m | Body_tidekin_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  87% ] [90m[1mreimport[22m | Body_firbolg_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  87% ] [90m[1mreimport[22m | Body_skykin_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  87% ] [90m[1mreimport[22m | Body_fungril_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  88% ] [90m[1mreimport[22m | Body_fungril_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  88% ] [90m[1mreimport[22m | Body_skykin_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  88% ] [90m[1mreimport[22m | Body_simiah_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  88% ] [90m[1mreimport[22m | Body_galapa_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  88% ] [90m[1mreimport[22m | Body_simiah_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  89% ] [90m[1mreimport[22m | Body_galapa_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  89% ] [90m[1mreimport[22m | Body_ribbet_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  89% ] [90m[1mreimport[22m | Body_giant_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  89% ] [90m[1mreimport[22m | Body_ribbet_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  89% ] [90m[1mreimport[22m | Body_giant_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  90% ] [90m[1mreimport[22m | Body_orc_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  90% ] [90m[1mreimport[22m | Body_gnome_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  90% ] [90m[1mreimport[22m | Body_orc_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  90% ] [90m[1mreimport[22m | Body_katari_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | Body_gnome_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | Body_katari_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | Body_goblin_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | Body_infernis_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | Body_goblin_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  92% ] [90m[1mreimport[22m | Body_infernis_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  92% ] [90m[1mreimport[22m | Body_halfling_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  92% ] [90m[1mreimport[22m | Body_Human_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  92% ] [90m[1mreimport[22m | Body_halfling_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  92% ] [90m[1mreimport[22m | Body_Human_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  93% ] [90m[1mreimport[22m | Outfit_Warrior_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  93% ] [90m[1mreimport[22m | Outfit_Warrior_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  93% ] [90m[1mreimport[22m | Body_earthkin_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  93% ] [90m[1mreimport[22m | Outfit_Sorcerer_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | Outfit_Sorcerer_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | Outfit_Seraph_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | Body_earthkin_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | Outfit_Seraph_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | Outfit_Rogue_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | Outfit_Rogue_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | Body_elf_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | Outfit_Ranger_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | Outfit_Ranger_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | Body_elf_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | Outfit_Guardian_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | Outfit_Guardian_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | Body_emberkin_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | Outfit_Druid_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | Outfit_Druid_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | Outfit_Bard_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | Body_emberkin_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | Outfit_Bard_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | Hair_Male_Tied.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | Hair_Male_Swept.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | Body_faerie_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | Hair_Male_Short.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | Body_faerie_Male.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | Hair_Female_Ponytail.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  99% ] [90m[1mreimport[22m | Hair_Female_Long.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  99% ] [90m[1mreimport[22m | Hair_Female_Bob.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  99% ] [90m[1mreimport[22m | Body_faun_Female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  99% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (466 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
