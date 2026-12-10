@@ -284,7 +284,7 @@ func _update_real() -> void:
 	real.set_hair(c["hairStyle"])
 	var cls = Game.by_id(d["CLASSES"], c["cls"]) if c["cls"] else null
 	real.set_class(c["cls"] if c["cls"] else "", cls["weapons"] if cls else [])
-	real.tint(Color.html(c["skin"]), Color.html(c["hair"]))
+	real.tint(Color.html(c["skin"]), Color.html(c["hair"]), Color.html(CM.skin_tones(c["ancestry"])[1]) if real.own_body else Color(0.85, 0.655, 0.498))
 	var face: Dictionary = c["face"]
 	for k in real.face_keys():
 		real.set_face(k, float(face.get(k, 0.0)))

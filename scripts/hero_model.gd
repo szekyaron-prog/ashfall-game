@@ -199,7 +199,7 @@ func set_body(anc: String, sex: String) -> void:
 	skin_base.clear()
 	_collect_body(body)
 	_merge_shared_anims()
-	var aabb := _aabb(body)
+	var aabb := _aabb(body, self)
 	height = maxf(0.3, aabb.end.y)
 	_setup_tree()
 	play(current_anim if current_anim != "" else "Idle")
@@ -341,16 +341,15 @@ func _is_root_bone(b: String) -> bool:
 	return "hip" in low or "pelvis" in low or low == "root"
 
 
-func tint(skin: Color, hair: Color) -> void:
+## ref: the swatch that keeps the painted skin texture as is (the ancestry's default tone).
+func tint(skin: Color, hair: Color, ref: Color = Color(0.85, 0.655, 0.498)) -> void:
 	for i in skin_mats.size():
-		skin_mats[i].albedo_color = skin_base[i] * _tone(skin)
+		skin_mats[i].albedo_color = skin_base[i] * _tone(skin, ref)
 	for i in hair_mats.size():
 		hair_mats[i].albedo_color = hair_base[i] * Color(hair.r * 1.9, hair.g * 1.9, hair.b * 1.9).clamp(Color(0.04, 0.04, 0.04), Color(2.2, 2.2, 2.2))
 
 
-static func _tone(c: Color) -> Color:
-	# normalize so a mid tone keeps the painted texture as is
-	var ref := Color(0.85, 0.655, 0.498)  # the default skin swatch keeps the painted texture as is
+static func _tone(c: Color, ref: Color) -> Color:
 	return Color(c.r / ref.r, c.g / ref.g, c.b / ref.b).clamp(Color(0.05, 0.05, 0.05), Color(1.6, 1.6, 1.6))
 
 
@@ -527,12 +526,15 @@ static func _all(n: Node, cls: String, out: Array = []) -> Array:
 	return out
 
 
-static func _aabb(n: Node3D) -> AABB:
+static func _aabb(n: Node3D, rel: Node3D = null) -> AABB:
 	var box := AABB()
 	var first := true
 	for mi in _all(n, "MeshInstance3D"):
 		var m := mi as MeshInstance3D
-		var b := m.global_transform * m.get_aabb() if m.is_inside_tree() else m.transform * m.get_aabb()
+		var xf := m.global_transform if m.is_inside_tree() else m.transform
+		if rel and rel.is_inside_tree() and m.is_inside_tree():
+			xf = rel.global_transform.affine_inverse() * m.global_transform
+		var b := xf * m.get_aabb()
 		if first:
 			box = b
 			first = false
