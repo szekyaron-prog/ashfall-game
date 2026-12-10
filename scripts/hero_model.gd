@@ -12,7 +12,7 @@ const ANIM_ALIASES := {
 const ANCESTRIES := ["clank", "drakona", "dwarf", "elf", "faerie", "faun", "firbolg", "fungril", "galapa",
 	"giant", "goblin", "halfling", "human", "infernis", "katari", "orc", "ribbet", "simiah", "gnome", "aetheris", "earthkin", "emberkin", "skykin", "tidekin"]
 const SEXES := ["female", "male"]
-const NO_HAIR := ["clank", "drakona", "fungril", "galapa", "ribbet", "emberkin"]  # their own models have no hair
+const NO_HAIR := ["clank", "drakona", "fungril", "galapa", "ribbet", "emberkin", "katari", "firbolg", "simiah"]  # their own heads have no separate hair
 const DEFAULT_OUTFIT := "warrior"  # worn before a class is chosen
 
 ## Built once from the file names (see assets/characters/README.md):
@@ -299,6 +299,9 @@ func _show_body_clothes(on: bool) -> void:
 	if body == null:
 		return
 	for mi in _all(body, "MeshInstance3D"):
+		# Attached class outfits and weapons live under the skeleton too: leave them alone.
+		if (outfit_node and outfit_node.is_ancestor_of(mi)) or (weapon_node and weapon_node.is_ancestor_of(mi)):
+			continue
 		var low := String((mi as Node).name).to_lower()
 		if low.begins_with("outfit") or low.begins_with("clothes") or low.begins_with("weapon"):
 			(mi as MeshInstance3D).visible = on
@@ -439,9 +442,10 @@ func _setup_tree() -> void:
 		return
 	var anim := player.get_animation(sway).duplicate() as Animation
 	anim.loop_mode = Animation.LOOP_LINEAR
-	# the export keys every bone; keep only the hair bones so the body animation shows through
+	# the export keys every bone; keep only the hair and tail bones so the body animation shows through
 	for i in range(anim.get_track_count() - 1, -1, -1):
-		if not "hair" in String(anim.track_get_path(i)).to_lower():
+		var tp := String(anim.track_get_path(i)).to_lower()
+		if not ("hair" in tp or ":tail" in tp):
 			anim.remove_track(i)
 	var lib := AnimationLibrary.new()
 	lib.add_animation("sway", anim)
