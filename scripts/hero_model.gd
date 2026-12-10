@@ -442,9 +442,10 @@ func _setup_tree() -> void:
 		return
 	var anim := player.get_animation(sway).duplicate() as Animation
 	anim.loop_mode = Animation.LOOP_LINEAR
-	# the export keys every bone; keep only the hair bones so the body animation shows through
+	# the export keys every bone; keep only the hair and tail bones so the body animation shows through
 	for i in range(anim.get_track_count() - 1, -1, -1):
-		if not "hair" in String(anim.track_get_path(i)).to_lower():
+		var tp := String(anim.track_get_path(i)).to_lower()
+		if not ("hair" in tp or ":tail" in tp):
 			anim.remove_track(i)
 	var lib := AnimationLibrary.new()
 	lib.add_animation("sway", anim)
