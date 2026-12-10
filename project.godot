@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Ashfall"
 config/description="Dark fantasy turn-based tactical RPG prototype (Daggerheart rules)."
-config/version="0.3"
+config/version="0.4"
 run/main_scene="res://scenes/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Ashfall"

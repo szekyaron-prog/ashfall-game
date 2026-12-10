@@ -64,6 +64,10 @@ jobs:
       - name: Export Ashfall.exe
         run: |
           mkdir -p build/full
+          # Windows file version from project.godot's config/version ("0.4" -> 0.4.0.0)
+          V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          FV=$(echo "$V.0.0.0" | cut -d. -f1-4)
+          sed -i "s/^application\/file_version=.*/application\/file_version=\"$FV\"/; s/^application\/product_version=.*/application\/product_version=\"$FV\"/" export_presets.cfg
           ~/godot/godot --headless --path . --export-release "Windows Desktop" build/full/Ashfall.exe 2>&1 | tee export.log
           grep -E "ERROR|WARNING" export.log || true
           git checkout export_presets.cfg
@@ -82,6 +86,11 @@ jobs:
       run:
         shell: bash
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            project.godot
+            changelog
       - uses: actions/download-artifact@v4
         with:
           name: Ashfall-windows
@@ -116,4 +125,30 @@ jobs:
             gh release edit latest -R $R --title "Ashfall (latest build)" --notes "$NOTES"
           else
             gh release create latest final/Ashfall.exe -R $R --title "Ashfall (latest build)" --notes "$NOTES"
+          fi
+
+      - name: Publish the numbered version (v<config/version>) with its update post
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=${{ github.repository }}
+          V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          TAG="v$V"
+          POST="changelog/$TAG.md"
+          if [ -f "$POST" ]; then
+            NAME=$(head -n1 "$POST" | sed 's/^#* *//')
+            tail -n +2 "$POST" | sed '/./,$!d' > notes.md
+          else
+            NAME=""
+            echo "Built from ${GITHUB_SHA::7}." > notes.md
+          fi
+          TITLE="Ashfall $TAG"
+          [ -n "$NAME" ] && TITLE="$TITLE — $NAME"
+          if gh release view "$TAG" -R $R > /dev/null 2>&1; then
+            # A published version keeps its exe; only the post text is refreshed.
+            gh release edit "$TAG" -R $R --title "$TITLE" --notes-file notes.md
+            echo "$TAG already published: notes refreshed, exe unchanged. Bump config/version to publish a new version."
+          else
+            gh release create "$TAG" final/Ashfall.exe -R $R --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md --latest
           fi
