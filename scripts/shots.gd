@@ -58,7 +58,7 @@ func run(main: Node, dir: String) -> void:
 			await _frames(tree, 30)
 			_save(main, dir, "07e_body_%s" % b)
 	# a few different ancestries on the stage
-	for a in ["elf", "dwarf", "orc", "halfling", "goblin", "giant", "firbolg", "infernis", "drakona"]:
+	for a in ["dwarf", "orc", "halfling", "giant", "drakona", "katari", "faun", "ribbet", "galapa", "clank", "fungril", "faerie", "aetheris", "earthkin", "emberkin", "skykin", "tidekin", "gnome"]:
 		cr.pick("ancestry", a)
 		cr.step = 0
 		cr.queue_redraw()

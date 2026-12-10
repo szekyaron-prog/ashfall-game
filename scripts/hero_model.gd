@@ -10,9 +10,9 @@ const ANIM_ALIASES := {
 	"Attack": ["melee", "attack", "slash", "swing"], "Cast": ["cast", "spell"],
 }
 const ANCESTRIES := ["clank", "drakona", "dwarf", "elf", "faerie", "faun", "firbolg", "fungril", "galapa",
-	"giant", "goblin", "halfling", "human", "infernis", "katari", "orc", "ribbet", "simiah"]
+	"giant", "goblin", "halfling", "human", "infernis", "katari", "orc", "ribbet", "simiah", "gnome", "aetheris", "earthkin", "emberkin", "skykin", "tidekin"]
 const SEXES := ["female", "male"]
-const NO_HAIR := ["clank", "drakona", "fungril", "galapa", "ribbet"]  # their own models have no hair
+const NO_HAIR := ["clank", "drakona", "fungril", "galapa", "ribbet", "emberkin"]  # their own models have no hair
 const DEFAULT_OUTFIT := "warrior"  # worn before a class is chosen
 
 ## Built once from the file names (see assets/characters/README.md):

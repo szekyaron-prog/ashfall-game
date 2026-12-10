@@ -180,9 +180,11 @@ func derive() -> Dictionary:
 		thr = [int(armor["thresholds"][0]) + 1, int(armor["thresholds"][1]) + 1]
 		if sid == "stalwart":
 			thr = [thr[0] + 1, thr[1] + 1]
-		if c["ancestry"] == "galapa":
+		if c["ancestry"] in ["galapa", "earthkin"]:
 			thr = [thr[0] + 1, thr[1] + 1]
 	var score = (int(armor["score"]) if armor else 0) + (1 if cls and "roundShield" in cls["weapons"] else 0)
+	if armor and c["ancestry"] == "earthkin":
+		score += 1
 	return {"cls": cls, "sub": sub, "armor": armor, "evasion": ev, "hp": hp, "stress": stress, "thr": thr, "score": score}
 
 
@@ -625,7 +627,7 @@ func draw_choice() -> void:
 	var y = P.position.y + 96
 	match sid:
 		"ancestry":
-			y = tile_grid(d["ANCESTRIES"], x, y, 3, w, 46, c["ancestry"], func(it): pick("ancestry", it["id"]),
+			y = tile_grid(d["ANCESTRIES"], x, y, 4, w, 42, c["ancestry"], func(it): pick("ancestry", it["id"]),
 				func(it): return [it["name"], it["desc"], " · ".join(it["features"].map(func(f): return f[0])), "Ancestry"])
 			var a = Game.by_id(d["ANCESTRIES"], c["ancestry"])
 			y = detail(a["name"], a["desc"], x, y + 8, w)
@@ -684,7 +686,7 @@ func draw_choice() -> void:
 			draw_look_real(x, y, w)
 		"look":
 			var tones = CM.skin_tones(c["ancestry"])
-			var coat: String = {"firbolg": "Fur", "katari": "Fur", "simiah": "Fur", "clank": "Plating", "drakona": "Scales", "fungril": "Flesh"}.get(c["ancestry"], "Skin")
+			var coat: String = {"firbolg": "Fur", "katari": "Fur", "simiah": "Fur", "clank": "Plating", "drakona": "Scales", "fungril": "Flesh", "earthkin": "Stone"}.get(c["ancestry"], "Skin")
 			y = swatches(coat + " tone", tones, "skin", x, y)
 			y = swatches("Cap color" if c["ancestry"] == "fungril" else "Hair color", CM.HAIR_COLORS, "hair", x, y)
 			UI.text(self, "Hair style", "fell", 23, UI.BONE_DIM, Vector2(x, y))

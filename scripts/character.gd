@@ -15,6 +15,11 @@ const SKIN_TONES := {
 	"katari": ["#c9a06a", "#3a3030", "#e0d6c8", "#8a5a3a", "#6a6a6a", "#d08a3a"],
 	"orc": ["#5a7a4a", "#7a8a5a", "#8a7a6a", "#4a5a4a", "#6a5a4a", "#9a8a7a"],
 	"ribbet": ["#4a7a3a", "#7aa04a", "#3a5a6a", "#a07a2a", "#7a3a3a", "#2a4a3a"],
+	"aetheris": ["#f1d0b4", "#e0c4a8", "#b07a52", "#7d5136", "#c9b6d8", "#f0e2c0"],
+	"earthkin": ["#6a6a5a", "#8a7f70", "#5a6a4a", "#a09080", "#4a4a44", "#7a6a5a"],
+	"emberkin": ["#d08a5a", "#b5603a", "#8a3a2a", "#e0a070", "#5a2a20", "#c9743a"],
+	"skykin": ["#d0dce8", "#b8c4d4", "#e8e4dc", "#9aaac0", "#c0b8d0", "#a0b4c4"],
+	"tidekin": ["#8ab4c0", "#6f9aa8", "#4a7a8a", "#a0c8c0", "#3a5a6a", "#7aa098"],
 	"simiah": ["#5a4030", "#3a2a22", "#8a6a4a", "#2a2a2a", "#a08060", "#6a5a5a"],
 }
 const HAIR_COLORS := ["#141010", "#3a2418", "#6b3e22", "#a0662f", "#d9c08a", "#e6e1d6", "#7a1414", "#2a2a3a"]
@@ -25,6 +30,7 @@ const SHAPE := {
 	"faun": [0.98, 0.95], "firbolg": [1.2, 1.3], "fungril": [0.95, 0.95], "galapa": [0.92, 1.2], "giant": [1.38, 1.32],
 	"goblin": [0.62, 0.9], "halfling": [0.64, 0.98], "human": [1.0, 1.0], "infernis": [1.06, 1.0], "katari": [0.98, 0.92],
 	"orc": [1.05, 1.22], "ribbet": [0.7, 1.05], "simiah": [0.95, 0.95],
+	"gnome": [0.6, 0.95], "aetheris": [1.02, 1.0], "earthkin": [1.08, 1.25], "emberkin": [1.0, 1.0], "skykin": [1.0, 0.92], "tidekin": [1.0, 1.0],
 }
 # cloth, trim, armor, robe, cape, hood
 const LOOK := {
