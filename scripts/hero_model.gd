@@ -299,6 +299,9 @@ func _show_body_clothes(on: bool) -> void:
 	if body == null:
 		return
 	for mi in _all(body, "MeshInstance3D"):
+		# Attached class outfits and weapons live under the skeleton too: leave them alone.
+		if (outfit_node and outfit_node.is_ancestor_of(mi)) or (weapon_node and weapon_node.is_ancestor_of(mi)):
+			continue
 		var low := String((mi as Node).name).to_lower()
 		if low.begins_with("outfit") or low.begins_with("clothes") or low.begins_with("weapon"):
 			(mi as MeshInstance3D).visible = on
