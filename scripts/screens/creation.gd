@@ -240,8 +240,8 @@ func update(dt: float) -> void:
 	if key != mesh_key and real:
 		mesh_key = key
 		var hs: float = _real_scale()
-		target_y = 0.52 * real.height * hs
-		dist_target = 1.0 + 2.7 * real.height * hs
+		target_y = maxf(0.75, 0.52 * real.height * hs)
+		dist_target = maxf(4.3, 1.0 + 2.7 * real.height * hs)
 		pop = 0.0
 	elif key != mesh_key:
 		mesh_key = key
