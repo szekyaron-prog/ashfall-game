@@ -3,8 +3,16 @@
 A dark fantasy, turn-based tactical RPG prototype built on the Daggerheart rules, made with **Godot 4.7**.
 
 ## Play
-Download **Ashfall.exe** from the [latest release](../../releases/latest) and double-click it. Nothing to install.
+Download **[AshfallLauncher.exe](../../releases/download/launcher/AshfallLauncher.exe)** and double-click it.
+The launcher installs the game, keeps it up to date, shows the update posts and lets you go back to any earlier version.
 Windows may warn that the file is unsigned: click **More info**, then **Run anyway**.
+
+Without the launcher: download **Ashfall.exe** from the [newest version](../../releases/latest) and double-click it.
+
+## Versions and update posts
+The version number is `config/version` in `project.godot`. Every push to `main` that carries a new number publishes
+release `v<number>` with its update post from `changelog/v<number>.md` (see [changelog/README.md](changelog/README.md)).
+The launcher lives in `launcher/` (a separate Godot project) and is published as the `launcher` release.
 
 ## Open it in the Godot editor
 1. Install Godot **4.7.x** (standard version, not .NET) from godotengine.org.
@@ -13,7 +21,8 @@ Windows may warn that the file is unsigned: click **More info**, then **Run anyw
 
 ## How it is built
 Every push to `main` runs `.github/workflows/build.yml`: Godot imports the project, plays a screenshot tour of every screen
-(it fails on any script error), exports `Ashfall.exe` and publishes it as the `latest` release.
+(it fails on any script error), exports `Ashfall.exe`, publishes it as the rolling `latest` release and, when the version number is new, as release `v<number>`.
+`.github/workflows/launcher.yml` builds, tests and publishes `AshfallLauncher.exe` when `launcher/` changes.
 
 ## Layout
 - `scenes/main.tscn`, `scripts/main.gd`: entry point, screen switching, overlays

@@ -1,0 +1,115 @@
+name: Build the launcher (Godot)
+on:
+  push:
+    branches: [main]
+    paths: ["launcher/**", ".github/workflows/launcher.yml"]
+  pull_request:
+    paths: ["launcher/**", ".github/workflows/launcher.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GODOT_VERSION: 4.7.2
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot and the Windows export template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          V=${GODOT_VERSION}-stable
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          curl -fsSL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip
+          unzip -q /tmp/g.zip -d ~/godot && mv ~/godot/Godot_v${V}_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/t.tpz https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
+          unzip -q -j /tmp/t.tpz templates/windows_release_x86_64.exe templates/version.txt -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          rm /tmp/g.zip /tmp/t.tpz
+
+      - name: Import and check the launcher
+        working-directory: launcher
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          ~/godot/godot --headless --import --path . 2>&1 | tee import.log || true
+          timeout 120 ~/godot/godot --headless --path . -- --check 2>&1 | tee check.log || true
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log check.log; then echo "::error::GDScript errors"; exit 1; fi
+          grep -q "LAUNCHER READY" check.log || { echo "::error::launcher check failed"; exit 1; }
+
+      - name: Screenshot
+        working-directory: launcher
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          timeout 120 xvfb-run -a -s "-screen 0 1920x1080x24" ~/godot/godot --path . --resolution 1920x1080 -- --shots=$PWD/shots --data-dir=/tmp/launcher-data 2>&1 | tee shots.log || true
+          ls shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-shots
+          path: launcher/shots/
+
+      - name: Export AshfallLauncher.exe
+        working-directory: launcher
+        run: |
+          V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          FV=$(echo "$V.0.0.0" | cut -d. -f1-4)
+          sed -i "s/^application\/file_version=.*/application\/file_version=\"$FV\"/; s/^application\/product_version=.*/application\/product_version=\"$FV\"/" export_presets.cfg
+          mkdir -p build
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/AshfallLauncher.exe 2>&1 | tee export.log
+          git checkout export_presets.cfg
+          ls -la build
+          test -s build/AshfallLauncher.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-windows
+          path: launcher/build/AshfallLauncher.exe
+
+  windows-test:
+    needs: build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: launcher
+      - uses: actions/download-artifact@v4
+        with:
+          name: launcher-windows
+          path: build
+      - name: Run the launcher on Windows (fetch releases, install the newest version)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          ( timeout 600 build/AshfallLauncher.exe --headless --log-file "$PWD/check.log" -- --check --check-install --data-dir="$RUNNER_TEMP/launcher-data" || true )
+          cat check.log
+          grep -q "LAUNCHER READY" check.log
+          if grep -q "newest=v" check.log; then grep -q "LAUNCHER INSTALL OK" check.log; fi
+          ! grep -q "SCRIPT ERROR" check.log
+      - name: Publish as the "launcher" release (direct .exe download)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=${{ github.repository }}
+          V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' launcher/project.godot)
+          TITLE="Ashfall Launcher $V"
+          NOTES="Download AshfallLauncher.exe and double-click it. It installs Ashfall, keeps it up to date and lets you go back to any earlier version. Windows may warn that the file is unsigned: click More info, then Run anyway."
+          if gh release view launcher -R $R > /dev/null 2>&1; then
+            gh release upload launcher build/AshfallLauncher.exe --clobber -R $R
+            gh release edit launcher -R $R --title "$TITLE" --notes "$NOTES" --latest=false
+          else
+            gh release create launcher build/AshfallLauncher.exe -R $R --title "$TITLE" --notes "$NOTES" --latest=false
+          fi

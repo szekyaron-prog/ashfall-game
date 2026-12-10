@@ -2,7 +2,7 @@ extends Node
 ## Global state (autoload "Game"): rules data, settings, saves, navigation.
 
 const TITLE := ["Ashfall", "of the", "Last Vigil"]  # working title
-const VERSION := "0.3"
+var VERSION := str(ProjectSettings.get_setting("application/config/version", "0.0"))
 const SAVE_PATH := "user://save.json"
 
 const DEFAULT_SETTINGS := {"goreLevel": 3, "aiAggro": 2, "diceShow": 0, "autoEnd": 0, "envDamage": 2, "hud": 1, "subs": 1,
