@@ -6,6 +6,11 @@ func run(main: Node, dir: String) -> void:
 	print("SHOTS START ", dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var tree = main.get_tree()
+	if "--only-keep" in OS.get_cmdline_user_args():
+		await _keep(main, tree, dir, {})
+		print("SHOTS DONE avg fps=%d" % Engine.get_frames_per_second())
+		tree.quit()
+		return
 	var steps = [
 		["01_title", "title", {}],
 		["02_main", "main", {}],
@@ -69,8 +74,35 @@ func run(main: Node, dir: String) -> void:
 	main.current.roll()
 	await _frames(tree, 70)
 	_save(main, dir, "09_prologue")
+	await _keep(main, tree, dir, cr.c.duplicate(true))
 	print("SHOTS DONE avg fps=%d" % Engine.get_frames_per_second())
 	tree.quit()
+
+
+## The castle testing hall: overview, a walk, a run onto the dais, camera turns.
+func _keep(main: Node, tree: SceneTree, dir: String, hero: Dictionary) -> void:
+	main.go("keep", {"character": hero} if not hero.is_empty() else {})
+	await _frames(tree, 60)
+	var k = main.current
+	_save(main, dir, "10_keep_start")
+	k.move_to(Vector3(-2.0, 0, -5.2), false)
+	await _frames(tree, 50)
+	_save(main, dir, "10_keep_walk")
+	await _frames(tree, 150)
+	_save(main, dir, "10_keep_window")
+	k.move_to(Vector3(10.0, 0.36, 1.5), true)
+	await _frames(tree, 90)
+	_save(main, dir, "10_keep_run")
+	await _frames(tree, 120)
+	k.dist_goal = 15.0
+	k.yaw_goal = PI * 0.75
+	await _frames(tree, 60)
+	_save(main, dir, "10_keep_dais_turned")
+	k.yaw_goal = 0.0
+	k.dist_goal = 6.0
+	k.action("Attack")
+	await _frames(tree, 30)
+	_save(main, dir, "10_keep_attack")
 
 
 func _visit(main: Node, tree: SceneTree, screen: String, params: Dictionary) -> void:

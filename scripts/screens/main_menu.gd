@@ -4,6 +4,7 @@ extends Screen
 const ITEMS := [
 	["New Game", "path", "Begin a new chronicle. Choose your path, then forge your hero."],
 	["Load Game", "load", "Return to a chronicle already begun."],
+	["Hall of Embers", "keep", "Walk your latest hero through the castle hall. A testing ground for movement, light and models."],
 	["Credits", "credits", "Those who built this place."],
 	["Options", "options", "Game, graphics, sound and controls."],
 	["Quit", "", "Leave the Vigil. Your settings are kept."],

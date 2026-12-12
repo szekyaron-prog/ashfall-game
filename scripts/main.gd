@@ -12,6 +12,7 @@ const SCREENS := {
 	"path": "res://scripts/screens/path.gd",
 	"create": "res://scripts/screens/creation.gd",
 	"prologue": "res://scripts/screens/prologue.gd",
+	"keep": "res://scripts/screens/keep.gd",
 }
 
 var backdrop: Node2D

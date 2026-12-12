@@ -119,7 +119,10 @@ func draw_screen() -> void:
 		else:
 			var ok = tot >= diff
 			UI.text(self, "%s %s" % ["Success" if ok else "Failure", "with Hope" if h > f else "with Fear"], "fell", 32, Color8(154, 208, 138) if ok else UI.BLOOD_BRIGHT, Vector2(960, y + 40), "tc")
-	var bb = Rect2(810, P.end.y - 80, 300, 52)
+	var kb = Rect2(650, P.end.y - 80, 300, 52)
+	UI.button(self, kb, "Enter the Hall of Embers", btn(kb, Game.go.bind("keep", {"character": hero})), true, true, 21)
+	tip(kb, "Hall of Embers", "Walk your hero through the castle hall: click to move, double click to run.", "", "Testing grounds")
+	var bb = Rect2(970, P.end.y - 80, 300, 52)
 	UI.button(self, bb, "Return to Main Menu", btn(bb, Game.go.bind("main", {})), true, false, 21)
 
 
