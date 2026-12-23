@@ -200,6 +200,7 @@ func set_body(anc: String, sex: String) -> void:
 	skin_mats.clear()
 	skin_base.clear()
 	_collect_body(body)
+	_fix_bounds(body)
 	_merge_shared_anims()
 	var aabb := _aabb(body, self)
 	height = maxf(0.3, aabb.end.y)
@@ -279,6 +280,7 @@ func _attach(path: String, label: String, parent: Node = null, hand: String = ""
 		holder.add_child(copy)
 		if m.skin:
 			copy.skeleton = copy.get_path_to(skeleton)
+			copy.custom_aabb = BOUNDS
 		else:
 			var att := BoneAttachment3D.new()
 			holder.add_child(att)
@@ -296,6 +298,25 @@ static func _local_to_root(n: Node3D, root: Node3D) -> Transform3D:
 		t = (p as Node3D).transform * t
 		p = p.get_parent()
 	return t
+
+
+## Skinned meshes were exported with their bind-pose bounds off to one side (the rig sat at x=1.2
+## in Blender), which made the engine cull them while they were on screen. Use body-sized bounds.
+const BOUNDS := AABB(Vector3(-1.3, -0.3, -1.3), Vector3(2.6, 2.9, 2.6))
+
+func _fix_bounds(n: Node) -> void:
+	for mi in _all(n, "MeshInstance3D"):
+		if (mi as MeshInstance3D).skin:
+			(mi as MeshInstance3D).custom_aabb = BOUNDS
+
+
+## Drop the class outfit and show the body's own plain clothes (the ragged start of the game).
+func hide_outfit() -> void:
+	if outfit_node:
+		outfit_node.queue_free()
+		outfit_node = null
+	outfit_path = ""
+	_show_body_clothes(true)
 
 
 func _show_body_clothes(on: bool) -> void:
