@@ -4,8 +4,8 @@ extends Screen
 
 const STEPS := [["ancestry", "Ancestry", "Your blood and body"], ["community", "Community", "Where you were raised"],
 	["class", "Class", "Your calling"], ["subclass", "Subclass", "Your specialty"], ["traits", "Traits", "Your strengths"],
-	["look", "Appearance", "How the world sees you"], ["bio", "Biography", "Name and past"]]
-const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII"]
+	["align", "Alignment", "What you answer to"], ["look", "Appearance", "How the world sees you"], ["bio", "Biography", "Name and past"]]
+const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 const DOMAIN_COL := {"arcana": Color8(185, 138, 224), "blade": Color8(224, 106, 90), "bone": Color8(216, 204, 180), "codex": Color8(122, 160, 224),
 	"grace": Color8(224, 138, 192), "midnight": Color8(138, 138, 200), "sage": Color8(138, 192, 122), "splendor": Color8(232, 200, 106), "valor": Color8(224, 160, 90)}
 const KIND_COL := {"Ancestry": Color8(138, 122, 90), "Community": Color8(74, 122, 138), "Hope Feature": UI.HOPE, "Class": UI.BLOOD_BRIGHT, "Subclass": Color8(138, 74, 192)}
@@ -32,6 +32,7 @@ var viewport: SubViewport
 var camera: Camera3D
 var hero: MeshInstance3D
 var real: HeroModel  # Blender characters, when present
+var align := {}       # assets/data/alignment.json
 var look_tab := 0
 var slider_drag := ""
 var embers: GPUParticles2D
@@ -42,6 +43,7 @@ func _init() -> void:
 	background = "stage"
 	vignette = 0.6
 	d = Game.data
+	align = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/alignment.json"))
 	c = new_character()
 	_build_stage()
 
@@ -155,37 +157,12 @@ func new_character() -> Dictionary:
 	for t in d["TRAITS"]:
 		traits[t["id"]] = null
 	return {"name": "", "pronouns": "they/them", "ancestry": "human", "community": null, "cls": null, "subclass": null,
-		"traits": traits, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "Cropped", "experiences": ["", ""], "body": "female", "face": {}}
+		"traits": traits, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "Cropped", "experiences": ["", ""], "body": "female", "face": {}, "alignment": null, "answers": []}
 
 
 # ---------- rules ----------
 func derive() -> Dictionary:
-	var cls = Game.by_id(d["CLASSES"], c["cls"])
-	var sub = null
-	if cls:
-		sub = Game.by_id(cls["subclasses"], c["subclass"])
-	var armor = d["ARMOR"][cls["armor"]] if cls else null
-	var ev = int(cls["evasion"] + armor["evasion"]) if cls else 0
-	if c["ancestry"] == "simiah":
-		ev += 1
-	var hp = int(cls["hp"]) if cls else 0
-	if c["ancestry"] == "giant":
-		hp += 1
-	var sid: String = sub["id"] if sub else ""
-	if sid == "war":
-		hp += 1
-	var stress = 6 + (1 if c["ancestry"] == "human" else 0) + (1 if sid == "vengeance" else 0)
-	var thr = null
-	if armor:
-		thr = [int(armor["thresholds"][0]) + 1, int(armor["thresholds"][1]) + 1]
-		if sid == "stalwart":
-			thr = [thr[0] + 1, thr[1] + 1]
-		if c["ancestry"] in ["galapa", "earthkin"]:
-			thr = [thr[0] + 1, thr[1] + 1]
-	var score = (int(armor["score"]) if armor else 0) + (1 if cls and "roundShield" in cls["weapons"] else 0)
-	if armor and c["ancestry"] == "earthkin":
-		score += 1
-	return {"cls": cls, "sub": sub, "armor": armor, "evasion": ev, "hp": hp, "stress": stress, "thr": thr, "score": score}
+	return Game.derive(c)
 
 
 func is_done(s: String) -> bool:
@@ -199,6 +176,7 @@ func is_done(s: String) -> bool:
 				if v == null:
 					return false
 			return true
+		"align": return c["alignment"] != null
 		"look": return true
 		"bio":
 			if String(c["name"]).strip_edges() == "":
@@ -224,6 +202,8 @@ func enter(p: Dictionary) -> void:
 	if p.get("fresh", true):
 		c = new_character()
 		step = 0
+	if p.get("name", "") != "":
+		c["name"] = p["name"]
 	focus = -1
 
 
@@ -379,11 +359,10 @@ func next() -> void:
 		return
 	if all_done():
 		var hero_c = c.duplicate(true)
-		Game.saves.push_front({"name": "The Road to the Vigil", "path": path, "progress": 0, "kind": "Auto Save",
-			"date": Time.get_datetime_string_from_system(), "tint": "crimson", "hero": c["name"], "character": hero_c})
-		Game.saves = Game.saves.slice(0, 12)
-		Game.write_store()
-		Game.go("prologue", {"character": hero_c, "path": path})
+		var run := "%d-%d" % [int(Time.get_unix_time_from_system()), randi() % 10000]
+		Game.store_save({"name": "The Gallows Mercy", "path": path, "progress": 1, "kind": "Auto Save", "tint": "crimson",
+			"hero": c["name"], "character": hero_c, "run": run, "state": {"zone": "ship"}})
+		Game.go("intro", {"character": hero_c, "path": path, "run": run})
 
 
 func randomize_all() -> void:
@@ -399,6 +378,10 @@ func randomize_all() -> void:
 	for t in d["TRAITS"]:
 		c["traits"][t["id"]] = vals[i]
 		i += 1
+	c["answers"] = []
+	for q in align["questions"]:
+		c["answers"].append(randi() % q["a"].size())
+	c["alignment"] = judge()
 	c["skin"] = CM.skin_tones(a["id"]).pick_random()
 	c["hair"] = CM.HAIR_COLORS.pick_random()
 	c["hairStyle"] = CM.HAIR_STYLES.pick_random()
@@ -408,6 +391,30 @@ func randomize_all() -> void:
 		if not styles.is_empty():
 			c["hairStyle"] = styles.pick_random()
 		c["face"] = {}
+
+
+## The alignment the five answers add up to.
+func judge() -> String:
+	var law := 0
+	var good := 0
+	for i in c["answers"].size():
+		var a: Array = align["questions"][i]["a"][c["answers"][i]]
+		law += int(a[1])
+		good += int(a[2])
+	var l := "lawful" if law >= 2 else ("chaotic" if law <= -2 else "neutral")
+	var g := "good" if good >= 2 else ("evil" if good <= -2 else "neutral")
+	return "true neutral" if l == "neutral" and g == "neutral" else "%s %s" % [l, g]
+
+
+func answer(i: int) -> void:
+	c["answers"].append(i)
+	if c["answers"].size() >= align["questions"].size():
+		c["alignment"] = judge()
+
+
+func ask_again() -> void:
+	c["answers"] = []
+	c["alignment"] = null
 
 
 func pick(f: String, v) -> void:
@@ -536,7 +543,7 @@ func tile_grid(items: Array, x: float, y: float, cols: int, w: float, h: float, 
 			UI.text(self, nm, "fell", 22, col, r.get_center() - Vector2(0, 9), "c")
 			UI.text(self, sub.call(it), "serif_i", 15, UI.BONE_FAINT, r.get_center() + Vector2(0, 15), "c")
 		else:
-			UI.text(self, nm, "fell", 22, col, r.get_center(), "c")
+			UI.text(self, nm, "fell", 22 if nm.length() * 9.6 < cw - 12 else 18, col, r.get_center(), "c")
 		if tipf.is_valid():
 			var tp: Array = tipf.call(it)
 			tip(r, tp[0], tp[1], tp[2], tp[3])
@@ -682,6 +689,8 @@ func draw_choice() -> void:
 				y += h + 14
 		"traits":
 			draw_traits(x, y, w)
+		"align":
+			draw_align(x, y, w)
 		"look" when real != null:
 			draw_look_real(x, y, w)
 		"look":
@@ -825,6 +834,38 @@ func draw_traits(x: float, y: float, w: float) -> void:
 	UI.button(self, b2, "Clear", btn(b2, clear_traits), true, false, 20)
 
 
+func draw_align(x: float, y: float, w: float) -> void:
+	var qs: Array = align["questions"]
+	var n: int = c["answers"].size()
+	if n < qs.size() and c["alignment"] == null:
+		for i in qs.size():
+			UI.diamond(self, Vector2(x + 10 + i * 30, y + 12), 9, UI.BLOOD if i < n else UI.BONE_FAINT, i > n)
+		y = UI.para(self, qs[n]["q"], "fell_i", 27, UI.BONE, Vector2(x, y + 44), w, 35) + 18
+		for i in qs[n]["a"].size():
+			var ls := UI.wrap_text(qs[n]["a"][i][0], "serif", 23, w - 36)
+			var r := Rect2(x, y, w, ls.size() * 28 + 26)
+			var hov := btn(r, answer.bind(i))
+			draw_rect(r, UI.rgba(110, 22, 20, 110) if hov else UI.rgba(0, 0, 0, 100))
+			UI.rect(self, UI.rgba(236, 228, 214, 160 if hov else 40), r, true)
+			for j in ls.size():
+				UI.text(self, ls[j], "serif", 23, UI.BONE if hov else UI.BODY, Vector2(x + 18, y + 12 + j * 28))
+			y += r.size.y + 10
+		return
+	UI.para(self, "Your answers have a shape. If it is the wrong one, choose your own.", "serif_i", 22, UI.BONE_DIM, Vector2(x, y), w)
+	y += 66
+	var items := []
+	for g in ["good", "neutral", "evil"]:
+		for l in ["lawful", "neutral", "chaotic"]:
+			var id: String = "true neutral" if l == "neutral" and g == "neutral" else "%s %s" % [l, g]
+			items.append({"id": id, "name": align["alignments"][id][0]})
+	y = tile_grid(items, x, y, 3, w, 62, c["alignment"], func(it): pick("alignment", it["id"]),
+		func(it): return [it["name"], align["alignments"][it["id"]][1], "", "Alignment"])
+	var a: Array = align["alignments"][c["alignment"]]
+	y = detail(a[0], a[1], x, y + 12, w)
+	var rb := Rect2(x, y + 14, 230, 46)
+	UI.button(self, rb, "Answer again", btn(rb, ask_again), true, false, 21)
+
+
 func draw_bio(x: float, y: float, w: float) -> void:
 	y = text_field(0, "Name", c["name"], "What do they call you?", x, y, w)
 	UI.text(self, "Pronouns", "serif", 18, UI.BONE_FAINT, Vector2(x, y))
@@ -876,6 +917,8 @@ func draw_sheet() -> void:
 		parts.append(m["name"])
 	if st["cls"]:
 		parts.append(st["cls"]["name"])
+	if c["alignment"] != null:
+		parts[0] = align["alignments"][c["alignment"]][0]
 	var line = " · ".join(parts)
 	if st["sub"]:
 		line += " (%s)" % st["sub"]["name"]

@@ -6,6 +6,7 @@ func run(main: Node, dir: String) -> void:
 	print("SHOTS START ", dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var tree = main.get_tree()
+	var t0 := Time.get_ticks_msec()
 	var steps = [
 		["01_title", "title", {}],
 		["02_main", "main", {}],
@@ -22,14 +23,14 @@ func run(main: Node, dir: String) -> void:
 	cr.randomize_all()
 	cr.c["name"] = "Vesna Ashborn"
 	cr.c["experiences"] = ["Grave Robber", "Silver Tongue"]
-	for i in 7:
+	for i in 8:
 		cr.step = i
 		cr.queue_redraw()
 		await _frames(tree, 20)
 		_save(main, dir, "07_create_step%d" % (i + 1))
 	# real models: face sliders and animations
 	if cr.real:
-		cr.step = 5
+		cr.step = 6
 		cr.look_tab = 0
 		cr.queue_redraw()
 		await _frames(tree, 30)
@@ -48,7 +49,7 @@ func run(main: Node, dir: String) -> void:
 			_save(main, dir, "07d_anim_%s" % anim)
 		for k in ["warrior", "guardian", "seraph", "rogue", "ranger", "bard", "wizard", "sorcerer", "druid"]:
 			cr.pick("cls", k)
-			cr.step = 5
+			cr.step = 6
 			cr.queue_redraw()
 			await _frames(tree, 30)
 			_save(main, dir, "07f_class_%s" % k)
@@ -69,6 +70,23 @@ func run(main: Node, dir: String) -> void:
 	main.current.roll()
 	await _frames(tree, 70)
 	_save(main, dir, "09_prologue")
+	# the opening: heavy scenes, and the build machine draws them without a graphics card
+	var hero_c: Dictionary = cr.c.duplicate(true)
+	var awake := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "flags": {"awake": true, "armed": true, "net": true, "forest": true}}
+	for s in [["10_ship", "intro", {"path": "Strenuous"}], ["11_wood", "wild", {"path": "Strenuous", "character": hero_c, "state": awake}]]:
+		if Time.get_ticks_msec() - t0 > 270000:
+			print("shot skipped, out of time: ", s[0])
+			continue
+		main.go(s[1], s[2])
+		await _frames(tree, 3)
+		while main.current_name != s[1]:
+			await tree.process_frame
+		main.current.viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		main.current.viewport.scaling_3d_scale = 0.3
+		main.current.fade_a = 0.0
+		main.current.fade_goal = 0.0
+		await _frames(tree, 8)
+		_save(main, dir, s[0])
 	print("SHOTS DONE avg fps=%d" % Engine.get_frames_per_second())
 	tree.quit()
 

@@ -27,7 +27,7 @@ const OPTIONS := {
 	"Controls": [
 		["camSpeed", "Camera rotation speed", "bar", 5, "How fast the camera turns."],
 		["edgePan", "Edge panning", "cycle", ["Off", "On"], "Move the camera by touching the screen edge."],
-		["confirmMove", "Confirm movement in combat", "cycle", ["Off", "On"], "Click twice to move during combat."],
+		["headBob", "Head bobbing", "cycle", ["Off", "Gentle", "Full"], "How much the view sways as you walk. Turn it down if it makes you queasy."],
 	],
 }
 

@@ -9,6 +9,7 @@ const SAMPLE_SAVES := [
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 var sel = 0
+var first = 0  # the list scrolls when there are more than five
 var toast = 0.0
 var saves = []
 
@@ -17,6 +18,11 @@ func enter(_p: Dictionary) -> void:
 	saves = Game.saves.duplicate()
 	saves.append_array(SAMPLE_SAVES)
 	sel = 0
+
+
+func wheel(dy: float) -> void:
+	first = clampi(first - int(signf(dy)), 0, maxi(0, saves.size() - 5))
+	sel = clampi(sel, first, first + 4)
 
 
 func update(dt: float) -> void:
@@ -30,7 +36,7 @@ func load_slot(i: int) -> void:
 	if sv.get("sample", false):
 		toast = 2.0
 	else:
-		Game.go("prologue", {"character": sv["character"], "path": sv["path"]})
+		Game.resume(sv)
 
 
 static func fmt_date(iso: String) -> Array:
@@ -49,9 +55,10 @@ func draw_screen() -> void:
 	var y0 = 190.0
 	var w = 900.0
 	var h = 148.0
-	for i in mini(5, saves.size()):
+	first = clampi(first, maxi(0, sel - 4), sel)
+	for i in range(first, mini(first + 5, saves.size())):
 		var sv: Dictionary = saves[i]
-		var r = Rect2(x, y0 + i * (h + 24), w, h)
+		var r = Rect2(x, y0 + (i - first) * (h + 24), w, h)
 		if btn(r, load_slot.bind(i)):
 			sel = i
 		var active = i == sel
@@ -81,7 +88,7 @@ func draw_screen() -> void:
 
 
 func key(e: InputEventKey) -> void:
-	var n = mini(5, saves.size())
+	var n = saves.size()
 	match e.keycode:
 		KEY_DOWN:
 			sel = (sel + 1) % n

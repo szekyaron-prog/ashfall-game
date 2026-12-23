@@ -56,6 +56,12 @@ func gloss(r: Rect2, key: String, kind: String = "") -> void:
 
 
 # ---- overridables ----
+## Heavy 3D scenes are freed when left instead of kept for the next visit.
+func is_transient() -> bool:
+	return false
+
+
+
 func enter(_params: Dictionary) -> void:
 	pass
 

@@ -1,0 +1,26 @@
+{
+ "_about": "Five questions that suggest an alignment. Each answer is [text, law, good]: law +1 lawful / -1 chaotic, good +1 good / -1 evil. A total of 2 or more (or -2 or less) decides an axis.",
+ "questions": [
+  {"q": "A starving boy steals bread from a cruel lord's kitchen. The guards ask you which way he ran.",
+   "a": [["You point the wrong way, and give him your own bread later.", -1, 1], ["You tell them. Then you pay for the bread.", 1, 1], ["You say nothing. It is not your bread, and not your boy.", 0, 0], ["You tell them, for a price.", -1, -1]]},
+  {"q": "You swore an oath to a dying knight. Keeping it will now cost you dearly.",
+   "a": [["An oath is an oath. You keep it to the letter.", 2, 0], ["You keep what he meant, not what he said.", 0, 1], ["The dead keep no accounts. You walk away.", -1, 0], ["You keep it, and make his family pay the cost.", 1, -1]]},
+  {"q": "The killer of someone you loved kneels before you, unarmed, begging.",
+   "a": [["You bring him to a judge, and you watch the judge.", 1, 1], ["You let him go. There has been enough of this.", -1, 1], ["You do it quickly.", 0, -1], ["You do it slowly.", -1, -1]]},
+  {"q": "A village burns. On the road beyond it, the one who lit the fire is getting away.",
+   "a": [["The people first. Always the people.", 0, 1], ["The fire-setter. He will only light another.", 1, 0], ["You do whichever you will regret less by morning.", -1, 0], ["While all eyes are on the fire, you see what the houses left unlocked.", -1, -1]]},
+  {"q": "Something in the dark offers you power, and asks for nothing. Yet.",
+   "a": [["You refuse. Nothing is ever free.", 1, 1], ["You take it, and mean to use it kindly.", -1, 1], ["You ask for the terms, in writing.", 1, 0], ["You take it. Let it try to collect.", -1, -1]]}
+ ],
+ "alignments": {
+  "lawful good": ["Lawful Good", "Honour with a heart in it. You keep your word, and you give it to those who need it."],
+  "neutral good": ["Neutral Good", "You do what helps, with the law or around it."],
+  "chaotic good": ["Chaotic Good", "A kind hand and a deaf ear for orders."],
+  "lawful neutral": ["Lawful Neutral", "The code, the oath, the letter. Mercy is a clause like any other."],
+  "true neutral": ["True Neutral", "You weigh each thing as it comes, and owe nobody your answer."],
+  "chaotic neutral": ["Chaotic Neutral", "Your own road, wherever it forks."],
+  "lawful evil": ["Lawful Evil", "Rules are the best weapon ever forged, and you hold the handle."],
+  "neutral evil": ["Neutral Evil", "You take what you need. You need rather a lot."],
+  "chaotic evil": ["Chaotic Evil", "Let it burn. It was in the way."]
+ }
+}
