@@ -563,8 +563,13 @@ static func _skin_look(mat: BaseMaterial3D) -> void:
 	mat.subsurf_scatter_enabled = true
 	mat.subsurf_scatter_strength = 0.35
 	mat.subsurf_scatter_skin_mode = true
-	mat.roughness = 0.6
 	mat.metallic_specular = 0.42
+	if mat.roughness_texture != null:
+		# baked high-detail skin (tools/characters/skin_hd.py): pores and shine are in the maps
+		mat.roughness = 1.0
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		return
+	mat.roughness = 0.6
 	if _pores == null:
 		var n := FastNoiseLite.new()
 		n.noise_type = FastNoiseLite.TYPE_CELLULAR
