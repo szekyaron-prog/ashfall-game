@@ -109,6 +109,16 @@ for ob in cloth:
     bpy.ops.object.datalayout_transfer(modifier='dt'); bpy.ops.object.modifier_apply(modifier='dt')
     for g in list(ob.vertex_groups):
         if g.name == 'pin': ob.vertex_groups.remove(g)
+# the shirt's skirt hangs from the hips: mostly Hips weight, a little leg so it still follows a stride
+hg = sh.vertex_groups.get('mixamorig:Hips')
+legs = [g for g in sh.vertex_groups if 'UpLeg' in g.name or g.name.endswith('Leg')]
+for v in sh.data.vertices:
+    if v.co.z < hips.z + .02:
+        k = min(1.0, (hips.z + .02 - v.co.z) / .08) * .75
+        for ge in v.groups:
+            g = sh.vertex_groups[ge.group]
+            if g in legs: g.add([v.index], ge.weight * (1 - k), 'REPLACE')
+        hg.add([v.index], k, 'ADD')
 bpy.ops.object.select_all(action='DESELECT')
 for ob in cloth: ob.select_set(True)
 bpy.context.view_layer.objects.active = sh; bpy.ops.object.join(); out = sh; out.name = 'Outfit_Ragged'

@@ -23,7 +23,7 @@ def skin_obj(name, pts, ed, levels=2):
 k = 1.3 * 1.22  # loose: gravity makes the folds
 ka = 1.3 * 1.25
 hem = hips + Vector((0, 0, -.32))
-pts = [(hem, .19*w*k, .145*k), (hips, .165*w*k*(1.1 if F else 1), .12*k), (sp, .15*w*k, .11*k), (sp1, .155*w*k, .115*k), (sp2, .16*w*k, .12*k), (nk + Vector((0,0,.02)), .07*k, .07*k)]
+pts = [(hem, .17*w*k, .13*k), (hips, .165*w*k*(1.1 if F else 1), .12*k), (sp, .15*w*k, .11*k), (sp1, .155*w*k, .115*k), (sp2, .16*w*k, .12*k), (nk + Vector((0,0,.02)), .07*k, .07*k)]
 ed = [(0,1),(1,2),(2,3),(3,4),(4,5)]
 for s in ('Left', 'Right'):
     b = len(pts)
@@ -41,6 +41,15 @@ kill = [f for f in bm.faces if any((f.calc_center_median() - p).dot(d) > 0 and (
 bmesh.ops.delete(bm, geom=kill, context='FACES')
 bm.to_mesh(sh.data); bm.free()
 print('shirt verts', len(sh.data.vertices))
+# extra length: sleeves 18% longer along the arm, body 10% longer below the chest, so gravity
+# and friction bunch the linen into creases instead of a smooth shell
+for v in sh.data.vertices:
+    p = v.co
+    for s in ('Left', 'Right'):
+        a = H(s+'Arm'); d = (H(s+'Hand') - a).normalized()
+        if (p.x - nk.x) * (a.x - nk.x) > 0 and abs(p.x) > abs(a.x) - .02:
+            t = (p - a).dot(d)
+            if t > 0: v.co = p + d * t * .18
 # rope belt and collar: pull rings in to the body and pin them
 waist = (hips + sp) * .5 + Vector((0, 0, .03))
 pin = sh.vertex_groups.new(name='pin')
@@ -55,7 +64,13 @@ for v in sh.data.vertices:
         belt.append(v.index)
     elif p.z > nk.z - .03 and abs(p.x) < .14:
         collar.append(v.index)
-pin.add(belt, 1.0, 'REPLACE'); pin.add(collar, .6, 'REPLACE')
+cuffs = []
+for v in sh.data.vertices:
+    for s in ('Left', 'Right'):
+        a = H(s+'ForeArm'); hnd = H(s+'Hand'); d = (hnd - a).normalized()
+        if (v.co - a).dot(d) > (hnd - a).length * 1.18 - .03:
+            v.co = v.co - d * ((hnd - a).length * .18); cuffs.append(v.index)
+pin.add(belt, 1.0, 'REPLACE'); pin.add(collar, .6, 'REPLACE'); pin.add(cuffs, .8, 'REPLACE')
 # collision + cloth
 c = man.modifiers.new('col', 'COLLISION'); man.collision.thickness_outer = .008; man.collision.cloth_friction = 40
 body = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Body')]
