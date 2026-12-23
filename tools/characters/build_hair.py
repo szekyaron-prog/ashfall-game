@@ -96,9 +96,9 @@ def beard(S, V, F, E, yc, HC, bvh, arm, rng, style):
         mu = (GP[:, 2] > M[2] + .004) & (abs(GP[:, 0] - E[0]) < .034)
         def bf(p, s_):
             sx = np.sign(p[:, 0] - E[0])
-            return np.stack([np.where(mu, sx * 1.3, -sx * .22 * s_), np.where(mu, -.1, -.28 + .1 * s_), np.where(mu, -.55 - .5 * s_, -1.)], 1) + rng.normal(0, .08 * (1 + li), (len(p), 3))
+            return np.stack([np.where(mu, sx * .7, -sx * .22 * s_), np.where(mu, -.25, -.28 + .1 * s_), np.where(mu, -1.0 - .5 * s_, -1.)], 1) + rng.normal(0, .08 * (1 + li), (len(p), 3))
         cx = np.clip(1 - abs(GP[:, 0] - E[0]) / .075, .3, 1); lo = np.clip((M[2] + .03 - GP[:, 2]) / .06, .35, 1)
-        L = np.where(mu, .028, bl * cx * lo * 1.25) * rng.uniform(.8, 1.1, ng) * (1 + .12 * li)
+        L = np.where(mu, .016, bl * cx * lo * 1.25) * rng.uniform(.8, 1.1, ng) * (1 + .12 * li)
         G = comb(GP, GN, bf, L, 7, bvh, .002 + clr, .45, .35)
         for i in range(ng):
             pts = G[i]; tg = norm(np.gradient(pts, axis=0)); out = norm(pts - np.array([E[0], yc, M[2]]))
@@ -161,7 +161,7 @@ def build(style):
         if S.get("mode") == "fall":
             sx = np.where(np.abs(r[:, 0]) < .004, np.sign(rng.normal(size=n)), np.sign(r[:, 0]))
             part = np.stack([sx, np.zeros(n), np.zeros(n)], 1)
-            d = part * (1.3 * top + .5 * front) * (1 - s) ** 2 + back * (.25 + .35 * (r[:, 1] > 0)[:, None]) * (1 - .5 * front) + down * (.25 + 1.6 * s)
+            d = part * (1.3 * top + 1.6 * front) * (1 - s * .7) ** 2 + back * (.25 + .35 * (r[:, 1] > 0)[:, None]) * (1 - .5 * front) + down * (.25 + 1.6 * s)
         else:
             d = (back * (1.2 * top + .5) + up * front * .6 * (1 - s) + down * (1 - top) * 1.1 + out * side * .25) 
         d = d - nr * (d * nr).sum(1, keepdims=True) * .9
