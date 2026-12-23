@@ -74,7 +74,7 @@ func run(main: Node, dir: String) -> void:
 	var hero_c: Dictionary = cr.c.duplicate(true)
 	var awake := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "flags": {"awake": true, "armed": true, "net": true, "forest": true}}
 	for s in [["10_ship", "intro", {"path": "Strenuous"}], ["11_wood", "wild", {"path": "Strenuous", "character": hero_c, "state": awake}]]:
-		if Time.get_ticks_msec() - t0 > 270000:
+		if Time.get_ticks_msec() - t0 > 960000:
 			print("shot skipped, out of time: ", s[0])
 			continue
 		main.go(s[1], s[2])
