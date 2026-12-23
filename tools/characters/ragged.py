@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import glbfix as G
+from fit_outfit import skinned_rest
 
 N = 1024
 
@@ -69,6 +70,7 @@ def ragged(src, dst, seed=11):
     P = acc(j, b, prim['attributes']['POSITION']).astype(np.float64)
     UV = acc(j, b, prim['attributes']['TEXCOORD_0']).astype(np.float64)
     T = acc(j, b, prim['indices']).reshape(-1, 3)
+    P, bones = skinned_rest(j, b)
     pos = rasterize(P, UV, T)
     ok = ~np.isnan(pos[..., 0])
     mat = j['materials'][0]
@@ -78,11 +80,14 @@ def ragged(src, dst, seed=11):
     p = pos[ok]
     y = p[:, 1]; ymin, ymax = np.nanmin(y), np.nanmax(y); h = (y - ymin) / max(ymax - ymin, 1e-6)
     # cloth: undyed linen up top, darker sackcloth below; keep the original's folds and seams as value
-    l = lum[ok]; ln = np.clip(l / max(np.percentile(l, 90), 1e-3), 0, 1.3)
-    linen = np.array([.50, .45, .37]); sack = np.array([.27, .22, .17])
-    k = np.clip((l - np.percentile(l, 30)) / max(np.percentile(l, 60) - np.percentile(l, 30), 1e-3), 0, 1)[:, None]
-    k = k * k * (3 - 2 * k)
-    cloth = (sack * (1 - k) + linen * k) * (.6 + .4 * ln[:, None]) * .82
+    l = lum[ok]; ln = np.clip(l / max(np.percentile(l, 85), 1e-3), 0, 1.3)
+    # cloth by body region: linen shirt (torso and sleeves), sackcloth trousers, dark rag-wrapped feet
+    hipy = bones['Hips'][1]; kneey = (bones['LeftLeg'][1] + bones['RightLeg'][1]) / 2
+    linen = np.array([.50, .45, .37]); sack = np.array([.30, .25, .19]); wrap = np.array([.17, .14, .11])
+    k = np.clip((y - (hipy - .08)) / .1, 0, 1)[:, None]          # 0 legs .. 1 torso/arms
+    f = np.clip((y - (kneey - .22)) / .08, 0, 1)[:, None]        # 0 feet .. 1 above the shins
+    cloth = (sack * f + wrap * (1 - f)) * (1 - k) + linen * k
+    cloth = cloth * (.72 + .28 * np.minimum(ln, 1)[:, None]) * .85
     # dirt: soot and mud, heavier toward the hems and the ground
     dirt = .6 * fbm(p, 16., seed) + .4 * fbm(p, 60., seed + 3, 2); grime = np.clip((dirt - .38) * 2.0, 0, 1) * (.35 + .65 * (1 - h)) ** 1.3
     mud = np.array([.16, .12, .08]); cloth = cloth * (1 - .65 * grime[:, None]) + mud * .65 * grime[:, None] * .4
@@ -93,14 +98,16 @@ def ragged(src, dst, seed=11):
     # weave
     u = np.nonzero(ok); weave = .93 + .07 * np.sin(u[1] * 2.1) * np.sin(u[0] * 2.1)
     cloth = cloth * weave[:, None]
-    # holes and frayed, darker rims; more of them low down
-    hn = fbm(p, 22., seed + 21, 3) + .06 * (1 - h)
-    hole = hn > .765
-    rim = np.clip((hn - .71) / .055, 0, 1) * (~hole)
-    cloth = cloth * (1 - .5 * rim[:, None])
-    # painted holes: a dark gap with a little skin showing (there is no body under the clothes)
-    gap = np.array([.10, .065, .05]) * (.8 + .6 * fbm(p, 80., seed + 5, 2)[:, None])
-    cloth = np.where(hole[:, None], gap, cloth)
+    # worn-through spots: thin, slightly darker frayed areas, and a few sewn-on patches of
+    # coarser cloth.  No black gaps: those read as missing texture.
+    hn = fbm(p, 22., seed + 21, 3) + .05 * (1 - h)
+    wear = np.clip((hn - .70) / .08, 0, 1)
+    cloth = cloth * (1 - .22 * wear[:, None])
+    pn = fbm(p, 6., seed + 31, 2)
+    patch = pn > .73
+    edge = np.clip(1 - np.abs(pn - .73) / .012, 0, 1)
+    cloth = np.where(patch[:, None], cloth * np.array([.82, .80, .74]) * (.9 + .1 * weave[:, None]), cloth)
+    cloth = cloth * (1 - .35 * edge[:, None])
     out = np.zeros((N, N, 4), np.float32); out[..., :3] = .3; out[..., 3] = 1
     out[ok, :3] = np.clip(cloth, 0, 1)
     # bleed colour past island edges so mipmaps don't fringe

@@ -202,6 +202,7 @@ func set_body(anc: String, sex: String) -> void:
 	_collect_body(body)
 	_fix_bounds(body)
 	_merge_shared_anims()
+	_settle_shoulders()
 	var aabb := _aabb(body, self)
 	height = maxf(0.3, aabb.end.y)
 	_setup_tree()
@@ -441,6 +442,52 @@ func _sway_name() -> String:
 		if "sway" in String(a).to_lower():
 			return a
 	return ""
+
+
+# The mocap clips lift the collarbones, which hunches the back and pushes the shoulders up
+# under clothes.  Hold each collarbone at rest and fold its motion into the upper arm, so the
+# arms end up exactly where the clip puts them.
+func _settle_shoulders() -> void:
+	if player == null or skeleton == null:
+		return
+	for ln in player.get_animation_library_list():
+		var lib := player.get_animation_library(ln)
+		for an in lib.get_animation_list():
+			var anim := lib.get_animation(an)
+			if anim.has_meta("shoulders_settled"):
+				continue
+			anim.set_meta("shoulders_settled", true)
+			for side in ["Left", "Right"]:
+				var st := -1
+				var at := -1
+				for i in anim.get_track_count():
+					if anim.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+						continue
+					var bone := String(anim.track_get_path(i)).get_slice(":", 1)
+					if bone.ends_with(side + "Shoulder"):
+						st = i
+					elif bone.ends_with(side + "Arm") and not bone.ends_with("ForeArm"):
+						at = i
+				if st < 0 or at < 0:
+					continue
+				var b := skeleton.find_bone(String(anim.track_get_path(st)).get_slice(":", 1))
+				if b < 0:
+					continue
+				var rest := skeleton.get_bone_rest(b).basis.get_rotation_quaternion()
+				var lifted := false
+				for k in anim.track_get_key_count(st):
+					if rest.angle_to(anim.track_get_key_value(st, k)) > deg_to_rad(6.0):
+						lifted = true
+						break
+				if not lifted:
+					continue
+				for k in anim.track_get_key_count(at):
+					var t := anim.track_get_key_time(at, k)
+					var sq: Quaternion = anim.rotation_track_interpolate(st, t)
+					var aq: Quaternion = anim.track_get_key_value(at, k)
+					anim.track_set_key_value(at, k, (rest.inverse() * sq * aq).normalized())
+				for k in anim.track_get_key_count(st):
+					anim.track_set_key_value(st, k, rest)
 
 
 func play(label: String) -> void:
