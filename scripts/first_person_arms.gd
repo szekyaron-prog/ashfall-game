@@ -7,7 +7,7 @@ extends Node3D
 ##
 ##   var arms := FirstPersonArms.new()
 ##   camera.add_child(arms)
-##   arms.setup("human", "male", "", ["longsword"], skin, hair)   # cls "" = plain gambeson
+##   arms.setup("human", "male", "", ["longsword"], skin, hair)   # cls "" = ragged prisoner clothes
 ##   arms.move_speed = velocity.length() / walk_speed            # 0 still .. 1 walking .. 2 running
 ##   arms.attack(hit)  # await arms.contact for the moment the blow lands (or whiffs)
 
@@ -41,11 +41,11 @@ func setup(anc: String, sex: String, cls: String, weapons: Array, skin := Color(
 	add_child(hero)
 	hero.set_body(anc, sex)
 	hero.set_hair("")
-	hero.set_class(cls if cls != "" else "warrior", weapons)
-	# (no ragged outfit yet: the base body has no torso under its clothes, so keep the gambeson)
+	# the player starts as a prisoner: class outfits are only for show in character creation
+	hero.set_class(cls if cls != "" else "ragged", weapons)
 	hero.tint(skin, hair)
 	# fingers wrapped round the grip come from the class stance; the IK overrides the arms
-	var pose := "Pose_" + (cls if cls != "" else _pose_for(weapons)).capitalize()
+	var pose := "Pose_" + (cls if cls != "" and cls != "ragged" else _pose_for(weapons)).capitalize()
 	if hero.player and hero.player.has_animation(pose):
 		hero.player.play(pose, 0.0)
 	kind = WEAPON_KIND.get(String(weapons[0]) if not weapons.is_empty() else "", "fists")
