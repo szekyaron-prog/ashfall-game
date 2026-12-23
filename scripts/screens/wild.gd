@@ -59,6 +59,10 @@ static func air(zone_name: String) -> Dictionary:
 			return {"high": Color(0.05, 0.06, 0.07), "low": Color(0.2, 0.22, 0.22), "cloud": Color(0.035, 0.04, 0.045), "glow": Color(0.95, 0.72, 0.45), "glow_power": 0.45, "cover": 0.6,
 				"sun_dir": Vector3(-0.32, 0.4, -0.86), "sun": Color(1.0, 0.8, 0.58), "sun_energy": 2.2, "ambient": 1.5, "ambient_col": Color(0.42, 0.5, 0.54),
 				"fog": Color(0.13, 0.15, 0.155), "fog_density": 0.012, "fog_sky": 0.35, "scatter": 0.25, "volumetric": 0.007, "shafts": 1.6, "exposure": 1.35, "saturation": 0.72}
+		"valley":
+			return {"high": Color(0.05, 0.06, 0.075), "low": Color(0.2, 0.2, 0.19), "cloud": Color(0.04, 0.046, 0.055), "glow": Color(0.75, 0.6, 0.42), "glow_power": 0.3, "cover": 0.6,
+				"sun_dir": Vector3(-0.5, 0.3, -0.8), "sun": Color(0.8, 0.72, 0.58), "sun_energy": 1.0, "ambient": 1.5, "ambient_col": Color(0.36, 0.44, 0.5),
+				"fog": Color(0.12, 0.135, 0.145), "fog_density": 0.012, "fog_sky": 0.6, "scatter": 0.25, "volumetric": 0.006, "shafts": 1.4, "exposure": 1.35, "saturation": 0.7}
 		"lair":
 			return {"high": Color(0, 0, 0), "low": Color(0, 0, 0), "cloud": Color(0, 0, 0), "sun_energy": 0.0, "ambient": 1.5, "ambient_col": Color(0.38, 0.48, 0.5),
 				"fog": Color(0.02, 0.026, 0.026), "fog_density": 0.02, "volumetric": 0.022, "exposure": 1.5, "saturation": 0.75}
@@ -71,15 +75,16 @@ func enter(p: Dictionary) -> void:
 	hero_c = p.get("character", {})
 	path_name = p.get("path", "Strenuous")
 	run_id = p.get("run", "")
-	stats = Game.derive(hero_c)
+	stats = Game.derive(hero_c, true)
 	state = {"zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
 	state.merge(p.get("state", {}), true)
+	state["armor"] = mini(int(state["armor"]), armor_max())
 	if state["zone"] == "ship":
 		state["zone"] = "beach"
 	build_view(0.77)
 	want_capture = true
 	camera.fov = 70.0
-	body = Actor.create(hero_c, [])
+	body = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
 	load_zone(state["zone"])
 	if zone == "beach" and not flag("awake"):
 		_wake()
@@ -95,8 +100,7 @@ func leave() -> void:
 
 
 func armor_max() -> int:
-	var s: int = stats["score"]
-	return maxi(0, s - (1 if stats["cls"] and "roundShield" in stats["cls"]["weapons"] else 0))
+	return stats["score"]
 
 
 func flag(k: String) -> bool:
@@ -161,6 +165,14 @@ static func _dusk(a: Actor) -> void:
 		return
 	for m in a.hero.skin_mats:
 		m.albedo_color = m.albedo_color * Color(0.42, 0.37, 0.34)
+	if a.hero.cls == "ragged" and a.hero.outfit_node:   # eleven days in the hold
+		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
+			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				var cloth := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
+				if cloth:
+					cloth = cloth.duplicate()
+					cloth.albedo_color = cloth.albedo_color * Color(0.4, 0.34, 0.28)
+					(mi as MeshInstance3D).set_surface_override_material(i, cloth)
 
 
 ## The player's own body: no head or hair in the way of the eyes.
@@ -251,7 +263,7 @@ func thing(id: String, label: String, at: Vector2, up: float, act: Callable, con
 # ---------------- the shore ----------------
 func _dress_shore() -> void:
 	_dead({"hair": "#3a2418"}, "warrior", Vector2(-9, 9), 0.6, "dead_side")
-	_dead({"hair": "#141010", "hairStyle": "Tied"}, "sorcerer", Vector2(8.5, 14.6), 2.2, "prone")
+	_dead({"hair": "#141010", "hairStyle": "Tied"}, "sorcerer", Vector2(8.5, 14.6), 2.2, "supine")
 	_dead({"hair": "#e6e1d6"}, "druid", Vector2(14.5, 4.5), -1.0, "supine")
 	_dead({"hair": "#a0662f"}, "rogue", Vector2(-20, 5), 0.3, "prone")
 	if state["weapon"] != "longsword":
@@ -262,8 +274,8 @@ func _dress_shore() -> void:
 		g.name = "Dagger"
 	thing("knight", "Take the knight's longsword", Vector2(-8.6, 9.4), 0.5, _take_sword)
 	thing("dagger", "Work the dagger loose", Vector2(0.2, 5.9), 0.6, _take_dagger)
-	thing("captain", "Search Captain Rook", Vector2(8.5, 14.6), 0.35, func(): await _read_once("captain_body", "captain_again"))
-	thing("gaoler", "Search the gaoler", Vector2(14.5, 4.5), 0.35, _gaoler)
+	thing("captain", "Search Captain Hasp", Vector2(8.5, 14.6), 0.35, _captain)
+	thing("gaoler", "Search the sailor", Vector2(14.5, 4.5), 0.35, _gaoler)
 	Ship.crate(land, Vector3(25, land.height(25, 9) - 0.12, 9), 0.75, 0.5)
 	land.block(Vector2(25, 9), 0.6)
 	thing("chest", "Open the sea chest", Vector2(25, 9), 0.6, _chest)
@@ -339,9 +351,21 @@ func _armed() -> void:
 	mark("armed")
 	refresh_objective()
 	if first:
-		_auto("Shore of the Mercy")
+		_auto("The Wreck of the Contrition")
 		tutorial = line("tut_menu")
 		_clear_tutorial("tut_menu", 9.0)
+
+
+func _captain() -> void:
+	await _reach_out(true)
+	if flag("captain_body"):
+		narrate(line("captain_again"), true)
+		return
+	mark("captain_body")
+	note("Sealed writ")
+	Sfx.play("pickup", -9.0, 0.8)
+	narrate(line("captain_body"), true)
+	narrate(line("writ"))
 
 
 func _gaoler() -> void:
@@ -389,6 +413,8 @@ func _dress_forest() -> void:
 	thing("creek", "Drink from the creek", Vector2(1.5, -58.6), 0.1, _creek, Callable(), true, 2.8)
 	thing("camp", "Search the hunter's camp", Vector2(13.4, -38.6), 0.3, _camp, Callable(), true, 3.0)
 	thing("shrine", "Read the shrine", Vector2(0, -85.6), 1.2, func(): await _read_once("shrine", "shrine"); refresh_objective(), Callable(), true, 2.8)
+	thing("straw", "Look up at the straw figures", Vector2(0, -106.4), 2.6, func(): await _read_once("straw", "straw"), Callable(), false, 3.0)
+	thing("rhyme", "Read the words in the bark", Wilds.RHYME + Vector2(0.55, 0.25), 1.6, func(): await _read_once("rhyme", "rhyme"), Callable(), true, 2.6)
 	# grooves in a trunk by the path
 	var tp := Vector2(-3.4, -33.0)
 	var tree := land.plant(land, "fir_a", Vector3(tp.x, land.height(tp.x, tp.y) - 0.1, tp.y), 0.4, 1.1)
@@ -492,7 +518,7 @@ func _enter_den() -> void:
 # ---------------- the den ----------------
 func _dress_den() -> void:
 	thing("bones", "Search the bones", Vector2(1.0, -428.4), 0.2, _bones)
-	thing("exit", "Go toward the smoke and the bell", Vector2(2.2, -471.0), 1.2, _ending, func(): return flag("won"), true, 3.2)
+	thing("exit", "Follow the water down", Vector2(2.2, -471.0), 1.2, _ending, func(): return flag("won"), true, 3.2)
 	var string := Kit.mat(Color(0.3, 0.26, 0.2), 0.8)
 	if not flag("trap"):
 		Kit.beam(land, Vector3(-1.0, 0.28, -412.0), Vector3(-3.9, 0.3, -412.0), 0.006, string).name = "Wire"
@@ -563,15 +589,32 @@ func hurt(n: int) -> void:
 func _ending() -> void:
 	play = false
 	busy = true
-	narrate(line("after"), true)
 	var goal := land.settle(Vector2(2.0, -473.4))
 	dash(goal, 1.2)
-	await wait(1.0)
-	await fade_wait(1.0, 3.0)
+	await fade_wait(1.0, 1.6)
 	state["pos"] = [2.2, -470.0]
 	mark("tutorial_done")
 	_auto("Beyond the Den")
-	Sfx.scene({"music_gloom": -14.0}, 3.0)
+	Sfx.scene({"amb_creek": -13.0, "amb_forest": -22.0, "music_gloom": -19.0}, 3.0)
+	# out on the hillside above the mill
+	cutscene = true
+	body.visible = false
+	land.den.visible = false
+	(mood["node"] as Node).queue_free()
+	(mood["sun"] as Node).queue_free()
+	mood = Mood.make(viewport, air("valley"))
+	var v: Node3D = preload("res://scripts/world/valley.gd").new()
+	v.position = Vector3(0, 0, -700)
+	land.add_child(v)
+	v.build(land)
+	cut_to(Vector3(1.6, 10.6, -699.0), Vector3(0.5, 5.0, -730.0))
+	await wait(0.6)
+	fade_to(0.0, 3.0)
+	glide(Vector3(2.6, 6.6, -711.5), Vector3(1.0, 2.6, -729.0), 12.0)
+	await wait(2.2)
+	narrate(line("after"), true)
+	await wait(9.8)
+	await fade_wait(0.82, 2.5)
 	want_capture = false
 	var t := 0.0
 	while t < 1.5:
@@ -624,14 +667,16 @@ func _wake() -> void:
 	# one knee, then up, heavily
 	await glide(feet + Vector3(0.05, 0.9, 0), feet + Vector3(0.2, 0.2, -1.6), 1.3, -0.12)
 	Sfx.play("gasp", -13.0, 0.8)
-	narrate(line("wake_ok" if r["ok"] else "wake_fail"), true)
+	narrate(line(_outcome("wake", r)), true)
+	if not r["hope"]:
+		state["stress"] = mini(stats["stress"], int(state["stress"]) + 1)
 	ease_blur(0.3, 3.0)
 	await glide(feet + Vector3(0, eye - 0.22, 0), feet + Vector3(0, 0.5, -2.4), 1.8, 0.1)
 	await glide(feet + Vector3(0, eye, 0), Vector3(4.0, 1.5, 0), 1.6, -0.04)
 	await wait(1.4)
 	var s: Dictionary = await roll("Look around", line("look_roll_why"), "instinct", 12)
 	take_roll(s)
-	narrate(line("look_ok" if s["ok"] else "look_fail"), true)
+	narrate(line(_outcome("look", s)), true)
 	if s["ok"]:
 		mark("keen")
 		await glide(feet + Vector3(0, eye, 0), Vector3(-8.4, 0.7, 9.4), 2.6)
@@ -646,6 +691,18 @@ func _wake() -> void:
 	_stand_free()
 
 
+func cut_to(p: Vector3, at: Vector3) -> void:
+	cam_p = p
+	var g := aim_at(p, at)
+	cam_yaw = g.x
+	cam_pitch = g.y
+	cam_roll = 0.0
+
+
+static func _outcome(key: String, r: Dictionary) -> String:
+	return key + ("" if r["ok"] else "_fail") + ("_hope" if r["hope"] else "_fear")
+
+
 func _stand_free() -> void:
 	_glide_id += 1
 	lids = 0.0
@@ -657,7 +714,7 @@ func _stand_free() -> void:
 	play = true
 	fade_goal = 0.0
 	refresh_objective()
-	_auto("Shore of the Mercy")
+	_auto("The Wreck of the Contrition")
 	tutorial = line("tut_move")
 	await until(func(): return stride > 4.0)
 	tutorial = line("tut_interact")
@@ -692,7 +749,7 @@ func skip() -> void:
 func refresh_objective() -> void:
 	if zone == "lair":
 		if flag("won"):
-			set_objective("Leave the den toward the smoke and the bell.")
+			set_objective("Follow the water out of the den.")
 		else:
 			set_objective("Go deeper into the den.")
 	elif flag("gate"):
@@ -741,7 +798,7 @@ func can_save() -> bool:
 func save_now(kind: String) -> bool:
 	if not can_save() and kind != "Auto Save":
 		return false
-	var where := "The Den" if zone == "lair" else ("The Drowned Wood" if pos.y < -10.0 else "Shore of the Mercy")
+	var where := "The Den" if zone == "lair" else ("The Drowned Wood" if pos.y < -10.0 else "The Wreck of the Contrition")
 	return _store(where, kind)
 
 
@@ -809,6 +866,9 @@ func update(dt: float) -> void:
 
 
 func _triggers() -> void:
+	if zone != "lair" and not flag("straw_seen") and pos.y < -103.6:
+		mark("straw_seen")
+		narrate(line("straw"), true)
 	if zone == "lair":
 		if not flag("trap") and pos.y < -410.6:
 			_trap()
@@ -953,7 +1013,7 @@ func _look_for_things(_dt: float) -> void:
 		var flat := Vector2(to.x, to.z).length()
 		if t.has("glint"):
 			var a := 0.0
-			var reach := 26.0 if flag("keen") and t["id"] in ["knight", "dagger", "net"] else 13.0
+			var reach := 26.0 if flag("keen") and t["id"] in ["knight", "dagger", "net", "captain"] else 13.0
 			if on and not cutscene and not _spent(t["id"]):
 				a = (1.0 - smoothstep(reach * 0.6, reach, flat)) * (0.35 + 0.65 * pow(maxf(0.0, sin(time * 2.1 + t["at"].x)), 6.0)) * 0.9
 			((t["glint"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = a
@@ -971,7 +1031,7 @@ func _spent(id: String) -> bool:
 		"dagger": return state["weapon"] == "dagger"
 		"gaoler": return flag("key")
 		"captain": return flag("captain_body")
-		"chest", "camp", "bones", "creek", "shrine", "pool", "claw_tree": return flag(id)
+		"chest", "camp", "bones", "creek", "shrine", "pool", "claw_tree", "rhyme": return flag(id)
 	return id.begins_with("stone_") and id.trim_prefix("stone_") in state.get("lit", [])
 
 
@@ -991,7 +1051,7 @@ func _weather(dt: float) -> void:
 			e.volumetric_fog_density = lerpf(a["volumetric"], b["volumetric"], k)
 		var s: DirectionalLight3D = mood["sun"]
 		s.light_color = (a["sun"] as Color).lerp(b["sun"], k)
-		s.light_energy = lerpf(a["sun_energy"], b["sun_energy"], k)
+		s.light_energy = lerpf(a["sun_energy"], b["sun_energy"], k) * Mood.sun_k()
 	if int(time) != int(time - dt) and not cutscene:
 		_sounds()
 
@@ -1141,11 +1201,12 @@ func _draw_vitals() -> void:
 	_pips(48, y, stats["hp"], state["hp"], FEAR_RED, "HEALTH")
 	_pips(48, y + 28, stats["stress"], state["stress"], Color8(150, 120, 190), "STRESS")
 	_pips(48, y + 56, 6, state["hope"], UI.HOPE, "HOPE")
-	_pips(48, y + 84, armor_max(), state["armor"], Color8(150, 165, 175), "ARMOR")
+	if armor_max() > 0:
+		_pips(48, y + 84, armor_max(), state["armor"], Color8(150, 165, 175), "ARMOR")
+		gloss(Rect2(40, y + 70, 300, 28), "armor", "Rule")
 	tip(Rect2(40, y - 14, 300, 28), "Hit Points", "Damage takes these. At none, you fall. Draughts and rest bring them back.", "", "Rule")
 	gloss(Rect2(40, y + 14, 300, 28), "stress", "Rule")
 	gloss(Rect2(40, y + 42, 300, 28), "hope", "Rule")
-	gloss(Rect2(40, y + 70, 300, 28), "armor", "Rule")
 
 
 func _draw_pack() -> void:
@@ -1163,7 +1224,7 @@ func _draw_pack() -> void:
 	if flag("key") and not flag("chest"):
 		rows.append(["Small brass key", "Made for a box, not a door"])
 	if flag("captain_body"):
-		rows.append(["Captain's page", "\"On no account ask it its name.\""])
+		rows.append(["Sealed writ", "Deliver living to the Last Vigil. \"Do not ask its name. Do not let it be asked.\""])
 	if rows.is_empty():
 		UI.text(self, "Salt water, mostly.", "fell_i", 28, UI.BONE_DIM, Vector2(960, 380), "tc")
 	var y := 330.0

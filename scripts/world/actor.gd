@@ -16,6 +16,10 @@ var face_goal := {}
 var _walk_to = null
 var _walk_speed := 1.4
 var ground := Callable()  # func(x, z) -> y
+var post := ""            # the pose of someone with a place of their own, and how they shout from it
+var shout := ""
+var busy_l := false       # the left hand is holding on to something
+var fall_to = null        # where someone sitting or hanging ends up when their legs go
 
 
 ## c: the same dictionary character creation makes. weapons: ids, [] for empty hands, null for the class's own.
@@ -133,11 +137,12 @@ func behave(m: String) -> void:
 		return
 	match m:
 		"jeer":
-			pose("jeer_two" if rnd > 0.7 else "jeer", 0.5)
+			pose(shout if shout != "" else ("jeer_two" if rnd > 0.7 else "jeer"), 0.5)
 			layer.overlay = func(p, t):
 				var beat: float = t * (5.0 + rnd * 2.4) + rnd * 9.0
 				p["hand_r"] = p["hand_r"] + Vector3(0.05 * sin(beat * 0.5), 0.13 * sin(beat), 0.06 * cos(beat))
-				p["hand_l"] = p["hand_l"] + Vector3(0, 0.12 * sin(beat + 0.6), 0.05 * cos(beat))
+				if not busy_l:
+					p["hand_l"] = p["hand_l"] + Vector3(0, 0.12 * sin(beat + 0.6), 0.05 * cos(beat))
 				p["spine"] = p["spine"] + Vector3(5.0 * sin(beat), 5.0 * sin(beat * 0.5), 0)
 				p["head"] = p["head"] + Vector3(-7.0 * sin(beat), 9.0 * sin(beat * 0.37), 0)
 		"talk":
@@ -145,6 +150,13 @@ func behave(m: String) -> void:
 				p["head"] = p["head"] + Vector3(3.0 * sin(t * 2.7), 5.0 * sin(t * 1.3), 2.0 * sin(t * 1.9))
 				p["hand_r"] = p["hand_r"] + Vector3(0.03 * sin(t * 1.7), 0.05 * sin(t * 2.3), 0.04 * sin(t * 1.1))
 				p["hand_l"] = p["hand_l"] + Vector3(0.03 * sin(t * 1.5 + 1), 0.04 * sin(t * 2.0 + 2), 0.03 * sin(t * 1.2))
+		"haul":
+			layer.overlay = func(p, t):
+				var pull: float = smoothstep(-0.4, 0.9, sin(t * 1.9 + rnd * 6.0))
+				p["rot"] = p["rot"] + Vector3(-7.0 * pull, 0, 0)
+				p["hips"] = p["hips"] + Vector3(0, -0.05 * pull, -0.05 * pull)
+				p["hand_l"] = p["hand_l"] + Vector3(0, 0.1 - 0.2 * pull, 0.05 - 0.12 * pull)
+				p["hand_r"] = p["hand_r"] + Vector3(0, 0.1 - 0.2 * pull, 0.05 - 0.12 * pull)
 		"choke":
 			layer.overlay = func(p, t):
 				var j: float = sin(t * 9.0 + rnd * 9.0)
@@ -175,6 +187,8 @@ func choke_out(delay: float) -> void:
 	expression({"Eyes_Large": 1.0, "Mouth_Wide": 0.8})
 	behave("choke")
 	pose("choke", 0.35)
+	if fall_to != null:
+		_drop_to(fall_to)
 	Sfx.play_at("choke%d" % (1 + int(rnd * 2.99)), self, 0.0, 0.85 + rnd * 0.3)
 	await _wait(2.6 + rnd * 1.2)
 	pose("choke_kneel", 0.55)
@@ -187,6 +201,72 @@ func choke_out(delay: float) -> void:
 	expression({"Eyes_Large": 0.4})
 	if hero.player:
 		hero.player.speed_scale = 0.0
+
+
+## Down off a crate or out of the rigging, onto the deck.
+func _drop_to(p: Vector3) -> void:
+	var from := position
+	var secs := 0.3 + 0.35 * sqrt(maxf(0.0, from.y - p.y))
+	var t := 0.0
+	while t < secs:
+		await ticked
+		t += get_process_delta_time()
+		var e := minf(1.0, t / secs)
+		position = Vector3(lerpf(from.x, p.x, e), lerpf(from.y, p.y, e * e), lerpf(from.z, p.z, e))
+	if from.y - p.y > 0.4:
+		Sfx.play_at("body_fall", self, -2.0, 0.8)
+		pose("choke_kneel", 0.12)
+
+
+## Lets go of the weapon: it falls beside them and stays there. parent: what the deck is built on.
+func let_go(parent: Node3D, floor_y: float = 0.0) -> void:
+	if hero == null or hero.weapon_node == null or layer == null or not layer.hand_xf.has("Right"):
+		return
+	var hand: Transform3D = parent.global_transform.affine_inverse() * hero.skeleton.global_transform * (layer.hand_xf["Right"] as Transform3D)
+	var bone := hero.skeleton.find_bone("mixamorig_RightHand")
+	for m in HeroModel._all(hero.weapon_node, "MeshInstance3D"):
+		var mi := m as MeshInstance3D
+		var bind := hero.skeleton.get_bone_global_rest(bone).affine_inverse()
+		if mi.skin:
+			for i in mi.skin.get_bind_count():
+				if String(mi.skin.get_bind_name(i)).ends_with("RightHand"):
+					bind = mi.skin.get_bind_pose(i)
+		var one := MeshInstance3D.new()
+		one.mesh = mi.mesh
+		one.material_override = mi.material_override
+		for i in mi.mesh.get_surface_count():
+			one.set_surface_override_material(i, mi.get_surface_override_material(i))
+		one.transform = bind
+		var holder := Node3D.new()   # its origin is the grip, its axes those of the hand
+		holder.add_child(one)
+		parent.add_child(holder)
+		holder.transform = hand.orthonormalized() if hero.scale.x < 1.01 else hand
+		_fall(holder, floor_y + 0.035)
+	set_weapons([])
+
+
+func _fall(n: Node3D, y: float) -> void:
+	var from := n.transform
+	var sc := from.basis.get_scale()
+	var axis := (from.basis * PoseLayer.HAFT_DIR).normalized()
+	var flat := Vector3(axis.x, 0, axis.z)
+	flat = flat.normalized() if flat.length() > 0.2 else Vector3(cos(rnd * TAU), 0, sin(rnd * TAU))
+	var side := Vector3.UP.cross(flat)
+	# lie flat: the handle along the deck, the edge sideways
+	var lx := (Vector3.UP - PoseLayer.HAFT_DIR.normalized() * PoseLayer.HAFT_DIR.normalized().y).normalized()
+	var la := PoseLayer.HAFT_DIR.normalized()
+	var goal := Basis(side, flat, side.cross(flat)) * Basis(lx, la, lx.cross(la)).inverse()
+	var at := Vector3(from.origin.x + side.x * 0.25, y, from.origin.z + side.z * 0.25) - goal * (PoseLayer.HAFT_AT * sc)
+	at.y = y - (goal * (PoseLayer.HAFT_AT * sc)).y
+	var secs := sqrt(maxf(0.05, 2.0 * (from.origin.y - y) / 9.8))
+	var q0 := from.basis.get_rotation_quaternion()
+	var t := 0.0
+	while t < secs:
+		await ticked
+		t += get_process_delta_time()
+		var e := minf(1.0, t / secs)
+		n.transform = Transform3D(Basis(q0.slerp(goal.get_rotation_quaternion(), e)).scaled(sc), Vector3(lerpf(from.origin.x, at.x, e), lerpf(from.origin.y, at.y, e * e), lerpf(from.origin.z, at.z, e)))
+	Sfx.play_at("chain", n, -7.0, 1.1 + rnd * 0.4)
 
 
 signal ticked

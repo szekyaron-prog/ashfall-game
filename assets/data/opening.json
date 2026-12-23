@@ -1,103 +1,35 @@
 {
- "_about": "All spoken and narrated text of the opening. Lists of [speaker, text] play in order; plain strings are single lines; a plain list of strings picks one. {name} becomes the hero's name.",
-
- "crime": "For the drowning of Saint Vire's bell, and the forty souls who followed it down.",
-
- "hold_wake": [
-  ["", "Salt. Rust. Eleven days of dark, if the scratches on the wall can be trusted."],
-  ["Gaoler", "Up. On your feet, bell-drowner."],
-  ["Gaoler", "Captain wants the deck washed. Red, for preference."]
- ],
- "hold_drag": [
-  ["Knight", "Walk, or be dragged. It is the same number of steps."],
-  ["Gaoler", "Mind your head. You'll not be needing it long."]
- ],
- "deck_jeer": [
-  ["Shipman", "There it is! There's the one!"],
-  ["Shipman", "Take it slow, headsman! We've had no sport since Harrowmouth!"],
-  ["Knight", "Quiet for the captain."]
- ],
- "captain": [
-  ["Captain Aldous Rook", "Look at them, prisoner. Good men. Tired men. I promised them justice, and the sea has been stingy with everything else."],
-  ["Captain Aldous Rook", "You stand accused of the drowning of Saint Vire's bell, and of the forty souls who followed it down."],
-  ["Captain Aldous Rook", "The law says I must carry you to the magistrate at Vael, warm and whole. I have always admired the law."],
-  ["Captain Aldous Rook", "But the law is nine days away, and it does not have to listen to my crew weep at night."],
-  ["Captain Aldous Rook", "So here is my judgement, and I find it fair. You took forty. We ask only for one."],
-  ["Captain Aldous Rook", "On your knees. If you are innocent, the gods are welcome to say so. Loudly."]
- ],
- "headsman": [
-  ["Headsman", "Hold still. I am good at this. It need not be twice."]
- ],
- "vision_1": [
-  ["", "..."],
-  ["The Voice", "There. Under all that fear. A thread, still warm."],
-  ["The Voice", "They have named you thief of bells, and murderer. Those are their words. Give me yours."]
- ],
- "vision_ask": "What are you called?",
- "vision_2": [
-  ["The Voice", "{name}. Yes. I have heard it said, in water."],
-  ["The Voice", "I can feel you breathe. I can count the beats you have left. But a name is only the door."],
-  ["The Voice", "Who stands behind it? Show me your face. Show me what you are."]
- ],
- "return": [
-  ["The Voice", "So that is the shape of you. Good. Open your eyes, {name}. Do not look away from what comes next."]
- ],
- "deck_return": [
-  ["Captain Aldous Rook", "It smiles. Do you see that? It kneels there, and it smiles. Headsman."],
-  ["Shipman", "Captain... the wind's stopped."],
-  ["Knight", "Something is standing on the water."]
- ],
- "demon_arrive": [
-  ["Captain Aldous Rook", "Hold your line. Hold your... hhk..."]
- ],
- "demon": [
-  ["???", "Vaeth ur'khal... osh nemmarat. Osh. Nemmarat."],
-  ["???", "Ikh thuul {name}... sevrakh an dûm."]
- ],
- "demon_after": "The words mean nothing to you. Your blood seems to understand them.",
- "crash": [
-  ["", "There is nobody left to hold the wheel."]
- ],
-
+ "_about": "All spoken and narrated text of the opening. Lists of [speaker, text] play in order; plain strings are single lines, spoken by the narrator; a plain list of strings picks one. choice: [what the player can say, the captain's answer]. {name} becomes the hero's name (it is shown but not spoken). After a change run tools/make_voices.py.",
+ "vision_ask": "What art thou called?",
  "wake_1": "Cold. Then sound. Then, slowly and against your better judgement, you.",
  "wake_roll_why": "Your arms are full of wet sand. Convince them to be arms.",
- "wake_ok": "You get a hand under you, then a knee. The world tilts, considers it, and lets you stay.",
- "wake_fail": "You rise, fall, eat sand, and rise again. Nobody saw. Nobody is left to.",
  "look_roll_why": "Your eyes sting with salt. What does the shore show you?",
- "look_ok": "Wreckage. Bodies. And there, by the broken hull, a line of light along a blade. The way inland is a cut in the bluff, choked with rigging.",
- "look_fail": "Grey sea, grey sky, grey shapes that were men this morning. There is a bluff. There is a gap in it. The rest is smear.",
  "start_objective": "Search the shore for a weapon and a way inland.",
  "tut_move": "Move with W A S D and look with the mouse. Hold Shift to run.",
  "tut_interact": "Walk up to something that catches the light and press E.",
  "tut_menu": "Tab opens your pack. F5 saves your game. Esc pauses.",
-
- "nudge_beach": [
-  "The narrator would point out that the rigging in the gap is only rope, and rope has opinions about sharp things.",
-  "A dead knight rarely needs his sword. Try the ones nearest the broken hull."
- ],
- "nudge_net": "You have a blade now. The gap in the bluff is still tied shut. These two facts would like to meet.",
+ "nudge_beach": "You came ashore with empty hands. The dead knight did not.",
+ "nudge_net": "The sea has nothing more to give you. The trees might.",
  "nudge_forest": [
   "There is a shrine where the path opens. Shrines like to be read.",
-  "Four stones, four marks, one order. The shrine by the clearing knows it, if you ask it with your eyes.",
+  "Old wax in the lamp-stones. They were meant to be lit, and not all at once.",
   "The sea gives, the root drinks, the beast wakes, the moon forgets. Wave, root, claw, moon."
  ],
- "nudge_gate": "Something stone has moved. North of the clearing, the roots have let go of the dark.",
+ "nudge_gate": "Water should be louder than this. Something upstream is holding it back.",
  "nudge_lair": "Deeper in, the air is warm. Air is not usually warm.",
-
- "knight": "A knight of the Mercy, tide-washed. His hand is still closed around his sword, and it takes some time to persuade it.",
+ "knight": "He is still holding it. You have to say sorry to each finger.",
  "knight_again": "He has given you all he had.",
  "dagger": "Driven into the mast to the hilt: a gutting knife, whale-bone grip. You work it loose. It is ugly, and it is yours.",
- "captain_body": "Captain Rook, face down in a hand's depth of water. In his coat, a page the sea has not finished with: \"...the prisoner is to reach Vael ALIVE. On no account let it sleep near deep water. On no account ask it its name.\"",
+ "captain_body": "He got his name back at the end, perhaps. His mouth is packed with ash to the teeth.",
  "captain_again": "You have asked him everything he is able to answer.",
- "gaoler": "The gaoler, tangled in his own keys. One of them is small and brass, made for a box and not a door.",
+ "gaoler": "A sailor, tangled in the captain's keys. One of them is small and brass, made for a box and not a door.",
  "chest_locked": "A sea chest, iron-bound, locked. Somebody aboard kept the key close.",
  "chest_open": "The brass key turns. Dry straw, and two stoppered bottles of red draught that smell of iron and mint.",
  "chest_empty": "Straw. Regret.",
  "pool": "A tide pool, very still. Your own face looks up. For a moment it seems to know something, and then a crab walks through it.",
- "wreck": "The stern of the Gallows Mercy. The ribs still creak, as if she has not been told.",
+ "wreck": "The stern of the Contrition. The ribs still creak, as if she has not been told.",
  "net_no_blade": "Spars, sailcloth and a cat's cradle of wet rigging, jammed into the only gap in the bluff. Hands will not do it. An edge would.",
  "net_cut": "You saw until the big rope goes. The rest of it follows, sulking.",
-
  "enter_forest": "The trees close behind you like people at a hanging. It is quieter in here. That is not better.",
  "creek": "Black water, very cold. You drink. It tastes of leaves and old pennies, and some of the ache goes out of you.",
  "creek_again": "You have drunk your fill.",
@@ -110,19 +42,18 @@
  "stone_claw": "A standing stone, cut with a claw.",
  "stone_moon": "A standing stone, cut with a closed eye of a moon.",
  "stone_right": "The mark warms under your palm, and stays lit.",
- "stone_wrong": "The stones go dark, all of them, with a sound like a disappointed uncle. The order matters.",
+ "stone_wrong": "The flame leans over and goes out, as if someone had breathed in.",
  "stone_done": "Somewhere north, something very heavy decides to move.",
  "gate_shut": "Roots as thick as your waist, woven shut across the path. They are not growing. They are holding.",
  "gate_open": "The roots draw back into the earth, and warm air comes out to meet you.",
  "lair_mouth": "A mound of felled trees, mud and bone, built by something with teeth and patience.",
-
- "lair_enter": "Gnawed trunks for walls. Gnawed other things for a floor. You are walking into a mouth that somebody built.",
+ "lair_enter": "Trees, cart wheels, a church door. Three coffins. Whatever built this was not choosy.",
  "trap_why": "Sinew, stretched ankle-high across the dark. You have half a heartbeat.",
  "trap_ok": "You step over it like a dancer, or like someone who has been lucky before.",
  "trap_fail": "The log comes down out of the dark and introduces itself to your ribs.",
  "bones": "Somebody's mail shirt, somebody's teeth. Among them, one more red draught, unbroken.",
  "bones_again": "Only what it could not digest.",
- "beast_wake": "It was sleeping. You have fixed that.",
+ "beast_wake": "It is the size of a hay cart, and you are standing in its house.",
  "beast_name": "The Damwright",
  "combat_tut_1": "Your turn. Your feet are rooted while you think. It is not so polite: choose an action below, by click or by number.",
  "combat_tut_2": "Rolls with Hope give you Hope, and a success with Hope lets you act again. Rolls with Fear feed the beast.",
@@ -136,10 +67,150 @@
  "nudge_camp": "Smoke, a little way east of the path. Hunters leave things behind. Usually hunters.",
  "nudge_shrine_far": "The path goes on past the creek. So does whatever left the grooves in that tree.",
  "combat_rage": "It bleeds, and finds that it dislikes this.",
- "win": "It goes down like a house going down. The dam sighs, settles, and somewhere behind it water finds a new way out.",
  "lose": "The dark is warm, and smells of wet fur.",
- "after": "Beyond the den, the water has opened a way through. Grey light. Woodsmoke. Somewhere ahead, dogs, and a bell.",
- "exit_why": "The way out, toward the smoke and the bell.",
+ "after": "Far below, a wheel groans and starts to turn. Then a dog. Then a bell. You had forgotten there were people.",
+ "exit_why": "The water runs downhill, toward people.",
  "end_title": "Here ends the Tutorial",
- "end_text": "The road goes down to a village that has barred its doors early. Your story continues in the next chapter."
+ "end_text": "The water runs down to a mill, and to a village that bars its doors before dark. Your story continues in the next chapter.",
+ "hold_wake": [
+  [
+   "First Sailor",
+   "Up. Up, damn you. Captain wants you in the air."
+  ],
+  [
+   "Second Sailor",
+   "Don't look at it. Tam looked at it, and Tam's under a blanket."
+  ],
+  [
+   "First Sailor",
+   "It's a prisoner. It bleeds. I've seen it bleed."
+  ],
+  [
+   "Second Sailor",
+   "So did Tam."
+  ]
+ ],
+ "bunks": "Eleven bunks. Eleven blankets, drawn up too high.",
+ "deck_call": [
+  [
+   "Captain Hasp",
+   "Set it down there, where the lads can see."
+  ]
+ ],
+ "captain": [
+  [
+   "Captain Hasp",
+   "I have a paper that says to carry you north alive. I have carried murderers on such papers, and I slept well. I have not slept since you came aboard."
+  ],
+  [
+   "Captain Hasp",
+   "You were found in a chapel at Saint's Ford. Thirty dead, the door barred from within, and you sat among them without a scratch. That is your first crime."
+  ],
+  [
+   "Captain Hasp",
+   "Eleven of my crew. Good hands. Tam Reddy was fifteen. Each one dead in his bunk, with his mouth full of ash. That is your second."
+  ]
+ ],
+ "tolly_ask": [
+  [
+   "Boatswain Tolly",
+   "Lads have asked for the axe, Captain. They've been good. They've not asked for much."
+  ]
+ ],
+ "captain_ask": [
+  [
+   "Captain Hasp",
+   "No. They have not. What do you say to it, prisoner?"
+  ]
+ ],
+ "choice": [
+  [
+   "I killed no one.",
+   "Perhaps. I have watched for it, you know. I wanted to be wrong. But they die when you sleep, and they stop when I keep you awake."
+  ],
+  [
+   "Your paper says alive.",
+   "It does. It also says not to ask your name. I ask you, what sort of thing needs that written down?"
+  ],
+  [
+   "Eleven? I'd stopped counting.",
+   "There. That is easier."
+  ],
+  [
+   "(Say nothing.)",
+   "That is what the chapel said too, when they opened it."
+  ]
+ ],
+ "captain_end": [
+  [
+   "Captain Hasp",
+   "I take no joy in it. They will, and God knows they are owed some. Tolly. One stroke, if you can manage it."
+  ]
+ ],
+ "crew": [
+  [
+   "Crew",
+   "Give it here! Make it kneel! Tam's name! Say Tam's name!"
+  ]
+ ],
+ "axe": "The deck is cold against your cheek. You can hear him choosing where to stand.",
+ "vision_1": [
+  [
+   "The Voice",
+   "They all wondered. Not one of them asked."
+  ]
+ ],
+ "vision_2": [
+  [
+   "The Voice",
+   "{name}. Yes. That is the sound thy mother made. It is not what I asked."
+  ],
+  [
+   "The Voice",
+   "I feel thee, as one feels a fire through a shut door. But I cannot see who sits beside it."
+  ],
+  [
+   "The Voice",
+   "Open. Show me who thou art."
+  ]
+ ],
+ "axe_still": "The axe has not fallen. Tolly is still holding it. He is looking at you as if you might help him.",
+ "tolly_lost": [
+  [
+   "Boatswain Tolly",
+   "I don't... I don't know what it..."
+  ]
+ ],
+ "captain_lost": [
+  [
+   "Captain Hasp",
+   "Hasp. Aldric Hasp. My name is... my name..."
+  ]
+ ],
+ "ash": "He cannot find the rest of it. Ash runs out of his mouth like sand.",
+ "demon": [
+  [
+   "The Asker",
+   "OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR."
+  ]
+ ],
+ "demon_after": "You do not know the words. You have the terrible feeling that they were kind.",
+ "crash": [
+  [
+   "",
+   "There is no one at the wheel."
+  ]
+ ],
+ "wake_hope": "One knee. Then the other. The sea lets go of you.",
+ "wake_fear": "You stand. Something in your side does not agree.",
+ "wake_fail_hope": "Your arms fold. You lie there, breathing. That is still something. You try again.",
+ "wake_fail_fear": "A wave takes your legs and shows you the bottom. You crawl out of it.",
+ "look_hope": "Wreckage, a dead knight, a trail into the trees. And the captain, face up, with a paper in his coat.",
+ "look_fear": "You see it all. You also see that the footprints beside you are not yours.",
+ "look_fail_hope": "Fog and timber. Something glints near the rocks.",
+ "look_fail_fear": "Fog. In the fog, for a moment, someone tall.",
+ "writ": "\"To the master of the Contrition. Deliver the prisoner living to the Last Vigil before midwinter. Do not ask its name. Do not let it be asked.\"",
+ "straw": "Seven of them, in sheepskin, hung by the neck. Someone has sewn bread into their mouths with great care.",
+ "rhyme": "One for the mouth that would not pray, two for the hand that turned away, three for the name they could not say, and shut the gate till break of day.",
+ "win": "It lies down slowly, like an old dog. Black water runs from its mouth, and then clear water. Behind it, the dam begins to speak."
 }

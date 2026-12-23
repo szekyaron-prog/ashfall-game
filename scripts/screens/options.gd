@@ -22,6 +22,7 @@ const OPTIONS := {
 		["master", "Master volume", "bar", 5, "Overall volume."],
 		["music", "Music", "bar", 5, "Music volume."],
 		["sfx", "Effects", "bar", 5, "Combat and world sounds."],
+		["voice", "Voices", "bar", 5, "The narrator and everyone who speaks."],
 		["diceSfx", "Dice sounds", "cycle", ["Off", "On"], "The clatter of dice on every roll."],
 	],
 	"Controls": [

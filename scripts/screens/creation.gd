@@ -31,6 +31,9 @@ var mesh_cache = {}
 var viewport: SubViewport
 var camera: Camera3D
 var hero: MeshInstance3D
+var verdict := ""       # what The Voice saw, waiting for a yes or a no
+var said := ""
+var asked := -1  # the question The Voice last read out
 var real: HeroModel  # Blender characters, when present
 var align := {}       # assets/data/alignment.json
 var look_tab := 0
@@ -202,6 +205,10 @@ func enter(p: Dictionary) -> void:
 	if p.get("fresh", true):
 		c = new_character()
 		step = 0
+	if p.has("step"):
+		step = int(p["step"])
+		for i in p.get("answers", []):
+			answer(int(i))
 	if p.get("name", "") != "":
 		c["name"] = p["name"]
 	focus = -1
@@ -360,7 +367,7 @@ func next() -> void:
 	if all_done():
 		var hero_c = c.duplicate(true)
 		var run := "%d-%d" % [int(Time.get_unix_time_from_system()), randi() % 10000]
-		Game.store_save({"name": "The Gallows Mercy", "path": path, "progress": 1, "kind": "Auto Save", "tint": "crimson",
+		Game.store_save({"name": "The Contrition", "path": path, "progress": 1, "kind": "Auto Save", "tint": "crimson",
 			"hero": c["name"], "character": hero_c, "run": run, "state": {"zone": "ship"}})
 		Game.go("intro", {"character": hero_c, "path": path, "run": run})
 
@@ -394,6 +401,7 @@ func randomize_all() -> void:
 
 
 ## The alignment the five answers add up to.
+## Four or more of the five the same way (a sum of 3 or 5) set a side.
 func judge() -> String:
 	var law := 0
 	var good := 0
@@ -401,18 +409,38 @@ func judge() -> String:
 		var a: Array = align["questions"][i]["a"][c["answers"][i]]
 		law += int(a[1])
 		good += int(a[2])
-	var l := "lawful" if law >= 2 else ("chaotic" if law <= -2 else "neutral")
-	var g := "good" if good >= 2 else ("evil" if good <= -2 else "neutral")
+	var l := "lawful" if law >= 3 else ("chaotic" if law <= -3 else "neutral")
+	var g := "good" if good >= 3 else ("evil" if good <= -3 else "neutral")
 	return "true neutral" if l == "neutral" and g == "neutral" else "%s %s" % [l, g]
 
 
+func leave() -> void:
+	Sfx.hush()
+
+
 func answer(i: int) -> void:
+	if c["answers"].size() >= align["questions"].size():
+		return
+	Sfx.hush()
 	c["answers"].append(i)
 	if c["answers"].size() >= align["questions"].size():
 		c["alignment"] = judge()
+		verdict = String(align["verdict"]).replace("{a}", c["alignment"])
+		said = ""
+		Sfx.speak("The Voice", verdict)
+
+
+## The player accepts what The Voice saw, or refuses it and chooses.
+func reply(yes: bool) -> void:
+	said = align["yes" if yes else "no"][1]
+	verdict = ""
+	Sfx.speak("The Voice", said)
 
 
 func ask_again() -> void:
+	verdict = ""
+	said = ""
+	asked = -1
 	c["answers"] = []
 	c["alignment"] = null
 
@@ -464,6 +492,8 @@ func cycle_pronouns() -> void:
 
 func set_step(i: int) -> void:
 	step = i
+	Sfx.hush()
+	asked = -1
 
 
 func set_focus(i: int) -> void:
@@ -838,6 +868,14 @@ func draw_align(x: float, y: float, w: float) -> void:
 	var qs: Array = align["questions"]
 	var n: int = c["answers"].size()
 	if n < qs.size() and c["alignment"] == null:
+		if asked != n:
+			asked = n
+			if n == 0:
+				Sfx.speak_all("The Voice", [align["prelude"], qs[0]["q"]])
+			else:
+				Sfx.speak("The Voice", qs[n]["q"])
+		if n == 0:
+			y = UI.para(self, align["prelude"], "serif_i", 21, UI.BONE_DIM, Vector2(x, y), w, 27) + 12
 		for i in qs.size():
 			UI.diamond(self, Vector2(x + 10 + i * 30, y + 12), 9, UI.BLOOD if i < n else UI.BONE_FAINT, i > n)
 		y = UI.para(self, qs[n]["q"], "fell_i", 27, UI.BONE, Vector2(x, y + 44), w, 35) + 18
@@ -851,7 +889,15 @@ func draw_align(x: float, y: float, w: float) -> void:
 				UI.text(self, ls[j], "serif", 23, UI.BONE if hov else UI.BODY, Vector2(x + 18, y + 12 + j * 28))
 			y += r.size.y + 10
 		return
-	UI.para(self, "Your answers have a shape. If it is the wrong one, choose your own.", "serif_i", 22, UI.BONE_DIM, Vector2(x, y), w)
+	if verdict != "":
+		y = UI.para(self, verdict, "fell_i", 34, UI.BONE, Vector2(x, y + 30), w, 42) + 10
+		y = UI.para(self, align["alignments"][c["alignment"]][1], "serif", 22, UI.BONE_DIM, Vector2(x, y), w) + 26
+		for i in 2:
+			var vb := Rect2(x, y, w, 56)
+			UI.button(self, vb, align["yes" if i == 0 else "no"][0], btn(vb, reply.bind(i == 0)), true, i == 0, 24)
+			y += 70
+		return
+	UI.para(self, said if said != "" else "If this is the wrong shape, choose your own.", "serif_i", 22, UI.BONE_DIM, Vector2(x, y), w)
 	y += 66
 	var items := []
 	for g in ["good", "neutral", "evil"]:
@@ -1008,7 +1054,9 @@ func draw_sheet() -> void:
 		UI.text(self, ar["name"], "fell", 20, UI.BONE, Vector2(x, y))
 		UI.text(self, "Score %d" % ar["score"], "serif", 17, UI.BONE_DIM, Vector2(x + w, y + 3), "tr")
 		tip(r, ar["name"], ar["feature"] if ar["feature"] else "No special feature.", "Thresholds %d/%d · Score %d" % [ar["thresholds"][0], ar["thresholds"][1], ar["score"]], "Armor")
-		y += 34
+		y += 28
+		UI.text(self, "For show: you begin in rags, with nothing.", "serif_i", 17, UI.BONE_FAINT, Vector2(x, y))
+		y += 32
 	else:
 		UI.text(self, "Choose a class", "serif_i", 19, UI.BONE_FAINT, Vector2(x, y))
 		y += 34

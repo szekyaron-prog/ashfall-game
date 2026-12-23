@@ -29,10 +29,44 @@ func run(screen: WildScreen, steps: Array) -> void:
 				e.keycode = int(s[1])
 				e.pressed = true
 				w.key(e)
+			"passage": _passage(int(s[1]))
 			"fight":
 				while is_instance_valid(w) and not w.flag("won"):
 					await get_tree().process_frame
 	print("BOT DONE zone=%s pos=%s flags=%s" % [w.zone, w.pos, w.state["flags"].keys()])
+
+
+## Lays the dead beast in many places in its den and looks for a way on foot to the exit.
+func _passage(n: int) -> void:
+	var shut := 0
+	var goal := Vector2(2.2, -469.0)
+	for i in n:
+		var a := randf() * TAU
+		var at: Vector2 = w.fight._inside(Vector2(0, -448) + Vector2(cos(a), sin(a)) * randf() * 9.0)
+		var from: Vector2 = w.fight._inside(at + Vector2(0, 3.0).rotated(randf_range(-1.2, 1.2)))
+		w.land.block(at, 1.1)
+		var seen := {Vector2i.ZERO: true}
+		var todo := [Vector2i.ZERO]
+		var ok := false
+		while not todo.is_empty() and not ok and seen.size() < 9000:
+			var c: Vector2i = todo.pop_back()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = c + d
+				if seen.has(q):
+					continue
+				seen[q] = true
+				var p := from + Vector2(q) * 0.25
+				if w.land.settle(p).distance_to(p) < 0.03:
+					todo.append(q)
+					if p.distance_to(goal) < 2.4:
+						ok = true
+		if not ok:
+			shut += 1
+			print("BOT SHUT IN beast=%s from=%s cells=%d" % [at, from, seen.size()])
+		var b = w.land.blocks.pop_back()
+		for k in w.land.cells:
+			w.land.cells[k].erase(b)
+	print("BOT PASSAGE tried=%d shut=%d" % [n, shut])
 
 
 func _go(p: Vector2) -> void:

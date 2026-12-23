@@ -1,6 +1,6 @@
 class_name Ship
 extends Node3D
-## The Gallows Mercy: a two-castled medieval ship. Bow points to +Z, the main deck is y = 0.
+## The Contrition: a two-castled medieval ship. Bow points to +Z, the main deck is y = 0.
 ## Built in a fore and an aft half so it can break its back, and be found again on the beach.
 
 const BREAK_Z := 2.0
@@ -17,6 +17,7 @@ var trim_m: ShaderMaterial
 var mast_m: ShaderMaterial
 var rope_m: StandardMaterial3D
 var iron_m: StandardMaterial3D
+var props = preload("res://scripts/world/ship_props.gd").new()
 
 
 static func make(wreck: bool = false) -> Ship:
@@ -294,16 +295,8 @@ func _details() -> void:
 		_lantern(spec[0], spec[1], not wrecked)
 	if wrecked:
 		return
-	# clutter kept to the sides of the deck
-	var r := RandomNumberGenerator.new()
-	r.seed = 4
-	for p in [Vector3(-2.9, 0, 0.4), Vector3(-2.8, 0, 1.2), Vector3(2.9, 0, 5.8), Vector3(2.3, 0, 6.4), Vector3(-2.7, 0, 6.2)]:
-		barrel(fore if p.z > BREAK_Z else aft, p, r.randf() * TAU)
-	for p in [Vector3(2.9, 0, 0.6), Vector3(2.8, 0, -0.4)]:
-		crate(aft, p, 0.75, r.randf())
-	crate(aft, Vector3(2.85, 0.75, 0.2), 0.6, 0.6)
-	for p in [Vector3(-1.4, 0.05, 6.6), Vector3(1.3, 0.05, 6.7)]:
-		coil(fore, p)
+	props.deck(self, aft, fore)
+	lanterns.append({"l": props.ship_lamp, "e": 1.9, "p": 2.0})
 
 
 func _lantern(parent: Node3D, pos: Vector3, lit: bool) -> void:
@@ -356,16 +349,6 @@ static func crate(parent: Node3D, pos: Vector3, s: float, yaw: float = 0.0) -> N
 				Kit.box(h, Vector3(s, 0.09, 0.09), Vector3(0, y, z * s * 0.46), t)
 				Kit.box(h, Vector3(0.09, 0.09, s), Vector3(x * s * 0.46, y, 0), t)
 	return h
-
-
-func coil(parent: Node3D, pos: Vector3) -> void:
-	for i in 4:
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.2 - i * 0.012
-		tm.outer_radius = 0.27 - i * 0.012
-		tm.rings = 24
-		tm.ring_segments = 6
-		Kit.shape(parent, tm, pos + Vector3(0.01 * i, i * 0.055, 0), rope_m)
 
 
 func _process(_dt: float) -> void:
@@ -423,9 +406,23 @@ func hold() -> Node3D:
 	r.seed = 12
 	for i in 130:
 		Kit.box(h, Vector3(0.008, 0.006, r.randf_range(0.15, 0.4)), Vector3(r.randf_range(-2.3, 2.3), -2.585 + r.randf() * 0.03, r.randf_range(-5.2, -2.6)), straw, Vector3(r.randf_range(-6, 6), r.randf() * 360, 0))
-	for p in [Vector3(-2.0, -2.6, 0.2), Vector3(-2.0, -2.6, -0.8), Vector3(2.0, -2.6, 0.9), Vector3(2.0, -2.6, 4.0), Vector3(-2.0, -2.6, 4.4)]:
-		barrel(h, p, r.randf() * 6.0)
-	crate(h, Vector3(1.9, -2.6, -0.6), 0.8, 0.3)
+	crate(h, Vector3(1.9, -2.6, -1.9), 0.7, 0.3)
+	props.hold(h)
+	# eleven bunks along both sides, every one of them taken
+	var wool := Kit.mat(Color(0.17, 0.155, 0.13), 1.0, 0.0, "rock_n", 3.0)
+	for i in 11:
+		var s := -1.0 if i < 6 else 1.0
+		var k := i if i < 6 else i - 6
+		var p := Vector3(s * 2.02, -2.12 + (k % 2) * 0.95, 0.4 + (k / 2) * 2.0 - (1.4 if s > 0.0 else 0.0) + (0.9 if s > 0.0 else 0.0))
+		Kit.box(h, Vector3(0.86, 0.07, 1.9), p, trim_m)
+		Kit.box(h, Vector3(0.05, 0.16, 1.9), p + Vector3(-s * 0.42, 0.06, 0), trim_m)
+		if k % 2 == 0:
+			for e in [-0.93, 0.93]:
+				Kit.box(h, Vector3(0.08, 2.0, 0.08), Vector3(p.x - s * 0.42, -1.6, p.z + e), trim_m)
+		# someone long and still, blanket over the face
+		for b in [[-0.72, 0.13, 0.95, 1.25], [-0.32, 0.2, 0.75, 2.0], [0.1, 0.185, 0.7, 2.2], [0.5, 0.14, 0.75, 2.2], [0.8, 0.12, 1.1, 0.9]]:
+			Kit.ball(h, b[1], p + Vector3(0, 0.1, b[0]), wool, Vector3(1.25, b[2], b[3]))
+		Kit.box(h, Vector3(0.74, 0.03, 1.8), p + Vector3(0, 0.055, 0), wool)
 	for x in [-1.7, 1.7]:
 		for i in 9:
 			var tm := TorusMesh.new()

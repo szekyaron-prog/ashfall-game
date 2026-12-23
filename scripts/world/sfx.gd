@@ -4,24 +4,79 @@ extends Node
 
 const DIR := "res://assets/audio/"
 var _cache := {}
+var _mouth: AudioStreamPlayer
+var _next := []
 var _loops := {}  # name -> {player, goal, rate}
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b in ["Music", "Effects"]:
+	for b in ["Music", "Effects", "Voice"]:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	var limit := AudioEffectHardLimiter.new()  # storm, crash and roar together never distort
 	limit.ceiling_db = -1.0
 	AudioServer.add_bus_effect(0, limit)
+	# everything else steps back while someone speaks (Voice is the last bus, so it is mixed first)
+	for b in ["Music", "Effects"]:
+		var duck := AudioEffectCompressor.new()
+		duck.sidechain = "Voice"
+		duck.threshold = -34.0
+		duck.ratio = 2.6
+		duck.attack_us = 60000.0
+		duck.release_ms = 500.0
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(b), duck)
+	_mouth = AudioStreamPlayer.new()
+	_mouth.bus = "Voice"
+	add_child(_mouth)
+	_mouth.finished.connect(_spoken)
 	apply_volumes()
+
+
+## Speaks a line of the story and returns its length in seconds, 0 when it has no recording.
+## text: as written in the data file, before the hero is named.
+func speak(who: String, text: String) -> float:
+	hush()
+	var path := DIR + "voice/" + (who + "|" + text).md5_text().left(12) + ".ogg"
+	if not ResourceLoader.exists(path):
+		return 0.0
+	_mouth.stream = load(path)
+	_mouth.stream_paused = false
+	_mouth.play()
+	return _mouth.stream.get_length()
+
+
+func speaking() -> bool:
+	return _mouth.playing
+
+
+## Several lines, one after the other.
+func speak_all(who: String, texts: Array) -> void:
+	speak(who, texts[0])
+	_next = texts.slice(1).map(func(t): return [who, t])
+
+
+func _spoken() -> void:
+	if not _next.is_empty():
+		var rest := _next.slice(1)
+		speak(_next[0][0], _next[0][1])
+		_next = rest
+
+
+func hush() -> void:
+	_next = []
+	_mouth.stop()
+
+
+func hold_voice(on: bool) -> void:
+	if _mouth.stream_paused != on:
+		_mouth.stream_paused = on
 
 
 ## Options store 0 to 5 steps.
 func apply_volumes() -> void:
-	for pair in [["Master", "master"], ["Music", "music"], ["Effects", "sfx"]]:
+	for pair in [["Master", "master"], ["Music", "music"], ["Effects", "sfx"], ["Voice", "voice"]]:
 		var i := AudioServer.get_bus_index(pair[0])
 		var v := clampf(int(Game.settings.get(pair[1], 4)) / 5.0, 0.0, 1.0)
 		AudioServer.set_bus_mute(i, v <= 0.0)

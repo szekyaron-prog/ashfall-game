@@ -1,11 +1,11 @@
 """Builds the game's recorded sounds from CC0 packs (see assets/audio/CREDITS.md).
 Run in Blender, which brings the decoders and numpy:
-  blender --background --factory-startup --python tools/build_recordings.py -- PACKS_DIR SYNTH_DIR OUT_DIR
+  blender --background --factory-startup --python tools/build_recordings.py -- PACKS_DIR SYNTH_DIR OUT_DIR VOICES_DIR
 Each result is matched in loudness to the synthesised sound it replaces, so the mix stays put."""
 import aud, glob, os, sys, wave
 import numpy as np
 
-PACKS, SYNTH, OUT = sys.argv[sys.argv.index("--") + 1:]
+PACKS, SYNTH, OUT, VOX = sys.argv[sys.argv.index("--") + 1:]   # VOX: work folder of make_voices.py
 R = 44100
 
 
@@ -30,6 +30,10 @@ def old(n):
 def pitch(a, k):   # k > 1: higher and shorter
     n = int(len(a) / k)
     return np.interp(np.arange(n) * k, np.arange(len(a)), a)
+
+
+def vox(n, secs):
+    return ends(load(os.path.join(VOX, n + ".wav"))[:int(secs * R)], .02, .3)
 
 
 def band(a, lo, hi=20000):
@@ -80,9 +84,9 @@ def save(name, a, by="rms", gain=1.0):
 
 # the beast: real bears, slowed to its size
 b1, b2 = pack("bear/x/**/bear_01.ogg"), pack("bear/x/**/bear_02.ogg")
-save("growl", ends(band(mix((pitch(b1, .62), 0, 1), (pitch(b2, .5), .25, .7)), 45), .03, .4))
+save("growl", ends(band(mix((pitch(b1, .62), 0, 1), (pitch(b2, .5), .25, .7), (vox("beast_growl", 2.6), .05, .55)), 45), .03, .4))
 ro = pack("creature/**/roar_02.ogg")
-save("roar", ends(band(mix((pitch(b2, .55), 0, 1), (pitch(b1, .45), .35, 1), (pitch(ro, .42), .1, .7), (pitch(b2, .4), 1.5, .5)), 40), .02, .8))
+save("roar", ends(band(mix((pitch(b2, .55), 0, 1), (pitch(b1, .45), .35, 1), (pitch(ro, .42), .1, .7), (pitch(b2, .4), 1.5, .5), (vox("beast_roar", 4.2), .1, .75)), 40), .02, .8))
 
 # places
 wind = band(pack("storm-arwen-2022/*.flac", 20, 46), 60, 5000)
@@ -116,4 +120,4 @@ save("door_clang", ends(mix((pitch(pack("woodmetal/**/metal_slam_01.ogg"), .7), 
 save("chain", ends(mix(*[(pitch(pack("woodmetal/**/keys_0%d.ogg" % i), .6), t, 1) for i, t in ((1, 0), (2, .3), (3, .7))]), .002, .2), "peak")
 save("swing", ends(pitch(pack("swishes-sound-pack/x/**/swish-9.wav"), .7), .005, .05), "peak")
 for i in (1, 2, 3):
-    save("choke%d" % i, ends(mix((old("choke%d" % i), 0, 1), (pitch(pack("creature/**/cough_0%d.ogg" % i), .85), .15, .7), (pitch(pack("creature/**/cough_0%d.ogg" % (i % 3 + 1)), .75), .9, .5)), .01, .2))
+    save("choke%d" % i, ends(mix((old("choke%d" % i), 0, 1), (pitch(pack("creature/**/cough_0%d.ogg" % i), .85), .15, .7), (pitch(pack("creature/**/cough_0%d.ogg" % (i % 3 + 1)), .75), .9, .5), (pitch(vox("choke", 2.4), (.95, 1.08, .86)[i - 1]), .3, .5)), .01, .2))

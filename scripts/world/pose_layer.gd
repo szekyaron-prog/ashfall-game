@@ -16,7 +16,14 @@ const BASE := {
 	"leg_l": 0.0, "leg_r": 0.0, "foot_l": Vector3(0.12, 0.09, 0), "foot_r": Vector3(-0.12, 0.09, 0),
 	"knee_l": Vector3(0.15, 0, 1), "knee_r": Vector3(-0.15, 0, 1), "toe": 0.0,
 	"curl": 0.0, "shake": 0.0,
+	# a weapon in the right hand, held by its handle: where the right hand closes on it (chest frame),
+	# which way its tip points, how far up the handle the left hand sits, and, for a weapon stood on
+	# the deck, the length from hand to tip
+	"tool": 0.0, "grip": Vector3(-0.1, -0.2, 0.3), "haft": Vector3(0, 1, 0), "two": 0.0, "reach": 0.26, "plant": 0.0,
 }
+## The handle of every weapon model as it lies in the right hand (the left hand is its mirror).
+const HAFT_AT := Vector3(0.012, 0.082, 0.0)
+const HAFT_DIR := Vector3(0.448, 0.135, 0.884)
 const POSES := {
 	"stand": {},
 	"kneel": {"body": 1.0, "hips": Vector3(0, 0.5, -0.06), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.14, 0.09, -0.46),
@@ -55,9 +62,33 @@ const POSES := {
 	"proud": {"spine": Vector3(-5, 0, 0), "head": Vector3(6, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.05, -0.32, -0.19), "hand_r": Vector3(-0.05, -0.32, -0.19), "elbow_l": Vector3(1, -0.2, -0.5), "elbow_r": Vector3(-1, -0.2, -0.5), "curl": 0.6},
 	"point": {"arm_r": 1.0, "hand_r": Vector3(-0.12, 0.02, 0.62), "elbow_r": Vector3(-0.8, -0.8, 0), "spine": Vector3(6, 8, 0), "curl": 0.6},
 	"oratory": {"arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.42, 0.06, 0.34), "hand_r": Vector3(-0.42, 0.06, 0.34), "elbow_l": Vector3(0.9, -0.8, 0), "elbow_r": Vector3(-0.9, -0.8, 0), "head": Vector3(-6, 0, 0)},
-	"axe_rest": {"arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.05, -0.1, 0.3), "hand_r": Vector3(-0.1, -0.28, 0.26), "elbow_l": Vector3(0.9, -0.7, 0), "elbow_r": Vector3(-0.9, -0.7, 0), "curl": 1.0},
-	"axe_raise": {"spine": Vector3(-14, 0, 0), "head": Vector3(22, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.06, 0.62, 0.02), "hand_r": Vector3(-0.06, 0.6, -0.02), "elbow_l": Vector3(1, 0.4, 0.3), "elbow_r": Vector3(-1, 0.4, 0.3),
-		"leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.24, 0.09, 0.14), "foot_r": Vector3(-0.24, 0.09, -0.14), "curl": 1.0},
+	# the executioner: axe stood on its head, across the chest, over the head, and down
+	"axe_rest": {"body": 0.8, "hips": Vector3(0, 0.98, -0.02), "spine": Vector3(8, 0, 0), "head": Vector3(6, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.23, 0.09, 0.02), "foot_r": Vector3(-0.23, 0.09, 0.0),
+		"tool": 1.0, "grip": Vector3(-0.01, -0.36, 0.33), "haft": Vector3(0.0, -1.0, 0.1), "two": 1.0, "reach": -0.085, "plant": 0.85, "elbow_l": Vector3(1, -0.5, -0.1), "elbow_r": Vector3(-1, -0.5, -0.1)},
+	"axe_ready": {"body": 0.8, "hips": Vector3(0, 0.97, -0.02), "head": Vector3(10, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.24, 0.09, 0.1), "foot_r": Vector3(-0.22, 0.09, -0.1),
+		"tool": 1.0, "grip": Vector3(-0.17, -0.27, 0.24), "haft": Vector3(0.62, 0.76, 0.2), "two": 1.0, "reach": 0.34, "elbow_l": Vector3(1, -0.7, 0), "elbow_r": Vector3(-1, -0.6, -0.2)},
+	"axe_raise": {"body": 0.8, "hips": Vector3(0, 0.98, -0.02), "spine": Vector3(-12, 0, 0), "head": Vector3(24, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.24, 0.09, 0.14), "foot_r": Vector3(-0.24, 0.09, -0.14),
+		"tool": 1.0, "grip": Vector3(-0.05, 0.43, 0.17), "haft": Vector3(0.12, 0.84, -0.5), "two": 1.0, "reach": 0.2, "elbow_l": Vector3(1, 0.1, 0.5), "elbow_r": Vector3(-1, 0.1, 0.5)},
+	"axe_down": {"body": 0.9, "hips": Vector3(0, 0.84, -0.1), "spine": Vector3(40, 0, 0), "head": Vector3(-6, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.26, 0.09, 0.2), "foot_r": Vector3(-0.24, 0.09, -0.2),
+		"tool": 1.0, "grip": Vector3(-0.04, -0.12, 0.44), "haft": Vector3(0.05, 0.25, 1.0), "two": 1.0, "reach": 0.22},
+	# armed men waiting
+	"sword_plant": {"spine": Vector3(3, 0, 0), "head": Vector3(8, 0, 0), "body": 0.7, "hips": Vector3(0, 0.99, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.2, 0.09, 0.03), "foot_r": Vector3(-0.2, 0.09, 0.0),
+		"tool": 1.0, "grip": Vector3(-0.01, -0.34, 0.3), "haft": Vector3(0, -1.0, 0.06), "two": 1.0, "reach": -0.08, "plant": 0.9, "elbow_l": Vector3(1, -0.5, -0.1), "elbow_r": Vector3(-1, -0.5, -0.1)},
+	"sword_shoulder": {"body": 0.7, "hips": Vector3(0.05, 0.98, 0), "rot": Vector3(0, 0, -4), "spine": Vector3(0, 0, 6), "head": Vector3(4, 6, -4), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.12, 0.09, 0.0), "foot_r": Vector3(-0.24, 0.09, 0.12),
+		"tool": 1.0, "grip": Vector3(-0.23, -0.12, 0.24), "haft": Vector3(-0.02, 0.8, -0.6), "arm_l": 1.0, "hand_l": Vector3(0.25, -0.33, 0.04), "elbow_l": Vector3(1, -0.1, -0.5), "elbow_r": Vector3(-1, -0.7, -0.2)},
+	"sword_low": {"spine": Vector3(6, 0, 0), "head": Vector3(8, 0, 0), "tool": 1.0, "grip": Vector3(-0.2, -0.24, 0.32), "haft": Vector3(0.12, -0.28, 1.0), "elbow_r": Vector3(-1, -0.7, -0.4)},
+	# sailors at their places: sat on a crate, hung in the shrouds, on the end of a rope, with the lamp
+	"sit": {"body": 1.0, "hips": Vector3(0, 0.64, 0), "spine": Vector3(30, 0, 0), "head": Vector3(-16, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.2, 0.09, 0.4), "foot_r": Vector3(-0.17, 0.09, 0.52),
+		"knee_l": Vector3(0.3, 0.3, 1), "knee_r": Vector3(-0.25, 0.3, 1), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.04, -0.27, 0.36), "hand_r": Vector3(-0.05, -0.3, 0.34), "elbow_l": Vector3(1, -0.7, 0), "elbow_r": Vector3(-1, -0.7, 0), "curl": 0.6},
+	"sit_shout": {"body": 1.0, "hips": Vector3(0, 0.64, 0), "spine": Vector3(16, 0, 0), "head": Vector3(-12, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.2, 0.09, 0.4), "foot_r": Vector3(-0.17, 0.09, 0.52),
+		"knee_l": Vector3(0.3, 0.3, 1), "knee_r": Vector3(-0.25, 0.3, 1), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.18, -0.34, 0.3), "hand_r": Vector3(-0.3, 0.5, 0.16), "elbow_l": Vector3(1, -0.7, 0), "elbow_r": Vector3(-1, 0, 0.2), "curl": 0.9},
+	"shroud": {"body": 1.0, "hips": Vector3(0.02, 0.92, 0.06), "rot": Vector3(9, 0, 5), "spine": Vector3(10, 0, 0), "head": Vector3(8, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.18, 0.09, 0.02), "foot_r": Vector3(-0.12, 0.36, -0.02),
+		"knee_r": Vector3(-0.5, 0.2, 1), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.27, 0.42, -0.1), "hand_r": Vector3(-0.16, -0.3, 0.26), "elbow_l": Vector3(1, -0.1, 0.2), "elbow_r": Vector3(-1, -0.7, 0), "curl": 0.9},
+	"shroud_shout": {"body": 1.0, "hips": Vector3(0.02, 0.92, 0.1), "rot": Vector3(13, 0, 5), "spine": Vector3(10, 0, 0), "head": Vector3(4, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.18, 0.09, 0.02), "foot_r": Vector3(-0.12, 0.36, -0.02),
+		"knee_r": Vector3(-0.5, 0.2, 1), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.27, 0.42, -0.13), "hand_r": Vector3(-0.4, 0.5, 0.24), "elbow_l": Vector3(1, -0.1, 0.2), "elbow_r": Vector3(-1, -0.2, 0.0), "curl": 1.0},
+	"haul": {"body": 1.0, "hips": Vector3(0, 0.86, -0.14), "rot": Vector3(-13, 0, 0), "spine": Vector3(8, 0, 0), "head": Vector3(8, -16, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.13, 0.09, 0.32), "foot_r": Vector3(-0.17, 0.09, -0.12),
+		"arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.03, 0.3, 0.36), "hand_r": Vector3(-0.03, 0.02, 0.36), "elbow_l": Vector3(1, -0.7, 0), "elbow_r": Vector3(-1, -0.7, 0), "curl": 1.0},
+	"lamp_up": {"spine": Vector3(10, 0, 0), "head": Vector3(6, 0, 0), "arm_l": 1.0, "hand_l": Vector3(0.24, 0.26, 0.4), "elbow_l": Vector3(1, -0.6, 0), "arm_r": 1.0, "hand_r": Vector3(-0.17, -0.38, 0.16), "elbow_r": Vector3(-1, -0.4, -0.3), "curl": 0.9},
 	"grip": {"spine": Vector3(16, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.12, -0.2, 0.44), "hand_r": Vector3(-0.12, -0.2, 0.44), "curl": 1.0},
 	"demon": {"spine": Vector3(-8, 0, 0), "head": Vector3(12, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.58, 0.02, 0.32), "hand_r": Vector3(-0.58, 0.02, 0.32), "elbow_l": Vector3(1, -0.4, -0.4), "elbow_r": Vector3(-1, -0.4, -0.4), "curl": 0.45},
 	"demon_clench": {"spine": Vector3(-14, 0, 0), "head": Vector3(8, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.44, 0.34, 0.36), "hand_r": Vector3(-0.44, 0.34, 0.36), "elbow_l": Vector3(1, -0.3, -0.2), "elbow_r": Vector3(-1, -0.3, -0.2), "curl": 1.0},
@@ -81,6 +112,7 @@ var clock := 0.0
 var k := 1.0                      # body scale against the 1.8 m human
 var b := {}
 var seed_f := randf() * 50.0
+var hand_xf := {}                 # side -> where the hand ended up this frame, in skeleton space
 var held := {}                    # first person: side -> {pos, dir, axis, w}, world space
 
 
@@ -94,7 +126,7 @@ func to(target, time: float = 0.5) -> void:
 	_from = pose.duplicate()
 	_to = make(target)
 	# limbs that were free take the new target at once, so only their weight fades in
-	for pair in [["arm_l", ["hand_l", "elbow_l"]], ["arm_r", ["hand_r", "elbow_r"]], ["leg_l", ["foot_l", "knee_l"]], ["leg_r", ["foot_r", "knee_r"]], ["body", ["hips", "rot"]]]:
+	for pair in [["arm_l", ["hand_l", "elbow_l"]], ["arm_r", ["hand_r", "elbow_r"]], ["leg_l", ["foot_l", "knee_l"]], ["leg_r", ["foot_r", "knee_r"]], ["body", ["hips", "rot"]], ["tool", ["grip", "haft", "reach", "plant"]]]:
 		if _from[pair[0]] <= 0.01:
 			for key in pair[1]:
 				_from[key] = _to[key]
@@ -128,7 +160,7 @@ func _process_modification_with_delta(dt: float) -> void:
 	if overlay.is_valid():
 		p = pose.duplicate()
 		overlay.call(p, clock)
-	if held.is_empty() and p["body"] + p["arm_l"] + p["arm_r"] + p["leg_l"] + p["leg_r"] < 0.01 and (p["spine"] as Vector3).length() + (p["head"] as Vector3).length() + p["shake"] < 0.01:
+	if held.is_empty() and p["body"] + p["arm_l"] + p["arm_r"] + p["leg_l"] + p["leg_r"] + p["tool"] < 0.01 and (p["spine"] as Vector3).length() + (p["head"] as Vector3).length() + p["shake"] < 0.01:
 		return
 	var hips := _bone("Hips")
 	if hips < 0:
@@ -183,11 +215,18 @@ func _process_modification_with_delta(dt: float) -> void:
 			s.set_bone_global_pose(foot, g)
 	for side in held:
 		_hold(s, side, cb)
-	var curl: float = p["curl"]
+	if p["tool"] > 0.01:
+		_wield(s, p, chest.origin, cb)
+	for side in ["Left", "Right"]:
+		hand_xf[side] = s.get_bone_global_pose(_bone(side + "Hand"))
+	var curl: float = maxf(p["curl"], p["tool"])
 	if curl > 0.01:
 		for side in ["Left", "Right"]:
 			if held.has(side) and (held[side] as Dictionary).has("dir"):
 				_grip(s, side, held[side].get("w", 1.0))
+				continue
+			if p["tool"] > 0.5 and (side == "Right" or p["two"] > 0.5):
+				_grip(s, side, 1.0)
 				continue
 			if p["arm_l" if side == "Left" else "arm_r"] < 0.05 and not held.has(side):
 				continue
@@ -196,6 +235,44 @@ func _process_modification_with_delta(dt: float) -> void:
 					var i := _bone("%sHand%s%d" % [side, f, j + 1])
 					if i >= 0:
 						s.set_bone_pose_rotation(i, s.get_bone_pose_rotation(i) * Quaternion(Vector3.RIGHT, curl * (0.5 if j == 0 else 0.85)))
+
+
+## Both hands on one handle: the right hand is led to the grip and turned until the weapon points
+## along the haft, then the left hand closes on the same line further along.
+func _wield(s: Skeleton3D, p: Dictionary, chest: Vector3, cb: Basis) -> void:
+	var haft: Vector3 = (cb * (p["haft"] as Vector3)).normalized()
+	var at: Vector3 = chest + cb * ((p["grip"] as Vector3) * k)
+	var plant: float = p["plant"]
+	if plant > 0.01:   # stood on the deck, whatever the body does
+		haft = haft.lerp((p["haft"] as Vector3).normalized(), minf(1.0, plant * 1.5)).normalized()
+		at.y = lerpf(at.y, plant * -haft.y + 0.02, minf(1.0, plant * 1.5))
+	_clasp(s, "Right", at, haft, cb * (p["elbow_r"] as Vector3), p["tool"])
+	if p["two"] > 0.01:
+		_clasp(s, "Left", at + haft * float(p["reach"]), haft, cb * (p["elbow_l"] as Vector3), p["tool"] * p["two"])
+
+
+func _clasp(s: Skeleton3D, side: String, at: Vector3, haft: Vector3, hint: Vector3, w: float) -> void:
+	var m := Vector3(1, 1, 1) if side == "Right" else Vector3(-1, 1, 1)
+	var axis := (HAFT_DIR * m).normalized()
+	var off := HAFT_AT * m
+	var up := _bone(side + "Arm")
+	var lo := _bone(side + "ForeArm")
+	var hd := _bone(side + "Hand")
+	var from := s.get_bone_global_pose(hd)
+	var lx := (Vector3.UP - axis * axis.y).normalized()   # along the fingers, square to the handle
+	var frame := Basis(lx, axis, lx.cross(axis))
+	var b2 := from.basis
+	var wrist := at
+	for i in 3:
+		var arm := (at - s.get_bone_global_pose(lo).origin).normalized()
+		var x := arm - haft * arm.dot(haft)
+		x = x.normalized() if x.length() > 0.05 else (from.basis.y - haft * from.basis.y.dot(haft)).normalized()
+		b2 = Basis(x, haft, x.cross(haft)) * frame.inverse()
+		wrist = at - b2 * off
+		_ik(s, up, lo, hd, wrist, hint, w)
+	var g := s.get_bone_global_pose(hd)
+	g.basis = Basis(g.basis.get_rotation_quaternion().slerp(b2.get_rotation_quaternion(), w))
+	s.set_bone_global_pose(hd, g)
 
 
 ## Fingers closed around a handle, whatever the clip does with them.

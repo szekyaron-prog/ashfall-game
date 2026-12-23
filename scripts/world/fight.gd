@@ -42,6 +42,7 @@ var eva_bonus := 0
 var diff_mod := 0
 var follow_up := false
 var volatile := false
+var brace := 0        # guardian: hits still softened
 var not_this := false
 var used_power := false
 var picked := ""
@@ -90,11 +91,11 @@ func evasion() -> int:
 
 
 func beast_attack_bonus() -> int:
-	return {"Wayfarer": 1, "Merciless": 4}.get(w.path_name, 3)
+	return {"Wayfarer": -1, "Merciless": 2}.get(w.path_name, 1)  # gentle numbers: the hero wears rags
 
 
 func beast_damage(spec: String) -> int:
-	return dmg_roll(spec) + int({"Wayfarer": -2, "Merciless": 3}.get(w.path_name, 1))
+	return maxi(1, dmg_roll(spec) + int({"Wayfarer": -5, "Merciless": -1}.get(w.path_name, -3)))
 
 
 # ---------------- beginning ----------------
@@ -168,7 +169,7 @@ func actions() -> Array:
 	var ready := choosing and not acted
 	var quick := choosing and not swift
 	var out := [["strike", "Strike", "%s %s against its Difficulty. Damage %s." % [wp["trait"], UI.fmt(Game.trait_mod(w.hero_c, String(wp["trait"]).to_lower())), String(wp["damage"]).trim_suffix(" phy")], ready, "Action"]]
-	if sub and String(sub["spell"]) != "":
+	if sub and sub.get("spell"):   # null for those without magic
 		var tr := String(sub["spell"])
 		out.append(["spell", "Cast", "%s %s from where you stand. Damage d8+2, magic. Marks a Stress." % [tr, UI.fmt(Game.trait_mod(w.hero_c, tr.to_lower()))], ready and int(w.state["stress"]) < int(w.stats["stress"]), "Action"])
 	if int(w.state["oil"]) > 0:
@@ -184,9 +185,8 @@ func actions() -> Array:
 func act(id: String) -> void:
 	if not choosing:
 		return
-	for a in actions():
-		if a[0] == id and not a[3]:
-			return
+	if not actions().any(func(a): return a[0] == id and a[3]):
+		return
 	match id:
 		"strike": _strike()
 		"spell": _spell()
@@ -396,7 +396,7 @@ func _power() -> void:
 		"druid":
 			atk_bonus += 1
 			dmg_bonus += 2
-		"guardian": w.state["armor"] = mini(w.armor_max(), int(w.state["armor"]) + 2)
+		"guardian": brace = 2  # no armor to mend yet: the next two hits hurt less instead
 		"ranger": follow_up = true
 		"rogue": eva_bonus = 2
 		"seraph": w.state["hp"] = mini(w.stats["hp"], int(w.state["hp"]) + 1)
@@ -610,6 +610,10 @@ func _hurt(dmg: int) -> void:
 		w.state["armor"] = int(w.state["armor"]) - 1
 		n -= 1
 		soak = ", armor took some"
+	elif n > 0 and brace > 0:
+		brace -= 1
+		n -= 1
+		soak = ", braced"
 	w.state["hp"] = maxi(0, int(w.state["hp"]) - n)
 	w.add_float("−%d" % n if n > 0 else "Blocked", "%d damage%s" % [dmg, soak], w.camera.global_position - w.camera.global_transform.basis.z * 2.0 - w.camera.global_transform.basis.y * 0.4, WorldScreen.FEAR_RED, 60)
 	Sfx.play("hit_flesh", 1.0, 0.85)
@@ -645,7 +649,7 @@ func _win() -> void:
 	w.mark("won")
 	await w.wait(2.4)
 	Sfx.loop("amb_creek", -14.0, 3.0)
-	w.land.block(beast.flat(), 1.5)
+	w.land.block(beast.flat(), 1.1)
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
 	on = false

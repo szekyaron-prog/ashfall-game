@@ -248,6 +248,28 @@ static func sea(parent: Node, size: Vector2, pos: Vector3, cells: float = 1.0) -
 	return mi
 
 
+## Joins a node's own meshes into one, a surface for each material: far fewer things to draw.
+static func bake(n: Node3D) -> MeshInstance3D:
+	var sets := {}
+	for c in n.get_children():
+		var mi := c as MeshInstance3D
+		if mi == null or mi.material_override == null or mi.get_child_count() > 0:
+			continue
+		if not sets.has(mi.material_override):
+			sets[mi.material_override] = SurfaceTool.new()
+		(sets[mi.material_override] as SurfaceTool).append_from(mi.mesh, 0, mi.transform)
+		n.remove_child(mi)
+		mi.queue_free()
+	var out := ArrayMesh.new()
+	for m in sets:
+		(sets[m] as SurfaceTool).commit(out)
+		out.surface_set_material(out.get_surface_count() - 1, m)
+	var one := MeshInstance3D.new()
+	one.mesh = out
+	n.add_child(one)
+	return one
+
+
 ## A lumpy boulder: a sphere pushed in and out by noise.
 static func rock_mesh(seed_n: int, rough: float = 0.45, seg: int = 28) -> ArrayMesh:
 	var key := "rock%d_%.2f_%d" % [seed_n, rough, seg]

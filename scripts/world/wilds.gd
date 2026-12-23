@@ -11,6 +11,8 @@ const DEN := [Vector2(0, 0), Vector2(-3, -9), Vector2(2, -19), Vector2(0, -30), 
 const DEN_OUT := [Vector2(0, -54), Vector2(4, -65), Vector2(2, -74)]
 const ARENA := Vector2(0, -447)
 const ARENA_R := 10.5
+const STRAW := [Vector2(-1.9, -104.9), Vector2(1.8, -105.8), Vector2(-1.5, -106.9), Vector2(2.0, -107.8), Vector2(-2.0, -108.8), Vector2(1.5, -109.7), Vector2(-1.4, -110.6)]
+const RHYME := Vector2(-3.1, -99.6)
 const FAINT := 0.5            # glow of an unlit rune
 const WATER := 6.35          # creek level
 
@@ -26,6 +28,8 @@ var net: Node3D
 var gate: Node3D
 var dam: Node3D
 var stones := {}             # id -> {node, glyph, light}
+var hung: Array[Node3D] = []   # the straw figures, swaying
+var flood: Node3D
 var bark_m := {}
 var fol_m := {}
 var rock_m: StandardMaterial3D
@@ -610,7 +614,14 @@ func _landmarks() -> void:
 		q.size = Vector2(0.62, 0.62)
 		Kit.shape(h, q, Vector3(0, 1.4, 0.47), gm)
 		var l := Kit.lamp(h, Vector3(0, 1.4, 0.9), Color(1.0, 0.45, 0.16), 0.3, 5.0)
-		stones[spec[0]] = {"node": h, "mat": gm, "light": l}
+		# a lamp of old wax at its foot
+		Kit.cyl(h, 0.07, 0.1, 0.2, Vector3(0.34, 0.42, 0.62), Kit.mat(Color(0.5, 0.46, 0.38), 0.6), Vector3.ZERO, 10)
+		Kit.shape(h, Kit.rock_mesh(4, 0.2, 16), Vector3(0.34, 0.22, 0.62), rock_m).scale = Vector3(0.24, 0.16, 0.2)
+		var flame := Node3D.new()
+		h.add_child(flame)
+		flame.visible = false
+		Mood.fire(flame, Vector3(0.34, 0.56, 0.62), 0.22, 0.8, 4.0)
+		stones[spec[0]] = {"node": h, "mat": gm, "light": l, "flame": flame}
 		block(Vector2(spec[1], spec[2]), 0.6)
 	# shrine
 	var s := Node3D.new()
@@ -668,6 +679,7 @@ func _landmarks() -> void:
 	dark.albedo_color = Color(0.0, 0.0, 0.0)
 	Kit.ball(out, 2.7, Vector3(0, my + 0.7, -115.3), dark, Vector3(1, 1, 0.7))
 	_camp()
+	_straw()
 	# something large has been through here
 	for i in 9:
 		var q := Vector2(rng.randf_range(-5, 5), -98.0 - i * 1.2)
@@ -719,9 +731,100 @@ func _camp() -> void:
 
 
 ## Lights a rune stone, or lets it go dark.
+## Seven figures of straw in sheepskin, hung over the last of the path.
+func _straw() -> void:
+	var hide := Kit.mat(Color(0.12, 0.105, 0.085), 1.0)
+	var straw := Kit.mat(Color(0.17, 0.125, 0.055), 1.0, 0.0, "grain_n", 5.0)
+	var rope := Kit.mat(Color(0.16, 0.13, 0.09), 1.0)
+	var bread := Kit.mat(Color(0.3, 0.17, 0.07), 0.9)
+	var thread := Kit.mat(Color(0.02, 0.015, 0.012), 0.9)
+	var i := 0
+	for q in STRAW:
+		var side := signf(q.x)
+		var g := height(0.0, q.y)
+		var top := Vector3(q.x, g + 4.6, q.y)
+		# the rope goes up into the dark of the boughs
+		if i % 2 == 0:
+			var tx: float = side * 4.4
+			plant(out, "dead_tree", Vector3(tx, height(tx, q.y) - 0.3, q.y), i * 1.3, 1.0, "dead")
+		var f := Node3D.new()
+		out.add_child(f)
+		f.position = top
+		f.rotation = Vector3(0, -side * 0.5 + i * 0.35, 0.03 * side)
+		hung.append(f)
+		Kit.beam(f, Vector3(0, 5.5, 0), Vector3(0, -1.0, 0), 0.016, rope)
+		var head := Kit.ball(f, 0.135, Vector3(0.03, -1.17, 0.03), straw, Vector3(0.9, 1.12, 0.95))
+		head.rotation.z = 0.35 * side
+		Kit.ball(f, 0.045, Vector3(0.03, -1.22, 0.15), bread, Vector3(1.25, 0.75, 0.8))
+		for k in 5:
+			Kit.beam(f, Vector3(-0.03 + k * 0.03, -1.17, 0.165), Vector3(-0.025 + k * 0.03, -1.265, 0.165), 0.0035, thread, 4)
+		Kit.ball(f, 0.25, Vector3(0, -1.62, 0), hide, Vector3(0.95, 1.35, 0.7))
+		Kit.ball(f, 0.27, Vector3(0, -1.95, 0), hide, Vector3(0.95, 1.0, 0.75))
+		for s in [-1, 1]:
+			var hand := Vector3(s * 0.4, -2.0 - 0.06 * ((i + s) % 3), 0.05)
+			Kit.beam(f, Vector3(s * 0.2, -1.42, 0), hand, 0.075, hide, 8)
+			var foot := Vector3(s * 0.12, -2.75, 0.02)
+			Kit.beam(f, Vector3(s * 0.1, -2.05, 0), foot, 0.085, hide, 8)
+			for k in 9:
+				var o := Vector3(rng.randf_range(-0.07, 0.07), -rng.randf_range(0.1, 0.24), rng.randf_range(-0.07, 0.07))
+				Kit.beam(f, hand, hand + o, 0.006, straw, 4)
+				Kit.beam(f, foot, foot + o, 0.006, straw, 4)
+		for k in 14:
+			var a := TAU * k / 14.0
+			var o := Vector3(cos(a) * 0.11, -1.31, sin(a) * 0.1)
+			Kit.beam(f, o, o + Vector3(cos(a) * 0.06, -0.1, sin(a) * 0.06), 0.006, straw, 4)
+		# matted fleece
+		for k in 240:
+			var a := rng.randf() * TAU
+			var y := rng.randf_range(-2.2, -1.36)
+			var wide := 0.245 * sqrt(maxf(0.05, 1.0 - pow((y + 1.75) / 0.52, 2.0)))
+			var o := Vector3(cos(a) * wide, y, sin(a) * wide * 0.74)
+			if k % 3 == 0:   # along the arms and legs
+				var s := 1.0 if k % 2 else -1.0
+				var u := rng.randf()
+				var limb := Vector3(s * 0.2, -1.42, 0).lerp(Vector3(s * 0.4, -2.03, 0.05), u) if k % 4 < 2 else Vector3(s * 0.1, -2.05, 0).lerp(Vector3(s * 0.12, -2.78, 0.02), u)
+				o = limb + Vector3(cos(a), 0, sin(a)) * 0.075
+			Kit.beam(f, o, o + Vector3(cos(a) * 0.045, -rng.randf_range(0.05, 0.13), sin(a) * 0.045), rng.randf_range(0.012, 0.026), hide, 4)
+		Kit.bake(f)
+		i += 1
+	# the rhyme, cut into a trunk beside them
+	var t := RHYME
+	var sap := Kit.mat(Color(0.62, 0.42, 0.22), 0.6)
+	plant(out, "fir_a", Vector3(t.x, height(t.x, t.y) - 0.1, t.y), 0.4, 1.1)
+	block(t, 0.6)
+	var pts := (prop_mesh("fir_a").surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var cut := Node3D.new()
+	out.add_child(cut)
+	for k in 4:
+		var y := height(t.x, t.y) + 1.85 - k * 0.16
+		for j in 13:
+			if (j * 7 + k * 3) % 5 == 0:
+				continue
+			var a := 1.42 - j * 0.085
+			var thick := 0.3   # the trunk is not round: find its skin here
+			for v in pts:
+				if absf(v.y * 1.1 - 1.7 + k * 0.16) < 0.22 and absf(angle_difference(atan2(v.x, v.z) + 0.4, a)) < 0.3:
+					thick = maxf(thick, Vector2(v.x, v.z).length() * 1.1)
+			var o := Vector3(sin(a), 0, cos(a)) * (minf(thick, 0.75) + 0.004)
+			var across := Vector3(cos(a), 0, -sin(a)) * 0.022 * ((j * 3 + k) % 3 - 1)
+			var at := Vector3(t.x, y, t.y) + o
+			Kit.beam(cut, at + across, at - across + Vector3(0, -0.085, 0), 0.007, sap, 4)
+			if (j + k) % 3 == 0:
+				Kit.beam(cut, at - Vector3(0, 0.045, 0), at + Vector3(cos(a), -0.6, -sin(a)) * 0.03 - Vector3(0, 0.03, 0), 0.006, sap, 4)
+	Kit.bake(cut)
+
+
+func _process(_dt: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	for i in hung.size():
+		hung[i].rotation.x = 0.05 * sin(t * 0.9 + i * 1.7)
+		hung[i].rotation.z = 0.04 * sin(t * 0.7 + i * 2.3)
+
+
 func light_stone(id: String, on: bool, secs: float = 0.8) -> void:
 	var s: Dictionary = stones[id]
 	var tw := create_tween().set_parallel()
+	(s["flame"] as Node3D).visible = on
 	tw.tween_property(s["mat"], "emission_energy_multiplier", 5.0 if on else FAINT, secs)
 	tw.tween_property(s["light"], "light_energy", 1.8 if on else 0.3, secs)
 	(s["mat"] as StandardMaterial3D).albedo_color = Color(1.0, 0.6, 0.3) if on else Color(0.5, 0.4, 0.3, 0.9)
@@ -824,6 +927,17 @@ func _den() -> void:
 		wm.set_shader_parameter("deep", Color(0.006, 0.008, 0.007))
 		wm.set_shader_parameter("shallow", Color(0.012, 0.014, 0.011))
 	# the dam across the way out
+	# the stream the dam was holding back
+	flood = Node3D.new()
+	den.add_child(flood)
+	flood.visible = false
+	for i in 9:
+		var q := _along(DEN_OUT, clampf(i / 8.0, 0.0, 1.0))
+		var w := Kit.sea(flood, Vector2(2.9, 3.6), Vector3(q.x, 0.1 - i * 0.002, q.y), 1.0)
+		var wm := w.material_override as ShaderMaterial
+		wm.set_shader_parameter("swell", 0.0)
+		wm.set_shader_parameter("foam_amount", 0.0)
+		wm.set_shader_parameter("pool", 1.0)
 	dam = Node3D.new()
 	den.add_child(dam)
 	for i in 13:
@@ -840,9 +954,14 @@ static func _along(pts: Array, t: float) -> Vector2:
 
 func break_dam(at_once: bool) -> void:
 	dam_shut = false
+	flood.visible = true
 	if at_once:
 		dam.visible = false
 		return
+	flood.position.y = -0.2
+	create_tween().tween_property(flood, "position:y", 0.0, 3.5)
+	var spray := Mood.smoke(den, Vector3(0, 0.6, -58.4), 40, 1.5, Vector3(2.0, 0.6, 0.5), Color(0.55, 0.62, 0.64, 0.3), 0.8, 1.6)
+	spray.one_shot = true
 	var tw := create_tween().set_parallel()
 	for ch in dam.get_children():
 		tw.tween_property(ch, "position", Vector3(rng.randf_range(-2.4, 2.4), -0.15, -57.5 + rng.randf_range(-3, 3)), 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)

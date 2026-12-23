@@ -17,3 +17,5 @@ Recordings, all released under CC0 (public domain) on OpenGameArt.org. CC0 asks 
 | Blade swing | Swishes sound pack | artisticdude | https://opengameart.org/content/swishes-sound-pack |
 
 Recordings are cut, pitched and mixed by `tools/build_recordings.py`. Every other sound is synthesised by `tools/make_sounds.py`.
+
+Voices (`voice/`) are original blends made with Kokoro (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M) by `tools/make_voices.py` and `tools/pack_voices.py`. No real person's voice is copied. `voice/lines.json` lists which file is which line.

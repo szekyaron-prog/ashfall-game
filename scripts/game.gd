@@ -7,7 +7,7 @@ const SAVE_PATH := "user://save.json"
 const TEST_PATH := "user://save_test.json"  # used with --test and --shots, so test runs never touch real saves
 
 const DEFAULT_SETTINGS := {"goreLevel": 3, "aiAggro": 2, "diceShow": 0, "autoEnd": 0, "envDamage": 2, "hud": 1, "subs": 1,
-	"fps": 60, "fullscreen": 0, "brightness": 3, "grain": 1, "master": 4, "music": 3, "sfx": 4,
+	"fps": 60, "fullscreen": 0, "brightness": 3, "grain": 1, "master": 4, "music": 3, "sfx": 4, "voice": 5,
 	"diceSfx": 1, "camSpeed": 3, "edgePan": 0, "headBob": 2}
 
 var data = {}
@@ -115,12 +115,15 @@ func by_id(arr: Array, id) -> Variant:
 
 
 ## Evasion, hit points, stress, thresholds and armor of a character.
-func derive(c: Dictionary) -> Dictionary:
+## rags: the class armor is only for show in character creation; the story starts without any.
+const RAGS := {"name": "Prisoner's Rags", "thresholds": [4, 9], "score": 0, "feature": "", "evasion": 0}
+
+func derive(c: Dictionary, rags: bool = false) -> Dictionary:
 	var cls = by_id(data["CLASSES"], c["cls"])
 	var sub = null
 	if cls:
 		sub = by_id(cls["subclasses"], c["subclass"])
-	var armor = data["ARMOR"][cls["armor"]] if cls else null
+	var armor = (RAGS if rags else data["ARMOR"][cls["armor"]]) if cls else null
 	var ev = int(cls["evasion"] + armor["evasion"]) if cls else 0
 	if c["ancestry"] == "simiah":
 		ev += 1
@@ -138,7 +141,7 @@ func derive(c: Dictionary) -> Dictionary:
 			thr = [thr[0] + 1, thr[1] + 1]
 		if c["ancestry"] in ["galapa", "earthkin"]:
 			thr = [thr[0] + 1, thr[1] + 1]
-	var score = (int(armor["score"]) if armor else 0) + (1 if cls and "roundShield" in cls["weapons"] else 0)
-	if armor and c["ancestry"] == "earthkin":
+	var score = (int(armor["score"]) if armor else 0) + (1 if cls and not rags and "roundShield" in cls["weapons"] else 0)
+	if armor and not rags and c["ancestry"] == "earthkin":
 		score += 1
 	return {"cls": cls, "sub": sub, "armor": armor, "evasion": ev, "hp": hp, "stress": stress, "thr": thr, "score": score}

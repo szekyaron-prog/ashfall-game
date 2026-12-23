@@ -6,6 +6,11 @@ static func plain() -> bool:
 	return RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU or RenderingServer.get_current_rendering_method() != "forward_plus"
 
 
+## How much of the sun to keep: without volumetric fog nothing soaks it up, so the simple renderer gets less.
+static func sun_k() -> float:
+	return 0.2 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0
+
+
 ## o: high, low, cloud, glow (colours), sun_dir, glow_power, cover, fog, fog_density, ambient,
 ## exposure, saturation, contrast, volumetric (density), sun, sun_energy.
 static func make(parent: Node, o: Dictionary) -> Dictionary:
@@ -57,9 +62,7 @@ static func make(parent: Node, o: Dictionary) -> Dictionary:
 	parent.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = o.get("sun", Color(0.6, 0.7, 0.85))
-	sun.light_energy = o.get("sun_energy", 0.5)
-	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		sun.light_energy *= 0.5  # no volumetric fog there to soak the sun up
+	sun.light_energy = o.get("sun_energy", 0.5) * sun_k()
 	sun.light_volumetric_fog_energy = o.get("shafts", 1.5)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = o.get("shadow", 45.0)

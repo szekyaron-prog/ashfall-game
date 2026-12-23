@@ -1,5 +1,5 @@
 extends WorldScreen
-## The Gallows Mercy. Stage "before": the cell, the deck, the captain's judgement and the axe, in
+## The Contrition. Stage "before": the cell, the deck, the captain's judgement and the axe, in
 ## first person, then the vision that asks for a name. Stage "after" (hero created): the demon,
 ## the choking crew and the wreck.
 
@@ -22,6 +22,8 @@ var hero: Actor
 var demon: Actor
 var demon_bits := []
 var rocks: Node3D
+var lamp: Node3D          # the lantern the gaoler carries on deck
+var line_bits := []       # the rope one of the crew is hauling on
 
 # camera rig: local to the ship (so the horizon tilts) or to the world
 var on_ship := true
@@ -89,11 +91,26 @@ func _build() -> void:
 	headsman.hero.scale *= 1.1
 	crew.append(_person("male", "warrior", ["longsword"], {"hair": "#3a2418"}, Vector3(-1.7, 0, -3.0), 0.35))
 	crew.append(_person("female", "warrior", ["longsword"], {"hair": "#6b3e22"}, Vector3(1.8, 0, -3.1), -0.4))
-	crew.append(_person("male", "rogue", [], {"hair": "#a0662f", "hairStyle": "Swept"}, Vector3(-2.55, 0, -1.3), 1.3))
-	crew.append(_person("male", "ranger", [], dark, Vector3(-2.35, 0, 0.0), 1.7))
-	crew.append(_person("female", "rogue", [], {"hair": "#141010"}, Vector3(2.65, 0, -1.7), -1.2))
+	crew.append(_person("male", "rogue", [], {"hair": "#a0662f", "hairStyle": "Swept"}, Vector3(-2.68, 0, -1.5), 1.25))
+	crew.append(_person("male", "ranger", [], dark, Vector3(-3.3, 1.12, 0.5), 1.85))
+	crew.append(_person("female", "rogue", [], {"hair": "#141010"}, Vector3(2.75, 0, -1.75), -0.95))
 	guard = _person("male", "guardian", ["longsword"], {"hair": "#141010", "hairStyle": "Swept"}, Vector3(1.6, 0, 1.0), PI)
 	gaoler = _person("male", "druid", [], {"hair": "#e6e1d6", "skin": "#d9a77f"}, Vector3(-1.5, 0, 1.0), PI)
+	# everyone has a place and a way of waiting
+	_place(crew[0], "sword_plant")
+	_place(crew[1], "sword_shoulder")
+	_place(crew[2], "sit", "sit_shout", Vector3(-1.95, 0, -1.3))
+	_place(crew[3], "shroud", "shroud_shout", Vector3(-2.2, 0, 0.45))
+	crew[3].busy_l = true
+	_place(crew[4], "haul")
+	crew[4].behave("haul")
+	for i in 3:
+		line_bits.append(Kit.cyl(ship, 0.014, 0.014, 1.0, Vector3.ZERO, ship.rope_m, Vector3.ZERO, 6))
+	lamp = Node3D.new()
+	ship.add_child(lamp)
+	ship._lantern(lamp, Vector3(0, -0.24, 0), true)
+	ship.lanterns[-1]["e"] = 1.7
+	lamp.visible = false
 
 
 func _person(sex: String, cls: String, weapons: Array, look: Dictionary, pos: Vector3, yaw: float) -> Actor:
@@ -101,6 +118,46 @@ func _person(sex: String, cls: String, weapons: Array, look: Dictionary, pos: Ve
 	ship.add_child(a)
 	a.snap(pos, yaw)
 	return a
+
+
+## Gives someone their own way of waiting, of shouting, and a spot on the deck to fall to.
+func _place(a: Actor, post: String, shout: String = "", fall_to = null) -> void:
+	a.post = post
+	a.shout = shout
+	a.fall_to = fall_to
+	a.pose(post, 0.0)
+
+
+## Up from the hold: the two who brought the prisoner take their places.
+func _deck_posts() -> void:
+	_place(gaoler, "lamp_up")
+	_place(guard, "sword_low")
+	gaoler.busy_l = true
+	lamp.visible = true
+
+
+func _hand_at(a: Actor, side: String) -> Vector3:
+	if a.layer == null or not a.layer.hand_xf.has(side):
+		return ship.to_local(a.global_position) + Vector3(0, 1.0, 0)
+	return ship.to_local(a.hero.skeleton.global_transform * ((a.layer.hand_xf[side] as Transform3D) * Vector3(0, 0.08, 0)))
+
+
+## The lantern hangs from its hand, and the hauled rope runs through both of hers.
+func _things_in_hand() -> void:
+	if lamp.visible:
+		var p := _hand_at(gaoler, "Left")
+		lamp.position = Vector3(p.x, maxf(p.y, 0.44), p.z)
+	var her := crew[4]
+	var held := her.mode == "haul"
+	var pts := [Vector3(0.35, 10.6, Ship.MAIN_Z - 0.3), _hand_at(her, "Left"), _hand_at(her, "Right"), Vector3(2.35, 0.2, -2.15)]
+	if not held:
+		pts[1] = Vector3(1.6 + 0.2 * sin(time * 1.7), 1.3, -0.9 + 0.2 * sin(time * 1.3))
+	for i in 3:
+		var bit: MeshInstance3D = line_bits[i]
+		bit.visible = her.visible and (held or i == 0)
+		var d: Vector3 = pts[i + 1] - pts[i]
+		if d.length() > 0.01:
+			bit.transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())) * Basis.from_scale(Vector3(1, d.length(), 1)), (pts[i] + pts[i + 1]) / 2.0)
 
 
 func _all_hands() -> Array:
@@ -124,6 +181,9 @@ func update(dt: float) -> void:
 	ship.rotation = Vector3(0.028 * sin(t * 0.83), 0, 0.05 * sin(t * 0.61 + 1.0)) * rock_amt
 	ship.position.y = 0.28 * sin(t * 0.7) * rock_amt
 	_sea("ship_inv", ship.global_transform.affine_inverse())
+	_things_in_hand()
+	if ship.props.wheel:   # nobody is holding it
+		ship.props.wheel.rotation.z = 0.5 * sin(t * 0.7) * rock_amt + (0.0 if rock_amt < 1.5 else 1.6 * sin(t * 0.9))
 	if hold_set:
 		(hold_set.get_node("Swing") as Node3D).rotation = Vector3(0.16 * sin(t * 1.3), 0, 0.3 * sin(t * 1.05 + 1.0))
 	flash = maxf(0.0, flash - dt * 2.6)
@@ -210,10 +270,13 @@ func _before() -> void:
 	fade_to(0.0, 4.0)
 	glide(Vector3(-0.3, FLOOR + 0.7, -4.5), Vector3(0, FLOOR + 1.2, -1.0), 6.0, 0.12)
 	ease_blur(0.35, 6.0)
-	await play_lines_part("hold_wake", 0, 1)
+	await wait(2.2)
 	Sfx.play("chain", -8.0)
-	gaoler.behave("talk")
-	await play_lines_part("hold_wake", 1, 9)
+	for l in lines["hold_wake"]:
+		var who: Actor = gaoler if l[0] == "First Sailor" else guard
+		who.behave("talk")
+		await say(l[0], l[1])
+		who.behave("breathe")
 	var gate: Node3D = hold_set.get_node("Gate")
 	Sfx.play("door_clang", -5.0)
 	_swing(gate, -1.9, 1.3)
@@ -236,11 +299,14 @@ func _before() -> void:
 	ease_blur(0.3, 4.0)
 	guard.walk_to(Vector3(0.9, FLOOR, -0.9), 1.0)
 	await wait(1.1)
-	await glide(Vector3(0, FLOOR + 1.55, -0.3), Vector3(0, FLOOR + 1.7, 3.0), 1.5)
+	# past the bunks
+	await glide(Vector3(0, FLOOR + 1.5, -0.5), Vector3(-2.2, FLOOR + 0.8, 1.4), 1.6)
+	glide(Vector3(0.05, FLOOR + 1.55, 0.1), Vector3(-2.2, FLOOR + 0.9, 3.4), 4.5)
+	await say("", line("bunks"))
+	await glide(Vector3(0, FLOOR + 1.55, 0.2), Vector3(0, FLOOR + 1.7, 3.0), 1.1)
 	# the stairs, one step ahead of a sword
 	guard.snap(Vector3(0.1, FLOOR, -1.8), 0.0)
 	Sfx.loop("crowd_murmur", -14.0, 4.0)
-	play_lines("hold_drag")
 	await walk([Vector3(0, FLOOR + 1.6, 1.5)], 0.75)
 	Sfx.scene({"amb_ship": -12.0, "amb_storm": -13.0, "amb_ocean": -14.0, "crowd_jeer": -13.0}, 4.0)
 	for a in _all_hands().slice(0, -2):
@@ -254,10 +320,11 @@ func _before() -> void:
 	gaoler.snap(Vector3(-1.5, 0, 1.0), PI)
 	guard.snap(Vector3(1.6, 0, 6.2), PI)
 	ease_blur(0.12, 2.0)
+	_deck_posts()
 	captain.pose("proud", 0.1)
 	headsman.pose("axe_rest", 0.1)
 	await walk([Vector3(1.6, 1.62, 4.6), Vector3(1.55, 1.62, 1.8)], 1.0)
-	play_lines("deck_jeer")
+	play_lines("deck_call")
 	await walk([Vector3(0.4, 1.62, 0.6)], 0.8, captain.position + Vector3(0, 1.6, 0))
 	guard.snap(Vector3(1.6, 0, 1.3), PI + 0.4)
 	await wait(1.0)
@@ -298,13 +365,13 @@ func _swing(n: Node3D, yaw: float, secs: float) -> void:
 
 func _crowd(m: String) -> void:
 	for a in _all_hands().slice(2):
-		if m == "jeer" and a.hero.cls in ["warrior", "guardian"]:
-			a.pose("arms_crossed" if a.rnd > 0.5 and a != guard else "stand", 0.5)
-			a.behave("breathe")
-		else:
-			if m == "":
-				a.pose("stand", 0.6)
+		if a.mode == "haul":
+			continue
+		if m == "jeer" and not a.hero.cls in ["warrior", "guardian"]:
 			a.behave(m)
+			continue
+		a.pose(a.post if a.post != "" else "stand", 0.6)
+		a.behave("breathe")
 
 
 func play_lines_part(key: String, from: int, to: int) -> void:
@@ -327,18 +394,36 @@ func _judgement() -> void:
 				captain.walk_to(Vector3(0.0, 0, -2.5), 0.9)
 				glide(Vector3(0, 0.98, -0.3), Vector3(0, 1.62, -2.5), 1.6)
 			2:
-				captain.pose("proud", 0.8)
-			3:
 				# a look round at the faces
+				captain.pose("proud", 0.8)
 				glide(Vector3(0, 0.98, -0.3), Vector3(-2.5, 1.5, -1.0), 2.2)
-			4:
-				glide(Vector3(0, 0.98, -0.3), face.call(), 1.5)
-				captain.pose("oratory", 0.7)
-			5:
-				captain.pose("point", 0.4)
-				_crowd("jeer")
-				Sfx.loop("crowd_jeer", -13.0, 1.0)
 		await say(ls[i][0], ls[i][1])
+	captain.behave("breathe")
+	headsman.look(captain.global_position)
+	glide(Vector3(0, 0.98, -0.3), headsman.position + Vector3(0, 1.75, 0), 1.4)
+	headsman.pose("axe_ready", 1.3)
+	headsman.behave("talk")
+	await play_lines("tolly_ask")
+	headsman.behave("breathe")
+	glide(Vector3(0, 0.98, -0.3), face.call(), 1.4)
+	captain.pose("stand", 0.8)
+	captain.behave("talk")
+	await play_lines("captain_ask")
+	captain.behave("breathe")
+	var c: Array = lines["choice"]
+	var i := await choose(c.map(func(x): return x[0]))
+	if i == 2:   # almost grateful
+		captain.pose({"spine": Vector3(8, 0, 0), "head": Vector3(22, 0, 0)}, 0.5)
+		await wait(0.7)
+		captain.pose("stand", 0.6)
+	captain.behave("talk")
+	await say("Captain Hasp", c[i][1])
+	captain.pose("oratory", 0.8)
+	await play_lines("captain_end")
+	_crowd("jeer")
+	Sfx.loop("crowd_jeer", -13.0, 1.0)
+	glide(Vector3(0, 0.98, -0.3), Vector3(-2.5, 1.5, -1.0), 1.6)
+	await play_lines("crew")
 	captain.pose("arms_crossed", 0.8)
 	captain.behave("breathe")
 
@@ -356,7 +441,7 @@ func _the_axe() -> void:
 	await wait(0.9)
 	# twist to look up at him
 	await glide(Vector3(0, 0.6, -0.55), headsman.position + Vector3(0, 1.75, 0), 1.6, -0.35)
-	await play_lines("headsman")
+	await say("", line("axe"))
 	headsman.pose("axe_raise", 1.7)
 	headsman.behave("breathe")
 	_crowd("jeer")
@@ -365,7 +450,7 @@ func _the_axe() -> void:
 	Sfx.loop("tinnitus", -8.0, 1.0)
 	glide(Vector3(0, 0.6, -0.55), Vector3(0.6, 0.0, -1.7), 0.9, 0.1)
 	await wait(0.95)
-	headsman.pose({"spine": Vector3(38, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.06, -0.1, 0.56), "hand_r": Vector3(-0.06, -0.14, 0.52), "curl": 1.0}, 0.22)
+	headsman.pose("axe_down", 0.22)
 	Sfx.play("swing", -1.0, 0.75)
 	await wait(0.17)
 	fade_a = 1.0
@@ -390,6 +475,7 @@ func _vision() -> void:
 		await say(l[0], l[1])
 	sub_who = ""
 	asking = true
+	Sfx.speak("The Voice", line("vision_ask"))
 	want_capture = false
 	await until(func(): return not asking)
 	want_capture = true
@@ -468,11 +554,12 @@ func _after() -> void:
 	captain.pose("arms_crossed", 0.0)
 	gaoler.snap(Vector3(-1.5, 0, 1.0), PI - 0.6)
 	guard.snap(Vector3(-0.9, 0, 0.75), PI - 0.4)
+	_deck_posts()
 	headsman.look(ship.to_global(KNEEL))
 	headsman.pose("axe_raise", 0.0)
 	headsman.behave("breathe")
 	_crowd("jeer")
-	hero = Actor.create(hero_c, [])
+	hero = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
 	ship.add_child(hero)
 	hero.snap(KNEEL, PI)
 	hero.pose("kneel_bound", 0.0)
@@ -481,9 +568,6 @@ func _after() -> void:
 	_make_demon()
 	Sfx.scene({"vision_drone": -10.0, "heartbeat": -14.0}, 1.5)
 	await wait(1.2)
-	for l in lines["return"]:
-		Sfx.play("vision_voice", -9.0)
-		await say(l[0], l[1])
 	Sfx.scene({"amb_storm": -14.0, "amb_ocean": -13.0, "crowd_jeer": -14.0, "heartbeat": -9.0, "tinnitus": -20.0}, 1.0)
 	Sfx.play("gasp", -4.0)
 	vision = false
@@ -497,25 +581,35 @@ func _after() -> void:
 	hero.visible = true
 	cut(Vector3(1.0, 0.75, -2.0), Vector3(0, 0.85, -0.4), 40.0)
 	glide(Vector3(0.7, 0.85, -1.75), Vector3(0, 0.92, -0.45), 5.0)
-	captain.pose("point", 0.4)
-	captain.behave("talk")
-	await play_lines_part("deck_return", 0, 1)
+	captain.pose("stand", 0.4)
+	captain.behave("tremble")
+	var half := func():
+		await wait(2.4)
+		if sub_text != "":
+			hero.visible = false
+			cut(Vector3(0, 0.98, -0.35), headsman.position + Vector3(0, 1.72, 0), 38.0)
+			glide(Vector3(0, 1.0, -0.4), headsman.position + Vector3(0, 1.8, 0), 5.0)
+	half.call()
+	await say("", line("axe_still"))
 	# the wind dies
 	Sfx.scene({"amb_ocean": -26.0, "heartbeat": -7.0}, 1.2)
 	_crowd("")
 	captain.pose("stand", 0.8)
 	_settle()
-	cut(Vector3(0.3, 1.5, -1.9), Vector3(-2.4, 1.55, -0.7), 40.0)
-	glide(Vector3(0.0, 1.5, -1.7), Vector3(-2.4, 1.6, -0.7), 5.0)
-	for a in crew:
+	hero.visible = false
+	cut(Vector3(-0.2, 1.35, -2.0), headsman.position + Vector3(0, 1.72, 0), 40.0)
+	glide(Vector3(0.0, 1.4, -1.8), headsman.position + Vector3(0, 1.76, 0), 5.0)
+	headsman.behave("tremble")
+	headsman.expression({"Eyes_Large": 0.9, "Brow_Heavy": 0.4})
+	headsman.look(ship.to_global(KNEEL))
+	await play_lines("tolly_lost")
+	for a in crew + [headsman]:
 		a.look(ship.to_global(Vector3(0, 0, -12)))
-	await play_lines_part("deck_return", 1, 2)
 	captain.look(ship.to_global(Vector3(0, 0, -12)))
 	hero.visible = false
 	cut(Vector3(0, 0.98, -0.35), Vector3(0.0, 2.6, -6.0), 60.0)
 	_rise()
-	await play_lines_part("deck_return", 2, 3)
-	await wait(1.4)
+	await wait(4.2)
 	await _choking()
 	await _speech()
 	await _wreck()
@@ -583,8 +677,9 @@ func _choking() -> void:
 	Sfx.play("growl", -4.0, 0.5)
 	var d := 0.35
 	for a in _all_hands().slice(1):
-		a.set_weapons([]) if a != headsman else null
 		a.choke_out(d)
+		_let_go(a, d + 0.25)
+		_ash(a, d + 1.2)
 		d += 0.28 + randf() * 0.3
 	Sfx.play_at("chain", headsman, -4.0)
 	await wait(1.6)
@@ -599,15 +694,69 @@ func _choking() -> void:
 	# the captain last
 	captain.look(ship.to_global(KNEEL))
 	cut(Vector3(0.35, 1.2, -1.3), Vector3(0, 1.62, -2.5), 36.0)
-	captain.pose("oratory", 0.3)
-	play_lines("demon_arrive")
-	await wait(0.9)
-	captain.choke_out(0.1)
-	glide(Vector3(0.25, 0.9, -1.45), Vector3(0, 1.25, -2.5), 4.0, 0.06)
-	await wait(4.2)
+	play_lines("captain_lost")
+	captain.choke_out(0.5)
+	_ash(captain, 1.0)
+	_glide_id += 1
+	var t := 0.0
+	var after := 0.0
+	var mark := BoneAttachment3D.new()   # follows the posed head, which head() does not
+	captain.hero.skeleton.add_child(mark)
+	mark.bone_name = "mixamorig_Head"
+	while after < 3.2:   # stay on his face as he goes down
+		await tick
+		var dt := get_process_delta_time() * Game.story_speed
+		t += dt
+		if t > 1.0 and sub_text == "" and after == 0.0:
+			play_lines_ash()
+		if after > 0.0 or (t > 1.0 and sub_text != "" and sub_who == ""):
+			after += dt
+		var h := ship.to_local(mark.global_position + Vector3(0, 0.06, 0))
+		cam_p = cam_p.lerp(Vector3(0.3, clampf(h.y - 0.1, 0.4, 1.35), h.z + 1.1), 1.0 - exp(-dt * 3.5))
+		var g := aim_at(cam_p, h + Vector3(0, 0.02, 0))
+		cam_yaw = lerp_angle(cam_yaw, g.x, 1.0 - exp(-dt * 6.0))
+		cam_pitch = lerpf(cam_pitch, g.y, 1.0 - exp(-dt * 6.0))
 	cut(Vector3(2.7, 4.0, 0.0), Vector3(-0.4, 0.3, -2.0), 62.0)
-	glide(Vector3(2.2, 3.4, -0.2), Vector3(-0.2, 0.5, -2.4), 4.0)
-	await wait(3.6)
+	glide(Vector3(2.2, 3.4, -0.2), Vector3(-0.2, 0.5, -2.4), 5.0)
+	await until(func(): return sub_text == "")
+	await wait(1.4)
+
+
+## Hands go to throats, and what was in them hits the deck.
+func _let_go(a: Actor, delay: float) -> void:
+	await wait(delay)
+	a.let_go(ship.aft)
+
+
+func play_lines_ash() -> void:
+	await say("", line("ash"))
+
+
+## Grey ash running from an open mouth.
+func _ash(a: Actor, delay: float) -> void:
+	await wait(delay)
+	if a.hero == null or a.hero.skeleton == null:
+		return
+	var att := BoneAttachment3D.new()
+	a.hero.skeleton.add_child(att)
+	att.bone_name = "mixamorig_Head"
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = 0.012
+	m.direction = Vector3(0, -0.2, 1)
+	m.spread = 14.0
+	m.initial_velocity_min = 0.12
+	m.initial_velocity_max = 0.4
+	m.gravity = Vector3(0, -2.6, 0)
+	m.scale_min = 0.4
+	m.scale_max = 1.3
+	var p := Kit.particles(att, Vector3(0, 0.035, 0.135), 700, 1.0, m, Vector2(0.021, 0.021), null, false, Color(0.4, 0.385, 0.37, 0.95))
+	var look := (p.draw_pass_1 as QuadMesh).material as StandardMaterial3D
+	look.emission_enabled = true
+	look.emission = Color(0.1, 0.095, 0.09)
+	p.local_coords = false
+	await wait(9.0)
+	p.emitting = false
 
 
 func _speech() -> void:
@@ -631,15 +780,15 @@ func _speech() -> void:
 	await wait(1.7)
 	Sfx.play("demon_voice", 0.0)
 	Sfx.loop("heartbeat", -2.0, 1.0)
-	await play_lines_part("demon", 0, 1)
+	await play_lines("demon")
 	hero.visible = true
 	cut(Vector3(1.7, 1.2, 0.9), Vector3(-0.1, 1.7, -1.5), 50.0)
 	glide(Vector3(1.5, 1.0, 0.7), Vector3(-0.1, 1.5, -1.4), 5.0)
 	Sfx.play("demon_voice", -1.0, 0.86)
-	await play_lines_part("demon", 1, 9)
 	narrate(line("demon_after"))
 	Sfx.play("rope_cut", -4.0)
 	hero.pose("all_fours", 1.2)
+	hero.position.z += 0.42   # clear of the block
 	await wait(1.6)
 	# gone
 	Sfx.play("vision_voice", -5.0, 0.5)
@@ -665,11 +814,14 @@ func _wreck() -> void:
 	rocks.position = Vector3(0, 0, 62)
 	hero.pose("half_kneel", 0.6)
 	hero.look(ship.to_global(Vector3(0, 0, 10)))
-	cut(Vector3(1.5, 1.35, -2.3), Vector3(-0.1, 1.8, 6.0), 58.0)
-	glide(Vector3(1.4, 1.2, -1.9), Vector3(0.0, 2.0, 6.0), 4.0)
+	# the wheel, turning by itself
+	cut(Vector3(0.75, 3.75, -5.3), Vector3(0, 3.25, -7.3), 48.0)
+	glide(Vector3(0.6, 3.7, -5.5), Vector3(0, 3.25, -7.3), 3.0)
 	_approach(9.5)
 	play_lines("crash")
 	await wait(1.6)
+	cut(Vector3(1.5, 1.35, -2.3), Vector3(-0.1, 1.8, 6.0), 58.0)
+	glide(Vector3(1.4, 1.2, -1.9), Vector3(0.0, 2.0, 6.0), 2.4)
 	thunder()
 	await wait(2.0)
 	# from the water

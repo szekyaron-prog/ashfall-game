@@ -29,6 +29,9 @@ var blur := 0.0          # red-black closing in at the edges (pain, exhaustion)
 var shake := 0.0
 
 var sub_who := ""
+var picks := []        # answers on offer
+var picked := -1
+var picks_t := 0.0
 var sub_text := ""
 var sub_t := 0.0
 var sub_len := 0.0
@@ -91,11 +94,14 @@ func build_view(scale_3d: float = 1.0) -> void:
 
 
 func leave() -> void:
+	Sfx.hush()
+	Sfx.hold_voice(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 # ---------------- time ----------------
 func _process(dt: float) -> void:
+	Sfx.hold_voice(paused)
 	if not paused:
 		super(dt)
 		_step_ui(dt)
@@ -103,7 +109,7 @@ func _process(dt: float) -> void:
 	else:
 		queue_redraw()
 	menu_note_t = maxf(0.0, menu_note_t - dt)
-	var cap := want_capture and not paused and dice.is_empty() and not modal()
+	var cap := want_capture and not paused and dice.is_empty() and picks.is_empty() and not modal()
 	var mode := Input.MOUSE_MODE_CAPTURED if cap else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode and DisplayServer.get_name() != "headless" and not Game.testing:
 		Input.mouse_mode = mode
@@ -144,14 +150,15 @@ func _step_ui(dt: float) -> void:
 	shake = maxf(0.0, shake - dt * 0.9)
 	sub_t += dt
 	obj_t += dt
+	picks_t += dt
 	if narr != "":
 		narr_t += dt
 		if narr_t > narr_len:
 			narr = ""
-	if narr == "" and not narr_q.is_empty():
+	if narr == "" and not narr_q.is_empty() and sub_text == "":
 		narr = narr_q.pop_front()
 		narr_t = 0.0
-		narr_len = 2.6 + narr.length() * 0.058
+		narr_len = maxf(2.6 + narr.length() * 0.058, Sfx.speak("", narr) + 0.7)
 	if not dice.is_empty():
 		_step_dice(dt)
 
@@ -159,12 +166,16 @@ func _step_ui(dt: float) -> void:
 # ---------------- words ----------------
 ## A line someone speaks. Waits until it is read (or clicked away).
 func say(who: String, text: String, hold: float = 0.0) -> void:
+	await until(func(): return narr == "" or not Sfx.speaking())
 	sub_who = who
 	sub_text = fill(text)
+	var voiced := Sfx.speak(who, text)
 	sub_t = 0.0
 	sub_next = false
-	sub_len = (hold if hold > 0.0 else 1.5 + sub_text.length() * 0.055) / Game.story_speed
+	sub_len = (maxf(hold, voiced + 0.3) if hold > 0.0 or voiced > 0.0 else 1.5 + sub_text.length() * 0.055) / Game.story_speed
 	await until(func(): return sub_t >= sub_len or sub_next)
+	if sub_next:
+		Sfx.hush()
 	sub_text = ""
 	await wait(0.12)
 
@@ -173,6 +184,32 @@ func say(who: String, text: String, hold: float = 0.0) -> void:
 func play_lines(key: String) -> void:
 	for l in lines.get(key, []):
 		await say(l[0], l[1])
+
+
+## The player answers: shows the options, waits, returns the index.
+func choose(options: Array) -> int:
+	picks = options
+	picked = -1
+	picks_t = 0.0
+	if Game.testing:
+		await wait(1.6)
+		picked = randi() % options.size()
+	await until(func(): return picked >= 0)
+	picks = []
+	return picked
+
+
+func _draw_picks() -> void:
+	var y := 958.0 - picks.size() * 56.0
+	for i in picks.size():
+		var a := clampf(picks_t * 3.0 - i * 0.35, 0.0, 1.0)
+		var r := Rect2(610, y, 700, 48)
+		var hov := btn(r, func(): picked = i, a > 0.6)
+		draw_rect(r, Color(0.3, 0.05, 0.04, 0.62 * a) if hov else Color(0, 0, 0, 0.6 * a))
+		UI.rect(self, UI.with_a(UI.BONE, int((170 if hov else 45) * a)), r, true)
+		UI.text(self, str(i + 1), "serif", 19, UI.with_a(UI.GOLD, int(a * 200)), Vector2(r.position.x + 22, y + 13), "tl")
+		UI.text(self, picks[i], "fell", 27, UI.with_a(UI.BONE, int(a * (255 if hov else 215))), Vector2(960, y + 8), "tc")
+		y += 56.0
 
 
 func line(key: String) -> String:
@@ -190,6 +227,8 @@ func narrate(text: String, now: bool = false) -> void:
 	if now:
 		narr_q.clear()
 		narr = ""
+		if sub_text == "":
+			Sfx.hush()
 	if text != narr and not text in narr_q:
 		narr_q.append(text)
 
@@ -397,6 +436,8 @@ func draw_screen() -> void:
 		draw_rect(Rect2(0, 0, 1920, 1080), Color(fade_col.r, fade_col.g, fade_col.b, fade_a))
 	draw_over()
 	_draw_words()
+	if not picks.is_empty():
+		_draw_picks()
 	if not dice.is_empty() and dice["state"] != "closed":
 		draw_dice()
 	if paused:
@@ -496,6 +537,10 @@ func key(e: InputEventKey) -> void:
 				throw_dice()
 			elif dice["state"] == "shown" and dice["t"] > 0.4:
 				close_dice()
+		return
+	if not picks.is_empty():
+		if e.keycode >= KEY_1 and e.keycode < KEY_1 + picks.size():
+			picked = e.keycode - KEY_1
 		return
 	if e.keycode in [KEY_SPACE, KEY_ENTER] and sub_text != "" and cutscene:
 		sub_next = true
