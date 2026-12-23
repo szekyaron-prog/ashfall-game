@@ -5,6 +5,8 @@ extends Node3D
 ## Models live in res://assets/characters/ (see README there).
 
 const DIR := "res://assets/characters"
+## Clips that play once and then return to idle (the rest loop).
+const ONE_SHOTS := ["Attack", "Cast", "Stretch_Yawn", "Shrug", "Get_Up", "Stagger"]
 const ANIM_ALIASES := {
 	"Idle": ["idle"], "Walk": ["walk"], "Run": ["run"],
 	"Attack": ["melee", "attack", "slash", "swing"], "Cast": ["cast", "spell"],
@@ -226,6 +228,7 @@ func set_hair(style: String) -> void:
 				continue
 			var mat := _tintable(copy, s)
 			if mat:
+				_strand_look(mat)
 				hair_mats.append(mat)
 				hair_base.append(mat.albedo_color)
 	_setup_tree()
@@ -396,6 +399,10 @@ func _resolve(label: String) -> String:
 			var low := String(a).to_lower()
 			if "pose" in low and cls in low:
 				return a
+	# exact names first ("Idle" must not pick "shared/Idle_Old"), then shared clips, then aliases
+	for nm in [label, "shared/" + label]:
+		if player.has_animation(nm):
+			return nm
 	for a in player.get_animation_list():
 		var low := String(a).to_lower()
 		if "sway" in low:
@@ -421,14 +428,15 @@ func play(label: String) -> void:
 	if a == "" or player == null:
 		return
 	var anim := player.get_animation(a)
-	anim.loop_mode = Animation.LOOP_LINEAR if label in ["Idle", "Walk", "Run"] else Animation.LOOP_NONE
+	var once := label in ONE_SHOTS
+	anim.loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	action_end = Time.get_ticks_msec() / 1000.0 + anim.length - 0.1
 	player.play(a, 0.25)
 
 
 func _process(_dt: float) -> void:
 	# one-shot actions return to idle
-	if current_anim in ["Attack", "Cast"] and Time.get_ticks_msec() / 1000.0 >= action_end:
+	if current_anim in ONE_SHOTS and Time.get_ticks_msec() / 1000.0 >= action_end:
 		play("Idle")
 
 
@@ -471,13 +479,65 @@ func _collect_body(n: Node) -> void:
 			if mat and _is_skin(mat.resource_name):
 				var t := _tintable(m, s)
 				if t:
+					_skin_look(t)
 					skin_mats.append(t)
 					skin_base.append(t.albedo_color)
+
+
+## Skin: opaque (so it gets shadows, ambient occlusion and depth of field), light scattering
+## under the surface, and fine pores so it isn't plastic.
+static var _pores: NoiseTexture2D
+
+static func _skin_look(mat: BaseMaterial3D) -> void:
+	if mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = 0.5
+	mat.subsurf_scatter_enabled = true
+	mat.subsurf_scatter_strength = 0.35
+	mat.subsurf_scatter_skin_mode = true
+	mat.roughness = 0.6
+	mat.metallic_specular = 0.42
+	if _pores == null:
+		var n := FastNoiseLite.new()
+		n.noise_type = FastNoiseLite.TYPE_CELLULAR
+		n.frequency = 0.08
+		n.fractal_type = FastNoiseLite.FRACTAL_FBM
+		n.fractal_octaves = 2
+		_pores = NoiseTexture2D.new()
+		_pores.width = 256
+		_pores.height = 256
+		_pores.seamless = true
+		_pores.as_normal_map = true
+		_pores.bump_strength = 2.0
+		_pores.noise = n
+	mat.detail_enabled = true
+	mat.detail_normal = _pores
+	mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	mat.uv2_triplanar = true
+	mat.uv2_scale = Vector3(60, 60, 60)
+	mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 
 
 static func _is_skin(n: String) -> bool:
 	var low := n.to_lower()
 	return "skin" in low or "body" in low
+
+
+## Strand-card hair: soft alpha-to-coverage edges instead of hard cut-outs, and a
+## stretched highlight along the strands.
+static func _strand_look(mat: BaseMaterial3D) -> void:
+	if mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+		return
+	mat.alpha_scissor_threshold = 0.35
+	mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE_AND_TO_ONE
+	mat.alpha_antialiasing_edge = 0.3
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.48
+	mat.anisotropy_enabled = true
+	mat.anisotropy = 0.7
+	mat.backlight_enabled = true
+	mat.backlight = Color(0.35, 0.22, 0.14)
+	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 
 
 static func _tintable(m: MeshInstance3D, s: int) -> BaseMaterial3D:

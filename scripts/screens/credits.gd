@@ -4,7 +4,8 @@ extends SubScreen
 const LINES := [["h", "Created by"], ["p", "Áron"], ["h", "Rules"], ["p", "Built on the Daggerheart System Reference Document 1.0"],
 	["i", "Daggerheart is a trademark of Critical Role, LLC. Used under the Darrington Press Community Gaming License."],
 	["h", "Engine"], ["p", "Godot Engine (MIT License)"], ["h", "Typefaces"], ["p", "Grenze Gotisch · IM Fell English · Cormorant Garamond"],
-	["i", "SIL Open Font License"], ["h", "Interface inspiration"], ["p", "Dark fantasy menu concepts by Rodrigo Bellão"],
+	["i", "SIL Open Font License"], ["h", "Motion capture"], ["p", "The data used in this project was obtained from mocap.cs.cmu.edu."],
+	["i", "The database was created with funding from NSF EIA-0196217."], ["h", "Interface inspiration"], ["p", "Dark fantasy menu concepts by Rodrigo Bellão"],
 	["h", "Prototype code & placeholder art"], ["p", "Claude"], ["s", ""], ["i", "The dark remembers every roll."]]
 
 var t0 = 0.0
