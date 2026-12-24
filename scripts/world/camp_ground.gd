@@ -141,6 +141,13 @@ func _mesh(vs: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray,
 
 ## What grows here: [trees, saplings and bushes, small plants], how close the trees stand, how many small ones.
 func _green() -> void:
+	for k in ["fern", "bracken", "nettle", "dock", "hazel", "bramble"]:   # withered, so that nothing outshines the fire
+		var f: ShaderMaterial = fol_m[k]
+		for q in ["tint", "dry"]:
+			var c: Color = f.get_shader_parameter(q)
+			var g := c.get_luminance() * 0.5
+			f.set_shader_parameter(q, Color(g * 1.12, g * 0.98, g * 0.78).lerp(c * 0.5, 0.2))
+		f.set_shader_parameter("glow", 0.15)
 	var o: Array = {
 		"shore": [["fir4", "wither3"], ["sapling1"], ["tallgrass", "dock"], 7.0, 260],
 		"wood": [["fir1", "fir2", "fir3", "fir6"], ["fir7", "fir8", "fir9"], ["fern", "bracken", "branch", "toadstool"], 3.1, 900],
@@ -504,6 +511,7 @@ func _cloth(c: Color) -> StandardMaterial3D:
 	if not _tm.has(k):
 		var m := Kit.mat(c, 1.0, 0.0, "grain_n", 1.3)
 		m.albedo_texture = load("res://assets/characters/tex/M_Wool.webp")
+		m.metallic_specular = 0.08      # wool, not wet leather
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_tm[k] = m
 	return _tm[k]
