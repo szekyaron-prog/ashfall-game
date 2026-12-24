@@ -113,14 +113,14 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	land.add_child(a)
 	a.hero.scale *= size
 	for m in a.hero.skin_mats:
-		m.albedo_color = m.albedo_color * Color(0.6, 0.55, 0.52)
+		m.albedo_color = m.albedo_color * Color(0.42, 0.36, 0.33)
 	for m in a.hero.hair_mats:   # unwashed: no shine, no glow from behind
 		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
 		m.roughness = 0.9
 		m.metallic_specular = 0.15
 		m.anisotropy_enabled = false
 		m.backlight_enabled = false
-	var mud := Color(0.34, 0.27, 0.2).lerp(Color(0.4, 0.35, 0.29), a.rnd)
+	var mud := Color(0.52, 0.43, 0.34).lerp(Color(0.62, 0.55, 0.47), a.rnd)
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
@@ -273,7 +273,7 @@ func converse(ls: Array, with: String = "") -> void:
 			var a: Actor = people[id]
 			_turn_to(a.head())
 			a.behave("talk")
-			await say(shown_name(id), l[1])
+			await say(shown_name(id), l[1], 0.0, id)
 			a.behave("breathe")
 		else:
 			await say("", l[1])
@@ -340,7 +340,7 @@ func _mutter(i: int) -> void:
 	var o: Array = tale["people"]["folk"]["again"]
 	var n := int(state.get("mutter", 0))
 	state["mutter"] = n + 1
-	await say(tale["people"]["folk"]["night"], o[n % o.size()])
+	await say(tale["people"]["folk"]["night"], o[n % o.size()], 0.0, "folk_m" if i % 2 == 0 else "folk_f")
 	a.facing = was
 	busy = false
 
@@ -373,7 +373,7 @@ func _door(id: String) -> void:
 		await wait(2.2)
 		await converse(tale["doors"]["hum"] if not flag("v_hummed") else [])
 		mark("v_hummed")
-		await say("", tale["doors"]["hum_after"][id])
+		await say("", tale["doors"]["hum_after"][id], 0.0, "door_" + id)
 	elif n == 1:
 		for i in 3:
 			Sfx.play("village_knock", -3.0)
@@ -417,8 +417,8 @@ func _bowls() -> void:
 			a.look(camera.global_position)
 		Sfx.play("step_wood2", -6.0, 0.7)
 		await say("", line("v_bowls_eat"))
-		_turn_to((people["mosk"] as Actor).head())
-		await say(shown_name("mosk"), "You are the first to eat with them in nine years. I will keep you company. I eat slowly.")
+	
+		await converse(tale["bowls"])
 		await upset(1)
 	busy = false
 

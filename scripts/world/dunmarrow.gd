@@ -783,6 +783,12 @@ func _graves() -> void:
 		Kit.cyl(s, 0.215, 0.215, 0.02, Vector3(x, 0.53, 0), dark, Vector3(0, 0, 90), 12)
 	Kit.bake(s)
 	Kit.ball(s, 0.1, Vector3(-0.25, 0.77, 0), Kit.mat(Color(0.34, 0.18, 0.07), 0.85, 0.0, "grain_n", 6.0), Vector3(1.35, 0.72, 1.0))
+	var wax := Kit.mat(Color(0.5, 0.42, 0.28), 0.6)
+	var fire := Kit.glow(Color(1.0, 0.6, 0.25), 7.0)
+	for q in [Vector3(-1.25, 0, 0.5), Vector3(-1.3, 0, -0.45), Vector3(1.2, 0, 0.55), Vector3(1.25, 0, -0.5)]:
+		Kit.cyl(s, 0.05, 0.06, 0.34, q + Vector3(0, 0.12, 0), wax, Vector3.ZERO, 8)
+		Kit.box(s, Vector3(0.022, 0.06, 0.022), q + Vector3(0, 0.33, 0), fire)
+	Kit.lamp(s, Vector3(0, 1.15, 0.2), Color(1.0, 0.58, 0.26), 2.6, 7.5)
 	spots["bier"] = s
 
 
