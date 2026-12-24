@@ -22,7 +22,7 @@ const SKIN_TONES := {
 	"tidekin": ["#8ab4c0", "#6f9aa8", "#4a7a8a", "#a0c8c0", "#3a5a6a", "#7aa098"],
 	"simiah": ["#5a4030", "#3a2a22", "#8a6a4a", "#2a2a2a", "#a08060", "#6a5a5a"],
 }
-const HAIR_COLORS := ["#141010", "#3a2418", "#6b3e22", "#a0662f", "#d9c08a", "#e6e1d6", "#7a1414", "#2a2a3a"]
+const HAIR_COLORS := ["#141010", "#3a2418", "#6b3e22", "#a0662f", "#d9c08a", "#e6e1d6", "#8a8478", "#7a2f1a"]
 const HAIR_STYLES := ["Shaved", "Cropped", "Long", "Topknot", "Braided"]
 
 const SHAPE := {

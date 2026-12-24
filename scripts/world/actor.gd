@@ -56,29 +56,10 @@ func _ready() -> void:
 
 func dress(c: Dictionary, weapons = null) -> void:
 	_c = c
-	var anc: String = c.get("ancestry", "human")
-	var types := HeroModel.body_types(anc)
-	var body: String = c.get("body", "female")
-	if not body in types and not types.is_empty():
-		body = types[0]
-	hero.set_body(anc, body)
+	var k = Game.by_id(Game.data["CLASSES"], c["cls"]) if c.get("cls") else null
+	hero.dress_as(c, weapons if weapons != null else (k["weapons"] if k else []), c.get("outfit", ""))
 	if hero.skeleton == null:
 		return
-	var styles := HeroModel.hair_styles(anc, body)
-	var style: String = c.get("hairStyle", "")
-	if style != "none" and not style in styles:
-		style = styles[0] if not styles.is_empty() else ""
-	hero.set_hair("" if style == "none" else style)
-	var cls = c.get("cls")
-	var k = Game.by_id(Game.data["CLASSES"], cls) if cls else null
-	hero.set_class(cls if cls else "", weapons if weapons != null else (k["weapons"] if k else []))
-	hero.tint(Color.html(c.get("skin", "#d9a77f")), Color.html(c.get("hair", "#3a2418")),
-		Color.html(CM.skin_tones(anc)[1]) if hero.own_body else Color(0.85, 0.655, 0.498))
-	var face: Dictionary = c.get("face", {})
-	for key in hero.face_keys():
-		hero.set_face(key, float(face.get(key, 0.0)))
-	var s := 1.0 if hero.own_body else CM.model_height(anc)
-	hero.scale = Vector3(s, s, s)
 	layer = PoseLayer.new()
 	hero.skeleton.add_child(layer)
 	if hero.player:

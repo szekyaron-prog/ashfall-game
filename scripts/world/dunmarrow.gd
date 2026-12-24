@@ -180,8 +180,8 @@ func build(_with_out: bool) -> void:
 	stone.uv1_scale = Vector3.ONE * 0.5
 	iron = Kit.mat(Color(0.07, 0.07, 0.072), 0.55, 0.7)
 	cloth = Kit.mat(Color(0.34, 0.27, 0.2), 1.0, 0.0, "grain_n", 1.3)
-	cloth.albedo_texture = load("res://assets/characters/Outfit_Warrior_Male_wool_warrior.webp")
-	cloth.normal_texture = load("res://assets/characters/Outfit_Warrior_Male_wool_warrior_n.webp")
+	cloth.albedo_texture = load("res://assets/characters/tex/M_Wool.webp")
+	cloth.normal_texture = load("res://assets/characters/tex/M_Wool_normal.webp")
 	cloth.metallic_specular = 0.1
 	thatch_m = StandardMaterial3D.new()
 	thatch_m.vertex_color_use_as_albedo = true

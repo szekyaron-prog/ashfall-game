@@ -42,7 +42,7 @@ static func build(s: Skeleton3D, path: String, who: float) -> Animation:
 		_pose(s, b, TAU * key / KEYS, who)
 		for i in used:
 			a.rotation_track_insert_key(tracks[i], t, s.get_bone_pose_rotation(i))
-		a.position_track_insert_key(hip_t, t, s.get_bone_pose_position(b["Hips"]))
+		a.position_track_insert_key(hip_t, t, s.get_bone_pose_position(b["Hips"]) / s.motion_scale)
 	for i in before.size():
 		s.set_bone_pose(i, before[i])
 	return a
