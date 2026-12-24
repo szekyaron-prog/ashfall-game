@@ -375,16 +375,18 @@ func set_outfit(what: Variant) -> void:
 
 
 ## An outfit with nobody in it, for pictures of things.
-static func garment(what: String, sex: String = "male") -> Node3D:
+static func garment(what: Variant, sex: String = "male") -> Node3D:
 	var n := Node3D.new()
-	for g in People.outfit(what):
+	for g in (People.outfit(what) if what is String else what):
 		var at: PackedStringArray = String(g[0]).split("/")
 		var scene: Node3D = (load("%s/Wear_%s_%s.glb" % [DIR, at[0], sex.capitalize()]) as PackedScene).instantiate()
 		for mi in _all(scene, "MeshInstance3D"):
 			if String(mi.name) == at[1]:
 				var m := MeshInstance3D.new()
 				m.mesh = mi.mesh
-				m.material_override = _cloth(at[0], int(g[1]), Color.html(g[2]))
+				for s in m.mesh.get_surface_count():
+					var of := m.mesh.surface_get_material(s)
+					m.set_surface_override_material(s, _cloth(of.resource_name if of else at[0], int(g[1]), Color.html(g[2])))
 				n.add_child(m)
 		scene.free()
 	return n

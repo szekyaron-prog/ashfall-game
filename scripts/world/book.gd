@@ -194,8 +194,10 @@ func use(id: String) -> void:
 	if id == "" or not Items.has(w.state, id):
 		return
 	var o := Items.info(id)
-	if o.get("use", "") == "drink":
+	if id == "draught":
 		w.drink()
+	elif o.has("use"):
+		w.consume(id)
 	elif o.has("slot"):
 		w.wear(id)
 		_dress_figure()
@@ -204,8 +206,8 @@ func use(id: String) -> void:
 ## What pressing Enter on a thing does, as a word; "" when nothing.
 func verb(id: String) -> String:
 	var o := Items.info(id)
-	if o.get("use", "") == "drink":
-		return "Drink" if int(w.state["hp"]) < int(w.stats["hp"]) else ""
+	if o.has("use"):
+		return {"drink": "Drink", "eat": "Eat", "mend": "Mend"}[o["use"]] if w.helps(id) else ""
 	if o.has("slot") and not o.get("fixed", false):
 		return "Put away" if Items.is_worn(w.state, id) else ("Take in hand" if o["kind"] == "weapon" else "Wear")
 	return ""
@@ -272,7 +274,7 @@ func _cells() -> Array:
 	return out
 
 
-func _cell(r: Rect2, id: String, n: int, hov: bool) -> void:
+func cell(r: Rect2, id: String, n: int, hov: bool) -> void:
 	w.draw_texture_rect(SLOT, r, false)
 	if id == "":
 		return
@@ -315,31 +317,31 @@ func _draw_pack() -> void:
 		var r := Rect2(90 + (n % COLS) * 96, 246 + (n / COLS) * 96, 92, 92)
 		if n < cells.size():
 			var id: String = cells[n][1]
-			_cell(r, id, cells[n][2], w.btn(r, _choose.bind(id)))
+			cell(r, id, cells[n][2], w.btn(r, _choose.bind(id)))
 			if Items.is_worn(w.state, id):
 				UI.diamond(w, r.position + Vector2(15, 15), 7, UI.GOLD)
 		else:
-			_cell(r, "", 0, false)
+			cell(r, "", 0, false)
 	_draw_words(Rect2(90, 662, 668, 330))
 	# what is worn: weapon, body and the rest, in two columns
 	_head("Worn and in hand", 850, 172, 1240)
 	for i in Items.SLOTS.size():
 		var s: Array = Items.SLOTS[i]
-		var r := Rect2(872 + (i % 2) * 176, 220 + (i / 2) * 142, 104, 104)
+		var r := Rect2(862 + (i % 3) * 134, 214 + (i / 3) * 142, 104, 104)
 		var id := Items.worn(w.state, s[0])
 		var hov := w.btn(r, _choose.bind(id), id != "")
-		_cell(r, id, 1, hov)
+		cell(r, id, 1, hov)
 		if id == "":
-			draw_glyph({"weapon": "sword", "offhand": "shield", "head": "helm", "body": "shirt", "hands": "glove", "feet": "boot", "cloak": "cloak", "charm": "charm"}[s[0]], r.get_center(), 1.5, Color(0.6, 0.52, 0.42, 0.2))
+			draw_glyph({"weapon": "sword", "offhand": "shield", "head": "helm", "shoulders": "shoulder", "body": "shirt", "hands": "glove", "legs": "leg", "feet": "boot", "cloak": "cloak", "charm": "charm"}[s[0]], r.get_center(), 1.5, Color(0.6, 0.52, 0.42, 0.2))
 		UI.text(w, s[1], "fell_i", 19, UI.BONE_DIM if id != "" else UI.BONE_FAINT, Vector2(r.get_center().x, r.end.y + 4), "tc")
 	_head("Close at hand", 850, 806, 1240)
-	var close_by := ["draught", "oil"]
-	for i in 2:
-		var r := Rect2(872 + i * 176, 850, 84, 84)
+	var close_by := ["draught", "oil", "coin"]
+	for i in 3:
+		var r := Rect2(872 + i * 134, 850, 84, 84)
 		var n := Items.count(w.state, close_by[i])
 		var hov := w.btn(r, _choose.bind(close_by[i]), n > 0)
-		_cell(r, close_by[i] if n > 0 else "", n, hov)
-		UI.text(w, ["Draught", "Lamp oil"][i], "fell_i", 19, UI.BONE_DIM if n > 0 else UI.BONE_FAINT, Vector2(r.get_center().x, r.end.y + 4), "tc")
+		cell(r, close_by[i] if n > 0 else "", n, hov)
+		UI.text(w, ["Draught", "Lamp oil", "Purse"][i], "fell_i", 19, UI.BONE_DIM if n > 0 else UI.BONE_FAINT, Vector2(r.get_center().x, r.end.y + 4), "tc")
 	_draw_figure()
 	# the numbers that matter, under the figure
 	var s := w.stats
@@ -364,18 +366,53 @@ func _draw_words(r: Rect2) -> void:
 	var o := Items.info(pick)
 	var rank: Color = Items.RANKS[int(o.get("rank", 1))]
 	UI.text(w, o["name"], "black", 42, UI.BONE, r.position)
-	var kn: String = Items.KINDS.filter(func(k): return k[0] == o["kind"])[0][1].trim_suffix("s")
-	UI.text(w, "%s  ·  %s" % [["Worn out", "Common", "Good", "Rare"][int(o.get("rank", 1))], kn], "fell_i", 22, rank.lightened(0.25), Vector2(r.end.x, r.position.y + 18), "tr")
+	UI.text(w, "%s  ·  %s" % [["Worn out", "Common", "Good", "Rare"][int(o.get("rank", 1))], kind_name(o)], "fell_i", 22, rank.lightened(0.25), Vector2(r.end.x, r.position.y + 18), "tr")
 	UI.hline(w, r.position.x, r.end.x, r.position.y + 58, Color(rank, 0.7), "right")
 	var y := r.position.y + 72
-	if o.get("effect", "") != "":
-		UI.text(w, o["effect"], "serif_b", 26, Color8(226, 206, 168), Vector2(r.position.x, y))
+	if Items.effect(pick) != "":
+		UI.text(w, Items.effect(pick), "serif_b", 26, Color8(226, 206, 168), Vector2(r.position.x, y))
 		y += 38
 	y = UI.para(w, o["text"], "fell_i", 25, UI.BODY, Vector2(r.position.x, y), r.size.x, 32)
+	for l in about(pick):
+		y = UI.para(w, l, "fell_i", 22, UI.GOLD, Vector2(r.position.x, y + 4), r.size.x, 27)
+	if int(o.get("value", 0)) > 0 and pick != "coin":
+		draw_price(int(o["value"]), Vector2(r.end.x, r.end.y - 28), 1.0)
 	var v := verb(pick)
 	if v != "":
 		var b := Rect2(r.position.x, minf(y + 18, r.end.y - 54), 220, 52)
 		UI.button(w, b, v, w.btn(b, use.bind(pick)), true, false, 24)
+
+
+static func kind_name(o: Dictionary) -> String:
+	for s in Items.SLOTS:
+		if o["kind"] == "apparel" and o.get("slot", "") == s[0]:
+			return s[1]
+	return {"weapon": "Weapon", "apparel": "Apparel", "supply": "Supply", "paper": "Paper"}.get(o["kind"], "Odds and ends")
+
+
+## More to know about a thing: the armor it belongs to, and what it would replace.
+func about(id: String) -> Array:
+	var out := []
+	var armor := Items.set_of(id)
+	if not armor.is_empty():
+		out.append("%s: %d of %d worn. All of it: %s" % [armor["name"], Items.pieces_on(w.state, armor), armor["pieces"].size(), armor["effect"]])
+	var o := Items.info(id)
+	if o.has("slot") and not Items.is_worn(w.state, id):
+		var now := Items.worn(w.state, o["slot"])
+		if now != "":
+			out.append("%s now: %s%s" % ["In hand" if o["slot"] == "weapon" else "Worn", Items.info(now)["name"], "" if Items.effect(now) == "" else " (%s)" % Items.effect(now)])
+	return out
+
+
+## A sum in pennies with a coin beside it. at: the middle of the right end, or of the left one.
+func draw_price(n: int, at: Vector2, a: float = 1.0, size: int = 24, from_left: bool = false, col: Color = UI.BONE) -> void:
+	var r := size * 0.36
+	var wide := UI.text_width(str(n), "serif_b", size)
+	var c := at + Vector2(wide + 8 + r if from_left else -r, 0)
+	w.draw_circle(c, r, Color(0.24, 0.23, 0.21, a))
+	w.draw_circle(c, r - 1.5, Color(0.66, 0.64, 0.58, a))
+	w.draw_arc(c, r - 4.0, 0, TAU, 20, Color(0.36, 0.34, 0.31, a), 1.5, true)
+	UI.text(w, str(n), "serif_b", size, UI.with_a(col, int(255 * a)), at + Vector2(0.0 if from_left else -r * 2 - 8, 0), "ml" if from_left else "mr", 0, true)
 
 
 # ---------------- the figure ----------------
@@ -418,11 +455,11 @@ func _dress_figure() -> void:
 		figure = HeroModel.new()
 		view.add_child(figure)
 	var c := w.hero_c
-	var look := JSON.stringify([c.get("ancestry"), c.get("body"), w.state["weapon"], Items.worn(w.state, "offhand")])
+	var look := JSON.stringify([c.get("ancestry"), c.get("body"), w.state["weapon"], Items.worn(w.state, "offhand"), Items.outfit(w.state)])
 	if look == _dressed:
 		return
 	_dressed = look
-	figure.dress_as(c, [w.state["weapon"], Items.worn(w.state, "offhand")].filter(func(i): return i != ""), "ragged")
+	figure.dress_as(c, [w.state["weapon"], Items.worn(w.state, "offhand")].filter(func(i): return i != ""), Items.outfit(w.state))
 	figure.play("Idle")
 	var h := figure.height
 	_cam.look_at_from_position(Vector3(0, h * 0.62, h * 2.55), Vector3(0, h * 0.49, 0))
@@ -970,6 +1007,11 @@ func draw_glyph(id: String, c: Vector2, k: float, col: Color) -> void:
 			line.call([[-8, 9], [-8, -2], [-4, -9], [4, -9], [8, -2], [8, 9], [3, 9], [3, 1], [-3, 1], [-3, 9], [-8, 9]])
 		"glove": fill.call([[-5, 10], [-6, 0], [-10, -4], [-8, -7], [-5, -4], [-5, -11], [-2, -11], [-1, -11], [2, -11], [5, -10], [6, 0], [5, 10]])
 		"boot": fill.call([[-5, -11], [3, -11], [3, 3], [10, 6], [10, 10], [-5, 10]])
+		"shoulder":
+			arc.call(0, 4, 10, PI, TAU)
+			arc.call(0, 6, 6.5, PI, TAU)
+			line.call([[-11, 5], [11, 5]])
+		"leg": fill.call([[-7, -11], [7, -11], [8, 10], [2.5, 10], [0, -3], [-2.5, 10], [-8, 10]])
 		"cloak":
 			fill.call([[0, -11], [4, -7], [9, 10], [3, 8], [0, 10], [-3, 8], [-9, 10], [-4, -7]])
 		"charm":

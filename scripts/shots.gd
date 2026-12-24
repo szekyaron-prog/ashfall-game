@@ -4,9 +4,11 @@ extends Node
 ## With --ui it only visits the menus, the HUD and the book (pack, map, journal, character), world hidden.
 
 const HERO := {"name": "Vesna Ashborn", "ancestry": "human", "community": "wanderborne", "cls": "rogue", "subclass": "nightwalker", "body": "female", "hairStyle": "Tied Back", "hair": "#3a2418", "traits": {"agility": 1, "strength": -1, "finesse": 2, "instinct": 0, "presence": 1, "knowledge": 0}, "experiences": ["Grave Robber", "Silver Tongue"], "face": {}}
-const SHORE := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "potions": 3, "oil": 1, "hope": 4, "stress": 2, "pack": {"longsword": 1, "dagger": 1}, "found": ["The Contrition", "The Gap in the Bluff", "Hunter's Camp", "The Creek"],
+const SHORE := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "potions": 3, "oil": 1, "hope": 4, "stress": 2, "coin": 23, "pack": {"longsword": 1, "dagger": 1, "hunter_hood": 1, "hunter_bracers": 1, "sea_boots": 1, "gaoler_gloves": 1, "kettle_hat": 1, "wolf_pelt": 1, "signet": 1, "locket": 1, "biscuit": 2, "spoon": 1},
+	"worn": {"head": "kettle_hat", "hands": "hunter_bracers", "feet": "sea_boots"}, "found": ["The Contrition", "The Gap in the Bluff", "Hunter's Camp", "The Creek"],
 	"flags": {"awake": true, "armed": true, "net": true, "forest": true, "key": true, "captain_body": true, "camp": true}}
-const TOWN := {"zone": "village", "pos": [-7, 1], "yaw": 1.6, "weapon": "dagger", "potions": 2, "hope": 3, "stress": 1, "unease": 1, "pack": {"longsword": 1, "dagger": 1, "bent_nail": 1, "pear_pie": 1}, "found": ["The Well", "The Hunter's Fire", "The Chapel", "The Mill"],
+const TOWN := {"zone": "village", "pos": [-7, 1], "yaw": 1.6, "weapon": "dagger", "potions": 2, "hope": 3, "stress": 1, "unease": 1, "coin": 64, "pack": {"longsword": 1, "dagger": 1, "bent_nail": 1, "pear_pie": 1, "vigil_helm": 1, "vigil_pauldrons": 1, "vigil_plate": 1, "vigil_gauntlets": 1, "vigil_cuisses": 1, "vigil_greaves": 1, "beast_pelt": 1, "beast_claw": 2, "wolf_pelt": 3,
+	"hunter_jerkin": 1, "hunter_breeches": 1, "hunter_boots": 1, "fur_mantle": 1, "feather_charm": 1, "grave_pennies": 1, "barley_bread": 2, "dark_ale": 1, "rivets": 1, "candle": 2}, "worn": {"head": "vigil_helm", "shoulders": "vigil_pauldrons", "body": "vigil_plate", "hands": "vigil_gauntlets", "legs": "vigil_cuisses", "feet": "vigil_greaves"}, "found": ["The Well", "The Hunter's Fire", "The Chapel", "The Mill"],
 	"flags": {"awake": true, "armed": true, "net": true, "gate": true, "won": true, "captain_body": true, "tutorial_done": true, "v_arrive": true, "v_empty": true, "v_buried": true, "met_marta": true, "met_bett": true, "met_ismay": true}}
 
 
@@ -148,6 +150,20 @@ func _ui(main: Node, tree: SceneTree, dir: String) -> void:
 		await _frames(tree, 30)
 		_save(main, dir, s[0] + "_hud")
 		await _book(main, tree, dir, s[0])
+		await _panel(main, tree, dir, s[0], LootMenu.new(main.current, "deer_belly" if s[0] == "town" else "captain"))
+		if s[0] == "town":
+			var shop := TradeMenu.new(main.current, "marta")
+			shop.give = {"beast_pelt": 1, "wolf_pelt": 2}
+			shop.want = {"hunter_boots": 1, "oil": 1}
+			await _panel(main, tree, dir, "town_trade", shop)
+
+
+## A loot or trade window.
+func _panel(main: Node, tree: SceneTree, dir: String, name: String, p: Object) -> void:
+	main.current.panel = p
+	await _frames(tree, 40)
+	_save(main, dir, name if name.contains("_") else name + "_loot")
+	p.close()
 
 
 func _book(main: Node, tree: SceneTree, dir: String, name: String) -> void:
