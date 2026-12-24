@@ -50,6 +50,11 @@ static func make(parent: Node, o: Dictionary) -> Dictionary:
 		e.ssao_enabled = true
 		e.ssao_radius = 1.2
 		e.ssao_intensity = 2.4
+		if o.get("puddles", false):
+			e.ssr_enabled = true
+			e.ssr_max_steps = 48
+			e.ssr_fade_in = 0.1
+			e.ssr_fade_out = 1.5
 		if o.get("volumetric", 0.0) > 0.0:
 			e.volumetric_fog_enabled = true
 			e.volumetric_fog_density = o["volumetric"]

@@ -183,7 +183,9 @@ func _materials() -> void:
 		m.set_shader_parameter("tint", spec[1])
 		m.set_shader_parameter("moss", spec[2])
 		bark_m[spec[0]] = m
-	for spec in [["fir", Color(0.34, 0.42, 0.34), Color(0.3, 0.27, 0.2), 0.1, 0.25, 0.35], ["leaves", Color(0.42, 0.45, 0.28), Color(0.5, 0.3, 0.16), 0.13, 0.5, 0.3], ["fern", Color(0.42, 0.5, 0.28), Color(0.5, 0.36, 0.18), 0.05, 0.5, 0.5], ["grass", Color(0.4, 0.42, 0.27), Color(0.45, 0.38, 0.22), 0.07, 0.4, 0.7]]:
+	for spec in [["fir", Color(0.34, 0.42, 0.34), Color(0.3, 0.27, 0.2), 0.1, 0.25, 0.35], ["leaves", Color(0.42, 0.45, 0.28), Color(0.5, 0.3, 0.16), 0.13, 0.5, 0.3], ["fern", Color(0.42, 0.5, 0.28), Color(0.5, 0.36, 0.18), 0.05, 0.5, 0.5], ["grass", Color(0.4, 0.42, 0.27), Color(0.45, 0.38, 0.22), 0.07, 0.4, 0.7],
+			["bracken", Color(0.85, 0.88, 0.62), Color(1.0, 0.58, 0.28), 0.05, 0.75, 0.6], ["nettle", Color(0.78, 0.88, 0.64), Color(0.5, 0.46, 0.28), 0.05, 0.45, 0.55], ["tallgrass", Color(0.4, 0.38, 0.29), Color(0.42, 0.34, 0.21), 0.09, 0.25, 0.7],
+			["hazel", Color(0.8, 0.84, 0.6), Color(1.0, 0.6, 0.26), 0.07, 0.8, 0.4], ["bramble", Color(0.74, 0.78, 0.62), Color(0.85, 0.48, 0.3), 0.03, 0.6, 0.55], ["dock", Color(0.75, 0.82, 0.55), Color(0.6, 0.4, 0.2), 0.02, 0.4, 0.5]]:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/foliage.gdshader")
 		m.set_shader_parameter("card", _tex(spec[0]))
@@ -202,8 +204,9 @@ func _ground(cave: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/terrain.gdshader")
 	for id in ["sand", "litter", "earth", "rock"]:
-		m.set_shader_parameter(id + "_a", _tex(id + "_albedo"))
-		m.set_shader_parameter(id + "_n", _tex(id + "_normal"))
+		var f: String = "mud" if id == "earth" else id
+		m.set_shader_parameter(id + "_a", _tex(f + "_albedo"))
+		m.set_shader_parameter(id + "_n", _tex(f + "_normal"))
 	m.set_shader_parameter("moss_a", _tex("moss_albedo"))
 	m.set_shader_parameter("noise", Kit.noise())
 	m.set_shader_parameter("cave", cave)
@@ -211,8 +214,28 @@ func _ground(cave: float) -> ShaderMaterial:
 	return m
 
 
+## The puddles mirror this air (the same settings that Mood.make gets).
+func mirror(o: Dictionary) -> void:
+	var f: Color = o.get("fog", Color(0.1, 0.12, 0.13))
+	var g: Color = o.get("glow", Color.BLACK)
+	var k: float = o.get("glow_power", 0.2)
+	var s: Color = o.get("sun", Color(0.6, 0.7, 0.85))
+	f = f.lerp(Color(s.r, s.g, s.b) * f.get_luminance() * 1.2, 0.45)   # the sun warms the haze
+	ground_m.set_shader_parameter("sky_c", Vector3(f.r, f.g, f.b) * 0.17)
+	ground_m.set_shader_parameter("glow_c", Vector3(g.r, g.g, g.b) * k * 0.7)
+	ground_m.set_shader_parameter("glow_dir", o.get("sun_dir", Vector3.UP))
+
+
+## Ruts, puddles and trodden mud from a map drawn by tools/make_village_textures.py.
+func road(id: String, rect: Rect2) -> void:
+	ground_m.set_shader_parameter("road_t", _tex(id))
+	ground_m.set_shader_parameter("road_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
+	ground_m.set_shader_parameter("road_on", 1.0)
+
+
 func build(with_out: bool) -> void:
 	_materials()
+	road("forest_road", Rect2(-30, -126, 60, 124))
 	if with_out:
 		out = Node3D.new()
 		add_child(out)
@@ -310,6 +333,10 @@ func plant(parent: Node3D, id: String, pos: Vector3, yaw: float, size: float = 1
 	return mi
 
 
+## Low plants and how far off they are still drawn.
+const SMALL := {"grass": 32.0, "fern": 42.0, "bush": 42.0, "bracken": 40.0, "nettle": 32.0, "tallgrass": 34.0, "hazel": 52.0, "bramble": 42.0, "dock": 20.0, "branch": 28.0, "toadstool": 14.0}
+
+
 func _forest() -> void:
 	var sets := {}   # "id|bark|cell" -> [Transform3D]
 	var put := func(id: String, bark: String, x: float, z: float, size: float, sink: float, lean: float) -> void:
@@ -355,24 +382,44 @@ func _forest() -> void:
 				if o < 3.0:
 					block(p, 0.6)
 		x += 4.3
-	# undergrowth
-	for i in 2600:
-		var px := rng.randf_range(-34, 34)
-		var pz := rng.randf_range(-122, -7)
+	# undergrowth: seas of bracken, nettles in the wet, dry grass where light falls, thorns along the edges
+	for i in 9800:
+		var px := rng.randf_range(-36, 36)
+		var pz := rng.randf_range(-123, -7)
 		var p := Vector2(px, pz)
 		var o := open_d(p)
 		var pd := path_d(p)
-		if o > 14.0 or pd < 1.25 or height(px, pz) < WATER + 0.15:
+		if o > 15.0 or pd < 1.2 or height(px, pz) < WATER + 0.15:
 			continue
-		var patch := n1.get_noise_2d(px * 2.3 + 200.0, pz * 2.3)
 		if p.distance_to(CLEARING) < 7.0 and rng.randf() < 0.8:
 			continue
-		if patch > -0.05 and rng.randf() < 0.62:
-			put.call("fern", "bark", px, pz, rng.randf_range(0.6, 1.25), 0.03, 0.12)
-		elif rng.randf() < 0.62:
-			put.call("grass", "bark", px, pz, rng.randf_range(0.8, 1.5), 0.02, 0.1)
-		elif o > 0.0 and rng.randf() < 0.5:
-			put.call("fir_young" if rng.randf() < 0.45 else "bush", "bark", px, pz, rng.randf_range(0.5, 1.1), 0.05, 0.06)
+		var patch := n1.get_noise_2d(px * 2.3 + 200.0, pz * 2.3)
+		var wet := absf(pz - _creek_z(px)) < 8.0
+		var k := rng.randf()
+		var big := pd > 2.4 and o > 0.5 and not _near_mark(p)
+		if patch > 0.02 and k < 0.6:
+			put.call("bracken", "bark", px, pz, rng.randf_range(0.55, 1.15) * (1.0 if pd > 2.0 else 0.65), 0.03, 0.1)
+		elif wet and k < 0.55 or patch < -0.22 and k < 0.35:
+			put.call("nettle", "bark", px, pz, rng.randf_range(0.55, 1.05), 0.03, 0.06)
+		elif patch < 0.06 and k < 0.72:
+			put.call("tallgrass", "bark", px, pz, rng.randf_range(0.45, 0.95), 0.03, 0.1)
+		elif k < 0.78:
+			put.call("dock", "bark", px, pz, rng.randf_range(0.7, 1.3), 0.01, 0.08)
+		elif k < 0.84:
+			put.call("fern", "bark", px, pz, rng.randf_range(0.6, 1.2), 0.03, 0.12)
+		elif k < 0.89:
+			if big:
+				put.call("hazel", "bark", px, pz, rng.randf_range(0.8, 1.5), 0.05, 0.08)
+		elif k < 0.94:
+			if big:
+				put.call("bramble", "bark", px, pz, rng.randf_range(0.7, 1.25), 0.03, 0.05)
+		elif k < 0.955:
+			if big:
+				put.call("fir_young" if k < 0.948 else "bush", "bark", px, pz, rng.randf_range(0.5, 1.1), 0.05, 0.06)
+		elif k < 0.98:
+			put.call("branch", "old", px, pz, rng.randf_range(0.5, 1.3), 0.0, 0.05)
+		else:
+			put.call("toadstool", "bark", px, pz, rng.randf_range(0.8, 1.6), 0.0, 0.05)
 	for i in 34:
 		var px := rng.randf_range(-24, 24)
 		var pz := rng.randf_range(-112, -30)
@@ -393,16 +440,20 @@ func _forest() -> void:
 			mm.set_instance_transform(i, sets[key][i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		if id in ["grass", "fern", "bush"]:
-			mi.visibility_range_end = 42.0 if id != "grass" else 32.0
+		if SMALL.has(id):
+			mi.visibility_range_end = SMALL[id] * (0.75 if Mood.plain() else 1.0)
 			mi.visibility_range_end_margin = 5.0
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.add_child(mi)
 		if id in ["fir_a", "fir_b", "fir_c", "gnarl_a", "gnarl_b", "dead_tree", "fir_young"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var sm := mm.duplicate() as MultiMesh
+			var sm := MultiMesh.new()
+			sm.transform_format = MultiMesh.TRANSFORM_3D
 			sm.mesh = _shade(id, mm.mesh.get_aabb())
+			sm.instance_count = mm.instance_count
+			for i in mm.instance_count:
+				sm.set_instance_transform(i, sets[key][i])
 			var si := MultiMeshInstance3D.new()
 			si.multimesh = sm
 			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
