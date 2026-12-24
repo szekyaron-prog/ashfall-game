@@ -165,11 +165,12 @@ func _step_ui(dt: float) -> void:
 
 # ---------------- words ----------------
 ## A line someone speaks. Waits until it is read (or clicked away).
-func say(who: String, text: String, hold: float = 0.0) -> void:
+## voice: whose recording to use, when that isn't the name on screen.
+func say(who: String, text: String, hold: float = 0.0, voice = null) -> void:
 	await until(func(): return narr == "" or not Sfx.speaking())
 	sub_who = who
 	sub_text = fill(text)
-	var voiced := Sfx.speak(who, text)
+	var voiced := Sfx.speak(who if voice == null else voice, text)
 	sub_t = 0.0
 	sub_next = false
 	sub_len = (maxf(hold, voiced + 0.3) if hold > 0.0 or voiced > 0.0 else 1.5 + sub_text.length() * 0.055) / Game.story_speed

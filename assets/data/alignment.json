@@ -1,18 +1,18 @@
 {
  "_about": "The Voice's five questions. Each answer is [text, law, good]: law +1 lawful / -1 chaotic, good +1 good / -1 evil. Four or more of the five the same way set that side; closer is neutral. {a} is the alignment's name.",
- "prelude": "So that is the shape. Now, what lives in it? Five doors. Do not think long. The axe is falling.",
- "verdict": "I see it now. Thou art {a}.",
+ "prelude": "Now I see thy face. But what kind of heart is in there? I have five questions. Be quick. The axe is already falling.",
+ "verdict": "Now I see. Thou art {a}.",
  "yes": [
-  "Yes. That is me.",
-  "Then hold on to it. I shall ask again."
+  "Yes. That's me.",
+  "Good. Remember it. I will ask again."
  ],
  "no": [
-  "No. You are wrong.",
-  "Am I? Good. Few have ever told me so."
+  "No. That's not me.",
+  "No? Then tell me. Hardly anyone ever does."
  ],
  "questions": [
   {
-   "q": "Thou art starving. Bread lies on a dead man's chest, left there by his widow. No one is watching.",
+   "q": "Thou art starving. There is bread on a dead man's chest. His widow left it there for him, and nobody is looking. What dost thou do?",
    "a": [
     [
      "Leave it, and sit with her until morning.",
@@ -20,117 +20,117 @@
      1
     ],
     [
-     "Take it, and break it among the children outside.",
+     "Take it, and share it with the hungry children outside.",
      -1,
      1
     ],
     [
-     "Ask her what she will trade for it. A bargain is fair.",
+     "Offer to buy it from her. She needs the money.",
      1,
      -1
     ],
     [
-     "Eat. The dead are never hungry.",
-     -1,
-     -1
-    ]
-   ]
-  },
-  {
-   "q": "Thou hast sworn to keep a gate shut until dawn. It is snowing. Someone is knocking.",
-   "a": [
-    [
-     "Wake the master of the gate, and give him no peace until he opens it.",
-     1,
-     1
-    ],
-    [
-     "Open it. An oath can be mended.",
-     -1,
-     1
-    ],
-    [
-     "Keep it shut. They will be quiet by morning.",
-     1,
-     -1
-    ],
-    [
-     "Open it a little, and see what they will pay.",
+     "Eat it. He won't miss it.",
      -1,
      -1
     ]
    ]
   },
   {
-   "q": "A friend comes to thee with blood to the elbows. It is not their own.",
+   "q": "Thou hast sworn to keep a gate shut until morning. It is snowing. Someone outside is knocking.",
    "a": [
     [
-     "Walk with them to the judge, and stand beside them.",
+     "Wake whoever is in charge, and don't stop until they let me open it.",
      1,
      1
     ],
     [
-     "Wash their hands and have them gone by morning.",
+     "Open it. I'll answer for it later.",
      -1,
      1
     ],
     [
-     "Name them to the judge, and claim the reward.",
+     "Keep it shut. I gave my word, and that's their problem.",
      1,
      -1
     ],
     [
-     "Keep the secret, and never let them forget who keeps it.",
+     "Open it a little, and ask what they can pay.",
      -1,
      -1
     ]
    ]
   },
   {
-   "q": "A beast has killed three in thy village. Thou hast found it sleeping. It wears thy brother's ring.",
+   "q": "A friend comes to thy door, covered in blood. It is not their own.",
    "a": [
     [
-     "Bind it, bring it home, and plead for him.",
+     "Go with them to the judge, and stand by them.",
      1,
      1
     ],
     [
-     "Lead it far away, and look for a cure alone.",
+     "Help them wash, and get them out of town tonight.",
      -1,
      1
     ],
     [
-     "Kill it as the law demands. The bounty is thine.",
+     "Turn them in, and collect the reward.",
      1,
      -1
     ],
     [
-     "Let it sleep. Thou hast enemies it has not met.",
+     "Keep their secret, and remind them of it whenever I need something.",
      -1,
      -1
     ]
    ]
   },
   {
-   "q": "Something in the dark has learned thy name. It is coming.",
+   "q": "A beast has killed three people in thy village. Thou hast found it asleep. It is wearing thy brother's ring.",
    "a": [
     [
-     "Light every lamp, and stand at the door before the others.",
+     "Tie it up, bring it home, and beg them to spare him.",
      1,
      1
     ],
     [
-     "Go out to it, and ask what hurt it.",
+     "Take it far away, and look for a cure on my own.",
      -1,
      1
     ],
     [
-     "Kneel, and ask for its terms.",
+     "Kill it. That's the law, and there's a reward.",
      1,
      -1
     ],
     [
-     "Ask what it will give for the names of the others.",
+     "Let it sleep. I know some people it should meet.",
+     -1,
+     -1
+    ]
+   ]
+  },
+  {
+   "q": "Something in the dark has learned thy name, and it is coming for thee.",
+   "a": [
+    [
+     "Light every lamp, and guard the door so it can't reach the others.",
+     1,
+     1
+    ],
+    [
+     "Go out and ask it what's wrong.",
+     -1,
+     1
+    ],
+    [
+     "Kneel, and ask what it wants from me.",
+     1,
+     -1
+    ],
+    [
+     "Offer it other people's names instead of mine.",
      -1,
      -1
     ]
