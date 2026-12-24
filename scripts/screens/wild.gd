@@ -140,6 +140,7 @@ func load_zone(z: String) -> void:
 	viewport.add_child(land)
 	land.build(z != "lair")
 	mood = Mood.make(viewport, air("lair" if z == "lair" else "beach"))
+	land.mirror(air("forest"))
 	viewport.add_child(body)
 	body.hero.visible = true
 	_first_person_body()

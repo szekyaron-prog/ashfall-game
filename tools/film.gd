@@ -69,6 +69,7 @@ func run(main: Node, dir: String) -> void:
 	AudioServer.add_bus_effect(0, rec)  # after the limiter: what the player hears
 	rec.set_recording_active(true)
 	var t0 := Time.get_ticks_msec()
+	RenderingServer.viewport_set_measure_render_time(_rid(main), true)
 	for i in int(o["count"]):
 		var f0 := Engine.get_process_frames()
 		var s0 := Time.get_ticks_msec()
@@ -77,7 +78,7 @@ func run(main: Node, dir: String) -> void:
 		var img: Image = main.get_viewport().get_texture().get_image()
 		if img:   # none without a graphics card
 			img.save_jpg(dir.path_join("%03d.jpg" % i), 0.86)
-		print("film %03d t=%.1f fps=%.0f screen=%s vram=%dMB draws=%d prims=%dk" % [i, (Time.get_ticks_msec() - t0) / 1000.0, fps, main.current_name,
+		print("film %03d gpu=%.1fms cpu=%.1fms t=%.1f fps=%.0f screen=%s vram=%dMB draws=%d prims=%dk" % [i, RenderingServer.viewport_get_measured_render_time_gpu(_rid(main)), RenderingServer.viewport_get_measured_render_time_cpu(_rid(main)), (Time.get_ticks_msec() - t0) / 1000.0, fps, main.current_name,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
@@ -160,3 +161,8 @@ func _answer(main: Node, picks: Array) -> void:
 		cr.answer(int(a))
 		cr.queue_redraw()
 	print("BOT ALIGNMENT ", cr.c["alignment"], " done=", cr.step_done("align") if cr.has_method("step_done") else "?")
+
+
+func _rid(main: Node) -> RID:
+	var v = main.current.get("viewport") if main.current else null
+	return v.get_viewport_rid() if v is SubViewport else main.get_viewport().get_viewport_rid()

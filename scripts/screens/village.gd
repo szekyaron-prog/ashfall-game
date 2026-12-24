@@ -19,6 +19,7 @@ var _seen_t := 0.0
 ## The simple renderer has no lit mist, which does most of the lighting here, so it gets brighter air.
 static func dusk(late: bool) -> Dictionary:
 	var o := _air(late)
+	o["puddles"] = true
 	if Mood.plain():
 		o["ambient"] *= 3.6 if late else 1.5
 		o["sun_energy"] *= 14.0 if late else 4.0
@@ -72,6 +73,7 @@ func load_zone(_z: String) -> void:
 	land.build(true)
 	town.night(night)
 	mood = Mood.make(viewport, dusk(night))
+	land.mirror(dusk(night))
 	viewport.add_child(body)
 	_first_person_body()
 	pos = Vector2(state["pos"][0], state["pos"][1])
@@ -650,6 +652,7 @@ func _bell() -> void:
 	(mood["node"] as Node).queue_free()
 	(mood["sun"] as Node).queue_free()
 	mood = Mood.make(viewport, dusk(true))
+	land.mirror(dusk(true))
 	town.night(true)
 	_eyes_adjust()
 	_evening()
