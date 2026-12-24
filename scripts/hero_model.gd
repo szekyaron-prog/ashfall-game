@@ -35,6 +35,8 @@ var hair_name := ""
 var outfit_node: Node3D
 var outfit_path := ""
 var weapon_node: Node3D
+var neck_node: Node3D      # neck, shoulders and upper chest under the collar
+var feet_node: Node3D      # bare feet, for clothes that come without boots
 var weapon_key := ""
 var face_meshes: Array[MeshInstance3D] = []
 var skin_mats: Array[BaseMaterial3D] = []
@@ -187,6 +189,8 @@ func set_body(anc: String, sex: String) -> void:
 	outfit_path = ""
 	weapon_node = null
 	weapon_key = ""
+	neck_node = null
+	feet_node = null
 	body_type = sex
 	body_path = path
 	own_body = has_own_body(anc, sex)
@@ -203,6 +207,7 @@ func set_body(anc: String, sex: String) -> void:
 	_fix_bounds(body)
 	_merge_shared_anims()
 	_settle_shoulders()
+	neck_node = _bare_skin("Neck")
 	var aabb := _aabb(body, self)
 	height = maxf(0.3, aabb.end.y)
 	_setup_tree()
@@ -249,6 +254,7 @@ func set_class(klass: String, weapons: Array) -> void:
 		if path != "" and skeleton:
 			outfit_node = _attach(path, "Outfit")
 		_show_body_clothes(outfit_node == null)
+		_show_feet()
 	var wkey := "%s|%s" % [body_path, ",".join(weapons)]
 	if wkey != weapon_key or (weapon_node == null and not weapons.is_empty() and skeleton):
 		if weapon_node:
@@ -318,6 +324,26 @@ func hide_outfit() -> void:
 		outfit_node = null
 	outfit_path = ""
 	_show_body_clothes(true)
+	_show_feet()
+
+
+## Skin the body models don't have (tools/characters/underbody.py), in the body's own skin material.
+func _bare_skin(part: String) -> Node3D:
+	var path := "%s/Skin_%s_%s.glb" % [DIR, part, body_type.capitalize()]
+	if skeleton == null or skin_mats.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var n := _attach(path, "Skin_" + part)
+	for mi in _all(n, "MeshInstance3D"):
+		(mi as MeshInstance3D).material_override = skin_mats[0]
+	return n
+
+
+func _show_feet() -> void:
+	var bare := outfit_node == null or "ragged" in outfit_path.to_lower()
+	if bare and feet_node == null:
+		feet_node = _bare_skin("Feet")
+	if feet_node:
+		feet_node.visible = bare
 
 
 func _show_body_clothes(on: bool) -> void:
