@@ -36,6 +36,9 @@ SECTIONS = {
     "bass_short": ("Strings/Solo Contrabass/Spic", "short", 9000, 0.5),
     "bass_pizz": ("Strings/Solo Contrabass/Pizz", "short", 7000, 0.5),
     "fiddle": ("Strings/Solo Violin/Arco Vib", "sustain", 7500, -0.12),
+    "fiddle_short": ("Strings/Solo Violin/spic", "short", 9000, -0.12),
+    "fiddle_pizz": ("Strings/Solo Violin/Pizz", "short", 9000, -0.3),
+    "violas_pizz": ("Strings/Viola Section/pizz", "short", 9000, 0.25),
     "harp": ("Strings/Harp", "ring", 12000, -0.3),
     "horn": ("Brass/F Horn/sus", "sustain", 8000, -0.25),
     "horn_short": ("Brass/F Horn/stac", "short", 9000, -0.25),
@@ -144,6 +147,8 @@ class Take:
         self.level = float(np.sqrt((self.x[a:b] ** 2).mean() + 1e-14))
         self.peak = float(np.abs(self.x).max() + 1e-9)
         self.cents = 0.0
+        start = np.convolve(np.abs(self.x[:SR // 4]).mean(1), np.ones(220) / 220, "same")
+        self.speaks = float(np.argmax(start > start.max() * 0.5)) / SR  # from bow on string to a clear note
 
     def body(self):
         a = min(int(self.end * 0.3), int(1.5 * SR))
@@ -259,10 +264,11 @@ def fades(n, attack, release):
 class Track:
     """A looping piece. Times are in beats."""
 
-    def __init__(self, orch, bpm, beats, seed=1, loop=True, tail=6.0):
+    def __init__(self, orch, bpm, beats, seed=1, loop=True, tail=6.0, tight=False):
         self.o = orch
         self.beat = 60.0 / bpm
         self.loop = loop
+        self.tight = tight  # short notes speak on the beat instead of starting on it: for fast music
         self.n = int(round(beats * self.beat * SR)) + (0 if loop else int(tail * SR))
         self.dry = {}
         self.rng = np.random.default_rng(seed)
@@ -287,8 +293,9 @@ class Track:
             i = max(0, i)
             b[i:i + len(x)] += x[: self.n - i]
 
-    def play(self, who, beat, midi, beats, vel=0.6, attack=None, release=None, swell=None, late=0.0):
-        """One note. vel 0..1 picks the recording and the level; swell is a list of levels over the note."""
+    def play(self, who, beat, midi, beats, vel=0.6, attack=None, release=None, swell=None, late=0.0, bite=0.0):
+        """One note. vel 0..1 picks the recording and the level; swell is a list of levels over the note.
+        bite: seconds of slow bow start to leave out, for held notes in a fast tune."""
         s = self.o.section(who)
         self.turn += 1
         t, up = s.pick(midi, vel, self.turn)
@@ -300,7 +307,7 @@ class Track:
             gain *= 0.1 / t.level
             attack = 0.09 if attack is None else attack
             release = 0.45 if release is None else release
-            x = self._held(t, step, dur + release)
+            x = self._held(t, step, dur + release, int(bite * SR))
         else:
             gain *= 0.42 / t.peak
             attack = 0.001 if attack is None else attack
@@ -320,16 +327,19 @@ class Track:
         # slow players start a little early so the note speaks on the beat
         if s.kind == "sustain":
             when -= min(0.06, attack * 0.4)
+        elif self.tight:
+            when -= t.speaks / step
         self._add(who, when, place(x * gain, s.pan).astype(np.float32))
 
     @staticmethod
-    def _held(t, step, secs):
+    def _held(t, step, secs, skip_in=0):
         """A long note. When the recording runs out, the players change bow: a slow cross-fade."""
         n = int(secs * SR)
-        have = int(min(t.end, len(t.x) - 20) / step)
+        x = t.x[skip_in:]
+        have = int(min(t.end - skip_in, len(x) - 20) / step)
         if n <= have:
-            return bend(t.x, step, n)
-        first = bend(t.x, step, have)
+            return bend(x, step, n)
+        first = bend(x, step, have)
         skip = min(int(0.35 * SR), have // 4)
         cross = min(int(1.1 * SR), (have - skip) // 3)
         ramp = np.linspace(0, np.pi / 2, cross)[:, None]
@@ -383,14 +393,17 @@ class Track:
         self._add(bus, at, place(x, pan).astype(np.float32))
 
     # ---------- the room and the mix ----------
-    def mix(self, levels, room=3.2, wet=0.32, dark=4200.0, wets=None):
-        """levels: section -> dB. Returns the finished stereo track before loudness."""
+    def mix(self, levels, room=3.2, wet=0.32, dark=4200.0, wets=None, grit=None):
+        """levels: section -> dB. grit: section -> how hard the bow digs in, 0 to 1. Returns the finished stereo track before loudness."""
         dry = np.zeros((self.n, 2), np.float32)
         send = np.zeros((self.n, 2), np.float32)
         for name, x in self.dry.items():
             assert name in levels, "no level for " + name
             if name in SECTIONS:
                 x = low_pass(x if not self.loop else np.concatenate([x[-SR:], x]), SECTIONS[name][2])[-self.n:]
+            if grit and name in grit:
+                loud = np.sqrt((x ** 2).mean()) * 4 / (1 + 5 * grit[name])
+                x = np.tanh(x / loud) * loud * (1 + 1.5 * grit[name])
             g = 10 ** (levels[name] / 20)
             dry += (x * g).astype(np.float32)
             send += (x * g * (wets or {}).get(name, 1.0)).astype(np.float32)

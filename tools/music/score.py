@@ -12,7 +12,6 @@ SOFT_BIG = "Percussion/BDrumNewhit_v4*"
 DEEP = "Percussion/BDrumNewhit_v7*"
 HIDE = V1 + "drums/other/ethnic/giant/sticks/*_f_*"
 HIDE_SOFT = V1 + "drums/other/ethnic/giant/hand/*_mp_*"
-MALLET = V1 + "drums/other/ethnic/giant/mallet/*_ff_*"
 TENOR = V1 + "drums/tenor/tenor_lower/tenor_ff_*"
 TENOR_SOFT = V1 + "drums/tenor/tenor_lower/tenor_mf_*"
 LOG = "Percussion/LogDrumLo*v3*"
@@ -20,7 +19,6 @@ ANVIL = "Percussion/Anvil_Hit1_v3*"
 GONG = V1 + "varMetal/Gong/gong_hit_f.wav"
 GONG_SOFT = V1 + "varMetal/Gong/gong_hit_mp.wav"
 GONG_SCRAPE = V1 + "varMetal/Gong/gong_scrape_1.wav"
-CYMBAL = "Percussion/cymbal-crash1_ff*"
 CYMBAL_RISE = "Percussion/susCymb1-cresc-Long*"
 CYMBAL_RISE_SHORT = "Percussion/susCymb1-cresc-Median*"
 BOWED = "Percussion/susCymb1-bow-1.wav"
@@ -254,139 +252,186 @@ def den(o):
 
 
 # ---------- battle ----------
-BARS = 64
-BATTLE_BPM = 138
-# the chord of every bar: root for the low strings and the notes above it
-CHORD = {"Dm": ("D", "D F A"), "Eb": ("Eb", "Eb G Bb"), "Bb": ("Bb", "Bb D F"), "C": ("C", "C E G"),
-         "Gm": ("G", "G Bb D"), "A": ("A", "A C# E"), "F": ("F", "F A C"), "Bbm": ("Bb", "Bb Db F")}
-BATTLE = (["Dm"] * 7 + ["Eb"]                                      # it circles
-          + ["Dm", "Dm", "Eb", "Dm", "Bb", "C", "Dm", "A"]         # horns
-          + ["Bb", "Bb", "C", "C", "Dm", "Dm", "A", "A"]           # it comes
-          + ["Dm"] * 4 + ["Eb"] * 2 + ["A"] * 2                    # only drums
-          + ["Dm", "C", "Bb", "A", "Dm", "C", "Gm", "Dm"] * 2      # the lament, in steel
-          + ["Gm", "Gm", "Bbm", "Bbm", "Dm", "Dm", "Eb", "Eb"]     # the ground gives way
-          + ["Dm", "Dm", "Dm", "Eb", "Dm", "Dm", "A", "A"])
+# A village dance gone bad: six quick beats to the bar, open fifths, a fiddle that will not
+# stop and drums of hide. Beats here are eighth notes.
+BAR = 6
+BARS = 128
+BATTLE_BPM = 414
+REEL = ("D4:1 F4:1 E4:1 D4:1 A3:1 C4:1 D4:1 F4:1 G4:1 A4:3 Bb4:1 A4:1 G4:1 F4:1 G4:1 E4:1 F4:1 E4:1 C4:1 D4:3 "
+        "D4:1 F4:1 E4:1 D4:1 A3:1 C4:1 A4:1 C5:1 Bb4:1 A4:1 G4:1 F4:1 G4:1 F4:1 E4:1 F4:1 E4:1 C4:1 D4:3 D4:3")
+REEL_ROOTS = "D D G D D F C D".split()
+CHASE = ("A4:2 D5:1 C5:2 A4:1 Bb4:1 A4:1 G4:1 A4:3 A4:2 D5:1 E5:2 C5:1 D5:3 A4:3 "
+         "F5:1 E5:1 D5:1 C5:1 D5:1 Bb4:1 A4:1 G4:1 F4:1 G4:1 A4:1 Bb4:1 A4:2 G#4:1 A4:1 F4:1 E4:1 D4:6")
+CHASE_ROOTS = "D G A D Bb F A D".split()
+OATH_ROOTS = "D D C C Bb Bb A A D D C C G A D D".split()  # the lament, three beats to each of its own
+UP = {"D": "G", "G": "C", "F": "Bb", "C": "F"}
+BATTLE = (["D"] * 8 + REEL_ROOTS * 2 + CHASE_ROOTS * 2 + ["D"] * 8 + OATH_ROOTS
+          + [UP[r] for r in REEL_ROOTS] * 2 + ["D"] * 16 + CHASE_ROOTS * 2 + REEL_ROOTS * 2)
+HUSH = range(80, 88)  # where the drums hold their breath
+FRAME = V1 + "drums/other/ethnic/giant/hand/*_ff_*"
+SLAP = V1 + "drums/other/ethnic/giant/hand/*_mp_*"
+RIM = V1 + "drums/other/ethnic/giant/EthnicLargeStick_rimshot*"
+TAMBOURINE = "Percussion/Tamb1-Hit_v2*"
 
 
 def near(name, low):
     """The lowest such note at or above low."""
-    n = note(name + "0") if name[-1] not in "0123456789" else note(name)
+    n = note(name + "0")
     while n < low:
         n += 12
     return n
 
 
+def fiddle_tune(t, who, beat, text, vel, up=0, turns=True, **kw):
+    """A dance tune, bowed hard. Long notes get a quick turn from the note above."""
+    for word in text.split():
+        name, length = word.split(":")
+        length = float(length)
+        n = note(name) + up
+        strong = beat % 3 == 0
+        v = min(1.0, vel + (0.1 if strong else 0.0))
+        at = beat
+        if turns and length >= 3 and who in HELD:
+            for grace, off in ((n, 0.0), (n + 2 if (n - up) % 12 != 9 else n + 1, 0.42)):
+                t.play(who, at + off, grace, 0.42, v, attack=0.012, release=0.03, bite=0.16, **kw)
+            at += 0.84
+        rest = length - (at - beat)
+        if who in HELD:
+            t.play(who, at, n, rest * (0.96 if rest <= 1 else 1), v, attack=0.014, release=0.05, bite=0.16, **kw)
+        else:
+            t.play(who, at, n, rest, v, **kw)
+        beat += length
+    return beat
+
+
+HELD = ("fiddle", "violas", "violins", "clarinet", "flute")
+
+
 def battle(o):
     """The fight."""
-    t = Track(o, BATTLE_BPM, BARS * 4, 17)
-    strike = (0, 1.5, 3)  # three, three, two
-    for bar, name in enumerate(BATTLE):
-        b = bar * 4
+    t = Track(o, BATTLE_BPM, BARS * BAR, 17, tight=True)
+    tune = 8 * BAR
+    for bar, root in enumerate(BATTLE):
+        b = bar * BAR
         part = bar // 8
-        root, tones = CHORD[name]
-        tones = tones.split()
-        r = near(root, 33)
-        fifth = near(tones[2], r)
-        drums_only = part == 3
-        # low strings: a sawing figure with a sour semitone in it
-        figure = [r, r, r + 12, r, r + 13 if name == "Dm" else fifth, r, r + 12, fifth]
-        if not drums_only or bar >= 28:
-            for i, n in enumerate(figure):
-                loud = 0.78 if i in (0, 3, 6) else 0.6
-                t.play("cellos_short", b + i / 2, n if n >= 36 else n + 12, 0.5, loud)
-                if i in (0, 3, 6) or part in (4, 5):
-                    t.play("bass_short", b + i / 2, n if n <= 50 else n - 12, 0.5, loud)
-        # drums
-        for i, at in enumerate(strike):
-            t.hit(BIG if i == 0 else MALLET, b + at, -7 if i == 0 else -11, pan=(-0.1, 0.25, -0.25)[i], lp=6000)
-        t.hit(DEEP, b, -9, lp=300)
-        for at in ((2, 2.5) if bar % 2 else (2, 3.5)):
-            t.hit(HIDE, b + at, -16, pan=0.35)
-        if drums_only:
-            for i in range(8):
-                t.hit(TENOR_SOFT if i % 3 else TENOR, b + i / 2, -15 if i % 3 else -10, pan=-0.35, secs=0.4, release=0.25)
-            t.hit(LOG, b + 1, -15, pan=0.5)
-            t.hit(LOG, b + 2.75, -17, pan=0.5)
-        if bar % 8 == 7:  # a run into the next part
-            for i in range(8):
-                t.hit(TENOR, b + 2 + i / 4, -19 + i * 1.3, pan=-0.35 + i * 0.09, secs=0.4, release=0.25)
-            t.hit(CYMBAL_RISE_SHORT, b + 4, -17, back=True, lp=9000, release=1.5)
-        if bar % 8 == 0:
-            t.hit(CYMBAL, b, -17, lp=9000, release=2)
-            kettle(t, b, "D3", -9)
-        # upper strings push from the third part on
-        if part in (2, 4, 5, 7):
-            chord = [near(x, 55) for x in tones]
-            for i in range(8):
-                t.play("violas_short", b + i / 2, chord[(0, 1, 2, 1, 2, 1, 0, 2)[i]], 0.5, 0.62 if i in strike else 0.52)
-        if part in (4, 5):
-            chord = [near(x, 62) for x in tones]
-            for i in range(16):
-                t.play("violins_short", b + i / 4, chord[(0, 1, 2, 1)[i % 4]], 0.25, 0.6 if i % 4 == 0 else 0.5)
-        # brass strikes
-        if part in (2, 5, 6) or bar in (7, 28, 29, 30, 31, 63):
-            for at in strike if bar % 2 else (0,):
-                t.play("trombone_short", b + at, near(root, 38), 1, 0.8)
-                t.play("trombone_short", b + at, near(tones[2], 45), 1, 0.7)
-                t.play("tuba_short", b + at, r if r >= 34 else r + 12, 1, 0.8)
-    # horns call
-    call = "D3:3 E3:1 F3:4 G3:3 F3:1 D3:4 D3:3 F3:1 G3:2 E3:2 A3:6 C#4:2"
-    t.line("horn", 32, call, 0.78, attack=0.05, release=0.3)
-    t.line("trombone", 48, "F3:4 D3:4 D3:4 Bb2:4", 0.5, attack=0.1, release=0.4)
-    t.line("violins_trem", 32, "D4+A4:8 Eb4+Bb4:4 D4+A4:4 D4+F4:4 E4+G4:4 D4+A4:4 C#4+E4:4", 0.5, attack=0.3, release=0.5)
-    # it comes: rising brass
-    t.line("trombone", 64, "Bb2:4 D3:4 C3:4 E3:4 D3:4 F3:4 E3:4 C#3:4", 0.72, attack=0.08, release=0.35)
-    t.line("horn", 64, "D3:4 F3:4 E3:4 G3:4 F3:4 A3:4 A3:8", 0.74, attack=0.08, release=0.4)
-    t.line("violins_trem", 64, "F4+Bb4:8 G4+C5:8 A4+D5:8 A4+E5:4 C#5+E5:4", 0.6, attack=0.3, release=0.5)
-    # only drums: a cluster creeps up behind them
-    t.line("violas_trem", 96, "D3+Eb3:8 F3+Gb3:8 G3+Ab3:8 A3+Bb3:8", 0.5, attack=1.0, release=0.8, swell=[0.4, 1])
-    t.line("trombone", 96, "D2:6 -:2 D2:6 -:2 Eb2:6 -:2", 0.66, attack=0.3, release=0.8, swell=[0.4, 1, 0.8])
-    # the lament at half pace, violins and horns, then with violins an octave up
-    steel = LAMENT
-    t.line("horn", 128, shift(LAMENT, -1), 0.85, attack=0.05, release=0.3)
-    t.line("trumpet", 128, steel, 0.5, attack=0.06, release=0.3)
-    t.line("violins", 128, steel, 0.66, attack=0.06, release=0.3)
-    t.line("violins", 160, shift(LAMENT, 1), 0.78, attack=0.06, release=0.3)
-    t.line("horn", 160, shift(LAMENT, -1), 0.85, attack=0.05, release=0.3)
-    t.line("trumpet", 160, steel, 0.65, attack=0.06, release=0.3)
-    for b in (128, 160):
-        t.line("trombone", b, "D3:4 C3:4 Bb2:4 A2:4 D3:4 C3:4 G2:2 A2:2 D3:4", 0.66, attack=0.07, release=0.4)
-        t.line("tuba", b, "D2:4 C2:4 Bb1:4 A1:4 D2:4 C2:4 G1+G2:2 A1:2 D2:4", 0.62, attack=0.07, release=0.4)
-        t.line("cellos", b, "A3:4 G3:4 F3:4 E3:4 A3:4 G3:4 D3:2 E3:2 F3:4", 0.55, attack=0.15, release=0.4)
-    # the ground gives way
-    t.line("violins_trem", 192, "Bb4+D5:8 Bb4+Db5:8 A4+D5:8 Bb4+Eb5:4 G4+Eb5:4", 0.66, attack=0.3, release=0.6, swell=[0.6, 1])
-    t.line("cellos_trem", 192, "G2+D3:8 Bb2+F3:8 D3+A3:8 Eb3+Bb3:8", 0.6, attack=0.3, release=0.6)
-    t.line("horn", 192, "G3:6 A3:2 Bb3:4 Db4:4 D4:6 A3:2 Bb3:8", 0.76, attack=0.08, release=0.4)
-    kettle(t, 216, "A2", -14, roll=True, secs=8 * t.beat, attack=2.0, release=0.3)
-    # back to circling
-    t.line("trombone", 224, "D3:3 Eb3:5 D3:3 Eb3:5 D3:8 A2:4 C#3:4", 0.62, attack=0.08, release=0.5)
-    return t, dict(cellos_short=1, bass_short=1, violas_short=1, violins_short=-1, trombone_short=1, tuba_short=-3, horn=1, trumpet=1, trombone=-1, tuba=-2,
-                   violins=4, violins_trem=-2, violas_trem=-2, cellos=-6, cellos_trem=-5, drums=3, kettles=2), dict(room=2.2, wet=0.26, dark=4800, wets={"drums": 0.7}), -17
+        hush = bar in HUSH
+        r = near(root, 36)
+        f = r + 7
+        # the drone: two strings that never leave, leaned on like the wheel of a hurdy-gurdy
+        for at, lean in ((0, 0.66), (3, 0.56)) if not hush else ((0, 0.4),):
+            hold = 3 if not hush else 6
+            shape = [1.0, 0.55, 0.62, 0.75] if not hush else [0.7, 1, 0.7]
+            for n in (near("D", 50), near("A", 57)):
+                # under F, B flat and C the drone has to move with them
+                n = near(root, 50) + (7 if n > 56 else 0) if root in ("Bb", "C", "F") else n
+                t.play("violas", b + at, n, hold, lean, attack=0.02, release=0.08, bite=0.2, swell=shape)
+        if hush:
+            t.play("bass_plain", b, r, 6.4, 0.6, attack=0.1, release=0.4)
+            t.hit(BIG, b, -13, lp=900)
+            t.hit(BIG, b + 5, -17, lp=700)
+            continue
+        # plucked strings, strummed low to high
+        for i, n in enumerate((r, f, r + 12, r, r + 12, f)):
+            v = 0.8 if i in (0, 3) else 0.6
+            t.play("cellos_pizz", b + i, n, 1, v)
+            t.play("violas_pizz" if n + 12 >= 48 else "cellos_pizz", b + i, n + 12, 1, v - 0.05, late=0.007)
+        for at in (0, 3):
+            for k, n in enumerate((r + 12, f + 12, r + 24)):
+                t.play("fiddle_pizz", b + at, max(55, n), 1, 0.66, late=0.009 * k)
+        # low strings gallop
+        if part not in (0, 5):
+            for at in (0, 2, 3, 5):
+                t.play("cellos_short", b + at, r, 1, 0.8 if at in (0, 3) else 0.62)
+            for at in (0, 3):
+                t.play("bass_short", b + at, r if r <= 45 else r - 12, 1, 0.78)
+        # hide drums: two big steps to the bar, and every fourth bar three
+        steps = (0, 2, 4) if bar % 4 == 3 else (0, 3)
+        for k, at in enumerate(steps):
+            t.hit(BIG, b + at, -8 if k == 0 else -11, lp=3500)
+            t.hit(FRAME, b + at, -10 if k == 0 else -12, pan=0.2)
+        for at in range(BAR):
+            if at not in steps:
+                t.hit(SLAP, b + at, -14 if at in (2, 5) else -19, pan=0.3)
+        if part != 0:
+            for at in (1, 2, 4, 5) if part in (5, 11) else (2, 5):
+                t.hit(RIM, b + at, -17 if at in (2, 5) else -22, pan=-0.35)
+            for at in range(0, BAR, 1 if part in (3, 4, 9, 12, 13, 14, 15) else 3):
+                t.hit(TAMBOURINE, b + at, -21 if at % 3 == 0 else -26, pan=-0.5, lp=9000)
+        if bar % 8 == 7:
+            for i in range(12):
+                t.hit(HIDE, b + i / 2, -20 + i * 0.8, pan=0.35 - i * 0.05)
+    # the reel: one fiddle, then the rest of the village
+    for start, up, crowd in ((8, 0, False), (16, 0, True), (64, 5, True), (72, 5, True), (112, 0, True), (120, 0, True)):
+        b = start * BAR
+        fiddle_tune(t, "fiddle", b, REEL, 0.84, up)
+        fiddle_tune(t, "fiddle_short", b, REEL, 0.76, up)
+        if crowd:
+            fiddle_tune(t, "violins_short", b, REEL, 0.72, up)
+            fiddle_tune(t, "violas_short", b, REEL, 0.74, up)
+        if start in (72, 112, 120):
+            fiddle_tune(t, "violins_short", b, REEL, 0.72, up + 12)
+            fiddle_tune(t, "clarinet", b, REEL, 0.7, up, turns=False)
+    # the chase, higher and wilder
+    for start, crowd in ((24, False), (32, True), (96, True), (104, True)):
+        b = start * BAR
+        fiddle_tune(t, "fiddle", b, CHASE, 0.88)
+        fiddle_tune(t, "fiddle_short", b, CHASE, 0.78)
+        fiddle_tune(t, "violins_short", b, CHASE, 0.7)
+        if crowd:
+            fiddle_tune(t, "violas_short", b, CHASE, 0.76, -12)
+            fiddle_tune(t, "clarinet", b, CHASE, 0.7, turns=False)
+        if start >= 96:
+            fiddle_tune(t, "flute", b, CHASE, 0.66, 12 if start == 104 else 0, turns=False)
+    # the oath: low voices together, in bare fifths, while the dance goes on
+    b = 48 * BAR
+    for word in LAMENT.split():
+        name, length = word.split(":")
+        length = float(length) * 3
+        if name != "-":
+            n = note(name)
+            for who, m, v in (("cellos", n - 12, 0.85), ("horn", n - 12, 0.75), ("violas", n, 0.66), ("trombone", n - 24 if n - 24 >= 40 else n - 12, 0.6), ("bass", n - 24, 0.7)):
+                t.play(who, b, m, length * 0.97, v, attack=0.04, release=0.18, bite=0.08)
+            t.play("cellos", b, n - 5 if n - 5 <= 64 else n - 17, length * 0.97, 0.6, attack=0.04, release=0.18, bite=0.08)
+        b += length
+    fiddle_tune(t, "fiddle_short", 56 * BAR, REEL.split("D4:3 ")[0] + "D4:3 ", 0.6, 12)
+    # a breath: the fiddle alone over the drone
+    b = 80 * BAR
+    t.line("fiddle", b, "A4:5 Bb4:1 A4:3 G#4:1 F4:1 E4:1 F4:5 E4:1 D4:6", 0.8, 0.0, attack=0.05, release=0.25, bite=0.05)
+    t.line("fiddle", b + 24, "D4:3 Eb4:1 D4:1 C#4:1 D4:3 F4:3 G#4:3 A4:9", 0.84, 0.0, attack=0.05, release=0.25, bite=0.05)
+    # and in again, from the drums up
+    for i in range(48):
+        t.hit(HIDE, (88 * BAR) + i, -22 + i * 0.22, pan=0.3 if i % 2 else -0.3)
+    for k, n in enumerate(("D4", "D4", "Eb4", "F4", "G4", "G#4", "A4", "C#5")):
+        for i in range(6):
+            t.play("fiddle_short", (88 + k) * BAR + i, note(n), 1, 0.66 + 0.03 * k)
+            t.play("violas_short", (88 + k) * BAR + i, note(n) - 12, 1, 0.6 + 0.03 * k)
+    for bar in (24, 64, 96, 112):
+        t.hit(CYMBAL_RISE_SHORT, bar * BAR, -20, back=True, lp=8000, release=1.2)
+    return t, dict(violas=6, bass_plain=5, cellos_pizz=3, violas_pizz=3, fiddle_pizz=1, cellos_short=2, bass_short=2, fiddle=5, fiddle_short=4,
+                   violins_short=0, violas_short=1, clarinet=0, flute=0, cellos=1, horn=0, trombone=0, bass=0, drums=6), \
+        dict(room=1.5, wet=0.2, dark=4200, wets={"drums": 0.7}, grit={"fiddle": 0.5, "violas": 0.6, "cellos": 0.4, "bass_plain": 0.4}), -17
 
 
 def battle_peril(o):
     """Played over the fight, bar for bar, when it goes badly."""
-    t = Track(o, BATTLE_BPM, BARS * 4, 19)
-    for bar, name in enumerate(BATTLE):
-        b = bar * 4
-        root, tones = CHORD[name]
-        tones = tones.split()
-        for i in range(16):
-            t.hit(TENOR if i % 6 == 0 else TENOR_SOFT, b + i / 4, -12 if i % 6 == 0 else -20, pan=0.4, secs=0.4, release=0.25)
-        for i in (1, 3):
-            t.hit(ANVIL, b + i, -23, -3, -0.45, lp=7000)
-        hi = near(tones[0], 74)
-        t.play("violins_trem", b, hi, 4.1, 0.55, attack=0.1, release=0.3)
-        t.play("violins_trem", b, hi + 1, 4.1, 0.42, attack=0.6, release=0.3, swell=[0.1, 1])
-        for i, n in enumerate((12, 13, 12, 7)):
-            t.play("violins_short", b + i, near(root, 62) + n, 0.5, 0.72)
-            t.play("violins_short", b + i + 0.5, near(root, 62) + n, 0.5, 0.55)
+    t = Track(o, BATTLE_BPM, BARS * BAR, 19, tight=True)
+    for bar, root in enumerate(BATTLE):
+        b = bar * BAR
+        r = near(root, 62)
+        for at in range(BAR):  # someone sawing at one string
+            t.play("fiddle_short", b + at, r + (12 if at != 5 else 13), 1, 0.78 if at % 3 == 0 else 0.6)
+            t.play("violins_short", b + at, r + (0, 0, 1, 0, 0, 1)[at], 1, 0.74 if at % 3 == 0 else 0.58)
+            t.hit(TENOR if at % 3 == 0 else TENOR_SOFT, b + at, -12 if at % 3 == 0 else -18, pan=0.4, secs=0.35, release=0.2)
+            t.hit(TENOR_SOFT, b + at + 0.5, -23, pan=0.4, secs=0.3, release=0.2)
+        t.hit(DEEP, b, -8, lp=300)
         if bar % 2:
-            t.play("trombone_short", b + 3.5, near(root, 45) + 1, 0.5, 0.8)
-            t.play("trombone_short", b + 3, near(root, 45), 0.5, 0.8)
+            t.hit(ANVIL, b + 3, -23, -3, -0.45, lp=6000)
+        t.play("violins_trem", b, r + 13, BAR, 0.46, attack=0.4, release=0.2, swell=[0.2, 1])
         if bar % 4 == 3:
-            t.play("horn", b, near(root, 53) + 1, 3.6, 0.7, attack=0.5, release=0.4, swell=[0.2, 1])
-    return t, dict(violins_trem=-3, violins_short=-1, trombone_short=-1, horn=-2, drums=0), dict(room=2.2, wet=0.26, dark=4800, wets={"drums": 0.7}), -20.5
+            for at in (0, 2, 4):
+                t.play("trombone_short", b + at, near(root, 45), 1, 0.8)
+                t.play("trombone_short", b + at, near(root, 45) + 1, 1, 0.66)
+    return t, dict(fiddle_short=1, violins_short=-1, violins_trem=8, trombone_short=0, drums=1), dict(room=1.5, wet=0.2, dark=4200, wets={"drums": 0.7}), -20.5
 
 
 def spared(o):
