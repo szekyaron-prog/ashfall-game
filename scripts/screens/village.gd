@@ -82,6 +82,7 @@ func load_zone(_z: String) -> void:
 	hands.set_sheathed(true)
 	_cast()
 	_dress_village()
+	_eyes_adjust()
 	if night:
 		_evening()
 	else:
@@ -114,14 +115,14 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	land.add_child(a)
 	a.hero.scale *= size
 	for m in a.hero.skin_mats:
-		m.albedo_color = m.albedo_color * Color(0.42, 0.36, 0.33)
+		m.albedo_color = m.albedo_color * Color(0.66, 0.57, 0.52)
 	for m in a.hero.hair_mats:   # unwashed: no shine, no glow from behind
 		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
 		m.roughness = 0.9
 		m.metallic_specular = 0.15
 		m.anisotropy_enabled = false
 		m.backlight_enabled = false
-	var mud := Color(0.52, 0.43, 0.34).lerp(Color(0.62, 0.55, 0.47), a.rnd)
+	var mud := Color(0.68, 0.59, 0.49).lerp(Color(0.84, 0.76, 0.66), a.rnd)
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
@@ -138,9 +139,30 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 					m.metallic_specular = 0.25
 					m.emission_enabled = false
 					(mi as MeshInstance3D).set_surface_override_material(i, m)
+	for mi in HeroModel._all(a, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
 	a.ground = land.height
 	a.behave("breathe")
 	return a
+
+
+## Eyes get used to the dark: people close by are never only a black shape. The light goes with
+## the camera, throws no shadow and touches nobody but the villagers.
+const FACES := 1 << 9
+var near_light: OmniLight3D
+
+func _eyes_adjust() -> void:
+	if near_light == null:
+		near_light = OmniLight3D.new()
+		near_light.light_cull_mask = FACES
+		near_light.shadow_enabled = false
+		near_light.omni_range = 7.0
+		near_light.omni_attenuation = 0.8
+		near_light.light_specular = 0.15
+		near_light.position = Vector3(-0.5, 0.35, 0.0)
+		camera.add_child(near_light)
+	near_light.light_color = Color(1.0, 0.84, 0.66) if night else Color(0.86, 0.9, 1.0)
+	near_light.light_energy = 0.55 if night else 0.35
 
 
 func _cast() -> void:
@@ -490,6 +512,7 @@ func _bell() -> void:
 	(mood["sun"] as Node).queue_free()
 	mood = Mood.make(viewport, dusk(true))
 	town.night(true)
+	_eyes_adjust()
 	_evening()
 	pos = Vector2(26.5, 5.6)
 	yaw_t = -PI / 2.0
