@@ -40,6 +40,7 @@ var look_tab := 0
 var slider_drag := ""
 var shape_shown := {}
 var look_key := 0
+var helm := false       # try on the class's helm or hood
 var embers: GPUParticles2D
 
 
@@ -209,6 +210,7 @@ func enter(p: Dictionary) -> void:
 		c = new_character()
 		step = 0
 	look_tab = int(p.get("tab", 0))
+	helm = p.get("helm", false)
 	c.merge(p.get("look", {}), true)
 	if p.has("step"):
 		step = int(p["step"])
@@ -281,10 +283,11 @@ func _update_real() -> void:
 		shape_shown = c["shape"].duplicate()
 	var now := c.duplicate()
 	now["shape"] = shape_shown
+	now["helm"] = helm
 	var key := now.hash()
 	if key != look_key:
 		look_key = key
-		real.dress_as(now, cls["weapons"] if cls else [])
+		real.dress_as(now, cls["weapons"] if cls else [], c["cls"] + "+helm" if helm and cls else "")
 		queue_redraw()      # the face sliders on offer depend on the head
 
 
@@ -873,6 +876,10 @@ func draw_anim_buttons() -> void:
 		var on: bool = real.current_anim == labels[i]
 		var hov := btn(r, play_anim.bind(labels[i]))
 		UI.button(self, r, labels[i], hov, true, on, 18)
+	if c["cls"] and People.HELMS.has(c["cls"]):
+		var r := Rect2(STAGE.get_center().x - 60, STAGE.position.y + 76, 120, 34)
+		var hov := btn(r, func(): helm = not helm; queue_redraw())
+		UI.button(self, r, "Headgear", hov, true, helm, 18)
 
 
 func draw_traits(x: float, y: float, w: float) -> void:

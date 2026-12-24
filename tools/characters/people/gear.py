@@ -230,14 +230,14 @@ class Tailor:
     def on_head(self, prof, mat, y, z, seg=48, **k):
         d = lathe([0, y, z], prof, mat, seg, .10, **k); d["j"], d["w"] = self.w(len(d["v"]), ("Head", 1.0)); return d
 
-    def save(self):
+    def save(self, name="Gear"):
         o = self.rig.start(); ibm = self.rig.binds()
         for piece, ds in self.out.items():
             by = {}
             for d in ds:
                 by.setdefault(d["mat"], []).append(d)
             o.mesh(piece, [M.join([dict(e) for e in v]) | {"c": np.concatenate([e["c"] for e in v]), "keys": {}} for v in by.values()], ibm)
-        o.save(OUT + "/Wear_Gear_%s.glb" % self.sex)
+        o.save(OUT + "/Wear_%s_%s.glb" % (name, self.sex))
         print(self.sex, {k: sum(len(e["f"]) for e in v) for k, v in self.out.items()})
 
 

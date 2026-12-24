@@ -13,6 +13,7 @@ Universal Base Characters, Modular Character Outfits (Fantasy) and Universal Ani
 | `Parts_{Ancestry}_{Sex}.glb` | horns, ears, tusks, tails, wings, shells, fur | `parts.py [Ancestry...]` |
 | `Wear_{Peasant,Ranger}_{Sex}.glb` | the pack's outfits as pieces, with the skin they leave bare | `cloth.py` |
 | `Wear_Gear_{Sex}.glb` | plate, mail, robes, cloaks, hats, aprons | `gear.py` |
+| `Wear_War_{Sex}.glb` | spiked, gilt and round shoulders, helms, gauntlets, tassets, torn surcoats, robes and cloaks, hoods, masks, relics | `arms.py [Sex]` |
 | `Weapon_{id}.glb` | weapons by game id | older, by hand |
 | `tex/` | skins (`skin.py [Kind...]`), eyes, strands, materials (`eyes.py`, `strands.py`, `stuff.py` DIR) | |
 

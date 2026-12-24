@@ -80,7 +80,7 @@ func lay_dead(at: Vector2, yaw: float) -> void:
 
 ## What can be taken from it, from whichever side one stands.
 func _remains() -> void:
-	w.lootable("den_beast", beast.flat(), 0.5, func(): return not on, 3.0)
+	w.lootable("den_beast", beast.flat(), 0.5, func(): return not on, 4.2)
 
 
 # ---------------- dice, unseen ----------------
