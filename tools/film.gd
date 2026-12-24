@@ -42,6 +42,8 @@ func run(main: Node, dir: String) -> void:
 		p["character"] = cr.c.duplicate(true)
 		cr.free()
 	randomize()
+	if "--cuts" in OS.get_cmdline_user_args():
+		RenderingServer.render_loop_enabled = false
 	main.go(o["open"], p)
 	var tree := main.get_tree()
 	while main.current_name != o["open"]:
@@ -86,7 +88,6 @@ func run(main: Node, dir: String) -> void:
 ## graphics card. Combine with --fixed-fps.
 func _cuts(main: Node, dir: String, count: int, talk: String) -> void:
 	var tree := main.get_tree()
-	RenderingServer.render_loop_enabled = false
 	var w: WorldScreen = main.current
 	w.viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	w.viewport.scaling_3d_scale = 0.6
@@ -112,7 +113,7 @@ func _cuts(main: Node, dir: String, count: int, talk: String) -> void:
 		await tree.process_frame
 		idle += 1
 		if idle % 100 == 0:
-			print("quiet for %d frames, %d s" % [idle, Time.get_ticks_msec() / 1000])
+			print("quiet for %d frames, %d s, talking %s" % [idle, Time.get_ticks_msec() / 1000, w.talking])
 		var cams = w.get("cams")
 		var now := "%s|%s|%s|%s" % [w.sub_text, w.picks, cams.cuts if cams else 0, w.get("steady")]
 		if now == last or (w.sub_text == "" and w.picks.is_empty()):
@@ -134,8 +135,10 @@ func _cuts(main: Node, dir: String, count: int, talk: String) -> void:
 			continue
 		for i in 6:
 			await tree.process_frame
+		var t0 := Time.get_ticks_msec()
 		RenderingServer.force_draw(false)
 		RenderingServer.force_draw(false)
+		print("drawn in %d ms, at %d s" % [Time.get_ticks_msec() - t0, Time.get_ticks_msec() / 1000])
 		(main.get_viewport().get_texture().get_image() as Image).save_jpg(dir.path_join("%03d.jpg" % n), 0.88)
 		print("cut %03d %s | %s | %s" % [n, cams.kind if cams else "", w.sub_who, w.sub_text if w.sub_text != "" else str(w.picks)])
 		n += 1

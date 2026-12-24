@@ -35,6 +35,8 @@ var hair_name := ""
 var outfit_node: Node3D
 var outfit_path := ""
 var weapon_node: Node3D
+var neck_node: Node3D      # neck, shoulders and upper chest under the collar
+var feet_node: Node3D      # bare feet, for clothes that come without boots
 var weapon_key := ""
 var face_meshes: Array[MeshInstance3D] = []
 var skin_mats: Array[BaseMaterial3D] = []
@@ -44,6 +46,8 @@ var hair_base: Array[Color] = []
 var current_anim := ""
 var action_end := 0.0
 var height := 1.8
+var at_ease := false   # stands like anyone would, not in the class's fighting stance
+var who := randf()     # everyone stands a little differently
 var own_body := false  # true when the ancestry has its own model (no height scaling needed)
 
 
@@ -187,6 +191,8 @@ func set_body(anc: String, sex: String) -> void:
 	outfit_path = ""
 	weapon_node = null
 	weapon_key = ""
+	neck_node = null
+	feet_node = null
 	body_type = sex
 	body_path = path
 	own_body = has_own_body(anc, sex)
@@ -203,6 +209,7 @@ func set_body(anc: String, sex: String) -> void:
 	_fix_bounds(body)
 	_merge_shared_anims()
 	_settle_shoulders()
+	neck_node = _bare_skin("Neck")
 	var aabb := _aabb(body, self)
 	height = maxf(0.3, aabb.end.y)
 	_setup_tree()
@@ -248,7 +255,9 @@ func set_class(klass: String, weapons: Array) -> void:
 		outfit_path = path
 		if path != "" and skeleton:
 			outfit_node = _attach(path, "Outfit")
+			_skin_on(outfit_node)
 		_show_body_clothes(outfit_node == null)
+		_show_feet()
 	var wkey := "%s|%s" % [body_path, ",".join(weapons)]
 	if wkey != weapon_key or (weapon_node == null and not weapons.is_empty() and skeleton):
 		if weapon_node:
@@ -318,6 +327,42 @@ func hide_outfit() -> void:
 		outfit_node = null
 	outfit_path = ""
 	_show_body_clothes(true)
+	_show_feet()
+
+
+## Skin the body models don't have (tools/characters/underbody.py), in the body's own skin material.
+func _bare_skin(part: String) -> Node3D:
+	var path := "%s/Skin_%s_%s.glb" % [DIR, part, body_type.capitalize()]
+	if skeleton == null or skin_mats.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var n := _attach(path, "Skin_" + part)
+	for mi in _all(n, "MeshInstance3D"):
+		(mi as MeshInstance3D).material_override = skin_mats[0]
+	return n
+
+
+## Bare arms that belong to an outfit are real skin: the body's own material, whatever its colour.
+func _skin_on(outfit: Node3D) -> void:
+	if skin_mats.is_empty():
+		return
+	for n in _all(outfit, "MeshInstance3D"):
+		var mi := n as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			if is_skin(mi, i):
+				mi.set_surface_override_material(i, skin_mats[0])
+
+
+static func is_skin(mi: MeshInstance3D, surface: int) -> bool:
+	var m := mi.mesh.surface_get_material(surface)
+	return m != null and "bare_skin" in m.resource_name.to_lower()
+
+
+func _show_feet() -> void:
+	var bare := outfit_node == null or "ragged" in outfit_path.to_lower()
+	if bare and feet_node == null:
+		feet_node = _bare_skin("Feet")
+	if feet_node:
+		feet_node.visible = bare
 
 
 func _show_body_clothes(on: bool) -> void:
@@ -416,11 +461,14 @@ func anim_list() -> Array:
 func _resolve(label: String) -> String:
 	if player == null:
 		return ""
-	if label == "Idle" and cls != "":
-		for a in player.get_animation_list():
-			var low := String(a).to_lower()
-			if "pose" in low and cls in low:
-				return a
+	if label == "Idle":
+		if cls != "" and not at_ease:
+			for a in player.get_animation_list():
+				var low := String(a).to_lower()
+				if "pose" in low and cls in low:
+					return a
+		if _stand():
+			return "own/Stand"
 	# exact names first ("Idle" must not pick "shared/Idle_Old"), then shared clips, then aliases
 	for nm in [label, "shared/" + label]:
 		if player.has_animation(nm):
@@ -433,6 +481,20 @@ func _resolve(label: String) -> String:
 			if alias in low:
 				return a
 	return ""
+
+
+## The standing clip is made for this body the first time it is needed.
+func _stand() -> bool:
+	if player.has_animation("own/Stand"):
+		return true
+	var root := player.get_node(player.root_node)
+	var clip := StandClip.build(skeleton, String(root.get_path_to(skeleton)), who)
+	if clip == null:
+		return false
+	var lib := AnimationLibrary.new()
+	lib.add_animation("Stand", clip)
+	player.add_animation_library("own", lib)
+	return true
 
 
 func _sway_name() -> String:
@@ -563,8 +625,13 @@ static func _skin_look(mat: BaseMaterial3D) -> void:
 	mat.subsurf_scatter_enabled = true
 	mat.subsurf_scatter_strength = 0.35
 	mat.subsurf_scatter_skin_mode = true
-	mat.roughness = 0.6
 	mat.metallic_specular = 0.42
+	if mat.roughness_texture != null:
+		# baked high-detail skin (tools/characters/skin_hd.py): pores and shine are in the maps
+		mat.roughness = 1.0
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		return
+	mat.roughness = 0.6
 	if _pores == null:
 		var n := FastNoiseLite.new()
 		n.noise_type = FastNoiseLite.TYPE_CELLULAR
@@ -600,11 +667,14 @@ static func _strand_look(mat: BaseMaterial3D) -> void:
 	mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE_AND_TO_ONE
 	mat.alpha_antialiasing_edge = 0.3
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.48
+	# matte and soft, like unwashed hair: a faint broad sheen, light wrapping round the strands
+	mat.roughness = 0.66
+	mat.metallic_specular = 0.36
 	mat.anisotropy_enabled = true
-	mat.anisotropy = 0.7
+	mat.anisotropy = 0.2
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	mat.backlight_enabled = true
-	mat.backlight = Color(0.35, 0.22, 0.14)
+	mat.backlight = Color(0.22, 0.14, 0.09)
 	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 
 

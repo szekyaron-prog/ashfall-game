@@ -79,11 +79,17 @@ func load_zone(_z: String) -> void:
 	cam_yaw = yaw_t
 	ground_y = land.height(pos.x, pos.y)
 	arm(state["weapon"])
+	hands.set_sheathed(true)
 	_cast()
 	cams = TalkCam.new(self, hero_c.merged({"cls": "ragged"}, true))
 	_grime(cams.me.hero)
 	_unwashed(cams.me.hero)
+	for m in cams.me.hero.skin_mats:   # as light as the villagers in the same shot
+		m.albedo_color = m.albedo_color * Color(1.57, 1.54, 1.53)
+	for mi in HeroModel._all(cams.me.hero, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
 	_dress_village()
+	_eyes_adjust()
 	if night:
 		_evening()
 	else:
@@ -116,12 +122,14 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	land.add_child(a)
 	a.hero.scale *= size
 	for m in a.hero.skin_mats:
-		m.albedo_color = m.albedo_color * Color(0.42, 0.36, 0.33)
+		m.albedo_color = m.albedo_color * Color(0.66, 0.57, 0.52)
 	_unwashed(a.hero)
-	var mud := Color(0.52, 0.43, 0.34).lerp(Color(0.62, 0.55, 0.47), a.rnd)
+	var mud := Color(0.68, 0.59, 0.49).lerp(Color(0.84, 0.76, 0.66), a.rnd)
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				if HeroModel.is_skin(mi, i):
+					continue
 				var m := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
 				if m:
 					m = m.duplicate()
@@ -133,6 +141,8 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 					m.metallic_specular = 0.25
 					m.emission_enabled = false
 					(mi as MeshInstance3D).set_surface_override_material(i, m)
+	for mi in HeroModel._all(a, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
 	a.ground = land.height
 	a.behave("breathe")
 	return a
@@ -154,6 +164,25 @@ func bystanders() -> Array:
 
 func is_night() -> bool:
 	return night
+
+
+## Eyes get used to the dark: people close by are never only a black shape. The light goes with
+## the camera, throws no shadow and touches nobody but the villagers.
+const FACES := 1 << 9
+var near_light: OmniLight3D
+
+func _eyes_adjust() -> void:
+	if near_light == null:
+		near_light = OmniLight3D.new()
+		near_light.light_cull_mask = FACES
+		near_light.shadow_enabled = false
+		near_light.omni_range = 7.0
+		near_light.omni_attenuation = 0.8
+		near_light.light_specular = 0.15
+		near_light.position = Vector3(-0.5, 0.35, 0.0)
+		camera.add_child(near_light)
+	near_light.light_color = Color(1.0, 0.84, 0.66) if night else Color(0.86, 0.9, 1.0)
+	near_light.light_energy = 0.55 if night else 0.35
 
 
 func _cast() -> void:
@@ -205,7 +234,7 @@ func _evening() -> void:
 	_put(people["oswin"], town.spots["chapel_step"], Vector2(20, 5), "drink", true)
 	_put(people["ismay"], town.spots["barn_side"], Vector2(30, 22), "arms_crossed", true)
 	_put(people["marta"], Vector2(-7.9, 5.7), Vector2(-1, 4), "arms_crossed", true)
-	_put(people["bett"], hall(2.1, -1.35), fire, "grip", true)
+	_put(people["bett"], hall(2.1, -1.35), fire, "warm_hands", true)
 	_put(people["mosk"], hall(-4.2, 1.3), hall(-4.0, -0.35), "drink", true)
 	_put(people["tibb"], Vector2(4.6, 2.2), Vector2(-1.5, 0.5))
 	_put(folk[3], hall(4.0, 0.9), fire, "weary", true)
@@ -298,7 +327,7 @@ func converse(ls: Array, with: String = "") -> void:
 		else:
 			if talking:
 				cams.aside()
-			await say("", l[1])
+			await say("Behind the door" if (l[0] as String).begins_with("door_") else "", l[1], 0.0, l[0])
 
 
 ## One person's line, with the camera on them if this is a conversation.
@@ -561,6 +590,7 @@ func _bell() -> void:
 	(mood["sun"] as Node).queue_free()
 	mood = Mood.make(viewport, dusk(true))
 	town.night(true)
+	_eyes_adjust()
 	_evening()
 	pos = Vector2(26.5, 5.6)
 	yaw_t = -PI / 2.0
@@ -692,9 +722,10 @@ static func _lower(s: String) -> String:
 	return s.replace("The ", "the ")
 
 
-func _view(dt: float) -> void:
-	super(dt)
-	hands.up_goal = 0.0   # nobody walks into a village with a sword up
+## Nobody walks into a village with a sword up.
+func holster() -> void:
+	if state["weapon"] != "" and play and not busy and not modal():
+		note("Not among these people")
 
 
 # ---------------- saving ----------------

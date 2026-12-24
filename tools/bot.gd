@@ -44,7 +44,9 @@ func run(screen: WildScreen, steps: Array) -> void:
 					t += get_process_delta_time()
 				if t >= 90.0:
 					print("BOT NEVER FREE")
-			"state": print("BOT STATE clues=%s unease=%s stress=%s night=%s end=%.1f" % [w.state["flags"].keys().filter(func(k): return k.begins_with("clue_")), w.state.get("unease", 0), w.state["stress"], w.get("night"), w.end_card])
+			"state":
+				print("BOT HAND weapon=%s sheathed=%s away=%.2f" % [w.state["weapon"], w.state.get("sheathed", false), w.hands.away])
+				print("BOT STATE clues=%s unease=%s stress=%s night=%s end=%.1f" % [w.state["flags"].keys().filter(func(k): return k.begins_with("clue_")), w.state.get("unease", 0), w.state["stress"], w.get("night"), w.end_card])
 			"key":
 				var e := InputEventKey.new()
 				e.keycode = int(s[1])

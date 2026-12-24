@@ -555,6 +555,40 @@ def music_battle():
     return np.tanh(out * 0.8), 0.6
 
 
+def _ring(d, fs, dec, seed):
+    """A thin blade ringing: a few inharmonic partials that die away."""
+    t = t_(d); r = rng(seed); y = np.zeros_like(t)
+    for i, f in enumerate(fs):
+        y += np.sin(2 * np.pi * f * (1 + .0015 * np.sin(2 * np.pi * 5 * t)) * t + r.random() * 6) * np.exp(-t * dec * (1 + .35 * i)) / (1 + .6 * i)
+    return y
+
+
+def _scrape(d, seed, up):
+    """Steel along the mouth of a leather and wood scabbard."""
+    n = noise(d, seed); t = np.linspace(0, 1, len(n)); k = t if up else 1 - t
+    grain = 0.6 + 0.4 * np.abs(noise(d, seed + 1, -1.2))
+    low, high = band(n, 900, 2600), band(noise(d, seed + 2), 3000, 9000)
+    return (low * (1 - k) + high * (0.25 + 0.9 * k)) * grain * np.sin(np.pi * np.clip(t, 0, 1)) ** 0.6
+
+
+@sound
+def draw_blade():
+    y = np.zeros(int(SR * 1.15))
+    add(y, _hit(910, 200, 1200, 40, 0, 0.12), 0.0, 0.25)
+    add(y, _scrape(0.36, 911, True), 0.05, 0.22)
+    add(y, _ring(0.75, [2730, 4210, 6180, 7940], 6.5, 912), 0.36, 0.10)
+    return y, 0.42
+
+
+@sound
+def sheathe():
+    y = np.zeros(int(SR * 1.15))
+    add(y, _hit(920, 1500, 5000, 60, 0, 0.1), 0.50, 0.2)
+    add(y, _scrape(0.40, 921, False), 0.52, 0.2)
+    add(y, _hit(922, 120, 900, 30, 90, 0.2), 0.90, 0.6)
+    return y, 0.42
+
+
 def write(name):
     y, peak = SOUNDS[name]()
     y = np.asarray(y, float)

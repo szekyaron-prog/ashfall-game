@@ -39,6 +39,7 @@ var _tris := {}               # Mesh -> TriangleMesh
 func _init(screen: WildScreen, c: Dictionary) -> void:
 	w = screen
 	me = Actor.create(c, [])
+	me._at_ease = true   # stands like everyone else
 	w.land.add_child(me)
 	me.ground = w.land.height
 	me.visible = false
@@ -250,7 +251,7 @@ func _show(k: String, o: Dictionary, who: Actor) -> void:
 	var d := (p - h).normalized()
 	_lamp.global_position = h + (d + d.cross(Vector3.UP) * 0.9 * side).normalized() * 1.15 + Vector3(0, 0.45, 0)
 	_lamp.light_color = Color(1.0, 0.72, 0.48) if w.is_night() else Color(0.86, 0.88, 0.95)
-	_lamp.light_energy = 0.85 if w.is_night() else 0.5
+	_lamp.light_energy = 0.6 if w.is_night() else 0.2
 	_lamp.visible = true
 
 
