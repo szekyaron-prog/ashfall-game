@@ -32,13 +32,11 @@ var ground_y := 0.0
 var crouch := 0.0            # lowers the eye (reaching down, hurt)
 var lids := 0.0              # closed eyes, 0 to 1
 
-# the weapon hand, in camera space
-var hand_p := Vector3(0.3, -0.36, -0.55)
-var hand_d := Vector3(-0.34, 0.7, -0.62)
-var hand_on := 0.0
+# the hands, held up in front of the eyes
+const Hands = preload("res://scripts/world/hands.gd")
+var hands: Hands
 var left_p := Vector3(-0.2, -0.7, -0.2)
 var left_w := 0.0
-var weapon_axis := Vector3.UP
 
 var things := []             # what can be used: {id, label, at, r, act, cond, glint}
 var near_thing = null
@@ -85,6 +83,8 @@ func enter(p: Dictionary) -> void:
 	want_capture = true
 	camera.fov = 70.0
 	body = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
+	hands = Hands.new()
+	camera.add_child(hands)
 	load_zone(state["zone"])
 	if zone == "beach" and not flag("awake"):
 		_wake()
@@ -161,12 +161,15 @@ func _sounds() -> void:
 
 ## Cold, dirty and wet: skin painted for a bright menu stage would glow out here.
 static func _dusk(a: Actor) -> void:
-	if a.hero == null:
-		return
-	for m in a.hero.skin_mats:
+	if a.hero:
+		_grime(a.hero)
+
+
+static func _grime(h: HeroModel) -> void:
+	for m in h.skin_mats:
 		m.albedo_color = m.albedo_color * Color(0.42, 0.37, 0.34)
-	if a.hero.cls == "ragged" and a.hero.outfit_node:   # eleven days in the hold
-		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
+	if h.cls == "ragged" and h.outfit_node:   # eleven days in the hold
+		for mi in HeroModel._all(h.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
 				var cloth := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
 				if cloth:
@@ -187,23 +190,18 @@ func _first_person_body() -> void:
 	if i >= 0:
 		sk.set_bone_pose_scale(i, Vector3.ONE * 0.001)
 		var lay := body.layer
-		lay.overlay = func(_p, _t): sk.set_bone_pose_scale(i, Vector3.ONE * 0.001)
+		var gone := [i, sk.find_bone("mixamorig_LeftArm"), sk.find_bone("mixamorig_RightArm")]   # the arms are in hands.gd
+		lay.overlay = func(_p, _t):
+			for k in gone:
+				sk.set_bone_pose_scale(k, Vector3.ONE * 0.001)
 		lay.to({"spine": Vector3(0.05, 0, 0)}, 0.0)
 
 
 func arm(id: String) -> void:
 	state["weapon"] = id
-	body.set_weapons([id] if id != "" else [])
-	if id == "" or body.hero.weapon_node == null:
-		return
-	for m in HeroModel._all(body.hero.weapon_node, "MeshInstance3D"):
-		var mi := m as MeshInstance3D
-		var box_b: AABB = mi.transform * mi.get_aabb()
-		var k := box_b.get_longest_axis_index()
-		var c := box_b.get_center()
-		var ax := Vector3.ZERO
-		ax[k] = 1.0 if c[k] >= 0.0 else -1.0
-		weapon_axis = ax
+	hands.dress(hero_c, id)
+	_grime(hands.hero)
+	hands.up = 0.0
 
 
 func _dead(c: Dictionary, cls: String, at: Vector2, yaw: float, p: String) -> Actor:
@@ -316,9 +314,6 @@ func _swap(id: String, gone: String) -> void:
 	var n := land.get_node_or_null(gone)
 	if n:
 		n.visible = false
-	hand_on = 0.0
-	hand_p = Vector3(0.3, -0.9, -0.4)
-	_hand(Vector3(0.3, -0.36, -0.55), Vector3(-0.34, 0.7, -0.62), 0.9)
 
 
 func _take_sword() -> void:
@@ -614,6 +609,10 @@ func _ending() -> void:
 	await wait(2.2)
 	narrate(line("after"), true)
 	await wait(9.8)
+	if ResourceLoader.exists("res://scripts/screens/village.gd"):   # down to Dunmarrow
+		await fade_wait(1.0, 2.5)
+		Game.go("village", {"character": hero_c, "path": path_name, "run": run_id, "state": state})
+		return
 	await fade_wait(0.82, 2.5)
 	want_capture = false
 	var t := 0.0
@@ -949,6 +948,9 @@ func _view(dt: float) -> void:
 	camera.global_transform = Transform3D(b, cam_p + off + cam_shake())
 	# the body under the eyes
 	body.visible = not cutscene
+	hands.process_mode = Node.PROCESS_MODE_DISABLED if cutscene else Node.PROCESS_MODE_INHERIT
+	if cutscene:
+		hands.visible = false
 	if cutscene:
 		return
 	var fwd := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
@@ -956,51 +958,19 @@ func _view(dt: float) -> void:
 	body.facing = cam_yaw
 	body.rotation.y = cam_yaw
 	body.anim("Idle" if vel.length() < 0.4 else ("Run" if vel.length() > 3.0 else "Walk"))
-	if body.layer == null:
-		return
-	var held := {}
-	hand_on = move_toward(hand_on, 1.0 if state["weapon"] != "" else 0.0, dt * 1.6)
-	var c := camera.global_transform
-	if hand_on > 0.01:
-		var sway := Vector3(sin(ph) * 0.012, -absf(sin(ph)) * 0.02 + sin(time * 1.5 + 0.6) * 0.005, 0) * maxf(0.3, amp)
-		held["Right"] = {"pos": c * (hand_p + sway), "dir": c.basis * hand_d.normalized(), "axis": weapon_axis, "w": hand_on}
-	if left_w > 0.01:
-		held["Left"] = {"pos": c * left_p, "w": left_w}
-	body.layer.held = held
-	body.layer._to["curl"] = 1.0 if hand_on > 0.5 else 0.2
+	hands.up_goal = 0.0 if state["weapon"] == "" else (1.0 if fight and fight.on else 0.7)   # lower while walking
+	hands.move_speed = bob_now * set_bob
+	hands.reach_w = left_w
+	hands.reach_at = left_p
 
 
-## Moves the weapon hand in camera space.
-func _hand(p: Vector3, d: Vector3, secs: float) -> void:
-	var p0 := hand_p
-	var d0 := hand_d
-	var t := 0.0
-	while t < secs:
-		await tick
-		t += get_process_delta_time()
-		var e := smoothstep(0.0, 1.0, t / secs)
-		hand_p = p0.lerp(p, e)
-		hand_d = d0.slerp(d.normalized(), e) if d0.normalized().dot(d.normalized()) > -0.98 else d
-
-
-func strike_motion() -> void:
-	if state["weapon"] == "dagger":
-		await _hand(Vector3(0.36, -0.12, -0.28), Vector3(0.1, 0.35, -0.9), 0.26)
-		Sfx.play("swing", -7.0, 1.35)
-		await _hand(Vector3(-0.02, -0.12, -0.72), Vector3(-0.15, 0.1, -1.0), 0.11)
-	else:
-		await _hand(Vector3(0.4, 0.05, -0.3), Vector3(0.55, 0.7, 0.35), 0.34)
-		Sfx.play("swing", -4.0, 0.95)
-		await _hand(Vector3(0.02, -0.12, -0.62), Vector3(-0.15, 0.35, -1.0), 0.09)
-		_hand_back(Vector3(-0.3, -0.36, -0.5), Vector3(-0.95, -0.15, -0.5), 0.12)
-		return
-	_hand_back(hand_p, hand_d, 0.05)
-
-
-func _hand_back(p: Vector3, d: Vector3, secs: float) -> void:
-	await _hand(p, d, secs)
-	await wait(0.16)
-	await _hand(Vector3(0.3, -0.36, -0.55), Vector3(-0.34, 0.7, -0.62), 0.6)
+## One blow with whatever is in hand. Returns when it lands, or goes past.
+func strike_motion(hit: bool = true) -> void:
+	hands.blow(hit)
+	await wait(0.27 * Game.story_speed)
+	Sfx.play("swing", -5.0, 1.35 if state["weapon"] == "dagger" else 0.95)
+	if hands.is_attacking():
+		await hands.contact
 
 
 func _look_for_things(_dt: float) -> void:

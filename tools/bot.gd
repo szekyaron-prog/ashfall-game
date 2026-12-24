@@ -24,6 +24,27 @@ func run(screen: WildScreen, steps: Array) -> void:
 			"look":
 				w.yaw_t = deg_to_rad(s[1])
 				w.pitch_t = deg_to_rad(s[2])
+			"swing": w.strike_motion(randf() < 0.5)
+			"face":   # stand in front of a villager, close, with a light on them
+				var a = w.get("people")[s[1]] if s[1] is String else w.get("folk")[int(s[1])]
+				var f: Vector3 = a.global_position + a.global_basis.z.normalized() * 1.9
+				w.pos = Vector2(f.x, f.z)
+				w.yaw_t = atan2(a.global_position.x - f.x, a.global_position.z - f.z)
+				w.pitch_t = -0.12
+				var li := OmniLight3D.new()
+				li.light_energy = 1.5
+				li.omni_range = 5.0
+				w.land.add_child(li)
+				li.global_position = f + Vector3(0.6, 2.1, 0)
+			"pick": w.set("test_pick", s[1])
+			"free":
+				var t := 0.0
+				while is_instance_valid(w) and (w.busy or not w.play) and w.end_card <= 0.0 and t < 90.0:
+					await get_tree().process_frame
+					t += get_process_delta_time()
+				if t >= 90.0:
+					print("BOT NEVER FREE")
+			"state": print("BOT STATE clues=%s unease=%s stress=%s night=%s end=%.1f" % [w.state["flags"].keys().filter(func(k): return k.begins_with("clue_")), w.state.get("unease", 0), w.state["stress"], w.get("night"), w.end_card])
 			"key":
 				var e := InputEventKey.new()
 				e.keycode = int(s[1])
@@ -105,7 +126,7 @@ func _reload() -> void:
 	await get_tree().create_timer(1.2).timeout
 	print("BOT LOAD LIST ", main.current.saves.slice(0, 2).map(func(s): return [s["name"], s["kind"], s["progress"]]))
 	main.current.load_slot(0)
-	while main.current_name != "wild":
+	while not main.current_name in ["wild", "village"]:
 		await get_tree().process_frame
 	w = main.current
 	while not w.play:
@@ -132,7 +153,7 @@ func _use(id: String) -> void:
 				print("BOT CANNOT USE ", id, " near=", w.near_thing["id"] if w.near_thing else "none", " from ", w.pos)
 			w.use()
 			await get_tree().create_timer(0.3).timeout
-			while is_instance_valid(w) and w.busy:
+			while is_instance_valid(w) and w.busy and w.end_card < 1.0:
 				await get_tree().process_frame
 			if is_instance_valid(w):
 				print("BOT USED ", id)

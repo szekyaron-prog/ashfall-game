@@ -301,7 +301,7 @@ func _strike() -> void:
 	await w.dash(b + off * REACH, 4.9)
 	if not r["ok"] and not tail_up:
 		beast.play("dodge", 0.65, 18.0)
-	await w.strike_motion()
+	await w.strike_motion(r["ok"])
 	_show_roll(r)
 	if r["ok"]:
 		var dmg := dmg_roll(wp["damage"], r["crit"]) + dmg_bonus

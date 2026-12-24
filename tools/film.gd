@@ -63,7 +63,8 @@ func run(main: Node, dir: String) -> void:
 		await tree.create_timer(float(o["every"])).timeout
 		var fps := (Engine.get_process_frames() - f0) * 1000.0 / (Time.get_ticks_msec() - s0)
 		var img: Image = main.get_viewport().get_texture().get_image()
-		img.save_jpg(dir.path_join("%03d.jpg" % i), 0.86)
+		if img:   # none without a graphics card
+			img.save_jpg(dir.path_join("%03d.jpg" % i), 0.86)
 		print("film %03d t=%.1f fps=%.0f screen=%s vram=%dMB draws=%d prims=%dk" % [i, (Time.get_ticks_msec() - t0) / 1000.0, fps, main.current_name,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
