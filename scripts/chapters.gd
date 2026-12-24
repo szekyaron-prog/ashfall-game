@@ -34,19 +34,15 @@ static func now() -> String:
 	return START if Game.saves.is_empty() else of_save(Game.saves[0])
 
 
-## Places that borrow another one's picture until they have their own.
-const LIKE := {"hollow": "wood", "burrow": "den"}
-
-
 static func picture(id: String) -> Texture2D:
-	return load("res://assets/ui/menu/%s.webp" % LIKE.get(id, id))   # keep what this returns for as long as it is drawn
+	return load("res://assets/ui/menu/%s.webp" % id)   # keep what this returns for as long as it is drawn
 
 
 static func depth(id: String) -> Texture2D:
-	return load("res://assets/ui/menu/%s_depth.webp" % LIKE.get(id, id))
+	return load("res://assets/ui/menu/%s_depth.webp" % id)
 
 
 ## A looping film of the place takes over from the picture when there is one: assets/ui/menu/{id}.ogv
 static func film(id: String) -> String:
-	var p := "res://assets/ui/menu/%s.ogv" % LIKE.get(id, id)
+	var p := "res://assets/ui/menu/%s.ogv" % id
 	return p if ResourceLoader.exists(p) else ""

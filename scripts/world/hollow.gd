@@ -107,7 +107,9 @@ func at3(p: Vector2, up: float = 0.0) -> Vector3:
 # ---------------- building ----------------
 func build(outside: bool) -> void:
 	_materials()
-	bone_m = Kit.mat(Color(0.4, 0.35, 0.26), 0.7, 0.0, "grain_n", 4.0)
+	bone_m = Kit.mat(Color(0.5, 0.45, 0.37), 0.78, 0.0, "grain_n", 4.0)
+	bone_m.vertex_color_use_as_albedo = true
+	bone_m.vertex_color_is_srgb = false
 	cloth_m = Kit.mat(Color(0.16, 0.12, 0.1), 1.0, 0.0, "grain_n", 1.3)
 	cloth_m.albedo_texture = load("res://assets/characters/tex/M_Wool.webp")
 	cloth_m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -286,6 +288,89 @@ func _wood() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.add_child(mi)
 	Nature.scatter(out, wood)
+	_heads(wood)
+
+
+## Goats' heads on ropes, from the bare branches over the way.
+func _heads(wood: Dictionary) -> void:
+	var bare := {}
+	for id in wood:
+		if id.begins_with("wither") or id == "witchtree":
+			bare[id] = wood[id].duplicate()
+	bare["witchtree"].append(Transform3D(Basis(Vector3.UP, 2.1).scaled(Vector3.ONE * 1.25), Vector3(MOUTH.x + 0.4, height(MOUTH.x, MOUTH.y - 5.6) - 0.5, MOUTH.y - 5.6)))     # the one on the burrow
+	var at := func(p: Vector3) -> bool:
+		var q := Vector2(p.x, p.z)
+		if p.z > -7.0 or p.z < MOUTH.y - 0.5 or q.distance_to(STANDS) < 3.0 or q.distance_to(GLADE) < 7.5 or room(q) > 1.6:
+			return false
+		var up := p.y - height(p.x, p.z)
+		return up > 2.7 and up < 6.5
+	var i := 0
+	for p in GoatHead.boughs(bare, at, 14, 2.4):
+		var low := height(p.x, p.z) + rng.randf_range(2.15, 2.75)
+		var to := Vector2(X, p.z + 7.0) - Vector2(p.x, p.z)      # most of them look at who is coming
+		GoatHead.hang(out, p, maxf(0.25, p.y - low), atan2(to.x, to.y) + rng.randfn(0.0, 0.7), rng.randf_range(1.1, 1.4), i)
+		i += 1
+	# crooked dead trees that lean over the way: from, over, and where on them something hangs
+	for b in [[Vector2(X + 3.9, -11.5), Vector2(X - 5.0, -13.8), [0.5, 0.66, 0.8, 0.95]], [Vector2(X - 5.6, -25.6), Vector2(X + 2.4, -23.6), [0.52, 0.7, 0.92]],
+			[Vector2(X + 4.2, -50.0), Vector2(X - 3.6, -48.6), [0.5, 0.63, 0.78, 0.93]], [Vector2(X - 4.6, -76.0), Vector2(X + 3.8, -75.0), [0.48, 0.64, 0.8, 0.95]]]:
+		var line := _bough(b[0], b[1])
+		for k in b[2]:
+			var p: Vector3 = line[int(k * (line.size() - 1))]
+			var low := height(p.x, p.z) + rng.randf_range(2.1, 2.9)
+			GoatHead.hang(out, p, maxf(0.3, p.y - low), rng.randf_range(-1.7, 1.7), rng.randf_range(1.15, 1.45), i)
+			i += 1
+
+
+## A dead trunk that comes up at one place and bends over to another, about four and a half metres up. Returns the line it follows.
+func _bough(from: Vector2, to: Vector2) -> PackedVector3Array:
+	var a := at3(from, -0.4)
+	var c := Vector3(to.x, height((from.x + to.x) / 2.0, (from.y + to.y) / 2.0) + 4.3, to.y)
+	var side := Vector3(-(c - a).z, 0, (c - a).x).normalized()
+	var line := PackedVector3Array()
+	var n := 22
+	for i in n + 1:
+		var k := float(i) / n
+		var p := a.lerp(c, pow(k, 1.25))
+		p.y = lerpf(a.y, c.y + 0.5 * sin(k * 9.0) * k, 1.0 - pow(1.0 - minf(k * 1.5, 1.0), 2.2))
+		line.append(p + side * (0.35 * sin(k * 7.0 + a.x) + rng.randf_range(-0.07, 0.07)) * minf(1.0, k * 4.0) + Vector3(0, rng.randf_range(-0.06, 0.06), 0))
+	var m: Material = Nature.material("witch")
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_limb(st, line, 0.24, 0.022, 10)
+	for i in range(6, n, 1):       # smaller ones off it, and smaller ones off those
+		var d := (line[i + 1] - line[i]).normalized()
+		var o := (side * (1.0 if i % 2 else -1.0) + d * 0.7 + Vector3(0, rng.randf_range(-0.35, 0.8), 0)).normalized()
+		var tw := PackedVector3Array([line[i]])
+		for j in 6:
+			o = (o + Vector3(rng.randfn(0, 0.28), rng.randfn(-0.05, 0.25), rng.randfn(0, 0.28))).normalized()
+			tw.append(tw[j] + o * rng.randf_range(0.2, 0.34) * (1.25 - 0.4 * i / n))
+		_limb(st, tw, 0.035, 0.005, 5)
+		for j in [2, 3, 4]:
+			var e := (o + Vector3(rng.randfn(0, 0.7), rng.randfn(0, 0.5), rng.randfn(0, 0.7))).normalized()
+			_limb(st, PackedVector3Array([tw[j], tw[j] + e * 0.25, tw[j] + e * 0.45 + Vector3(rng.randfn(0, 0.08), rng.randfn(0, 0.08), 0)]), 0.012, 0.003, 4)
+	st.generate_tangents()
+	Kit.shape(out, st.commit(), Vector3.ZERO, m)
+	block(from, 0.35)
+	return line
+
+
+## A round, knotty limb along a line.
+func _limb(st: SurfaceTool, line: PackedVector3Array, r0: float, r1: float, seg: int) -> void:
+	var up := Vector3(0.31, 0.2, 0.93)
+	var ring := func(i: int, k: int) -> Array:
+		var d := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var x := up.cross(d).normalized()
+		var an := TAU * k / seg
+		var nrm := x * cos(an) + d.cross(x) * sin(an)
+		var r := lerpf(r0, r1, pow(float(i) / (line.size() - 1), 0.75)) * (1.0 + 0.16 * sin(i * 2.3 + (k % seg) * 1.9))
+		return [line[i] + nrm * r, nrm, Vector2(2.0 * k / seg, i * 0.35)]
+	for i in line.size() - 1:
+		for k in seg:
+			for q in [[i, k], [i + 1, k], [i, k + 1], [i, k + 1], [i + 1, k], [i + 1, k + 1]]:
+				var v: Array = ring.call(q[0], q[1])
+				st.set_normal(v[1])
+				st.set_uv(v[2])
+				st.add_vertex(v[0])
 
 
 ## A hole under the roots of the oldest tree.
@@ -382,20 +467,22 @@ static func boot(parent: Node3D, at: Vector3, yaw: float, m: Material) -> void:
 
 ## A shed antler, lying or standing.
 func antler(parent: Node3D, at: Vector3, yaw: float, size: float, lying: bool) -> void:
-	var n := Node3D.new()
-	parent.add_child(n)
-	n.position = at
+	var n := _bone(parent, "antler", at, size)
 	n.rotation = Vector3(PI / 2.0 - 0.2 if lying else 0.0, yaw, 0)
-	var p := Vector3.ZERO
-	var d := Vector3(0.25, 1, 0)
-	for k in 6:
-		var q := p + d.normalized() * 0.14 * size
-		Kit.beam(n, p, q, 0.02 * size * (1.0 - k * 0.12), bone_m, 6)
-		if k in [0, 2, 3, 4]:
-			Kit.beam(n, q, q + Vector3(-0.12, 0.13, 0.06 * (k % 2)) * size, 0.011 * size, bone_m, 5)
-		p = q
-		d = d.rotated(Vector3(0, 0, 1), 0.2)
 
+
+static var _bones := {}
+
+## One of the bones made by tools/make_bones.py: antler, bone (a metre long) or rib.
+func _bone(parent: Node3D, what: String, at: Vector3, size: float) -> MeshInstance3D:
+	if _bones.is_empty():
+		var s: Node3D = (load("res://assets/props/bones.glb") as PackedScene).instantiate()
+		for m in s.find_children("*", "MeshInstance3D", true, false):
+			_bones[String(m.name)] = m.mesh
+		s.free()
+	var n := Kit.shape(parent, _bones[what], at, bone_m)
+	n.scale = Vector3.ONE * size
+	return n
 
 # ---------------- the burrow ----------------
 func _burrow() -> void:
@@ -464,13 +551,11 @@ func _burrow() -> void:
 		var a := rng.randf() * TAU
 		var q := CHAMBER + Vector2(cos(a), sin(a)) * rng.randf_range(3.6, 5.0)
 		plant(den, "roots_hang", Vector3(q.x, rng.randf_range(2.0, 2.5), q.y), a, rng.randf_range(0.28, 0.4), "wetroot")
-	var cord := Kit.mat(Color(0.16, 0.13, 0.1), 0.9)
 	for i in 9:
 		var a := TAU * i / 9.0 + 0.2
 		var q := CHAMBER + Vector2(cos(a), sin(a)) * rng.randf_range(1.6, 3.6)
 		var y := rng.randf_range(2.1, 2.7)
-		Kit.beam(den, Vector3(q.x, 4.4, q.y), Vector3(q.x, y, q.y), 0.006, cord)
-		skull(den, Vector3(q.x, y - 0.1, q.y), rng.randf() * TAU, rng.randf_range(0.8, 1.1))
+		GoatHead.hang(den, Vector3(q.x, 4.4, q.y), 4.4 - y, rng.randf() * TAU if i % 3 else atan2(-q.x, CHAMBER.y + 7.0 - q.y), rng.randf_range(0.95, 1.2), i, 0.35)
 	# where it sleeps: branches trodden round, with its own antlers for a rail
 	var nest := NEST - HOLE
 	for i in 60:
@@ -491,8 +576,8 @@ func _burrow() -> void:
 		var L := rng.randf_range(0.1, 0.42)
 		var dv := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.05, 0.2), rng.randf_range(-1, 1)).normalized() * L
 		var b0 := Vector3(q.x, 0.04, q.y)
-		Kit.beam(den, b0, b0 + dv, 0.012 + L * 0.03, bone_m, 5)
-		Kit.ball(den, 0.02 + L * 0.05, b0, bone_m)
+		var b := _bone(den, "rib" if i % 3 == 0 else "bone", b0, L)
+		b.basis = (Basis(Quaternion(Vector3.UP, dv.normalized())) * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * L)
 	var leather := Kit.mat(Color(0.17, 0.11, 0.07), 0.55, 0.0, "grain_n", 2.0)
 	for i in 6:
 		for s in [-0.08, 0.08]:
@@ -540,19 +625,3 @@ func _letters() -> void:
 	d.position = Vector3(-3.9, 1.5, -29.6)
 	d.rotation = Vector3(PI / 2.0, 0, 0)
 	d.rotation_degrees = Vector3(90, 40, 0)
-
-
-## A deer's skull, more or less.
-func skull(parent: Node3D, at: Vector3, yaw: float, size: float) -> void:
-	var n := Node3D.new()
-	parent.add_child(n)
-	n.position = at
-	n.rotation = Vector3(0.5, yaw, 0)
-	n.scale = Vector3.ONE * size
-	Kit.ball(n, 0.075, Vector3.ZERO, bone_m, Vector3(0.9, 0.85, 1.1))
-	Kit.cyl(n, 0.022, 0.055, 0.2, Vector3(0, -0.025, 0.13), bone_m, Vector3(96, 0, 0), 8)
-	var hole := Kit.mat(Color(0.01, 0.008, 0.007), 1.0)
-	for s in [-1.0, 1.0]:
-		Kit.ball(n, 0.026, Vector3(s * 0.05, 0.0, 0.05), hole)
-		Kit.beam(n, Vector3(s * 0.04, 0.05, -0.03), Vector3(s * 0.13, 0.2, -0.06), 0.009, bone_m, 5)
-		Kit.beam(n, Vector3(s * 0.13, 0.2, -0.06), Vector3(s * 0.1, 0.34, 0.02), 0.006, bone_m, 5)

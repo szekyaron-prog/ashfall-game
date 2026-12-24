@@ -1027,11 +1027,11 @@ func open_gate(at_once: bool) -> void:
 
 # ---------------- the den ----------------
 func _den() -> void:
-	var sc: Node3D = (load("res://assets/props/cave.glb") as PackedScene).instantiate()
-	den.add_child(sc)
-	var cm := _ground(1.0)
-	for mi in HeroModel._all(sc, "MeshInstance3D"):
-		(mi as MeshInstance3D).material_override = cm
+	var rock := Cave.shell(den, "den")
+	var tips := Cave.fill(den, rock, func(p: Vector2) -> float: return open_d(p + Vector2(LAIR.x, LAIR.z)), {"hang": 330, "grow": 95, "blocks": 130, "long": 3.0, "seed": 21})
+	for q in [Vector2(-10.9, -42.2), Vector2(9.6, -40.2), Vector2(11.2, -51.5), Vector2(-9.2, -54.4), Vector2(-11.6, -48.6)]:
+		Cave.column(den, Vector3(q.x, -0.05, q.y), Cave.roof(rock, q) + 0.3, 0.9 + 0.12 * (int(absf(q.x) * 10.0) % 4))
+	Cave.drips(den, tips)
 	# pale day at the far end, faint grey at the mouth
 	var white := StandardMaterial3D.new()
 	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1056,7 +1056,7 @@ func _den() -> void:
 		sp.light_volumetric_fog_energy = 4.0
 		sp.shadow_enabled = spec[1] > 5.0
 		den.add_child(sp)
-	for spec in [[Vector3(7, 4.5, -41), 3.0], [Vector3(-8, 4.5, -44), 2.6], [Vector3(5, 5, -55), 2.6], [Vector3(-3, 5.5, -51), 2.0], [Vector3(0.5, 2.6, -28), 0.9], [Vector3(-2, 2.4, -10), 0.8], [Vector3(1.5, 2.4, -19), 0.6]]:
+	for spec in [[Vector3(7, 3.6, -41), 4.2], [Vector3(-8, 3.6, -44), 3.8], [Vector3(5, 3.8, -55), 3.8], [Vector3(-3, 4.2, -51), 3.0], [Vector3(0.5, 2.6, -28), 0.9], [Vector3(-2, 2.0, -10), 1.5], [Vector3(-0.8, 2.0, -5), 1.0], [Vector3(1.5, 2.0, -19), 1.2], [Vector3(0.5, 2.0, -36), 0.9], [Vector3(0, 2.6, -55), 1.6]]:
 		Kit.lamp(den, spec[0], Color(0.45, 0.6, 0.66), spec[1], 13.0)
 	# lanterns of people who came before, still burning
 	for q in [Vector3(-4.6, 0.0, -40.6), Vector3(5.2, 0.0, -49.5), Vector3(-6.5, 0.0, -51.0), Vector3(1.3, 0.0, -14.0)]:
@@ -1086,7 +1086,7 @@ func _den() -> void:
 		plant(den, "stump", Vector3(q.x, -0.1, q.y), a, rng.randf_range(0.35, 0.7), "cut")
 		block(q + Vector2(0, -400), 0.35)
 	for spec in [[Vector3(-3.5, 6.2, -39), 0.0], [Vector3(5, 5.6, -44), 1.2], [Vector3(-6, 4.6, -48), 2.4]]:
-		plant(den, "roots_hang", spec[0] - Vector3(0, 2.2, 0), spec[1], 1.1, "wetroot")
+		plant(den, "roots_hang", Vector3(spec[0].x, Cave.roof(rock, Vector2(spec[0].x, spec[0].z)) - 1.9, spec[0].z), spec[1], 0.9, "wetroot")
 	# bones
 	var bone := Kit.mat(Color(0.42, 0.37, 0.28), 0.7, 0.0, "grain_n", 4.0)
 	for i in 95:

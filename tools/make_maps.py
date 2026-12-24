@@ -7,7 +7,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 SS = 2                                        # drawn at twice the size, then shrunk
-PPM = {"shore": 10, "lair": 14, "village": 12}  # pixels to a metre
+PPM = {"shore": 10, "lair": 14, "village": 12, "hollow": 12, "burrow": 18}  # pixels to a metre
 INK = np.array([46, 30, 20], np.float32)
 rng = np.random.default_rng(7)
 
@@ -312,8 +312,8 @@ def shore():
     s.save("shore", 60)
 
 
-def lair():
-    s = Sheet("lair")
+def cave(s):
+    """Rock all round, and the open floor."""
     m = gaussian_filter(np.clip(-s.shut / .5 + .5, 0, 1), s.k * .15)
     s.tint(1 - m, (74, 54, 38), .8)
     s.tint(m, (214, 188, 142), .4)
@@ -327,6 +327,11 @@ def lair():
             g = math.hypot(gx[int(y), int(x)], gz[int(y), int(x)]) + 1e-6
             L = s.k * rng.uniform(.3, .8)
             s.d.line([(x, y), (x + gx[int(y), int(x)] / g * L, y + gz[int(y), int(x)] / g * L)], fill=150, width=SS)
+
+
+def lair():
+    s = Sheet("lair")
+    cave(s)
     for q in s.o["blocks"]:
         s.rock(q[0], q[1], q[2] * 1.3)
     for i in range(5):   # the dam
@@ -338,6 +343,62 @@ def lair():
     s.save("lair", 80)
 
 
-for f in (village, shore, lair):
+def antler(s, x, z, a, r):
+    f = lambda u, v: (x + math.cos(a) * u - math.sin(a) * v, z + math.sin(a) * u + math.cos(a) * v)
+    s.line([f(0, 0), f(r * .5, r * .12), f(r, -r * .1)], .1, 225, .02)
+    for t in (.3, .55, .8):
+        s.line([f(r * t, r * .1), f(r * (t + .18), -r * .38)], .07, 215, .02)
+
+
+def hollow():
+    """The wood above the village: a sunken way, a camp, a tree scraped bare, a clearing and a hole."""
+    s = Sheet("hollow")
+    s.relief()
+    s.path(1.0)
+    glade = np.clip(-(s.shut + 1.0), 0, 1) * (np.abs(np.linspace(s.org[1], s.org[1] + s.o["rect"][3], s.size[1])[:, None] + 62) < 13)
+    s.tint(gaussian_filter(glade, s.k * .6), (214, 190, 146), .45)
+    r = np.random.default_rng(21)
+    s.scatter(9000, lambda x, z: s.at(s.shut, x, z) > 1.3 and s.at(s.lane, x, z) > 2.6 and math.hypot(x - 301, z + 88) > 6, 31, 1.75, (.85, 1.4), .34)
+    for i in range(26):   # what lies about under the scraped tree
+        a, d = r.random() * math.tau, r.uniform(1.0, 3.2)
+        antler(s, 285.5 + math.cos(a) * d, -21 + math.sin(a) * d, r.random() * math.tau, r.uniform(.7, 1.2))
+    s.tree(285.5, -20.6, 2.0, 1)
+    for u in (-1, 1):     # two bedrolls and a fire
+        s.line([(313 + u * 1.7, -35.2), (313 + u * 1.9, -33.2)], .5, 120, .03)
+        s.line([(313 + u * 1.45, -35.2), (313 + u * 1.65, -33.2), (313 + u * 2.15, -33.2), (313 + u * 1.95, -35.2), (313 + u * 1.45, -35.2)], .08, 225, .02)
+    for a in range(5):
+        s.line([(313, -34), (313 + math.cos(a * 1.257) * .6, -34 + math.sin(a * 1.257) * .6)], .11, 235, .02)
+    c, q = s.p(301, -84.6), 2.4 * s.k   # the hole under the roots
+    s.d.pieslice([c[0] - q, c[1] - q, c[0] + q, c[1] + q], 180, 360, fill=245)
+    for i in range(9):
+        u = 301 - 2.6 + i * .65
+        s.line([(u, -87.4 - math.sin(i / 8 * math.pi) * .6), (u + r.normal(0, .2), -85.0 + r.uniform(-.6, .5))], .12, 235, .06)
+    for i in range(7):    # seven pairs of boots
+        for u in (0, .22):
+            s.line([(303.0 + i * .5 + u, -72.8), (303.0 + i * .5 + u, -72.35)], .1, 235, .01)
+    s.save("hollow", 100)
+
+
+def burrow():
+    s = Sheet("burrow")
+    # what was measured is where one can walk: the walls are further out, and nobody dug them straight
+    s.shut += -.95 + (cloud(s.size[1], s.size[0], int(s.k * 2.2), 14) - .5) * 1.5 + (cloud(s.size[1], s.size[0], int(s.k * .8), 15) - .5) * .7
+    cave(s)
+    for i in range(70):   # the nest
+        a = math.tau * i / 70 + rng.normal(0, .06)
+        d = rng.uniform(1.1, 1.9)
+        x, z, L = 298.4 + math.cos(a) * d, -427 + math.sin(a) * d, rng.uniform(.4, .8)
+        s.line([(x + math.sin(a) * L, z - math.cos(a) * L), (x - math.sin(a) * L, z + math.cos(a) * L)], .07, 205, .03)
+    for i in range(7):
+        a = math.tau * i / 7
+        antler(s, 298.4 + math.cos(a) * 2.0, -427 + math.sin(a) * 2.0, a, .9)
+    for _ in range(26):   # bones
+        x, z, a = 300 + rng.normal(0, 2.6), -424 + rng.normal(0, 2.6), rng.random() * 6.3
+        if s.at(s.shut, x, z) < -.4 and math.hypot(x - 298.4, z + 427) > 2.4:
+            s.line([(x, z), (x + math.cos(a) * .4, z + math.sin(a) * .4)], .09, 180, .02)
+    s.save("burrow", 120)
+
+
+for f in (village, shore, lair, hollow, burrow):
     if len(sys.argv) < 4 or f.__name__ in sys.argv[3]:
         f()

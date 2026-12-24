@@ -27,5 +27,15 @@
   {"name": "The Weaver", "at": [-15, -11.5], "r": 7, "glyph": "house"},
   {"name": "The Smith", "at": [-14.5, 14.5], "r": 7, "glyph": "house"},
   {"name": "Sibb's House", "at": [6.5, -20], "r": 7, "glyph": "house"},
-  {"name": "The Baker", "at": [-9.5, -20], "r": 7, "glyph": "house"}]}
+  {"name": "The Baker", "at": [-9.5, -20], "r": 7, "glyph": "house"}]},
+ "hollow": {"zone": "hollow", "name": "The Hollow Wood", "tex": "res://assets/ui/map_hollow.webp", "rect": [270, -104, 60, 122], "sight": 12, "places": [
+  {"name": "The Hill Path", "at": [300, 9.6], "r": 6, "glyph": "gate"},
+  {"name": "The Soldiers' Camp", "at": [313, -34], "r": 7, "glyph": "fire"},
+  {"name": "The Scraped Tree", "at": [285.5, -21], "r": 6, "glyph": "stone"},
+  {"name": "The Clearing", "at": [300, -62], "r": 10, "glyph": "stone"},
+  {"name": "The Burrow", "at": [301, -84.2], "r": 7, "glyph": "cave"}]},
+ "burrow": {"zone": "burrow", "name": "The Stag's Burrow", "tex": "res://assets/ui/map_burrow.webp", "rect": [282, -438, 36, 44], "sight": 6, "places": [
+  {"name": "The Way Out", "at": [300, -399.1], "r": 4, "glyph": "gate"},
+  {"name": "The Nest", "at": [298.4, -427], "r": 4, "glyph": "cave"},
+  {"name": "Ansel", "at": [303.3, -429.6], "r": 4, "glyph": "grave"}]}
 }
