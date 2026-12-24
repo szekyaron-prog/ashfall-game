@@ -8,6 +8,7 @@ const SCREENS := {
 	"main": "res://scripts/screens/main_menu.gd",
 	"load": "res://scripts/screens/load.gd",
 	"options": "res://scripts/screens/options.gd",
+	"dice": "res://scripts/screens/dice.gd",
 	"credits": "res://scripts/screens/credits.gd",
 	"path": "res://scripts/screens/path.gd",
 	"create": "res://scripts/screens/creation.gd",
@@ -130,9 +131,13 @@ func _switch(screen: String, params: Dictionary) -> void:
 	current = screens[screen]
 	current_name = screen
 	host.add_child(current)
+	if current.music != "":
+		Music.play(current.music)
 	current.enter(params)
 	current.queue_redraw()
 	backdrop.visible = current.background == "menu"
+	if backdrop.visible:
+		backdrop.show_chapter(Chapters.now())
 
 
 func _process(dt: float) -> void:

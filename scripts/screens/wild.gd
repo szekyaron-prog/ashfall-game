@@ -8,6 +8,7 @@ const RUN := 3.9
 const REACH := 2.4
 const STONE_ORDER := ["wave", "root", "claw", "moon"]
 const POTIONS_MAX := 9
+const GAUGE_AT := Vector2(960, 1022)
 
 var run_id := ""
 var state := {}
@@ -43,12 +44,17 @@ var near_thing = null
 var busy := false
 var idle_t := 0.0
 var nudge_n := 0
-var pack_open := false
+var art: ItemArt
+var hud: Hud
+var book: Book            # pack, map, journal and character page
+var _known := {}            # the quests as last seen, to notice what changes
+var _flags_were := 0
 var floats := []             # numbers that hang in the air: {text, small, at, t, col, size}
 var fight: Fight
 var end_card := 0.0
 var saved_t := 0.0
 var forest_k := 0.0
+var cams: TalkCam            # films conversations, in places where there is someone to talk to
 
 
 static func air(zone_name: String) -> Dictionary:
@@ -74,14 +80,20 @@ func enter(p: Dictionary) -> void:
 	path_name = p.get("path", "Strenuous")
 	run_id = p.get("run", "")
 	stats = Game.derive(hero_c, true)
-	state = {"zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
+	state = {"pack": {}, "worn": {}, "zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
 	state.merge(p.get("state", {}), true)
+	stats = Items.dress(stats, state)
 	state["armor"] = mini(int(state["armor"]), armor_max())
 	if state["zone"] == "ship":
 		state["zone"] = "beach"
 	build_view(0.77)
 	want_capture = true
 	camera.fov = 70.0
+	art = ItemArt.new()
+	add_child(art)
+	hud = Hud.new(self, art)
+	book = Book.new(self, art)
+	_known = Quests.snapshot(state)
 	body = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
 	hands = Hands.new()
 	camera.add_child(hands)
@@ -128,6 +140,7 @@ func load_zone(z: String) -> void:
 	viewport.add_child(land)
 	land.build(z != "lair")
 	mood = Mood.make(viewport, air("lair" if z == "lair" else "beach"))
+	land.mirror(air("forest"))
 	viewport.add_child(body)
 	body.hero.visible = true
 	_first_person_body()
@@ -140,7 +153,8 @@ func load_zone(z: String) -> void:
 	arm(state["weapon"])
 	if z == "lair":
 		_dress_den()
-		Sfx.scene({"amb_cave": -9.0, "music_gloom": -21.0}, 2.5)
+		Sfx.scene({"amb_cave": -9.0}, 2.5)
+		Music.play("music_den")
 	else:
 		_dress_shore()
 		_dress_forest()
@@ -156,7 +170,9 @@ func _sounds() -> void:
 	Sfx.loop("amb_ocean", linear_to_db(maxf(0.012, 0.42 * (1.0 - f))), 0.6)
 	Sfx.loop("amb_forest", linear_to_db(maxf(0.01, 0.3 * f)), 0.6)
 	Sfx.loop("amb_creek", linear_to_db(maxf(0.002, 0.26 * c)), 0.6)
-	Sfx.loop("music_gloom", -23.0 if f > 0.5 else -30.0, 4.0, true)
+	# the wood takes over under the trees and lets go only back on the sand
+	if flag("awake"):
+		Music.play("music_wood" if f > (0.25 if Music.piece == "music_wood" else 0.6) else "music_shore", 6.0)
 
 
 ## Cold, dirty and wet: skin painted for a bright menu stage would glow out here.
@@ -184,6 +200,8 @@ func _first_person_body() -> void:
 		return
 	eye = clampf(body.head().y - body.global_position.y + 0.09, 1.2, 1.95)
 	body.hero.set_hair("")
+	if body.hero.neck_node:
+		body.hero.neck_node.visible = false
 	_dusk(body)
 	var sk := body.hero.skeleton
 	var i := sk.find_bone("mixamorig_Head")
@@ -198,10 +216,71 @@ func _first_person_body() -> void:
 
 
 func arm(id: String) -> void:
+	if id != "" and int(state["pack"].get(id, 0)) <= 0:   # saves from before the pack
+		Items.gain(state, id)
 	state["weapon"] = id
 	hands.dress(hero_c, id)
 	_grime(hands.hero)
-	hands.up = 0.0
+	hands.set_sheathed(id == "" or _put_away())
+
+
+## Is the weapon in its scabbard? (Kept in the save.)
+func _put_away() -> bool:
+	return bool(state.get("sheathed", false))
+
+
+## R: into the scabbard, or out of it.
+func holster() -> void:
+	if state["weapon"] == "" or not play or busy or modal() or hands.is_attacking():
+		return
+	state["sheathed"] = not _put_away()
+	if _put_away():
+		hands.sheathe()
+	else:
+		hands.draw()
+	if tutorial == line("tut_holster"):
+		tutorial = ""
+
+
+## A fight does not wait for a scabbard.
+func ready_weapon() -> void:
+	if state["weapon"] == "":
+		return
+	state["sheathed"] = false
+	hands.draw()
+	await until(func(): return hands.is_out())
+
+
+## Something new for the pack, with a word on the screen.
+func gain(id: String, n: int = 1) -> void:
+	Items.gain(state, id, n)
+	var o := Items.info(id)
+	note(o["name"] if n == 1 else "%d × %s" % [n, o["name"]])
+
+
+## Puts a thing on, or takes it off again.
+func wear(id: String) -> void:
+	var slot: String = Items.info(id).get("slot", "")
+	if slot == "" or Items.info(id).get("fixed", false):
+		return
+	var on := Items.is_worn(state, id)
+	if slot == "weapon":
+		state["sheathed"] = false
+		arm("" if on else id)
+	else:
+		state["worn"][slot] = "" if on else id
+		stats = Items.dress(Game.derive(hero_c, true), state)
+		state["armor"] = mini(int(state["armor"]), armor_max())
+	Sfx.play("pickup", -9.0, 0.7 if on else 1.0)
+
+
+## A blade in the hand when one is needed and one is carried.
+func draw_blade() -> void:
+	if state["weapon"] == "":
+		for h in Items.held(state, "weapon"):
+			if Items.info(h[0])["slot"] == "weapon":
+				arm(h[0])
+				return
 
 
 func _dead(c: Dictionary, cls: String, at: Vector2, yaw: float, p: String) -> Actor:
@@ -264,14 +343,14 @@ func _dress_shore() -> void:
 	_dead({"hair": "#141010", "hairStyle": "Tied"}, "sorcerer", Vector2(8.5, 14.6), 2.2, "supine")
 	_dead({"hair": "#e6e1d6"}, "druid", Vector2(14.5, 4.5), -1.0, "supine")
 	_dead({"hair": "#a0662f"}, "rogue", Vector2(-20, 5), 0.3, "prone")
-	if state["weapon"] != "longsword":
+	if not Items.has(state, "longsword"):
 		var s := _blade("longsword", Vector3(-8.2, land.height(-8.2, 9.7) + 0.62, 9.7), Vector3(PI + 0.2, 0.7, 0.16))
 		s.name = "Sword"
-	if state["weapon"] != "dagger":
+	if not Items.has(state, "dagger"):
 		var g := _blade("dagger", Vector3(0.2, land.height(0.2, 5.9) + 0.56, 5.9), Vector3(PI, 0.4, 0.3))
 		g.name = "Dagger"
 	thing("knight", "Take the knight's longsword", Vector2(-8.6, 9.4), 0.5, _take_sword)
-	thing("dagger", "Work the dagger loose", Vector2(0.2, 5.9), 0.6, _take_dagger)
+	thing("dagger", "Work the dagger loose", Vector2(0.2, 5.9), 0.6, _take_dagger, func(): return not Items.has(state, "dagger"))
 	thing("captain", "Search Captain Hasp", Vector2(8.5, 14.6), 0.35, _captain)
 	thing("gaoler", "Search the sailor", Vector2(14.5, 4.5), 0.35, _gaoler)
 	Ship.crate(land, Vector3(25, land.height(25, 9) - 0.12, 9), 0.75, 0.5)
@@ -310,33 +389,30 @@ func _read_once(first: String, again: String) -> void:
 
 func _swap(id: String, gone: String) -> void:
 	Sfx.play("pickup", -4.0)
+	state["sheathed"] = false
 	arm(id)
+	hands.set_sheathed(true)
+	hands.draw()
 	var n := land.get_node_or_null(gone)
 	if n:
 		n.visible = false
 
 
 func _take_sword() -> void:
-	if state["weapon"] == "longsword":
+	if Items.has(state, "longsword"):
 		narrate(line("knight_again"), true)
 		return
 	await _reach_out(true)
 	_swap("longsword", "Sword")
-	var d := land.get_node_or_null("Dagger")
-	if d:
-		d.visible = true
 	narrate(line("knight"), true)
 	_armed()
 
 
 func _take_dagger() -> void:
-	if state["weapon"] == "dagger":
+	if Items.has(state, "dagger"):
 		return
 	await _reach_out()
 	_swap("dagger", "Dagger")
-	var d := land.get_node_or_null("Sword")
-	if d:
-		d.visible = true
 	narrate(line("dagger"), true)
 	_armed()
 
@@ -348,7 +424,10 @@ func _armed() -> void:
 	if first:
 		_auto("The Wreck of the Contrition")
 		tutorial = line("tut_menu")
-		_clear_tutorial("tut_menu", 9.0)
+		await _clear_tutorial("tut_menu", 9.0)
+		if tutorial == "":
+			tutorial = line("tut_holster")
+			_clear_tutorial("tut_holster", 9.0)
 
 
 func _captain() -> void:
@@ -387,6 +466,7 @@ func _chest() -> void:
 
 
 func _net() -> void:
+	draw_blade()
 	if state["weapon"] == "":
 		await _reach_out()
 		narrate(line("net_no_blade"), true)
@@ -590,7 +670,8 @@ func _ending() -> void:
 	state["pos"] = [2.2, -470.0]
 	mark("tutorial_done")
 	_auto("Beyond the Den")
-	Sfx.scene({"amb_creek": -13.0, "amb_forest": -22.0, "music_gloom": -19.0}, 3.0)
+	Sfx.scene({"amb_creek": -13.0, "amb_forest": -22.0}, 3.0)
+	Music.play("music_menu", 2.5, 17.1)   # where the cellos begin the lament
 	# out on the hillside above the mill
 	cutscene = true
 	body.visible = false
@@ -637,6 +718,7 @@ func _wake() -> void:
 	cam_pitch = 0.05
 	cam_roll = 1.25
 	Sfx.scene({"heartbeat": -12.0, "tinnitus": -17.0, "amb_ocean": -22.0}, 2.0)
+	Music.stop(1.0)
 	await wait(2.0)
 	await say("", line("wake_1"))
 	Sfx.scene({"heartbeat": -15.0, "tinnitus": -26.0, "amb_ocean": -10.0}, 5.0)
@@ -746,19 +828,20 @@ func skip() -> void:
 
 # ---------------- guidance ----------------
 func refresh_objective() -> void:
-	if zone == "lair":
-		if flag("won"):
-			set_objective("Follow the water out of the den.")
-		else:
-			set_objective("Go deeper into the den.")
-	elif flag("gate"):
-		set_objective("Go north, past the roots.")
-	elif flag("net"):
-		set_objective("Touch the four stones in the shrine's order." if flag("shrine") else "Follow the path through the forest.")
-	elif flag("armed"):
-		set_objective("Cut through the rigging in the bluff.")
-	else:
-		set_objective(line("start_objective"))
+	var q := Quests.tracked(state)
+	set_objective("" if q.is_empty() else Quests.hint(q, state["flags"]))
+
+
+## Tells the player when a quest begins, moves or ends, wherever the flag was set.
+func _follow_quests() -> void:
+	var h: int = state["flags"].hash()
+	if h == _flags_were or cutscene:
+		return
+	_flags_were = h
+	var now := Quests.snapshot(state)
+	hud.tell(Quests.news(_known, now))
+	_known = now
+	refresh_objective()
 
 
 func _nudge() -> void:
@@ -820,7 +903,7 @@ func _store(where: String, kind: String) -> bool:
 
 # ---------------- every frame ----------------
 func modal() -> bool:
-	return pack_open or end_card > 0.0 or (fight != null and fight.choosing)
+	return book.on() or end_card > 0.0 or (fight != null and fight.choosing)
 
 
 func wish() -> Vector2:
@@ -847,6 +930,9 @@ func update(dt: float) -> void:
 	for f in floats:
 		f["t"] += dt
 	floats = floats.filter(func(f): return f["t"] < 2.4)
+	book.update(dt)
+	hud.update(dt)
+	_follow_quests()
 	if play:
 		_walk(dt)
 	if fight:
@@ -872,6 +958,8 @@ func _triggers() -> void:
 		if not flag("trap") and pos.y < -410.6:
 			_trap()
 		elif not flag("won") and not fight.on and pos.y < -437.6:
+			book.close()
+			draw_blade()
 			fight.begin()
 	elif not flag("forest") and pos.y < -22.0:
 		mark("forest")
@@ -933,18 +1021,37 @@ func dash(goal: Vector2, speed: float) -> void:
 	vel = Vector2.ZERO
 
 
+## For the conversation camera: who else could be standing in the picture, and the light to match.
+func bystanders() -> Array:
+	return []
+
+
+func is_night() -> bool:
+	return false
+
+
 func _view(dt: float) -> void:
+	if talking and cams:
+		cams.view(dt)
+		body.visible = false
+		hands.visible = false
+		hands.process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	var set_bob: float = [0.0, 0.5, 1.0][clampi(int(Game.settings.get("headBob", 2)), 0, 2)]
 	var ph := stride / 0.82 * PI
 	var amp := bob_now * set_bob
+	var sway := 1.0
+	if not picks.is_empty():   # hold still while an answer is chosen
+		amp = 0.0
+		sway = 0.0
 	if not cutscene:
 		ground_y = lerpf(ground_y, land.height(pos.x, pos.y), 1.0 - exp(-dt * 11.0))
 		cam_yaw = lerp_angle(cam_yaw, yaw_t, 1.0 - exp(-dt * 13.0))
 		cam_pitch = lerpf(cam_pitch, pitch_t, 1.0 - exp(-dt * 13.0))
 		cam_p = Vector3(pos.x, ground_y + eye - crouch, pos.y)
 		bob_now = lerpf(bob_now, 0.0, 1.0 - exp(-dt * 2.0)) if not play else bob_now
-	var b := Basis.from_euler(Vector3(cam_pitch + sin(ph * 2.0) * 0.0045 * amp + sin(time * 1.5) * 0.0035, cam_yaw + PI + sin(ph) * 0.004 * amp, cam_roll + lean + sin(ph) * 0.0065 * amp), EULER_ORDER_YXZ)
-	var off := b.x * sin(ph) * 0.034 * amp + Vector3.UP * (-absf(sin(ph)) * 0.052 * amp + sin(time * 1.5) * 0.006)
+	var b := Basis.from_euler(Vector3(cam_pitch + sin(ph * 2.0) * 0.0045 * amp + sin(time * 1.5) * 0.0035 * sway, cam_yaw + PI + sin(ph) * 0.004 * amp, cam_roll + lean + sin(ph) * 0.0065 * amp), EULER_ORDER_YXZ)
+	var off := b.x * sin(ph) * 0.034 * amp + Vector3.UP * (-absf(sin(ph)) * 0.052 * amp + sin(time * 1.5) * 0.006 * sway)
 	camera.global_transform = Transform3D(b, cam_p + off + cam_shake())
 	# the body under the eyes
 	body.visible = not cutscene
@@ -958,7 +1065,11 @@ func _view(dt: float) -> void:
 	body.facing = cam_yaw
 	body.rotation.y = cam_yaw
 	body.anim("Idle" if vel.length() < 0.4 else ("Run" if vel.length() > 3.0 else "Walk"))
-	hands.up_goal = 0.0 if state["weapon"] == "" else (1.0 if fight and fight.on else 0.7)   # lower while walking
+	var fighting: bool = fight != null and fight.on
+	hands.up_goal = 0.0 if state["weapon"] == "" else (1.0 if fighting else 0.7)   # lower while walking
+	if fighting and state["weapon"] != "" and hands.is_sheathed():
+		state["sheathed"] = false
+		hands.draw()
 	hands.move_speed = bob_now * set_bob
 	hands.reach_w = left_w
 	hands.reach_at = left_p
@@ -966,11 +1077,11 @@ func _view(dt: float) -> void:
 
 ## One blow with whatever is in hand. Returns when it lands, or goes past.
 func strike_motion(hit: bool = true) -> void:
+	await ready_weapon()
 	hands.blow(hit)
 	await wait(0.27 * Game.story_speed)
 	Sfx.play("swing", -5.0, 1.35 if state["weapon"] == "dagger" else 0.95)
-	if hands.is_attacking():
-		await hands.contact
+	await until(func(): return hands._contact_sent or not hands.is_attacking())   # on a slow computer the blow may already be past
 
 
 func _look_for_things(_dt: float) -> void:
@@ -984,7 +1095,7 @@ func _look_for_things(_dt: float) -> void:
 		if t.has("glint"):
 			var a := 0.0
 			var reach := 26.0 if flag("keen") and t["id"] in ["knight", "dagger", "net", "captain"] else 13.0
-			if on and not cutscene and not _spent(t["id"]):
+			if on and not cutscene and not talking and not _spent(t["id"]):
 				a = (1.0 - smoothstep(reach * 0.6, reach, flat)) * (0.35 + 0.65 * pow(maxf(0.0, sin(time * 2.1 + t["at"].x)), 6.0)) * 0.9
 			((t["glint"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = a
 		if not on or not play or busy or modal() or flat > t["r"]:
@@ -997,8 +1108,8 @@ func _look_for_things(_dt: float) -> void:
 
 func _spent(id: String) -> bool:
 	match id:
-		"knight": return state["weapon"] == "longsword"
-		"dagger": return state["weapon"] == "dagger"
+		"knight": return Items.has(state, "longsword")
+		"dagger": return Items.has(state, "dagger")
 		"gaoler": return flag("key")
 		"captain": return flag("captain_body")
 		"chest", "camp", "bones", "creek", "shrine", "pool", "claw_tree", "rhyme": return flag(id)
@@ -1028,15 +1139,37 @@ func _weather(dt: float) -> void:
 
 # ---------------- input ----------------
 func mouse_move(_p: Vector2, rel: Vector2) -> void:
-	if paused or cutscene or not play or modal() or not dice.is_empty() or (fight and fight.on):
+	if book.on() and not paused:
+		book.drag(rel)
+		return
+	if paused or cutscene or talking or not picks.is_empty() or not play or modal() or not dice.is_empty() or (fight and fight.on):
 		return
 	var k := 0.0011 * (0.5 + int(Game.settings["camSpeed"]) * 0.25)
 	yaw_t -= rel.x * k
 	pitch_t = clampf(pitch_t - rel.y * k, -1.25, 1.2)
 
 
+func click(p: Vector2, button: int) -> void:
+	if book.on() and (button != MOUSE_BUTTON_LEFT or not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p))):
+		book.press(p, button)
+	else:
+		super(p, button)
+
+
+func mouse_up(_p: Vector2, _button: int) -> void:
+	book.release()
+
+
+func wheel(dy: float) -> void:
+	if book.on() and not paused:
+		book.wheel(dy)
+
+
 func press(e: InputEventKey) -> void:
-	if end_card > 0.0:
+	if end_card > 0.0 or talking:
+		return
+	if book.on():
+		book.key(e)
 		return
 	if fight and fight.on:
 		fight.press(e)
@@ -1045,8 +1178,13 @@ func press(e: InputEventKey) -> void:
 		KEY_E:
 			use()
 		KEY_TAB, KEY_I:
-			if play:
-				pack_open = not pack_open
+			_open_book("pack")
+		KEY_M:
+			_open_book("map")
+		KEY_J:
+			_open_book("journal")
+		KEY_C:
+			_open_book("hero")
 		KEY_F5:
 			if save_now("Manual Save"):
 				note("Saved")
@@ -1054,10 +1192,19 @@ func press(e: InputEventKey) -> void:
 				note("You cannot save here")
 		KEY_Q:
 			drink()
+		KEY_R:
+			holster()
+
+
+func _open_book(tab: String) -> void:
+	if play and not busy:
+		book.open(tab)
+		if tutorial == line("tut_menu"):
+			tutorial = ""
 
 
 func use() -> void:
-	if near_thing != null and play and not busy and not pack_open:
+	if near_thing != null and play and not busy and not book.on():
 		idle_t = 0.0
 		if tutorial == line("tut_interact"):
 			tutorial = ""
@@ -1077,8 +1224,8 @@ func drink() -> bool:
 
 
 func escape() -> bool:
-	if pack_open:
-		pack_open = false
+	if book.on():
+		book.close()
 		return true
 	return false
 
@@ -1095,10 +1242,14 @@ func draw_hud() -> void:
 		return
 	for f in floats:
 		_draw_float(f)
-	var full: bool = int(Game.settings["hud"]) == 0
+	if book.on():
+		book.draw()
+		return
+	if talking:
+		return
 	if fight and fight.on:
 		fight.draw()
-		_draw_vitals()
+		hud.draw_gauge(GAUGE_AT)
 		return
 	if near_thing != null:
 		var p := camera.unproject_position(near_thing["at"])
@@ -1108,13 +1259,14 @@ func draw_hud() -> void:
 		UI.diamond(self, Vector2(p.x - w / 2 - 20, p.y), 17, UI.GOLD, true, 2.0)
 		UI.text(self, "E", "serif_b", 20, UI.GOLD, Vector2(p.x - w / 2 - 20, p.y), "c")
 		UI.text(self, near_thing["label"], "fell", 28, UI.BONE, Vector2(p.x + 14, p.y), "c", 0, true)
-	elif play and not pack_open:
+	elif play:
 		draw_circle(Vector2(960, 540), 2.2, Color(1, 1, 1, 0.28))
-	if int(Game.settings["hud"]) < 2:
-		if full or obj_t < 8.0:
-			draw_objective()
-		if full or int(state["hp"]) < int(stats["hp"]):
-			_draw_vitals()
+	var much := int(Game.settings["hud"])   # 0 everything, 1 the hint goes away after a while, 2 nothing
+	if much < 2 and flag("awake"):
+		hud.draw_compass()
+		hud.draw_gauge(GAUGE_AT)
+		hud.draw_hint(clampf(minf(obj_t * 1.5, 99.0 if much == 0 else (14.0 - obj_t) * 0.8), 0.0, 1.0))
+	hud.draw_news()
 	if tutorial != "":
 		var ls := UI.wrap_text(tutorial, "fell", 26, 520)
 		var y := 60.0
@@ -1124,8 +1276,6 @@ func draw_hud() -> void:
 			y += 34
 	if saved_t > 0.0:
 		UI.text(self, "Game saved", "fell_i", 24, UI.with_a(UI.GOLD, int(minf(1.0, saved_t) * 255)), Vector2(1872, 1024), "tr", 0, true)
-	if pack_open:
-		_draw_pack()
 
 
 func _draw_lids() -> void:
@@ -1156,58 +1306,10 @@ func _draw_float(f: Dictionary) -> void:
 		UI.text(self, f["small"], "fell", 25, UI.with_a(UI.BONE, int(a * 235)), p + Vector2(0, f["size"] * 0.62), "c", 0, true)
 
 
-func _pips(x: float, y: float, n: int, on: int, col: Color, label: String) -> void:
-	UI.text(self, label, "serif", 14, UI.BONE_DIM, Vector2(x, y), "l", 2, true)
-	for i in n:
-		var c := Vector2(x + 92 + i * 23, y)
-		UI.diamond(self, c, 9, Color(0, 0, 0, 0.6))
-		if i < on:
-			UI.diamond(self, c, 7, col)
-		UI.diamond(self, c, 9, UI.with_a(UI.BONE, 110), true, 1.2)
-
-
-func _draw_vitals() -> void:
-	var y := 900.0
-	_pips(48, y, stats["hp"], state["hp"], FEAR_RED, "HEALTH")
-	_pips(48, y + 28, stats["stress"], state["stress"], Color8(150, 120, 190), "STRESS")
-	_pips(48, y + 56, 6, state["hope"], UI.HOPE, "HOPE")
-	if armor_max() > 0:
-		_pips(48, y + 84, armor_max(), state["armor"], Color8(150, 165, 175), "ARMOR")
-		gloss(Rect2(40, y + 70, 300, 28), "armor", "Rule")
-	tip(Rect2(40, y - 14, 300, 28), "Hit Points", "Damage takes these. At none, you fall. Draughts and rest bring them back.", "", "Rule")
-	gloss(Rect2(40, y + 14, 300, 28), "stress", "Rule")
-	gloss(Rect2(40, y + 42, 300, 28), "hope", "Rule")
-
-
-func _draw_pack() -> void:
-	var P := Rect2(640, 200, 640, 620)
-	UI.frame(self, P, true, Color8(13, 10, 11, 242), 34)
-	UI.text(self, "Pack", "black", 54, UI.BONE, Vector2(960, 222), "tc")
-	var rows := []
-	if state["weapon"] != "":
-		var w: Dictionary = Game.data["WEAPONS"][state["weapon"]]
-		rows.append([w["name"], "%s · %s damage" % [w["trait"], String(w["damage"]).trim_suffix(" phy")]])
-	if int(state["potions"]) > 0:
-		rows.append(["Red draught ×%d" % int(state["potions"]), "Clears 1 to 4 Hit Points"])
-	if int(state["oil"]) > 0:
-		rows.append(["Flask of lamp oil", "Burns well. Something in the forest minds fire."])
-	if flag("key") and not flag("chest"):
-		rows.append(["Small brass key", "Made for a box, not a door"])
-	if flag("captain_body"):
-		rows.append(["Sealed writ", "Deliver living to the Last Vigil. \"Do not ask its name. Do not let it be asked.\""])
-	if rows.is_empty():
-		UI.text(self, "Salt water, mostly.", "fell_i", 28, UI.BONE_DIM, Vector2(960, 380), "tc")
-	var y := 330.0
-	for r in rows:
-		UI.text(self, r[0], "fell", 32, UI.BONE, Vector2(700, y), "tl")
-		UI.text(self, r[1], "serif_i", 21, UI.BONE_DIM, Vector2(700, y + 38), "tl")
-		y += 82
-	if int(state["potions"]) > 0:
-		var b := Rect2(810, 700, 300, 58)
-		var ok: bool = int(state["hp"]) < int(stats["hp"])
-		UI.button(self, b, "Drink a draught", btn(b, drink, ok), ok, false, 24)
-	UI.text(self, "Tab closes", "serif_i", 20, UI.BONE_FAINT, Vector2(960, 776), "tc")
-	_draw_vitals()
+## Nothing is said over an open book.
+func _draw_words() -> void:
+	if not book.on():
+		super()
 
 
 func draw_over() -> void:

@@ -5,6 +5,7 @@ extends Node
 var w: WildScreen
 var plan := []
 var fast := true
+var eye: Camera3D
 
 
 func run(screen: WildScreen, steps: Array) -> void:
@@ -36,6 +37,16 @@ func run(screen: WildScreen, steps: Array) -> void:
 				li.omni_range = 5.0
 				w.land.add_child(li)
 				li.global_position = f + Vector3(0.6, 2.1, 0)
+			"cam":   # look from anywhere: ["cam", x, y, z, target x, y, z, fov]
+				if eye == null:
+					eye = Camera3D.new()
+					w.land.add_child(eye)
+				eye.far = 400.0
+				eye.fov = s[7] if s.size() > 7 else 60.0
+				eye.global_position = Vector3(s[1], s[2], s[3])
+				eye.look_at(Vector3(s[4], s[5], s[6]))
+				eye.make_current()
+			"clear": _clear()
 			"pick": w.set("test_pick", s[1])
 			"free":
 				var t := 0.0
@@ -44,7 +55,9 @@ func run(screen: WildScreen, steps: Array) -> void:
 					t += get_process_delta_time()
 				if t >= 90.0:
 					print("BOT NEVER FREE")
-			"state": print("BOT STATE clues=%s unease=%s stress=%s night=%s end=%.1f" % [w.state["flags"].keys().filter(func(k): return k.begins_with("clue_")), w.state.get("unease", 0), w.state["stress"], w.get("night"), w.end_card])
+			"state":
+				print("BOT HAND weapon=%s sheathed=%s away=%.2f" % [w.state["weapon"], w.state.get("sheathed", false), w.hands.away])
+				print("BOT STATE clues=%s unease=%s stress=%s night=%s end=%.1f" % [w.state["flags"].keys().filter(func(k): return k.begins_with("clue_")), w.state.get("unease", 0), w.state["stress"], w.get("night"), w.end_card])
 			"key":
 				var e := InputEventKey.new()
 				e.keycode = int(s[1])
@@ -52,8 +65,18 @@ func run(screen: WildScreen, steps: Array) -> void:
 				w.key(e)
 			"passage": _passage(int(s[1]))
 			"fight":
+				var round_ := -1
+				var since := 0   # frames: a round that never ends is a fault
 				while is_instance_valid(w) and not w.flag("won"):
+					if w.fight.rounds != round_:
+						round_ = w.fight.rounds
+						since = Engine.get_process_frames()
+						print("BOT FIGHT t=%.0f round=%d hp=%s beast=%s" % [w.time, round_, w.state["hp"], w.fight.get("hp")])
+					elif Engine.get_process_frames() - since == 1500:
+						print("BOT FIGHT STUCK t=%.0f round=%d turn=%s choosing=%s acted=%s over=%s hp=%s tail_up=%s swift=%s splash=%s" % [w.time, round_, w.fight.turn, w.fight.choosing, w.fight.acted, w.fight.over, w.state["hp"], w.fight.tail_up, w.fight.swift, w.fight.splash])
 					await get_tree().process_frame
+				if not is_instance_valid(w):
+					print("BOT FIGHT LOST")
 	print("BOT DONE zone=%s pos=%s flags=%s" % [w.zone, w.pos, w.state["flags"].keys()])
 
 
@@ -109,7 +132,7 @@ func _go(p: Vector2) -> void:
 			best = d.length()
 			t = 0.0
 		if t > 9.0:
-			print("BOT STUCK at %s going to %s" % [w.pos, p])
+			print("BOT STUCK at %s going to %s by %s" % [w.pos, p, w.land.blocks.filter(func(b): return b[0].distance_to(w.pos) < b[1] + 1.2)])
 			break
 	if is_instance_valid(w):
 		w.bot_wish = {"dir": Vector2.ZERO}
@@ -159,3 +182,49 @@ func _use(id: String) -> void:
 				print("BOT USED ", id)
 			return
 	print("BOT NO SUCH THING ", id)
+
+
+## Is anyone standing in a wall or a barrel, and can everything be walked to?
+func _clear() -> void:
+	var spots := {}
+	for t in w.things:
+		spots["thing " + t["id"]] = [Vector2(t["at"].x, t["at"].z), maxf(1.0, float(t["r"]))]
+	for id in (w.get("people") if w.get("people") else {}):
+		var q: Vector3 = w.get("people")[id].global_position
+		spots["person " + id] = [Vector2(q.x, q.z), 1.6]
+	for i in (w.get("folk").size() if w.get("folk") else 0):
+		var q: Vector3 = w.get("folk")[i].global_position
+		spots["folk %d" % i] = [Vector2(q.x, q.z), 1.6]
+	for r in (w.ROUNDS if w.zone == "village" else []):
+		for p in r:
+			spots["round %s" % p] = [p, 0.5]
+	for id in spots:
+		var p: Vector2 = spots[id][0]
+		if not id.begins_with("thing") and w.land.settle(p).distance_to(p) > 0.12:
+			print("BOT BLOCKED ", id, " at ", p, " pushed ", w.land.settle(p) - p)
+	var seen := {}
+	var org: Vector2 = w.land.settle(w.pos)
+	var todo := [Vector2i.ZERO]
+	seen[Vector2i.ZERO] = true
+	while not todo.is_empty() and seen.size() < 120000:
+		var c: Vector2i = todo.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + d
+			if seen.has(q):
+				continue
+			seen[q] = false
+			var p := org + Vector2(q) * 0.3
+			if absf(p.x) < 60 and absf(p.y) < 130 and w.land.settle(p).distance_to(p) < 0.04:
+				seen[q] = true
+				todo.append(q)
+	var free := []
+	for q in seen:
+		if seen[q]:
+			free.append(org + Vector2(q) * 0.3)
+	for id in spots:
+		var near := 1e9
+		for p in free:
+			near = minf(near, p.distance_to(spots[id][0]))
+		if near > spots[id][1]:
+			print("BOT OUT OF REACH ", id, " at ", spots[id][0], " nearest ", snappedf(near, 0.1))
+	print("BOT CLEAR checked=%d free=%d" % [spots.size(), free.size()])

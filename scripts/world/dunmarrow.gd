@@ -17,14 +17,14 @@ const WELL := Vector2(-1.5, 0.5)
 const CAMP := Vector2(-9, 4.5)
 const LANES := [[Vector2(-58, -9), Vector2(-42, 1.5), 1.6], [Vector2(-42, 1.5), Vector2(-24, 3), 1.8], [Vector2(-24, 3), Vector2(4, 1), 2.6], [Vector2(4, 1), Vector2(14, -10), 1.8], [Vector2(4, 1), Vector2(24, 3), 1.8],
 	[Vector2(24, 4.5), Vector2(38, 8), 1.6], [Vector2(-2, 0), Vector2(-2, -26), 1.2], [Vector2(4, 1), Vector2(12, 14), 1.4], [Vector2(12, 14), Vector2(29.7, 20), 1.4], [Vector2(29.7, 20), Vector2(32, 31), 1.4]]
-## door side faces: [centre, yaw, width, depth, wall height, lit]
+## The door is on the side that yaw faces. yard: how far the front fence stands from the wall.
 const HOUSES := [
-	{"id": "bett", "at": Vector2(-1.5, 15.5), "yaw": PI, "w": 8.0, "d": 5.2, "t": 2.0},
-	{"id": "weaver", "at": Vector2(-15, -11.5), "yaw": 0.55, "w": 6.4, "d": 4.6, "t": 1.8},
-	{"id": "smith", "at": Vector2(-14.5, 14.5), "yaw": 2.75, "w": 6.8, "d": 4.8, "t": 1.9},
-	{"id": "carter", "at": Vector2(6.5, -20), "yaw": 0.25, "w": 6.0, "d": 4.6, "t": 1.7},
-	{"id": "old", "at": Vector2(19.0, 11.0), "yaw": 0.3, "w": 6.2, "d": 4.4, "t": 1.7},
-	{"id": "baker", "at": Vector2(-9.5, -20), "yaw": 0.1, "w": 5.8, "d": 4.4, "t": 1.7},
+	{"id": "bett", "at": Vector2(-1.5, 15.5), "yaw": PI, "w": 8.0, "d": 5.2, "yard": 3.0, "smoke": Vector3(-2.2, 5.3, -0.6)},
+	{"id": "weaver", "at": Vector2(-15, -11.5), "yaw": 0.55, "w": 6.4, "d": 4.6, "yard": 2.6, "smoke": Vector3(-1.7, 6.2, -0.3)},
+	{"id": "smith", "at": Vector2(-14.5, 14.5), "yaw": 2.75, "w": 6.8, "d": 4.8, "yard": 2.8, "smoke": Vector3(-2.4, 6.3, -0.4)},
+	{"id": "carter", "at": Vector2(6.5, -20), "yaw": 0.25, "w": 6.0, "d": 4.6, "yard": 2.8, "smoke": Vector3(-1.5, 5.2, -0.8)},
+	{"id": "old", "at": Vector2(19.0, 11.0), "yaw": 0.3, "w": 6.2, "d": 4.4, "yard": 2.4, "smoke": Vector3(1.4, 5.1, -0.9)},
+	{"id": "baker", "at": Vector2(-9.5, -20), "yaw": 0.1, "w": 5.8, "d": 4.4, "yard": 2.8, "smoke": Vector3(-1.9, 5.3, -0.6)},
 ]
 
 var rects := []               # [centre, half size, yaw]: walls and houses
@@ -41,7 +41,7 @@ var daub: Material
 var stone: StandardMaterial3D
 var thatch_m: StandardMaterial3D
 var iron: Material
-var cloth: Material
+var cloth: StandardMaterial3D
 
 
 # ---------------- the lie of the land ----------------
@@ -131,12 +131,21 @@ func settle(p: Vector2, r: float = 0.32) -> Vector2:
 	return p
 
 
+## Low things like the fire and the benches are no trouble for a camera, only walls and the fence.
+func lens_fits(p: Vector2) -> bool:
+	for q in rects:
+		var l: Vector2 = (p - q[0]).rotated(q[2])
+		if absf(l.x) < q[1].x + 0.12 and absf(l.y) < q[1].y + 0.12:
+			return false
+	return walk_d(p) < 0.4
+
+
 func surface_at(p: Vector2) -> String:
 	if absf(p.x - stream_x(p.y)) < 3.2 and absf(p.y - _bridge_z(p.x)) < 1.4:
 		return "wood"
 	var to := (p - LONG).rotated(LONG_YAW)
 	if absf(to.x) < LONG_W / 2.0 and absf(to.y) < LONG_D / 2.0:
-		return "leaf"
+		return "wood"
 	return "sand"
 
 
@@ -153,6 +162,7 @@ static func out_of(at: Vector2, yaw: float, l: Vector2) -> Vector2:
 func build(_with_out: bool) -> void:
 	_materials()
 	ground_m.set_shader_parameter("shore", 0.0)
+	road("village_road", Rect2(-60, -32, 116, 74))
 	out = Node3D.new()
 	add_child(out)
 	wood = Kit.planks(1, Color(0.17, 0.125, 0.085), Color(0.07, 0.052, 0.038), 0.22, 0.25, 0.05)
@@ -169,7 +179,10 @@ func build(_with_out: bool) -> void:
 	stone.uv1_world_triplanar = true
 	stone.uv1_scale = Vector3.ONE * 0.5
 	iron = Kit.mat(Color(0.07, 0.07, 0.072), 0.55, 0.7)
-	cloth = Kit.mat(Color(0.12, 0.09, 0.065), 1.0, 0.0, "grain_n", 2.0)
+	cloth = Kit.mat(Color(0.34, 0.27, 0.2), 1.0, 0.0, "grain_n", 1.3)
+	cloth.albedo_texture = load("res://assets/characters/Outfit_Warrior_Male_wool_warrior.webp")
+	cloth.normal_texture = load("res://assets/characters/Outfit_Warrior_Male_wool_warrior_n.webp")
+	cloth.metallic_specular = 0.1
 	thatch_m = StandardMaterial3D.new()
 	thatch_m.vertex_color_use_as_albedo = true
 	thatch_m.roughness = 1.0
@@ -288,30 +301,24 @@ func _stake() -> ArrayMesh:
 
 
 func _palisade() -> void:
-	var xs := []
+	var xs := [[], [], [], []]
 	for i in FENCE.size():
 		if i in GAPS or i == 3:   # 3 is the north gate itself
 			continue
 		var a: Vector2 = FENCE[i]
 		var b: Vector2 = FENCE[(i + 1) % FENCE.size()]
-		var n := int(a.distance_to(b) / 0.235)
+		var n := int(a.distance_to(b) / 0.225)
 		for k in n + 1:
-			var p := a.lerp(b, float(k) / n)
-			var s := rng.randf_range(0.86, 1.14)
-			xs.append(Transform3D(Basis.from_euler(Vector3(rng.randfn(0, 0.03), rng.randf() * TAU, rng.randfn(0, 0.03))).scaled(Vector3(1, s, 1) * 1.02), Vector3(p.x, height(p.x, p.y) - 0.15, p.y)))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _stake()
-	mm.instance_count = xs.size()
-	for i in xs.size():
-		mm.set_instance_transform(i, xs[i])
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = bark_m["dead"]
-	out.add_child(mi)
-	# rails that hold it together, and posts either side of the openings
+			var p := a.lerp(b, float(k) / n) + Vector2(rng.randfn(0, 0.025), rng.randfn(0, 0.025))
+			var s := rng.randf_range(0.8, 1.16)
+			var lean := 0.035 if rng.randf() < 0.94 else 0.13
+			xs[rng.randi() % 4].append(Transform3D(Basis.from_euler(Vector3(rng.randfn(0, lean), rng.randf() * TAU, rng.randfn(0, lean))).scaled(Vector3(1, s, 1)), Vector3(p.x, height(p.x, p.y) - 0.1, p.y)))
+	for i in 4:
+		many("p_stake_" + "abcd"[i], xs[i])
+	# rails that hold it together, props behind, and posts either side of the openings
 	var r := Node3D.new()
 	out.add_child(r)
+	var wd := timber_m("pole")
 	for i in FENCE.size():
 		if i in GAPS or i == 3:
 			continue
@@ -324,11 +331,13 @@ func _palisade() -> void:
 			var p := a.lerp(b, float(k) / n) + side
 			var q := a.lerp(b, float(k + 1) / n) + side
 			for y in [0.7, 1.75]:
-				Kit.beam(r, Vector3(p.x, height(p.x, p.y) + y, p.y), Vector3(q.x, height(q.x, q.y) + y, q.y), 0.055, dark)
+				Kit.beam(r, Vector3(p.x, height(p.x, p.y) + y, p.y), Vector3(q.x, height(q.x, q.y) + y, q.y), 0.055, wd)
+			if k > 0:
+				Kit.beam(r, at3(p, 1.65), at3(p + side * 7.0, -0.1), 0.06, wd)
 	for i in GAPS:
 		for k in [i, (i + 1) % FENCE.size()]:
 			var p: Vector2 = FENCE[k]
-			Kit.cyl(r, 0.17, 0.2, 3.6, at3(p, 1.6), dark, Vector3.ZERO, 8)
+			Kit.cyl(r, 0.17, 0.2, 3.6, at3(p, 1.6), wd, Vector3.ZERO, 8)
 			lantern(p + (Vector2(0.3, 0) if i == 14 else Vector2(0, -0.3)), 2.5, k == i)
 	Kit.bake(r)
 
@@ -338,15 +347,10 @@ func lantern(p: Vector2, up: float, lit: bool = true, parent: Node3D = null) -> 
 	var n := Node3D.new()
 	(parent if parent else out).add_child(n)
 	n.position = at3(p, up) if parent == null else Vector3(p.x, up, p.y)
-	for x in [-0.075, 0.075]:
-		for z in [-0.075, 0.075]:
-			Kit.box(n, Vector3(0.018, 0.26, 0.018), Vector3(x, 0, z), iron)
-	Kit.box(n, Vector3(0.2, 0.025, 0.2), Vector3(0, 0.14, 0), iron)
-	Kit.box(n, Vector3(0.2, 0.025, 0.2), Vector3(0, -0.14, 0), iron)
-	Kit.bake(n)
+	put(n, "p_lantern", Vector3.ZERO, 0.0)
 	var f := Node3D.new()
 	n.add_child(f)
-	Kit.box(f, Vector3(0.07, 0.13, 0.07), Vector3(0, -0.04, 0), Kit.glow(Color(1.0, 0.5, 0.17), 5.0))
+	Kit.ball(f, 0.028, Vector3(0, -0.005, 0), Kit.glow(Color(1.0, 0.5, 0.17), 6.0), Vector3(1, 2.0, 1))
 	if lit:
 		var l := Kit.lamp(f, Vector3(0, 0, 0), Color(1.0, 0.55, 0.23), 1.9, 9.0)
 		l.distance_fade_enabled = true
@@ -386,6 +390,152 @@ func _north_gate() -> void:
 		Kit.beam(m, Vector3(x, y, -0.062), Vector3(x + rng.randf_range(-0.04, 0.04), y - rng.randf_range(0.1, 0.3), -0.062), 0.005, pale, 4)
 	Kit.bake(m)
 	wall(NORTH, Vector2(3.9, 0.4), 0.0)
+
+
+# ---------------- models from tools/make_village.py ----------------
+var _tm := {}
+
+func timber_m(id: String) -> Material:
+	if _tm.has(id):
+		return _tm[id]
+	if id == "glow":
+		var g := Kit.glow(Color(1.0, 0.46, 0.14), 1.5)
+		windows.append(g)
+		_tm[id] = g
+		return g
+	if id == "pole":   # for shapes made in the game, which carry no shade of their own
+		var q := timber_m("timber").duplicate() as ShaderMaterial
+		q.set_shader_parameter("tint", Vector3(0.3, 0.27, 0.24))
+		_tm[id] = q
+		return q
+	if id == "water":
+		_tm[id] = Kit.mat(Color(0.006, 0.007, 0.008), 0.05)
+		return _tm[id]
+	# albedo, normal, tint, grey, moss, wet, roughness, relief
+	var o: Array = {
+		"timber": ["timber", "timber", Color(0.78, 0.71, 0.63), 0.45, 0.45, 0.6, 1.0, 1.4],
+		"pale": ["timber", "timber", Color(1.15, 0.92, 0.66), 0.0, 0.0, 0.3, 1.0, 1.0],
+		"shingle": ["timber", "timber", Color(0.5, 0.475, 0.45), 0.7, 0.85, 0.7, 0.95, 1.5],
+		"endgrain": ["endgrain", "endgrain", Color(0.8, 0.76, 0.7), 0.6, 0.1, 0.3, 1.0, 1.0],
+		"stone": ["rock", "rock", Color(0.62, 0.61, 0.59), 0.3, 0.6, 0.6, 0.85, 1.5],
+		"mortar": ["mud", "mud", Color(0.6, 0.57, 0.53), 0.3, 0.2, 0.4, 1.0, 1.0],
+		"straw": ["timber", "timber", Color(0.95, 0.78, 0.46), 0.0, 0.1, 0.3, 1.0, 0.6],
+		"herb": ["timber", "timber", Color(0.42, 0.4, 0.22), 0.0, 0.0, 0.0, 1.0, 0.4],
+		"leaf": ["moss", "moss", Color(0.5, 0.62, 0.42), 0.1, 0.0, 0.3, 0.7, 0.6],
+		"root": ["mud", "mud", Color(1.6, 1.1, 0.7), 0.0, 0.0, 0.0, 0.8, 0.6],
+		"rope": ["timber", "timber", Color(0.7, 0.58, 0.4), 0.2, 0.0, 0.2, 1.0, 1.0],
+		"cloth": ["timber", "timber", Color(0.5, 0.42, 0.32), 0.3, 0.0, 0.2, 1.0, 0.4],
+		"bone": ["timber", "timber", Color(1.3, 1.18, 0.95), 0.5, 0.0, 0.1, 0.8, 0.3],
+		"chalk": ["timber", "timber", Color(2.6, 2.5, 2.35), 0.9, 0.0, 0.0, 1.0, 0.2],
+		"iron": ["rock", "rock", Color(0.2, 0.18, 0.17), 0.6, 0.0, 0.5, 0.5, 0.6],
+	}.get(id, ["timber", "timber", Color(0.6, 0.55, 0.5), 0.4, 0.3, 0.5, 1.0, 1.2])
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/timber.gdshader")
+	m.set_shader_parameter("albedo_t", _tex(o[0] + "_albedo"))
+	m.set_shader_parameter("normal_t", _tex(o[1] + "_normal"))
+	m.set_shader_parameter("rough_t", _tex("timber_rough"))
+	m.set_shader_parameter("moss_t", _tex("moss_albedo"))
+	m.set_shader_parameter("noise", Kit.noise())
+	m.set_shader_parameter("tint", Vector3(o[2].r, o[2].g, o[2].b))
+	var k := 3
+	for id2 in ["grey", "moss", "wet", "rough", "bump"]:
+		m.set_shader_parameter(id2, o[k])
+		k += 1
+	_tm[id] = m
+	return m
+
+
+var _models := {}
+
+func model(id: String) -> ArrayMesh:
+	if not _models.has(id):
+		var sc: Node = (load("res://assets/village/%s.glb" % id) as PackedScene).instantiate()
+		var am := ((HeroModel._find(sc, "MeshInstance3D") as MeshInstance3D).mesh as ArrayMesh).duplicate() as ArrayMesh
+		for s in am.get_surface_count():
+			var m := am.surface_get_material(s)
+			am.surface_set_material(s, timber_m(m.resource_name if m else am.surface_get_name(s)))
+		sc.free()
+		_models[id] = am
+	return _models[id]
+
+
+func put(parent: Node3D, id: String, pos: Vector3, yaw: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = model(id)
+	mi.position = pos
+	mi.rotation.y = yaw
+	parent.add_child(mi)
+	if id.begins_with("p_") and parent == out:   # small things are not worth drawing from afar
+		mi.visibility_range_end = 60.0
+		mi.visibility_range_end_margin = 5.0
+	return mi
+
+
+## A prop on the ground that feet go round.
+func stand(id: String, p: Vector2, yaw: float, r: float = 0.0) -> MeshInstance3D:
+	if r > 0.0:
+		block(p, r)
+	return put(out, id, at3(p), yaw)
+
+
+func many(id: String, xs: Array) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = model(id)
+	mm.instance_count = xs.size()
+	for i in xs.size():
+		mm.set_instance_transform(i, xs[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	out.add_child(mi)
+
+
+## What people leave lying about.
+func _props() -> void:
+	for q in [["p_goods", Vector2(4.2, 11.9), PI + 0.1, 0.75], ["p_goods_b", Vector2(-10.6, -9.6), 0.5, 0.6], ["p_goods", Vector2(-20.4, 9.0), 1.7, 0.8], ["p_goods_b", Vector2(10.9, -10.4), -0.9, 0.6],
+			["p_goods", Vector2(12.6, 9.2), 0.4, 0.8], ["p_goods_b", Vector2(-5.6, -17.2), 0.2, 0.6], ["p_goods_b", Vector2(23.2, -3.2), -1.5, 0.6],
+			["p_cart", Vector2(9.4, 5.2), 0.5, 1.0], ["p_hay", Vector2(27.5, 30.5), 0.0, 1.3], ["p_hay", Vector2(24.6, 25.3), 1.0, 1.3], ["p_hay", Vector2(-24.5, -9.0), 2.0, 1.3],
+			["p_chop", Vector2(4.9, 15.6), 0.6, 0.35], ["p_chop", Vector2(-19.6, -11.0), 2.2, 0.35], ["p_pile_a", Vector2(5.9, 17.2), PI / 2, 0.9], ["p_pile_a", Vector2(-20.5, -12.8), 0.5, 1.0], ["p_pile_b", Vector2(2.2, -15.0), 0.3, 0.7],
+			["p_rack", Vector2(-19.0, -1.6), 0.25, 1.1], ["p_rack", Vector2(10.4, -15.2), -0.7, 1.1], ["p_trough", Vector2(-6.4, 7.4), 0.4, 0.7], ["p_trough", Vector2(29.0, 28.0), 1.2, 0.7],
+			["p_garden", Vector2(-20.0, -18.0), 0.5, 0.0], ["p_garden", Vector2(11.5, 19.4), 0.2, 0.0], ["p_garden", Vector2(25.5, 13.5), 0.1, 0.0], ["p_garden", Vector2(0.4, -20.8), 0.05, 0.0],
+			["p_shrine", Vector2(6.9, -2.2), -2.4, 0.3], ["p_shrine", Vector2(-27.0, -0.6), 1.2, 0.3], ["p_crow", Vector2(22.6, 15.2), -2.0, 0.2], ["p_crow", Vector2(-17.4, -19.6), 0.6, 0.2],
+			["p_bench", Vector2(-3.7, -2.2), 0.6, 0.45], ["p_bench", Vector2(22.6, -4.6), 0.1, 0.45], ["p_wheel", Vector2(-19.4, 11.6), 0.4, 0.3], ["p_grind", Vector2(12.9, -5.6), 0.5, 0.35]]:
+		stand(q[0], q[1], q[2], q[3])
+	# rails along the open side of the road in
+	for i in 6:
+		var a: Vector2 = LANES[0][0].lerp(LANES[0][1], 0.1 + i * 0.16)
+		var dv: Vector2 = (LANES[0][1] - LANES[0][0]).normalized()
+		if i != 3:
+			stand("p_rail", a + dv.orthogonal() * -2.5, -dv.angle())
+	# stones trodden into the edges of the lanes, and a paved patch by the well and the chapel
+	var sets := [[], [], [], []]
+	for i in 900:
+		var p := Vector2(rng.randf_range(-56, 40), rng.randf_range(-26, 32))
+		var d := lane_d(p)
+		var paved := p.distance_to(WELL) < 2.9 or p.distance_to(Vector2(23.2, 1.0)) < 2.4
+		if not paved and (d < -0.35 or d > 0.9 or rng.randf() < 0.25) or p.distance_to(WELL) < 1.0 or absf(p.x - stream_x(p.y)) < 4.0:
+			continue
+		var k := rng.randf_range(0.1, 0.24)
+		sets[i % 4].append(Transform3D(Basis.from_euler(Vector3(rng.randfn(0, 0.1), rng.randf() * TAU, rng.randfn(0, 0.1))).scaled(Vector3(k, k * 0.45, k * 0.8)), at3(p, -0.015)))
+	for i in 220:   # paving
+		var c := WELL if i % 2 else Vector2(23.2, 1.0)
+		var p := c + Vector2.from_angle(rng.randf() * TAU) * (2.7 * sqrt(rng.randf()))
+		if p.distance_to(WELL) < 1.05:
+			continue
+		var k := rng.randf_range(0.17, 0.3)
+		sets[i % 4].append(Transform3D(Basis.from_euler(Vector3(rng.randfn(0, 0.05), rng.randf() * TAU, rng.randfn(0, 0.05))).scaled(Vector3(k, 0.09, k * 0.8)), at3(p, -0.03)))
+	for i in 4:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Kit.rock_mesh(30 + i, 0.3, 12)
+		mm.instance_count = sets[i].size()
+		for k in sets[i].size():
+			mm.set_instance_transform(k, sets[i][k])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = rock_m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		out.add_child(mi)
 
 
 # ---------------- houses ----------------
@@ -523,63 +673,69 @@ func _window(h: Node3D, at: Vector3) -> void:
 func _house(o: Dictionary) -> void:
 	var w: float = o["w"]
 	var d: float = o["d"]
-	var t: float = o["t"]
 	var at: Vector2 = o["at"]
-	var h := Node3D.new()
-	out.add_child(h)
+	var yaw: float = o["yaw"]
 	var low := 1e9
 	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		var q := out_of(at, o["yaw"], c * Vector2(w, d) / 2.0)
+		var q := out_of(at, yaw, c * Vector2(w, d) / 2.0)
 		low = minf(low, height(q.x, q.y))
+	var h := Node3D.new()
+	out.add_child(h)
 	h.position = Vector3(at.x, low, at.y)
-	h.rotation.y = o["yaw"]
-	Kit.box(h, Vector3(w + 0.15, 0.9, d + 0.15), Vector3(0, 0.0, 0), stone)
-	Kit.box(h, Vector3(w, t, d), Vector3(0, 0.4 + t / 2.0, 0), daub)
-	var top := 0.4 + t
-	for x in [-w / 2.0 + 0.05, w / 2.0 - 0.05]:
-		_gable(h, x, d, top, top + d * 0.52, daub)
-	# crooked timber
-	var n := int(w / 1.25)
-	for i in n + 1:
-		var x := -w / 2.0 + w * i / n
-		for s in [-1, 1]:
-			Kit.box(h, Vector3(0.16, t + 0.1, 0.1), Vector3(x, 0.4 + t / 2.0, s * (d / 2.0 + 0.015)), dark, Vector3(0, 0, rng.randf_range(-2.5, 2.5)))
-	for s in [-1, 1]:
-		Kit.box(h, Vector3(w + 0.2, 0.17, 0.13), Vector3(0, top - 0.04, s * (d / 2.0 + 0.03)), dark)
-		Kit.beam(h, Vector3(-w / 2.0 + 0.1, 0.5, s * (d / 2.0 + 0.03)), Vector3(-w / 2.0 + 1.2, top - 0.1, s * (d / 2.0 + 0.03)), 0.06, dark)
-		for z in [-0.33, 0.0, 0.33]:
-			Kit.box(h, Vector3(0.1, t + 0.1, 0.15), Vector3(s * (w / 2.0 + 0.015), 0.4 + t / 2.0, z * d), dark, Vector3(rng.randf_range(-2, 2), 0, 0))
-	thatch(h, w + 1.3, d + 1.7, top - 0.42, top + d * 0.62, hash(o["id"]))
-	# the door, low enough to bow to
+	h.rotation.y = yaw
+	put(h, "v_" + o["id"], Vector3.ZERO, 0.0)
 	var z := d / 2.0
-	Kit.box(h, Vector3(1.0, 1.72, 0.1), Vector3(0, 1.2, z + 0.03), wood)
-	for x in [-0.58, 0.58]:
-		Kit.box(h, Vector3(0.15, 1.9, 0.2), Vector3(x, 1.25, z + 0.04), dark)
-	Kit.box(h, Vector3(1.4, 0.17, 0.22), Vector3(0, 2.16, z + 0.05), dark)
-	for y in [0.75, 1.65]:
-		Kit.box(h, Vector3(0.7, 0.05, 0.02), Vector3(-0.13, y, z + 0.09), iron)
-	Kit.box(h, Vector3(1.5, 0.22, 0.7), Vector3(0, 0.27, z + 0.4), stone, Vector3(0, 4, 0))
-	for x in [-w * 0.31, w * 0.31]:
-		_window(h, Vector3(x, 1.45, z + 0.0))
-		Kit.box(h, Vector3(0.72, 0.06, 0.26), Vector3(x, 1.16, z + 0.12), dark)
-	Kit.box(h, Vector3(0.75, 1.5, 0.75), Vector3(-w * 0.27, top + d * 0.62, -0.5), stone)
-	# firewood against the end wall
-	for i in 26:
-		Kit.cyl(h, 0.07, 0.075, 0.55, Vector3(w / 2.0 + 0.36, 0.5 + (i / 7) * 0.135, -0.7 + (i % 7) * 0.145 + (i / 7) % 2 * 0.07), bark_wood(), Vector3(0, 0, 90), 7)
-	Kit.bake(h)
-	Mood.smoke(h, Vector3(-w * 0.27, top + d * 0.62 + 0.9, -0.5), 12, 1.1, Vector3(0.15, 0.1, 0.15), Color(0.2, 0.21, 0.22, 0.17), 0.7, 6.0).preprocess = 6.0
+	Mood.smoke(h, o["smoke"], 14, 1.2, Vector3(0.12, 0.1, 0.12), Color(0.24, 0.25, 0.265, 0.2), 0.9, 7.0).preprocess = 7.0
 	# tonight's loaf, on the sill
 	var bread := Node3D.new()
 	h.add_child(bread)
-	bread.position = Vector3(w * 0.31, 1.24, z + 0.15)
+	bread.position = Vector3(w * 0.31, 1.27, z + 0.2)
 	Kit.ball(bread, 0.1, Vector3.ZERO, Kit.mat(Color(0.3, 0.16, 0.065), 0.85, 0.0, "grain_n", 6.0), Vector3(1.35, 0.72, 1.0))
 	night_only.append(bread)
 	spots["loaf_" + o["id"]] = bread
-	spots["sill_" + o["id"]] = out_of(at, o["yaw"], Vector2(w * 0.31, z + 0.15))
-	spots["door_" + o["id"]] = out_of(at, o["yaw"], Vector2(0, z + 0.1))
-	spots["step_" + o["id"]] = out_of(at, o["yaw"], Vector2(0, z + 1.5))
-	wall(at, Vector2(w / 2.0 + 0.1, d / 2.0 + 0.1), o["yaw"])
-	wall(out_of(at, o["yaw"], Vector2(w / 2.0 + 0.36, -0.25)), Vector2(0.28, 0.6), o["yaw"])
+	spots["sill_" + o["id"]] = out_of(at, yaw, Vector2(w * 0.31, z + 0.15))
+	spots["door_" + o["id"]] = out_of(at, yaw, Vector2(0, z + 0.1))
+	spots["step_" + o["id"]] = out_of(at, yaw, Vector2(0, z + 1.5))
+	wall(at, Vector2(w / 2.0 + 0.15, d / 2.0 + 0.15), yaw)
+	wall(out_of(at, yaw, Vector2(w / 2.0 + 0.42, -0.25)), Vector2(0.28, 0.85), yaw)
+	match o["id"]:
+		"smith":
+			wall(out_of(at, yaw, Vector2(-w / 2.0 - 0.7, -0.45)), Vector2(0.6, 0.8), yaw)
+			stand("p_anvil", out_of(at, yaw, Vector2(-w / 2.0 - 1.1, 1.0)), yaw + 0.4, 0.3)
+			stand("p_grind", out_of(at, yaw, Vector2(-w / 2.0 - 1.9, 2.4)), yaw + 1.2, 0.4)
+			Kit.ball(h, 0.3, Vector3(-w / 2.0 - 0.65, 0.84, -0.45), Kit.glow(Color(1.0, 0.24, 0.04), 1.6), Vector3(1.1, 0.25, 1.3))
+			Kit.lamp(h, Vector3(-w / 2.0 - 0.8, 1.25, -0.4), Color(1.0, 0.42, 0.14), 1.3, 5.0)
+		"baker":
+			block(out_of(at, yaw, Vector2(-w / 2.0 - 0.55, -0.6)), 1.05)
+		"carter":
+			wall(out_of(at, yaw, Vector2(-w / 2.0 - 0.3, 0)), Vector2(0.3, 1.5), yaw)
+	_yard(o)
+
+
+## Pales, wattle and firewood round a front yard, with a way in opposite the door.
+func _yard(o: Dictionary) -> void:
+	var w: float = o["w"]
+	var z: float = o["d"] / 2.0
+	var f: float = z + o["yard"]
+	var x: float = w / 2.0 + 1.3
+	var kinds: Array = {"bett": ["p_fence_a", "p_pile_a"], "weaver": ["p_wattle"], "smith": ["p_fence_b"], "carter": ["p_fence_b", "p_fence_c"], "old": ["p_wattle", "p_fence_b"], "baker": ["p_fence_c", "p_pile_a"]}[o["id"]]
+	var i := 0
+	for side in [[Vector2(-x, f), Vector2(-1.25, f)], [Vector2(x, f), Vector2(1.25, f)], [Vector2(-x, z - 0.6), Vector2(-x, f)], [Vector2(x, z - 0.2), Vector2(x, f)]]:
+		var a: Vector2 = side[0]
+		var b: Vector2 = side[1]
+		var n := maxi(1, roundi(a.distance_to(b) / 2.3))
+		for k in n:
+			var m := a.lerp(b, (k + 0.5) / n)
+			var p := out_of(o["at"], o["yaw"], m)
+			var part := a.distance_to(b) / n
+			i += 1
+			if lane_d(p) < 0.35 or p.distance_to(WELL) < 3.0 or (p - LONG).length() < 7.8 or p.distance_to(CHAPEL) < 7.0:
+				continue
+			var kind: String = kinds[i % kinds.size()]
+			var yaw: float = o["yaw"] + atan2(-(b - a).y, (b - a).x)
+			var g := put(out, kind, at3(p), yaw)
+			g.scale.x = part / (2.4 if kind.begins_with("p_f") else (2.0 if kind == "p_wattle" else 2.5))
+			wall(p, Vector2(part / 2.0, 0.24 if kind == "p_pile_a" else 0.1), yaw)
 
 
 var _bw: Material
@@ -602,26 +758,10 @@ func _longhouse() -> void:
 	var sides := [[Vector2(0, -d / 2), Vector2(w, ft)], [Vector2(-w / 2, 0), Vector2(ft, d)], [Vector2(w / 2, 0), Vector2(ft, d)],
 		[Vector2(-w / 4 - 0.36, d / 2), Vector2(w / 2 - 0.72, ft)], [Vector2(w / 4 + 0.36, d / 2), Vector2(w / 2 - 0.72, ft)]]
 	for s in sides:
-		Kit.box(h, Vector3(s[1].x, t, s[1].y), Vector3(s[0].x, t / 2.0, s[0].y), daub)
-		Kit.box(h, Vector3(s[1].x + 0.14, 0.6, s[1].y + 0.14), Vector3(s[0].x, 0.0, s[0].y), stone)
 		wall(out_of(LONG, LONG_YAW, s[0]), s[1] / 2.0, LONG_YAW)
-	for x in [-w / 2.0, w / 2.0]:
-		_gable(h, x, d, t, t + d * 0.5, daub)
-	for i in 10:
-		var x := -w / 2.0 + w * i / 9.0
-		for s in [-1, 1]:
-			if s == 1 and absf(x) < 1.0:
-				continue
-			for q in [ft / 2.0 + 0.02, -ft / 2.0 - 0.02]:
-				Kit.box(h, Vector3(0.17, t, 0.08), Vector3(x, t / 2.0, s * (d / 2.0 + q)), dark, Vector3(0, 0, rng.randf_range(-1.5, 1.5)))
-	for x in [-0.8, 0.8]:
-		Kit.box(h, Vector3(0.2, 2.3, 0.42), Vector3(x, 1.1, d / 2.0), dark)
-	Kit.box(h, Vector3(1.8, 0.2, 0.44), Vector3(0, 2.2, d / 2.0), dark)
-	# the door stands open
-	Kit.box(h, Vector3(0.09, 2.0, 1.3), Vector3(0.95, 1.05, d / 2.0 + 0.72), wood, Vector3(0, 14, 0))
-	thatch(h, w + 1.6, d + 1.9, t - 0.38, t + d * 0.58, 77)
-	for s in [-1, 1]:   # straw stuffed between wall and roof
-		Kit.box(h, Vector3(w + 0.1, 0.75, 0.3), Vector3(0, t + 0.26, s * (d / 2.0 - 0.02)), dark)
+	put(h, "v_longhouse", Vector3.ZERO, 0.0)
+	wall(out_of(LONG, LONG_YAW, Vector2(-4.2, d / 2.0 + 0.5)), Vector2(1.25, 0.25), LONG_YAW)
+	Mood.smoke(h, Vector3(2.6, t + d * 0.5 + 1.0, 0), 16, 1.4, Vector3(0.2, 0.1, 0.2), Color(0.24, 0.25, 0.265, 0.2), 0.9, 7.0).preprocess = 7.0
 	for i in 5:   # the roof's bones
 		var x := -w / 2.0 + 1.3 + i * (w - 2.6) / 4.0
 		Kit.box(h, Vector3(0.2, 0.2, d), Vector3(x, t + 0.05, 0), dark)
@@ -694,38 +834,7 @@ func _chapel() -> void:
 	out.add_child(h)
 	h.position = at3(CHAPEL)
 	h.rotation.y = -PI / 2.0
-	Kit.box(h, Vector3(5.6, 4.0, 8.0), Vector3(0, 1.6, -1.6), stone)
-	var pr := PrismMesh.new()
-	pr.size = Vector3(6.4, 3.4, 8.6)
-	Kit.shape(h, pr, Vector3(0, 5.3, -1.6), Kit.mat(Color(0.075, 0.066, 0.055), 0.95, 0.0, "grain_n", 1.4))
-	Kit.box(h, Vector3(2.6, 7.6, 2.4), Vector3(0, 3.4, 2.2), stone)
-	for x in [-1.05, 1.05]:   # an open belfry
-		for z in [1.25, 3.15]:
-			Kit.box(h, Vector3(0.24, 1.7, 0.24), Vector3(x, 8.0, z), dark)
-	var cap := CylinderMesh.new()
-	cap.top_radius = 0.0
-	cap.bottom_radius = 2.2
-	cap.height = 2.6
-	cap.radial_segments = 4
-	Kit.shape(h, cap, Vector3(0, 10.1, 2.2), Kit.mat(Color(0.06, 0.055, 0.05), 0.9), Vector3(0, 45, 0))
-	Kit.cyl(h, 0.2, 0.42, 0.62, Vector3(0, 8.0, 2.2), iron, Vector3.ZERO, 16)
-	Kit.box(h, Vector3(1.35, 2.2, 0.12), Vector3(0, 1.15, 3.4), wood)
-	for x in [-0.8, 0.8]:
-		Kit.box(h, Vector3(0.26, 2.6, 0.3), Vector3(x, 1.2, 3.42), Kit.surface("rock", 0.55, Color(0.34, 0.34, 0.32)))
-	Kit.box(h, Vector3(1.9, 0.3, 0.34), Vector3(0, 2.5, 3.42), stone)
-	Kit.box(h, Vector3(2.2, 0.24, 1.0), Vector3(0, 0.0, 3.9), stone)
-	# a cross that somebody has turned to face south
-	Kit.beam(h, Vector3(0, 11.2, 2.2), Vector3(0, 12.3, 2.2), 0.05, iron)
-	Kit.beam(h, Vector3(-0.35, 11.95, 2.2), Vector3(0.35, 11.95, 2.2), 0.05, iron)
-	Kit.bake(h)
-	var m := Kit.glow(Color(1.0, 0.45, 0.13), 1.1)
-	windows.append(m)
-	for s in [-1, 1]:
-		for z in [-3.6, -0.8]:
-			Kit.box(h, Vector3(0.06, 1.3, 0.34), Vector3(s * 2.8, 1.9, z), m)
-			for y in [1.25, 1.68, 2.12, 2.55]:
-				Kit.box(h, Vector3(0.05, 0.05, 0.4), Vector3(s * 2.84, y, z), iron)
-			Kit.box(h, Vector3(0.05, 1.3, 0.04), Vector3(s * 2.84, 1.9, z), iron)
+	put(h, "v_chapel", Vector3.ZERO, 0.0)
 	wall(out_of(CHAPEL, -PI / 2.0, Vector2(0, -1.6)), Vector2(2.8, 4.0), -PI / 2.0)
 	wall(out_of(CHAPEL, -PI / 2.0, Vector2(0, 2.2)), Vector2(1.35, 1.25), -PI / 2.0)
 	spots["chapel_door"] = out_of(CHAPEL, -PI / 2.0, Vector2(0, 3.5))
@@ -797,12 +906,7 @@ func _barn() -> void:
 	out.add_child(h)
 	h.position = at3(BARN)
 	h.rotation.y = PI
-	Kit.box(h, Vector3(9.0, 3.2, 6.0), Vector3(0, 1.4, 0), wood)
-	for x in [-4.45, 4.45]:
-		_gable(h, x, 6.0, 3.0, 6.0, dark)
-	for i in 8:
-		Kit.box(h, Vector3(0.16, 3.2, 0.12), Vector3(-4.4 + i * 1.257, 1.4, 3.03), dark)
-	thatch(h, 10.0, 7.8, 2.65, 6.6, 9)
+	put(h, "v_barn", Vector3.ZERO, 0.0)
 	# the doors: a bar, chains and far too many nails
 	for x in [-0.75, 0.75]:
 		Kit.box(h, Vector3(1.45, 2.7, 0.1), Vector3(x, 1.3, 3.1), wood)
@@ -868,33 +972,23 @@ func _mill() -> void:
 	out.add_child(h)
 	h.position = at3(at)
 	h.rotation.y = PI
-	Kit.box(h, Vector3(6.4, 3.0, 5.6), Vector3(0, 0.8, 0), stone)
-	Kit.box(h, Vector3(6.2, 2.2, 5.4), Vector3(0, 3.3, 0), daub)
-	for i in 6:
-		for s in [-1, 1]:
-			Kit.box(h, Vector3(0.16, 2.2, 0.1), Vector3(-3.05 + i * 1.22, 3.3, s * 2.72), dark, Vector3(0, 0, rng.randf_range(-2, 2)))
-	for x in [-3.0, 3.0]:
-		_gable(h, x, 5.4, 4.4, 7.2, daub)
-	thatch(h, 7.4, 7.2, 4.0, 8.0, 31)
-	Kit.box(h, Vector3(1.1, 1.9, 0.1), Vector3(0.6, 1.15, 2.84), wood)
-	for x in [-1.8, 1.8]:
-		_window(h, Vector3(x, 3.3, 2.72))
-	Kit.bake(h)
+	put(h, "v_mill", Vector3.ZERO, 0.0)
 	wall(at, Vector2(3.3, 2.9), PI)
 	spots["mill_door"] = out_of(at, PI, Vector2(0.6, 2.9))
+	var wd := timber_m("pole")
 	# a race cut from the stream turns the wheel
 	wheel = Node3D.new()
 	out.add_child(wheel)
 	wheel.position = Vector3(stream_x(at.y) + 0.9, 1.25, at.y)
-	Kit.cyl(wheel, 0.15, 0.15, absf(at.x - 3.0 - wheel.position.x) * 2.0, Vector3.ZERO, dark, Vector3(0, 0, 90), 10)
-	for i in 14:
-		var o := Vector3(0, cos(TAU * i / 14.0), sin(TAU * i / 14.0))
-		var p := Vector3(0, cos(TAU * (i + 1) / 14.0), sin(TAU * (i + 1) / 14.0))
+	Kit.cyl(wheel, 0.15, 0.15, absf(at.x - 3.0 - wheel.position.x) * 2.0, Vector3.ZERO, wd, Vector3(0, 0, 90), 10)
+	for i in 18:
+		var o := Vector3(0, cos(TAU * i / 18.0), sin(TAU * i / 18.0))
+		var p := Vector3(0, cos(TAU * (i + 1) / 18.0), sin(TAU * (i + 1) / 18.0))
 		for x in [-0.55, 0.55]:
-			Kit.beam(wheel, Vector3(x, 0, 0) + o * 2.0, Vector3(x, 0, 0) + p * 2.0, 0.08, wood)
-			if i % 2 == 0:
-				Kit.beam(wheel, Vector3(x, 0, 0), Vector3(x, 0, 0) + o * 2.0, 0.055, dark)
-		Kit.box(wheel, Vector3(1.15, 0.45, 0.05), o * 2.05, wood, Vector3(rad_to_deg(TAU * i / 14.0), 0, 0))
+			Kit.beam(wheel, Vector3(x, 0, 0) + o * 2.0, Vector3(x, 0, 0) + p * 2.0, 0.08, wd)
+			if i % 3 == 0:
+				Kit.beam(wheel, Vector3(x, 0, 0), Vector3(x, 0, 0) + o * 2.0, 0.055, wd)
+		Kit.box(wheel, Vector3(1.15, 0.45, 0.05), o * 2.05, wood, Vector3(rad_to_deg(TAU * i / 18.0), 0, 0))
 	Kit.bake(wheel)
 
 
@@ -902,31 +996,16 @@ func _green() -> void:
 	var g := Node3D.new()
 	out.add_child(g)
 	# the well
-	var b := at3(WELL)
-	for r in 3:
-		for i in 11:
-			var a := TAU * (i + r * 0.5) / 11.0
-			Kit.shape(g, Kit.rock_mesh(60 + i % 6, 0.3, 12), b + Vector3(cos(a) * 0.8, 0.12 + r * 0.27, sin(a) * 0.8), stone, Vector3(0, -rad_to_deg(a), 0)).scale = Vector3(0.17, 0.17, 0.25)
-	Kit.cyl(g, 0.66, 0.66, 0.05, b + Vector3(0, 0.35, 0), Kit.mat(Color(0.004, 0.005, 0.006), 0.1))
-	for x in [-0.95, 0.95]:
-		Kit.beam(g, b + Vector3(x, 0, 0), b + Vector3(x, 2.1, 0), 0.07, dark)
-	Kit.beam(g, b + Vector3(-1.1, 2.05, 0), b + Vector3(1.1, 2.05, 0), 0.09, dark)
-	Kit.beam(g, b + Vector3(0.1, 2.0, 0), b + Vector3(0.1, 1.15, 0), 0.012, dark, 4)
-	Kit.cyl(g, 0.15, 0.12, 0.26, b + Vector3(0.1, 1.03, 0), wood, Vector3.ZERO, 10)
+	put(out, "p_well", at3(WELL), 0.0)
 	block(WELL, 1.0)
 	# the hunter's cart and her eleven skulls
 	var c := at3(CAMP + Vector2(-2.2, 0.6))
-	for s in [-1, 1]:
-		for i in 12:
-			var o := Vector3(sin(TAU * i / 12.0) * 0.55, cos(TAU * i / 12.0) * 0.55, 0)
-			var p := Vector3(sin(TAU * (i + 1) / 12.0) * 0.55, cos(TAU * (i + 1) / 12.0) * 0.55, 0)
-			Kit.beam(g, c + Vector3(0, 0.55, s * 0.72) + o, c + Vector3(0, 0.55, s * 0.72) + p, 0.045, dark)
-			if i % 2 == 0:
-				Kit.beam(g, c + Vector3(0, 0.55, s * 0.72), c + Vector3(0, 0.55, s * 0.72) + o, 0.025, dark)
-		Kit.box(g, Vector3(2.3, 0.42, 0.05), c + Vector3(0, 0.98, s * 0.6), wood)
-		Kit.beam(g, c + Vector3(1.0, 0.72, s * 0.4), c + Vector3(2.7, 0.12, s * 0.35), 0.045, dark)
-	Kit.box(g, Vector3(2.3, 0.07, 1.2), c + Vector3(0, 0.78, 0), wood)
-	Kit.ball(g, 0.42, c + Vector3(-0.3, 1.02, 0), cloth, Vector3(1.9, 0.75, 1.1))
+	put(out, "p_cart_b", c, 0.0)
+	var pelt := Kit.surface("fur", 1.1, Color(0.55, 0.5, 0.46))   # what she has been paid for, and a sack
+	for q in [[-0.5, 0.8, 0.05, 1.15, 12.0], [-0.42, 0.9, -0.04, 1.0, -20.0], [-0.55, 0.99, 0.03, 0.85, 35.0], [-0.45, 1.07, 0.0, 0.7, -8.0]]:
+		Kit.ball(g, 0.4, c + Vector3(q[0], q[1], q[2]), pelt, Vector3(1.35 * q[3], 0.2, 0.95 * q[3])).rotation_degrees.y = q[4]
+	Kit.ball(g, 0.2, c + Vector3(0.42, 0.93, -0.12), cloth, Vector3(1.0, 1.15, 0.9))
+	Kit.ball(g, 0.07, c + Vector3(0.42, 1.18, -0.12), cloth, Vector3(1.0, 0.9, 1.0))
 	var bone := Kit.mat(Color(0.4, 0.36, 0.28), 0.7)
 	Kit.beam(g, c + Vector3(-1.1, 1.9, -0.62), c + Vector3(1.1, 1.9, -0.62), 0.03, dark)
 	for x in [-1.1, 1.1]:
@@ -949,15 +1028,10 @@ func _green() -> void:
 	spots["skulls"] = CAMP + Vector2(-2.2, 0.1)
 	# lamp posts by the lanes, barrels, troughs, a chopping log, washing dyed brown
 	for p in [Vector2(5, -3.2), Vector2(-13, 0.2), Vector2(12.6, 5.4), Vector2(33.2, 13.6), Vector2(8.5, 12.2), Vector2(-4.6, -12), Vector2(-6.2, -24.2), Vector2(29.4, 30.6), Vector2(27.2, 19.6)]:
-		Kit.cyl(g, 0.06, 0.085, 2.7, at3(p, 1.2), dark, Vector3(rng.randf_range(-3, 3), 0, rng.randf_range(-3, 3)), 7)
-		Kit.beam(g, at3(p, 2.45), at3(p + Vector2(0.45, 0), 2.45), 0.035, dark)
-		lantern(p + Vector2(0.42, 0), 2.24)
+		put(out, "p_post", at3(p), 0.0)
+		lantern(p + Vector2(0.43, 0), 2.09)
 		block(p, 0.1)
-	for p in [Vector2(3.1, 12.1), Vector2(3.9, 12.5), Vector2(-9.6, -9.9), Vector2(-20.6, 9.4), Vector2(12.4, -10.2), Vector2(10.6, 11.2), Vector2(-5.4, -16.8)]:
-		Kit.cyl(g, 0.27, 0.27, 0.8, at3(p, 0.38), wood, Vector3.ZERO, 14)
-		for y in [0.12, 0.38, 0.64]:
-			Kit.cyl(g, 0.283, 0.283, 0.045, at3(p, y), iron, Vector3.ZERO, 14)
-		block(p, 0.28)
+	_props()
 	for q in [[Vector2(-19.5, -4.5), Vector2(-14.5, -5.6)], [Vector2(10.5, 8.6), Vector2(15.0, 10.2)]]:
 		for p in q:
 			Kit.beam(g, at3(p, 0), at3(p, 1.95), 0.045, dark)
@@ -983,16 +1057,28 @@ func _trees() -> void:
 		if p.y < -30.0 and absf(p.x + 2.0) < 9.0:
 			continue   # the road nobody takes
 		put.call(["fir_a", "fir_b", "fir_c", "fir_b", "dead_tree", "gnarl_a"][i % 6], p.x, p.y, rng.randf_range(0.75, 1.25), 0.3)
-	for i in 900:
+	for i in 4200:
 		var p := Vector2(rng.randf_range(-62, 62), rng.randf_range(-40, 48))
-		if lane_d(p) < 0.5 or absf(p.x - stream_x(p.y)) < 2.2 or (p - LONG).length() < 7.8 or p.distance_to(BARN) < 5.6 or p.distance_to(GRAVE) < 2.4 or p.distance_to(CAMP) < 1.8:
+		var ld := lane_d(p)
+		if ld < 0.25 or absf(p.x - stream_x(p.y)) < 2.2 or (p - LONG).length() < 7.8 or p.distance_to(BARN) < 5.6 or p.distance_to(GRAVE) < 2.4 or p.distance_to(CAMP) < 1.8:
 			continue
 		var near := false
 		for h in HOUSES:
-			near = near or p.distance_to(h["at"]) < 4.9
+			near = near or p.distance_to(h["at"]) < 4.6
 		if near or p.distance_to(MILL) < 5.0 or p.distance_to(CHAPEL + Vector2(1.6, 0)) < 5.4:
 			continue
-		put.call("grass" if i % 5 else "fern", p.x, p.y, rng.randf_range(0.45, 0.95), 0.03)
+		# inside the pales feet and sheep keep it low; weeds stand along the fence
+		var fd := fence_d(p)
+		var k := rng.randf()
+		if fd < -1.3:
+			if ld < 0.9 and k < 0.55 or k < 0.3:
+				continue
+			var id: String = "tallgrass" if k < 0.72 else ("dock" if k < 0.86 else "nettle")
+			put.call(id, p.x, p.y, rng.randf_range(0.28, 0.6), 0.02)
+		elif absf(fd) <= 1.3:
+			put.call("nettle" if k < 0.5 else ("bramble" if k < 0.6 and fd > 0.6 else "tallgrass"), p.x, p.y, rng.randf_range(0.5, 0.95), 0.03)
+		else:
+			put.call("bracken" if k < 0.3 else ("tallgrass" if k < 0.72 else ("nettle" if k < 0.84 else ("hazel" if k < 0.9 and ld > 2.0 else "fern"))), p.x, p.y, rng.randf_range(0.5, 1.05), 0.03)
 	for cell in sets:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1004,8 +1090,8 @@ func _trees() -> void:
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.add_child(mi)
-		if cell.begins_with("grass") or cell.begins_with("fern"):
-			mi.visibility_range_end = 30.0
+		if SMALL.has(cell.split("|")[0]):
+			mi.visibility_range_end = SMALL[cell.split("|")[0]] * (0.7 if Mood.plain() else 1.0)
 			mi.visibility_range_end_margin = 4.0
 			continue
 		var sm := MultiMesh.new()

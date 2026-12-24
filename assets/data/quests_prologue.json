@@ -1,0 +1,136 @@
+{
+ "_about": "The prologue's quests, read by scripts/quests.gd (the format is described there). A hint says what the player might try and never gives the answer. area is [x, z, radius], a vague circle on the map.",
+ "quests": [
+  {
+   "id": "washed_up",
+   "kind": "main",
+   "chapter": "Prologue",
+   "title": "What the Sea Gave Back",
+   "giver": "",
+   "when": "",
+   "summary": "The Contrition is firewood and her crew are on the sand. They choked on ash in the open air, every one of them, and I didn't. I'd like to know why. I'd like to know it somewhere dry.",
+   "stages": [
+    {
+     "when": "",
+     "until": "armed",
+     "text": "I woke up with empty hands. Whatever killed the crew came out of that ship with us, and nothing says it's gone.",
+     "hint": "The dead have no more use for what they carried.",
+     "area": [
+      -2,
+      8,
+      15
+     ]
+    },
+    {
+     "when": "armed",
+     "until": "net",
+     "text": "I have a blade. There's rock on both sides of this beach, and the only gap in the bluff is choked with the ship's own rigging.",
+     "hint": "Rope is only rope. The way inland is behind it.",
+     "area": [
+      1,
+      -8,
+      8
+     ]
+    },
+    {
+     "when": "net",
+     "until": "shrine|gate",
+     "text": "Past the bluff there's a forest. Trees lie across each other, cut low, and the cuts look like teeth.",
+     "hint": "People walked this path once. They must have been going somewhere.",
+     "area": [
+      0,
+      -80,
+      20
+     ]
+    },
+    {
+     "when": "shrine",
+     "until": "gate",
+     "text": "Four stones stand round an old shrine, each with its own mark, and roots have closed the way north. Whoever carved the shrine wrote down an order.",
+     "hint": "The stones want to be greeted properly. Four lines, four marks. I should read them again before I touch anything.",
+     "area": [
+      0,
+      -88,
+      14
+     ]
+    },
+    {
+     "when": "gate",
+     "until": "trap",
+     "text": "The last stone lit up and the roots let go. North of the clearing, the ground opens.",
+     "hint": "Somebody hung those straw figures in a row. A warning, or an offering. Either way, they lead somewhere.",
+     "area": [
+      0,
+      -112,
+      10
+     ]
+    },
+    {
+     "when": "trap",
+     "until": "won",
+     "text": "It's a den. There are bones, and snares, and lanterns lit by people who never came back for them.",
+     "hint": "A hunter was here before me and left a note about fire and a tail. I should take both seriously.",
+     "area": [
+      0,
+      -447,
+      14
+     ]
+    },
+    {
+     "when": "won",
+     "text": "The Damwright is dead, its dam is broken, and the stream is running again.",
+     "hint": "Water knows the way out.",
+     "area": [
+      2,
+      -469,
+      7
+     ]
+    }
+   ],
+   "done": "tutorial_done",
+   "done_text": "I followed the water down out of the den. There's a valley below, and a mill, and lit windows."
+  },
+  {
+   "id": "gaolers_key",
+   "kind": "side",
+   "chapter": "Prologue",
+   "title": "A Key Too Small",
+   "giver": "",
+   "when": "key|chest",
+   "summary": "The sailor who dragged me out of my cell had the captain's keys on him. One is brass, and far too small for any door on that ship.",
+   "stages": [
+    {
+     "when": "key",
+     "until": "chest",
+     "text": "He kept it apart from the others. Whatever it opens was worth more to him than I was.",
+     "hint": "A small lock belongs to a small box, and a good box floats. I should walk the tide line.",
+     "area": [
+      18,
+      8,
+      15
+     ]
+    }
+   ],
+   "done": "chest",
+   "done_text": "A sea chest, half buried, with two red draughts packed in straw. He was saving them for a bad day.",
+   "failed": "tutorial_done",
+   "failed_text": "I left the shore with the key still in my pocket. The tide has the rest."
+  },
+  {
+   "id": "sealed_writ",
+   "kind": "main",
+   "chapter": "Prologue",
+   "title": "Deliver Living",
+   "giver": "",
+   "when": "captain_body",
+   "summary": "Captain Hasp wasn't taking me to be hanged. The letter in his coat says to bring me to the Last Vigil, alive. \"Do not ask its name. Do not let anyone ask.\" He never mentioned that part.",
+   "stages": [
+    {
+     "when": "captain_body",
+     "text": "On the ship a voice asked me who I was. The men who had no answer for it died. Whoever wrote this letter knew about that before I did.",
+     "hint": "The letter names a place, and calls me \"it\". Somebody inland must have heard of the Last Vigil."
+    }
+   ]
+  }
+ ]
+}

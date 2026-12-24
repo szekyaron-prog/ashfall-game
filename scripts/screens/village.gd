@@ -19,6 +19,7 @@ var _seen_t := 0.0
 ## The simple renderer has no lit mist, which does most of the lighting here, so it gets brighter air.
 static func dusk(late: bool) -> Dictionary:
 	var o := _air(late)
+	o["puddles"] = true
 	if Mood.plain():
 		o["ambient"] *= 3.6 if late else 1.5
 		o["sun_energy"] *= 14.0 if late else 4.0
@@ -72,6 +73,7 @@ func load_zone(_z: String) -> void:
 	land.build(true)
 	town.night(night)
 	mood = Mood.make(viewport, dusk(night))
+	land.mirror(dusk(night))
 	viewport.add_child(body)
 	_first_person_body()
 	pos = Vector2(state["pos"][0], state["pos"][1])
@@ -79,8 +81,17 @@ func load_zone(_z: String) -> void:
 	cam_yaw = yaw_t
 	ground_y = land.height(pos.x, pos.y)
 	arm(state["weapon"])
+	hands.set_sheathed(true)
 	_cast()
+	cams = TalkCam.new(self, hero_c.merged({"cls": "ragged"}, true))
+	_grime(cams.me.hero)
+	_unwashed(cams.me.hero)
+	for m in cams.me.hero.skin_mats:   # as light as the villagers in the same shot
+		m.albedo_color = m.albedo_color * Color(1.57, 1.54, 1.53)
+	for mi in HeroModel._all(cams.me.hero, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
 	_dress_village()
+	_eyes_adjust()
 	if night:
 		_evening()
 	else:
@@ -95,7 +106,7 @@ func _sounds() -> void:
 	Sfx.loop("amb_forest", -27.0 if indoors else -18.0, 0.8)
 	Sfx.loop("village_wind", -24.0 if indoors else -13.0, 1.2)
 	Sfx.loop("village_fire", -14.0 if indoors else linear_to_db(maxf(0.003, 0.2 * (1.0 - smoothstep(2.0, 11.0, pos.distance_to(Dunmarrow.CAMP))))), 0.8)
-	Sfx.loop("music_gloom", -26.0, 4.0, true)
+	Music.play("music_night" if night else "music_village", 6.0)
 
 
 func _in_hall(p: Vector2) -> bool:
@@ -113,17 +124,14 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	land.add_child(a)
 	a.hero.scale *= size
 	for m in a.hero.skin_mats:
-		m.albedo_color = m.albedo_color * Color(0.42, 0.36, 0.33)
-	for m in a.hero.hair_mats:   # unwashed: no shine, no glow from behind
-		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
-		m.roughness = 0.9
-		m.metallic_specular = 0.15
-		m.anisotropy_enabled = false
-		m.backlight_enabled = false
-	var mud := Color(0.52, 0.43, 0.34).lerp(Color(0.62, 0.55, 0.47), a.rnd)
+		m.albedo_color = m.albedo_color * Color(0.66, 0.57, 0.52)
+	_unwashed(a.hero)
+	var mud := Color(0.68, 0.59, 0.49).lerp(Color(0.84, 0.76, 0.66), a.rnd)
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				if HeroModel.is_skin(mi, i):
+					continue
 				var m := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
 				if m:
 					m = m.duplicate()
@@ -135,9 +143,48 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 					m.metallic_specular = 0.25
 					m.emission_enabled = false
 					(mi as MeshInstance3D).set_surface_override_material(i, m)
+	for mi in HeroModel._all(a, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
 	a.ground = land.height
 	a.behave("breathe")
 	return a
+
+
+## Hair with no shine and no glow from behind.
+static func _unwashed(h: HeroModel) -> void:
+	for m in h.hair_mats:
+		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
+		m.roughness = 0.9
+		m.metallic_specular = 0.15
+		m.anisotropy_enabled = false
+		m.backlight_enabled = false
+
+
+func bystanders() -> Array:
+	return people.values() + folk
+
+
+func is_night() -> bool:
+	return night
+
+
+## Eyes get used to the dark: people close by are never only a black shape. The light goes with
+## the camera, throws no shadow and touches nobody but the villagers.
+const FACES := 1 << 9
+var near_light: OmniLight3D
+
+func _eyes_adjust() -> void:
+	if near_light == null:
+		near_light = OmniLight3D.new()
+		near_light.light_cull_mask = FACES
+		near_light.shadow_enabled = false
+		near_light.omni_range = 7.0
+		near_light.omni_attenuation = 0.8
+		near_light.light_specular = 0.15
+		near_light.position = Vector3(-0.5, 0.35, 0.0)
+		camera.add_child(near_light)
+	near_light.light_color = Color(1.0, 0.84, 0.66) if night else Color(0.86, 0.9, 1.0)
+	near_light.light_energy = 0.55 if night else 0.35
 
 
 func _cast() -> void:
@@ -145,12 +192,12 @@ func _cast() -> void:
 		"godric": _person("male", "bard", {"hair": "#d8d2c6", "hairStyle": "Short"}),
 		"oswin": _person("male", "wizard", {"ancestry": "faun", "hair": "#5a4632"}),
 		"ismay": _person("female", "ragged", {"hair": "#6b4a2a", "hairStyle": "Ponytail"}),
-		"marta": _person("female", "ranger", {"ancestry": "orc", "hair": "#17130f"}),
-		"bett": _person("female", "bard", {"ancestry": "halfling", "hair": "#a89a86"}),
+		"marta": _person("female", "ranger", {"ancestry": "orc", "hair": "#2a211a", "hairStyle": "Ponytail"}),
+		"bett": _person("female", "bard", {"ancestry": "halfling", "hair": "#a89a86", "hairStyle": "Short"}),
 		"mosk": _person("male", "druid", {"ancestry": "galapa"}),
-		"tibb": _person("female", "ragged", {"hair": "#8d6f45", "hairStyle": "Bob"}, 0.66),
+		"tibb": _person("female", "ragged", {"hair": "#8d6f45", "hairStyle": "Long"}, 0.66),
 	}
-	for q in [["male", "rogue", "#3a2418", "Rough"], ["female", "druid", "#4a3524", "Long"], ["male", "ragged", "#77726a", "Tied"], ["female", "ragged", "#2a1e16", "Short"], ["male", "druid", "#4e3a24", "Swept"], ["female", "rogue", "#9a9184", "Bob"]]:
+	for q in [["male", "rogue", "#3a2418", "Rough"], ["female", "druid", "#4a3524", "Long"], ["male", "ragged", "#77726a", "Tied"], ["female", "ragged", "#2a1e16", "Short"], ["male", "druid", "#4e3a24", "Swept"], ["female", "rogue", "#9a9184", "Long"]]:
 		folk.append(_person(q[0], q[1], {"hair": q[2], "hairStyle": q[3]}))
 	var h := people["tibb"].hero as HeroModel   # a child's head is big for the body
 	if h.skeleton:
@@ -189,7 +236,7 @@ func _evening() -> void:
 	_put(people["oswin"], town.spots["chapel_step"], Vector2(20, 5), "drink", true)
 	_put(people["ismay"], town.spots["barn_side"], Vector2(30, 22), "arms_crossed", true)
 	_put(people["marta"], Vector2(-7.9, 5.7), Vector2(-1, 4), "arms_crossed", true)
-	_put(people["bett"], hall(2.1, -1.35), fire, "grip", true)
+	_put(people["bett"], hall(2.1, -1.35), fire, "warm_hands", true)
 	_put(people["mosk"], hall(-4.2, 1.3), hall(-4.0, -0.35), "drink", true)
 	_put(people["tibb"], Vector2(4.6, 2.2), Vector2(-1.5, 0.5))
 	_put(folk[3], hall(4.0, 0.9), fire, "weary", true)
@@ -227,6 +274,10 @@ func _dress_village() -> void:
 	thing("skulls", "Look at the skulls", town.spots["skulls"], 1.6, func(): await _read_once("v_skulls", "v_skulls"), Callable(), true, 2.6)
 	thing("fold", "Look at the sheep", town.spots["fold"], 0.9, func(): await _read_once("v_fold", "v_fold"), Callable(), false, 3.0)
 	thing("well", "Look into the well", Dunmarrow.WELL, 0.9, func(): await _read_once("v_well", "v_well"), Callable(), true, 2.6)
+	for t in tale.get("things", []):   # what the quests add, from the data file
+		var at: Vector2 = town.spots[t["spot"]] if t["spot"] is String else Vector2(t["spot"][0], t["spot"][1])
+		var off: Array = t.get("off", [0.0, 0.0])
+		thing(t["id"], t["label"], at + Vector2(off[0], off[1]), t.get("up", 1.0), _quest_thing.bind(t), func(): return night and _open(t), true, t.get("r", REACH))
 	thing("mill", "Read the note", town.spots["mill_door"], 1.4, func(): await _read_once("v_mill", "v_mill"), Callable(), true, 2.6)
 
 
@@ -241,6 +292,55 @@ func _spent(id: String) -> bool:
 	return false
 
 
+## A flag, "a|b" for either of them, or a list for all of them.
+func holds(spec) -> bool:
+	if spec is Array:
+		return spec.all(holds)
+	return Array((spec as String).split("|")).any(flag)
+
+
+## Is this topic, answer or thing on offer now?
+func _open(t: Dictionary) -> bool:
+	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"]))
+
+
+## What follows from a topic, an answer or a thing, once its lines are said. It may ask a question of its own.
+func _follow(t: Dictionary, with: String = "") -> void:
+	if t.has("sets"):
+		mark(t["sets"])
+	if t.has("clue"):
+		clue(t["clue"])
+	if t.has("note"):
+		note(t["note"])
+	if t.has("gain") and has_method("gain"):   # the pack of the new inventory
+		call("gain", t["gain"])
+	if t.has("potions"):
+		state["potions"] = mini(POTIONS_MAX, int(state["potions"]) + int(t["potions"]))
+		note("Red draught")
+	if t.has("hope"):
+		state["hope"] = mini(6, int(state["hope"]) + int(t["hope"]))
+	if t.has("stress"):
+		state["stress"] = clampi(int(state["stress"]) + int(t["stress"]), 0, int(stats["stress"]))
+	if t.has("choose"):
+		var o: Dictionary = t["choose"][await choose(t["choose"].map(func(c): return c["say"]))]
+		if o.has("sound"):
+			Sfx.play(o["sound"], -6.0)
+		if talking and (o["say"] as String).begins_with("\""):
+			await _answer(o["say"])
+		await converse(o["lines"], with)
+		await _follow(o, with)
+
+
+func _quest_thing(t: Dictionary) -> void:
+	await _reach_out(t.get("low", false))
+	busy = true
+	vel = Vector2.ZERO
+	await converse(t["lines"])
+	await _follow(t)
+	busy = false
+	refresh_objective()
+
+
 ## Something learned: once each, noted in the pack.
 func clue(id: String) -> void:
 	if not flag("clue_" + id):
@@ -248,17 +348,26 @@ func clue(id: String) -> void:
 		note("You learned something")
 
 
-var test_pick = null          # tests: always this answer, clamped
+var test_pick = null          # tests: always this answer, clamped, or a function that picks one
 
 
 func choose(options: Array) -> int:
+	if talking:
+		cams.choosing()
 	if Game.testing and test_pick != null:
 		await wait(0.2)
+		if test_pick is Callable:
+			return test_pick.call(options)
 		return mini(int(test_pick), options.size() - 1)
 	return await super(options)
 
 
 # ---------------- talking ----------------
+## Where the player's own eyes are, wherever the camera is.
+func eyes() -> Vector3:
+	return cams.eyes()
+
+
 func _turn_to(p: Vector3) -> void:
 	var g := aim_at(cam_p, p)
 	yaw_t = g.x
@@ -271,12 +380,39 @@ func converse(ls: Array, with: String = "") -> void:
 		var id: String = with if l[0] == "*" else l[0]
 		if people.has(id):
 			var a: Actor = people[id]
-			_turn_to(a.head())
-			a.behave("talk")
-			await say(shown_name(id), l[1], 0.0, id)
-			a.behave("breathe")
+			await _speak(a, shown_name(id), l[1], id)
 		else:
-			await say("", l[1])
+			if talking:
+				cams.aside()
+			await say("Behind the door" if (l[0] as String).begins_with("door_") else "", l[1], 0.0, l[0])
+
+
+## One person's line, with the camera on them if this is a conversation.
+func _speak(a: Actor, who: String, text: String, voice: String) -> void:
+	if talking:
+		cams.unwatch(a)
+	else:
+		_turn_to(a.head())
+	a.behave("talk")
+	if talking:
+		cams.line(a, Sfx.length(voice, text))
+	await say(who, text, 0.0, voice)
+	if talking:
+		cams.unwatch(a)
+	a.behave("breathe")
+
+
+## What the player picked, said out loud by the player. Lines in brackets are not said.
+func _answer(text: String) -> void:
+	text = text.trim_prefix("\"").trim_suffix("\"")
+	var me := cams.me
+	cams.unwatch(me)
+	me.behave("talk")
+	cams.watch_partner()
+	cams.line(me, 0.0)
+	await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", text, 1.1 + text.length() * 0.035)
+	me.behave("breathe")
+	cams.watch_partner()
 
 
 func _talk(id: String) -> void:
@@ -287,7 +423,10 @@ func _talk(id: String) -> void:
 	a._walk_to = null
 	a.anim("Idle")
 	var was := a.facing
-	a.look(camera.global_position)
+	a.look(eyes())
+	cams.begin(a)
+	if night and id in ["oswin", "mosk"]:   # the cup comes down to talk
+		a.pose("stand", 0.4)
 	if flag("met_" + id):
 		await converse([[id, o["again"][randi() % o["again"].size()]]])
 	else:
@@ -295,12 +434,14 @@ func _talk(id: String) -> void:
 		await converse(o["hello"])
 	while true:
 		var open := []
+		var fresh := []   # what the player found out opens these: they come first
 		for i in o["topics"].size():
 			var t: Dictionary = o["topics"][i]
 			var key := "asked_%s_%d" % [id, i]
-			if flag(key) or (t.has("need") and not flag(t["need"])) or (t.get("until", "") == "bell" and night):
+			if (flag(key) and not t.get("again", false)) or not _open(t) or (t.get("until", "") == "bell" and night):
 				continue
-			open.append([fill(t["ask"]), t["lines"], t, key])
+			(fresh if t.has("need") else open).append([fill(t["ask"]), t["lines"], t, key])
+		open = fresh + open
 		for t in tale["shared"]:
 			if id != "marta" and id != "mosk" and not flag("asked_%s_%s" % [id, t["id"]]):
 				open.append([t["ask"], t["lines"], t, "asked_%s_%s" % [id, t["id"]]])
@@ -312,17 +453,20 @@ func _talk(id: String) -> void:
 			break
 		var t: Dictionary = open[n][2]
 		mark(open[n][3])
+		await _answer(open[n][0])
 		await converse(open[n][1], id)
-		if t.has("sets"):
-			mark(t["sets"])
-		if t.has("clue"):
-			clue(t["clue"])
+		await _follow(t, id)
 		if t.get("id", "") == "fever":
 			state["fever"] = int(state.get("fever", 0)) + 1
 			if int(state["fever"]) == 2:
 				await converse([["", line("v_fever_again")]])
 		if t.has("unease"):
 			await upset(int(t["unease"]))
+			if not talking:   # walked out of the village
+				break
+	cams.end()
+	if night and id in ["oswin", "mosk"]:
+		a.pose("drink", 0.6)
 	a.facing = was
 	busy = false
 	refresh_objective()
@@ -335,12 +479,13 @@ func _mutter(i: int) -> void:
 	var was := a.facing
 	a._walk_to = null
 	a.anim("Idle")
-	a.look(camera.global_position)
-	_turn_to(a.head())
+	a.look(eyes())
+	cams.begin(a)
 	var o: Array = tale["people"]["folk"]["again"]
 	var n := int(state.get("mutter", 0))
 	state["mutter"] = n + 1
-	await say(tale["people"]["folk"]["night"], o[n % o.size()], 0.0, "folk_m" if i % 2 == 0 else "folk_f")
+	await _speak(a, tale["people"]["folk"]["night"], o[n % o.size()], "folk_m" if i % 2 == 0 else "folk_f")
+	cams.end()
 	a.facing = was
 	busy = false
 
@@ -354,6 +499,7 @@ func upset(n: int) -> void:
 	await converse(steps[clampi(u - 1, 0, steps.size() - 1)])
 	if u >= steps.size():
 		await fade_wait(1.0, 1.4)
+		cams.end()
 		pos = Vector2(-42.5, 1.4)
 		yaw_t = TOWARDS_EAST
 		cam_yaw = yaw_t
@@ -367,13 +513,20 @@ func upset(n: int) -> void:
 func _door(id: String) -> void:
 	busy = true
 	vel = Vector2.ZERO
-	var n: int = await choose(["Hum, and wait.", "Knock three times, slowly.", "Leave it."])
-	if n == 0:
+	var more: Array = tale["doors"].get("more", {}).get(id, []).filter(_open)
+	var n: int = await choose(more.map(func(m): return m["say"]) + ["Hum, and wait.", "Knock three times, slowly.", "Leave it."]) - more.size()
+	if n < 0:
+		var m: Dictionary = more[n + more.size()]
+		await converse(m["lines"])
+		await _follow(m)
+	elif n == 0:
 		Sfx.play("village_hum", -9.0)
 		await wait(2.2)
 		await converse(tale["doors"]["hum"] if not flag("v_hummed") else [])
 		mark("v_hummed")
-		await say("", tale["doors"]["hum_after"][id], 0.0, "door_" + id)
+		mark("hummed_" + id)
+		var later: Dictionary = tale["doors"].get("hum_later", {}).get(id, {})
+		await say("Behind the door", later["line"] if later and holds(later["when"]) else tale["doors"]["hum_after"][id], 0.0, "door_" + id)
 	elif n == 1:
 		for i in 3:
 			Sfx.play("village_knock", -3.0)
@@ -414,11 +567,13 @@ func _bowls() -> void:
 		mark("v_bowls_eat")
 		for a in [people["bett"], folk[3], folk[4], people["mosk"]]:
 			a.pose("stand", 0.6)
-			a.look(camera.global_position)
+			a.look(eyes())
 		Sfx.play("step_wood2", -6.0, 0.7)
 		await say("", line("v_bowls_eat"))
 	
+		cams.begin(people["mosk"])
 		await converse(tale["bowls"])
+		cams.end()
 		await upset(1)
 	busy = false
 
@@ -463,13 +618,23 @@ func _burial() -> void:
 	vel = Vector2.ZERO
 	bot_wish = null
 	var b: Dictionary = tale["burial"]
-	_turn_to((people["oswin"] as Actor).head())
+	cams.begin(people["oswin"])
+	cams.unseen = true
 	await converse(b["start"].slice(0, 3))
+	cams.unseen = false
+	# during the cut the player has come up to them, and the priest and Bett have stepped out to meet them
+	var g := Dunmarrow.GRAVE
+	_put(people["oswin"], g + Vector2(-3.9, -1.0), g + Vector2(-5.7, -0.3), "stand")
+	_put(people["bett"], g + Vector2(-3.8, 0.1), g + Vector2(-5.7, -0.3), "weary")
+	cams.stand(g + Vector2(-5.7, -0.3), town.at3(g))
 	for a in people.values() + folk:
-		a.look(camera.global_position)
+		a.look(eyes())
 	(people["oswin"] as Actor).pose("stand", 0.6)
 	await converse(b["start"].slice(3))
+	cams.partner = people["oswin"]
 	var n: int = await choose(["Put the cloak on.", "\"I'll keep my shirt, thanks.\""])
+	if n == 1:
+		await _answer("I'll keep my shirt, thanks.")
 	if n == 0:
 		mark("v_cloak")
 	await converse(b["take"] if n == 0 else b["refuse"])
@@ -481,12 +646,15 @@ func _burial() -> void:
 func _bell() -> void:
 	Sfx.play("village_bell", -4.0)
 	await fade_wait(1.0, 2.6)
+	cams.end()
 	mark("v_bell")
 	night = true
 	(mood["node"] as Node).queue_free()
 	(mood["sun"] as Node).queue_free()
 	mood = Mood.make(viewport, dusk(true))
+	land.mirror(dusk(true))
 	town.night(true)
+	_eyes_adjust()
 	_evening()
 	pos = Vector2(26.5, 5.6)
 	yaw_t = -PI / 2.0
@@ -523,6 +691,7 @@ func _bed() -> void:
 	cam_roll = 0.5
 	lids = 1.0
 	Sfx.scene({"village_wind": -15.0, "village_fire": -20.0}, 2.0)
+	Music.stop(4.0)
 	await say("", line("v_night_1"))
 	fade_a = 0.0
 	fade_goal = 0.0
@@ -537,6 +706,7 @@ func _bed() -> void:
 	await glide(town.at3(at, 0.95), town.at3(hall(-5.0, 2.3), 0.5), 3.0, 0.2)
 	await say("", line("v_night_3"))
 	Sfx.scene({"heartbeat": -9.0, "village_hum": -20.0}, 1.5)
+	Music.play("music_vision", 3.0)
 	await glide(town.at3(at, 0.9), town.at3(hall(4.9, 2.2), 0.6), 4.0, 0.35)
 	await say("", line("v_night_4"))
 	Sfx.play("gasp", -5.0, 0.7)
@@ -544,6 +714,7 @@ func _bed() -> void:
 	fade_a = 0.82
 	fade_goal = 0.82
 	Sfx.scene({}, 2.0)
+	Music.play("music_menu", 2.0, 17.1)
 	want_capture = false
 	var t := 0.0
 	while t < 1.5:
@@ -555,15 +726,6 @@ func _bed() -> void:
 
 
 # ---------------- guidance and every frame ----------------
-func refresh_objective() -> void:
-	if not flag("v_buried"):
-		set_objective("Find the people of the village.")
-	elif not flag("met_marta") and not flag("met_bett"):
-		set_objective("Ask around. Find out what is killing them.")
-	else:
-		set_objective("Ask around, or sleep in the longhouse.")
-
-
 func _nudge() -> void:
 	narrate(line("v_nudge_bury" if not flag("v_buried") else ("v_nudge_eve" if not flag("met_marta") else "v_nudge_bed")))
 	nudge_n += 1
@@ -589,7 +751,7 @@ func _weather(dt: float) -> void:
 		return
 	for w in walkers:
 		var a: Actor = w["who"]
-		if a.walking() or (busy and a.global_position.distance_to(camera.global_position) < 3.0):
+		if a.walking() or (busy and a.global_position.distance_to(eyes()) < 5.0):
 			continue
 		w["rest"] -= dt
 		if w["rest"] > 0.0:
@@ -611,16 +773,17 @@ func _weather(dt: float) -> void:
 			var goal := land.settle(at + (pos - at).normalized() * 1.6)
 			tb.walk_to(town.at3(goal), 1.9)
 		elif not tb.walking():
-			tb.look(camera.global_position)
+			tb.look(eyes())
 
 
 static func _lower(s: String) -> String:
 	return s.replace("The ", "the ")
 
 
-func _view(dt: float) -> void:
-	super(dt)
-	hands.up_goal = 0.0   # nobody walks into a village with a sword up
+## Nobody walks into a village with a sword up.
+func holster() -> void:
+	if state["weapon"] != "" and play and not busy and not modal():
+		note("Not among these people")
 
 
 # ---------------- saving ----------------

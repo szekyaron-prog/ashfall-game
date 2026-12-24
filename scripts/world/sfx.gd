@@ -38,7 +38,7 @@ func _ready() -> void:
 ## text: as written in the data file, before the hero is named.
 func speak(who: String, text: String) -> float:
 	hush()
-	var path := DIR + "voice/" + (who + "|" + text).md5_text().left(12) + ".ogg"
+	var path := voice_path(who, text)
 	if not ResourceLoader.exists(path):
 		if Game.testing:
 			print("NO VOICE ", who, " | ", text)
@@ -47,6 +47,16 @@ func speak(who: String, text: String) -> float:
 	_mouth.stream_paused = false
 	_mouth.play()
 	return _mouth.stream.get_length()
+
+
+## How long a line's recording is, or how long it stays up without one.
+func length(who: String, text: String) -> float:
+	var path := voice_path(who, text)
+	return (load(path) as AudioStream).get_length() if ResourceLoader.exists(path) else 1.5 + text.length() * 0.055
+
+
+static func voice_path(who: String, text: String) -> String:
+	return DIR + "voice/" + (who + "|" + text).md5_text().left(12) + ".ogg"
 
 
 func speaking() -> bool:

@@ -41,6 +41,8 @@ func setup(anc: String, sex: String, cls: String, weapons: Array, skin := Color(
 	add_child(hero)
 	hero.set_body(anc, sex)
 	hero.set_hair("")
+	if hero.neck_node:   # right under the camera
+		hero.neck_node.visible = false
 	# the player starts as a prisoner: class outfits are only for show in character creation
 	hero.set_class(cls if cls != "" else "ragged", weapons)
 	hero.tint(skin, hair)
@@ -98,25 +100,39 @@ func _process(dt: float) -> void:
 
 
 # ---------------------------------------------------------------- hand placement (camera space)
-const READY := {  # right hand position, weapon direction, palm-side direction
-	"blade": [Vector3(0.17, -0.19, -0.36), Vector3(-0.3, 0.8, -0.5), Vector3(-1, 0, 0)],
-	"thrust": [Vector3(0.15, -0.15, -0.34), Vector3(-0.2, 0.55, -1.0), Vector3(-1, 0, 0)],
-	"heavy": [Vector3(0.15, -0.21, -0.33), Vector3(-0.45, 0.85, -0.2), Vector3(-1, 0, 0)],
-	"staff": [Vector3(0.17, -0.22, -0.35), Vector3(-0.1, 1.0, -0.15), Vector3(-1, 0, 0)],
-	"bow": [Vector3(-0.08, -0.15, -0.42), Vector3(0.1, 1.0, 0.0), Vector3(1, 0, 0)],
+## In a fight: right hand position, weapon direction, palm-side direction. Everything stays in the
+## lower right of the view, the fist in sight and the middle of the screen free.
+const READY := {
+	"blade": [Vector3(0.225, -0.185, -0.44), Vector3(0.10, 0.62, -0.78), Vector3(-1, 0, 0)],
+	"thrust": [Vector3(0.19, -0.165, -0.40), Vector3(-0.04, 0.42, -1.0), Vector3(-1, 0, 0)],
+	"heavy": [Vector3(0.20, -0.25, -0.38), Vector3(0.02, 0.78, -0.6), Vector3(-1, 0, 0)],
+	"staff": [Vector3(0.25, -0.24, -0.42), Vector3(0.06, 1.0, -0.25), Vector3(-1, 0, 0)],
+	"bow": [Vector3(-0.16, -0.19, -0.45), Vector3(-0.25, 1.0, 0.0), Vector3(1, 0, 0)],
 	"fists": [Vector3(0.16, -0.18, -0.32), Vector3(0, 0.2, -1.0), Vector3(-1, 0, 0)],
 }
+## Walking about: lower still, the point ahead and out to the side.
+const CARRY := {
+	"blade": [Vector3(0.245, -0.21, -0.45), Vector3(0.20, 0.13, -1.0)],
+	"thrust": [Vector3(0.215, -0.195, -0.42), Vector3(0.10, 0.12, -1.0)],
+	"heavy": [Vector3(0.21, -0.29, -0.40), Vector3(-0.35, 0.42, -0.9)],
+	"staff": [Vector3(0.27, -0.28, -0.42), Vector3(0.12, 1.0, -0.35)],
+	"bow": [Vector3(-0.20, -0.26, -0.44), Vector3(-0.7, 0.75, -0.2)],
+	"fists": [Vector3(0.18, -0.26, -0.34), Vector3(0, 0.1, -1.0)],
+}
+var guard := 1.0             # 0 carried low .. 1 ready to fight
 
 func _update_targets(_dt: float) -> void:
 	var r: Array = READY.get(kind, READY["fists"])
-	var pos: Vector3 = r[0]
-	var wdir: Vector3 = (r[1] as Vector3).normalized()
+	var c: Array = CARRY.get(kind, CARRY["fists"])
+	var pos: Vector3 = (c[0] as Vector3).lerp(r[0], guard)
+	var wdir: Vector3 = (c[1] as Vector3).normalized().slerp((r[1] as Vector3).normalized(), guard)
 	var side: Vector3 = r[2]
-	# breathing and walk sway
+	# breathing and walk sway: the point of a carried weapon lags behind the hand
 	var breathe := sin(_t * 1.6) * 0.006
 	var ms := clampf(move_speed, 0.0, 2.0)
 	var sway := Vector3(sin(_walk) * 0.018, -absf(cos(_walk)) * 0.016 + breathe, 0.0) * minf(ms, 1.4)
 	pos += sway + Vector3(0, -0.03 * clampf(ms - 1.0, 0.0, 1.0), 0)
+	wdir = (wdir + Vector3(-sway.x * 1.5, breathe * 2.0 - sway.y * 0.8, 0)).normalized()
 	# swing curve
 	if _swing >= 0.0:
 		var out := _swing_pose(_swing, pos, wdir)

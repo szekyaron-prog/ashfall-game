@@ -110,6 +110,7 @@ func begin() -> void:
 	w.tutorial = ""
 	w.set_objective("")
 	Sfx.scene({"amb_cave": -14.0, "heartbeat": -14.0}, 1.0)
+	Music.stop(1.0)
 	w.dash(START, 1.5)
 	await w.wait(1.2)
 	Sfx.play_at("growl", beast, -2.0)
@@ -123,7 +124,8 @@ func begin() -> void:
 	Sfx.play_at("roar", beast, 3.0)
 	w.shake = 1.1
 	await w.wait(2.3)
-	Sfx.scene({"amb_cave": -16.0, "music_battle": -13.0}, 1.5)
+	Sfx.scene({"amb_cave": -16.0}, 1.5)
+	Music.play("music_battle", 0.1)
 	w.narrate(w.line("combat_tut_1"))
 	w.narrate(w.line("combat_tut_2"))
 	_player_turn()
@@ -210,6 +212,8 @@ func press(e: InputEventKey) -> void:
 	var a := actions()
 	if n >= 0 and n < a.size():
 		act(a[n][0])
+	elif e.keycode == KEY_Q and choosing:
+		act("drink")
 	elif e.keycode == KEY_SPACE and choosing:
 		_end_player()
 
@@ -640,7 +644,8 @@ func _win() -> void:
 	await w.wait(1.3)
 	Sfx.play_at("body_fall", beast, 4.0, 0.5)
 	w.shake = 1.0
-	Sfx.scene({"amb_cave": -9.0, "music_gloom": -20.0}, 3.0)
+	Sfx.scene({"amb_cave": -9.0}, 3.0)
+	Music.sting("music_victory")
 	await w.wait(1.6)
 	w.narrate(w.line("win"), true)
 	Sfx.play("stone_grind", -5.0)
@@ -649,6 +654,7 @@ func _win() -> void:
 	w.mark("won")
 	await w.wait(2.4)
 	Sfx.loop("amb_creek", -14.0, 3.0)
+	Music.play("music_den", 10.0)
 	w.land.block(beast.flat(), 1.1)
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
@@ -667,6 +673,7 @@ func _lose() -> void:
 	w.shake = 1.6
 	w.blur = 1.0
 	Sfx.scene({"heartbeat": -8.0}, 0.6)
+	Music.sting("music_defeat")
 	await w.fade_wait(1.0, 2.2)
 	w.narrate(w.line("lose"), true)
 	await w.wait(3.2)
@@ -679,6 +686,7 @@ func _lose() -> void:
 func update(dt: float) -> void:
 	if beast == null or not on:
 		return
+	Music.danger = not over and (beast.rage or int(w.state["hp"]) <= 2)
 	if not over:
 		beast.look_at_p = w.camera.global_position
 		if choosing:
@@ -725,15 +733,15 @@ func draw() -> void:
 	if splash:
 		mine.append("Slipping: you cannot reposition")
 	if not mine.is_empty():
-		UI.text(w, "   ·   ".join(mine), "fell_i", 22, Color8(214, 150, 110), Vector2(960, 912), "tc", 0, true)
+		UI.text(w, "   ·   ".join(mine), "fell_i", 22, Color8(214, 150, 110), Vector2(960, 158), "tc", 0, true)
 	if not choosing:
 		return
 	var list := actions()
 	var bw := 158.0
-	var x := 960.0 - (list.size() * (bw + 10) - 10) / 2.0 + 90.0
+	var x := 960.0 - (list.size() * (bw + 10) - 10) / 2.0
 	for i in list.size():
 		var a: Array = list[i]
-		var r := Rect2(x + i * (bw + 10), 946, bw, 86)
+		var r := Rect2(x + i * (bw + 10), 880, bw, 86)
 		var hov := w.btn(r, act.bind(a[0]), a[3])
 		var on_it: bool = a[3]
 		UI.frame(w, r, hov, Color8(30, 18, 16, 235) if hov else Color8(12, 9, 10, 205), 18)
@@ -745,4 +753,4 @@ func draw() -> void:
 		UI.text(w, a[4], "serif_i", 16, UI.BONE_DIM if on_it else UI.BONE_FAINT, Vector2(r.get_center().x, r.position.y + 66), "c")
 		UI.text(w, str(i + 1), "serif", 15, UI.BONE_FAINT, r.position + Vector2(12, 8), "tl")
 		w.tip(r, a[1], a[2], "", a[4])
-	UI.text(w, "Space ends your turn", "serif_i", 17, UI.BONE_FAINT, Vector2(x + list.size() * (bw + 10) - 10, 1044), "tr", 0, true)
+	UI.text(w, "Space ends your turn", "serif_i", 17, UI.BONE_FAINT, Vector2(1420, 1012), "tl", 0, true)

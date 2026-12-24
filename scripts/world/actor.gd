@@ -18,6 +18,8 @@ var _walk_speed := 1.4
 var ground := Callable()  # func(x, z) -> y
 var post := ""            # the pose of someone with a place of their own, and how they shout from it
 var shout := ""
+var sipping := false
+var _cup: BoneAttachment3D
 var busy_l := false       # the left hand is holding on to something
 var fall_to = null        # where someone sitting or hanging ends up when their legs go
 
@@ -34,15 +36,20 @@ static func create(c: Dictionary, weapons = null) -> Actor:
 static func person(sex: String, cls: String, weapons: Array = [], look: Dictionary = {}) -> Actor:
 	var c := {"ancestry": "human", "body": sex, "cls": cls, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "", "face": {}}
 	c.merge(look, true)
-	return create(c, weapons)
+	var a := create(c, weapons)
+	a._at_ease = true
+	return a
 
 
 var _c := {}
 var _weapons = null
+var _at_ease := false
 
 
 func _ready() -> void:
 	hero = HeroModel.new()
+	hero.at_ease = _at_ease
+	hero.who = rnd
 	add_child(hero)
 	dress(_c, _weapons)
 
@@ -81,7 +88,59 @@ func dress(c: Dictionary, weapons = null) -> void:
 
 func pose(p, time: float = 0.5) -> void:
 	if layer:
-		layer.to(p, time)
+		sipping = p is String and p == "drink"
+		_show_cup(sipping)
+		layer.to("cup" if sipping else p, time)
+
+
+## A wooden cup in the right hand, upright while they hold it before them.
+func _show_cup(on: bool) -> void:
+	if _cup == null:
+		if not on or hero.skeleton == null:
+			return
+		_cup = BoneAttachment3D.new()
+		hero.skeleton.add_child(_cup)
+		_cup.bone_name = "mixamorig_RightHand"
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rim := [[0.0, 0.0], [0.031, 0.0], [0.035, 0.03], [0.038, 0.092], [0.033, 0.094], [0.029, 0.02], [0.0, 0.018]]   # radius, height
+		for i in rim.size() - 1:
+			for j in 14:
+				var q := []
+				for e in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+					var a: float = TAU * e[1] / 14.0
+					q.append(Vector3(rim[e[0]][0] * cos(a), rim[e[0]][1], rim[e[0]][0] * sin(a)))
+				for e in [0, 1, 2, 0, 2, 3]:
+					st.add_vertex(q[e])
+		st.generate_normals()
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.13, 0.085, 0.055)
+		m.roughness = 0.85
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		st.set_material(m)
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		_cup.add_child(mi)
+		var c: Dictionary = PoseLayer.POSES["cup"]
+		var y: Vector3 = (c["point_r"] as Vector3).normalized()
+		var z: Vector3 = (c["palm_r"] as Vector3)
+		z = (z - y * z.dot(y)).normalized()
+		var up := Basis(y.cross(z), y, z).inverse() * Vector3.UP
+		var side := up.cross(Vector3(0, 1, 0)).normalized()
+		mi.basis = Basis(side, up, side.cross(up))
+		mi.position = Vector3(0, 0.088, 0.047) - up * 0.045
+	_cup.visible = on
+
+
+## Every now and then the cup goes to the mouth.
+func _sip(p: Dictionary, t: float) -> void:
+	if not sipping:
+		return
+	var at := fmod(t + rnd * 11.0, 11.0 + rnd * 4.0)
+	var w := smoothstep(0.0, 1.1, at) * (1.0 - smoothstep(2.6, 3.8, at))
+	var d: Dictionary = PoseLayer.POSES["drink"]
+	for key in ["head", "hand_r", "elbow_r", "point_r", "palm_r"]:
+		p[key] = (p[key] as Vector3).lerp(d[key], w)
 
 
 func anim(label: String) -> void:
@@ -174,9 +233,10 @@ func behave(m: String) -> void:
 				p["head"] = p["head"] + Vector3(-5.0 * br, 15.0 * sin(t * 0.9) * sin(t * 0.37), 0)
 		"breathe":
 			layer.overlay = func(p, t):
-				var br: float = sin(t * 2.2)
-				p["spine"] = p["spine"] + Vector3(3.0 * br, 0, 0)
-				p["head"] = p["head"] + Vector3(-2.5 * br, 0, 0)
+				var br: float = sin(t * 1.6 + rnd * 6.0)
+				p["spine"] = p["spine"] + Vector3(1.0 * br, 0, 0)
+				p["head"] = p["head"] + Vector3(-0.8 * br, 0, 0)
+				_sip(p, t)
 		_:
 			layer.overlay = Callable()
 

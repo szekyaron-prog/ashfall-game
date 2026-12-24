@@ -5,9 +5,9 @@ extends Screen
 ## a scene stops its script cleanly.
 
 signal tick
-signal _rolled
 
 const FEAR_RED := Color8(208, 55, 42)
+const NARRATOR := "Narrator"
 const BOLD_OK := Color8(154, 208, 138)
 
 var box: SubViewportContainer
@@ -19,6 +19,7 @@ var lines := {}          # assets/data/opening.json
 
 var paused := false
 var cutscene := false    # letterbox, no control, can be skipped
+var talking := false     # a conversation shown from outside: letterbox, lines can be clicked on
 var want_capture := false
 var fade_a := 1.0
 var fade_goal := 0.0
@@ -53,6 +54,7 @@ var cam_roll := 0.0
 var _glide_id := 0
 
 var dice := {}           # the open roll, empty when closed
+var table: DiceTable     # draws and throws it
 var menu_note := ""
 var menu_note_t := 0.0
 
@@ -60,6 +62,7 @@ var menu_note_t := 0.0
 func _init() -> void:
 	super()
 	background = "stage"
+	music = ""
 	vignette = 0.75
 	animated = true
 
@@ -91,6 +94,8 @@ func build_view(scale_3d: float = 1.0) -> void:
 	camera.near = 0.06
 	camera.far = 400.0
 	viewport.add_child(camera)
+	table = DiceTable.new()
+	add_child(table)
 
 
 func leave() -> void:
@@ -146,7 +151,7 @@ func fade_wait(a: float, secs: float = 1.0, col := Color.BLACK) -> void:
 
 func _step_ui(dt: float) -> void:
 	fade_a = move_toward(fade_a, fade_goal, fade_rate * dt * Game.story_speed)
-	letter = move_toward(letter, 1.0 if cutscene else 0.0, dt * 1.6)
+	letter = move_toward(letter, 1.0 if cutscene or talking else 0.0, dt * 1.6)
 	shake = maxf(0.0, shake - dt * 0.9)
 	sub_t += dt
 	obj_t += dt
@@ -160,11 +165,12 @@ func _step_ui(dt: float) -> void:
 		narr_t = 0.0
 		narr_len = maxf(2.6 + narr.length() * 0.058, Sfx.speak("", narr) + 0.7)
 	if not dice.is_empty():
-		_step_dice(dt)
+		table.step(dt * Game.story_speed)
 
 
 # ---------------- words ----------------
 ## A line someone speaks. Waits until it is read (or clicked away).
+## No name means the narrator, and says so on screen.
 ## voice: whose recording to use, when that isn't the name on screen.
 func say(who: String, text: String, hold: float = 0.0, voice = null) -> void:
 	await until(func(): return narr == "" or not Sfx.speaking())
@@ -253,11 +259,12 @@ func roll(title: String, why: String, trait_id: String, diff: int, extra: Array 
 	for e in extra:
 		mod += int(e[1])
 		parts.append(e)
-	dice = {"title": title, "why": why, "diff": diff, "mod": mod, "parts": parts, "state": "ready", "t": 0.0, "h": 12, "f": 12, "adv": advantage, "a": 0, "res": {}}
+	dice = {"title": title, "why": why, "diff": diff, "mod": mod, "parts": parts, "adv": advantage}
+	var r := throw_values(mod, diff, advantage)
+	table.open(dice, r)
 	if Game.testing:
-		throw_dice()
-	await _rolled
-	var r: Dictionary = dice["res"]
+		table.throw_dice()
+	await table.closed
 	dice = {}
 	return r
 
@@ -268,104 +275,6 @@ static func throw_values(mod: int, diff: int, adv: int = 0) -> Dictionary:
 	var a := randi_range(1, 6) * adv
 	var total := h + f + mod + a
 	return {"h": h, "f": f, "a": a, "total": total, "crit": h == f, "hope": h >= f, "ok": h == f or total >= diff, "diff": diff, "mod": mod}
-
-
-func throw_dice() -> void:
-	if dice.is_empty() or dice["state"] != "ready":
-		return
-	dice["res"] = throw_values(dice["mod"], dice["diff"], dice["adv"])
-	dice["state"] = "rolling"
-	dice["t"] = 0.0
-	if int(Game.settings["diceSfx"]) == 1:
-		Sfx.play("dice", -4.0, randf_range(0.92, 1.08))
-
-
-func _step_dice(dt: float) -> void:
-	dice["t"] += dt * Game.story_speed
-	match dice["state"]:
-		"rolling":
-			if int(dice["t"] * 22.0) % 2 == 0:
-				dice["h"] = randi_range(1, 12)
-				dice["f"] = randi_range(1, 12)
-			if dice["t"] > 1.25:
-				var r: Dictionary = dice["res"]
-				dice["h"] = r["h"]
-				dice["f"] = r["f"]
-				dice["state"] = "shown"
-				dice["t"] = 0.0
-				Sfx.play("success" if r["ok"] else "fail", -9.0)
-		"shown":
-			if dice["t"] > 2.6 or (Game.testing and dice["t"] > 0.3):
-				close_dice()
-
-
-func close_dice() -> void:
-	if not dice.is_empty() and dice["state"] == "shown":
-		dice["state"] = "closed"
-		_rolled.emit()
-
-
-func _d12(c: Vector2, r: float, spin: float, face: Color, ink: Color, n: int, squash: float = 1.0) -> void:
-	# a dodecahedron seen face on: outer ten-sided silhouette, inner pentagon, five shaded sides
-	var out := PackedVector2Array()
-	var inn := PackedVector2Array()
-	for i in 10:
-		var a := TAU * i / 10.0 + spin - PI / 2
-		out.append(c + Vector2(cos(a), sin(a) * squash) * r)
-	for i in 5:
-		var a := TAU * i / 5.0 + spin - PI / 2
-		inn.append(c + Vector2(cos(a), sin(a) * squash) * r * 0.62)
-	draw_colored_polygon(out, face.darkened(0.55))
-	for i in 5:
-		var q := PackedVector2Array([inn[i], out[i * 2], out[(i * 2 + 1) % 10], out[(i * 2 + 2) % 10], inn[(i + 1) % 5]])
-		var ang := TAU * (i + 0.5) / 5.0 + spin - PI / 2
-		draw_colored_polygon(q, face.darkened(0.32 + 0.26 * sin(ang)))
-	draw_colored_polygon(inn, face)
-	for i in 5:
-		draw_line(inn[i], inn[(i + 1) % 5], face.lightened(0.35), 1.6, true)
-		draw_line(inn[i], out[i * 2], face.lightened(0.15), 1.4, true)
-	UI.poly_outline(self, out, face.darkened(0.75), 2.5)
-	UI.text(self, str(n), "serif_b", int(r * 0.72), ink, c, "c")
-
-
-func draw_dice() -> void:
-	draw_rect(Rect2(0, 0, 1920, 1080), Color(0, 0, 0, 0.5))
-	var P := Rect2(610, 190, 700, 640)
-	UI.frame(self, P, true, Color8(13, 10, 11, 242), 34)
-	var cx := P.get_center().x
-	UI.text(self, dice["title"], "black", 52, UI.BONE, Vector2(cx, P.position.y + 28), "tc")
-	var y := P.position.y + 100
-	for l in UI.wrap_text(dice["why"], "serif_i", 24, 580):
-		UI.text(self, l, "serif_i", 24, UI.BONE_DIM, Vector2(cx, y), "tc")
-		y += 29
-	UI.text(self, "DIFFICULTY", "serif", 17, UI.BONE_FAINT, Vector2(cx, P.position.y + 172), "tc", 3)
-	UI.text(self, str(dice["diff"]), "serif_b", 58, UI.BONE, Vector2(cx, P.position.y + 188), "tc")
-	var t: float = dice["t"]
-	var st: String = dice["state"]
-	var rolling: bool = st == "rolling"
-	var hop := absf(sin(t * 9.0)) * 46.0 * maxf(0.0, 1.0 - t / 1.2) if rolling else 0.0
-	var spin := t * 17.0 * maxf(0.1, 1.0 - t * 0.7) if rolling else 0.0
-	var dy := P.position.y + 352
-	_d12(Vector2(cx - 118, dy - hop), 86, spin, Color8(196, 150, 62), Color8(28, 17, 5), dice["h"])
-	_d12(Vector2(cx + 118, dy - hop * 0.8), 86, -spin * 1.1, Color8(92, 28, 104), Color8(238, 220, 250), dice["f"])
-	UI.text(self, "Hope", "fell_i", 22, UI.HOPE, Vector2(cx - 118, dy + 94), "tc")
-	UI.text(self, "Fear", "fell_i", 22, Color8(186, 110, 206), Vector2(cx + 118, dy + 94), "tc")
-	tip(Rect2(cx - 210, dy - 90, 420, 180), Game.data["GLOSSARY"]["duality"][0], Game.data["GLOSSARY"]["duality"][1], "", "Rule")
-	var bits := []
-	for p in dice["parts"]:
-		bits.append("%s %s" % [p[0], UI.fmt(int(p[1]))])
-	if dice["adv"] != 0:
-		bits.append("%s d6" % ("Advantage" if dice["adv"] > 0 else "Disadvantage"))
-	UI.text(self, "   ·   ".join(bits), "serif", 23, UI.BONE_DIM, Vector2(cx, P.position.y + 492), "tc")
-	var fy := P.position.y + 530
-	if st == "ready":
-		var rb := Rect2(cx - 150, fy + 8, 300, 60)
-		UI.button(self, rb, "Throw the dice", btn(rb, throw_dice), true, true, 26)
-	elif st == "shown":
-		var r: Dictionary = dice["res"]
-		var word := "Critical success" if r["crit"] else ("%s with %s" % ["Success" if r["ok"] else "Failure", "Hope" if r["hope"] else "Fear"])
-		UI.text(self, "%d + %d %s %d%s  =  %d" % [r["h"], r["f"], "+" if r["mod"] >= 0 else "−", absi(r["mod"]), (" %s %d" % ["+" if r["a"] > 0 else "−", absi(r["a"])]) if r["a"] != 0 else "", r["total"]], "serif", 26, UI.BONE, Vector2(cx, fy), "tc")
-		UI.text(self, word, "fell", 38, UI.GOLD if r["crit"] else (BOLD_OK if r["ok"] else FEAR_RED), Vector2(cx, fy + 34), "tc")
 
 
 # ---------------- pause menu ----------------
@@ -439,8 +348,8 @@ func draw_screen() -> void:
 	_draw_words()
 	if not picks.is_empty():
 		_draw_picks()
-	if not dice.is_empty() and dice["state"] != "closed":
-		draw_dice()
+	if not dice.is_empty():
+		table.draw(self)
 	if paused:
 		buttons.clear()
 		draw_pause()
@@ -471,8 +380,7 @@ func _draw_words() -> void:
 		var a := clampf(sub_t * 5.0, 0.0, 1.0)
 		var ls := UI.wrap_text(sub_text, "fell", 31, 1080)
 		var y := 966.0 - ls.size() * 39
-		if sub_who != "":
-			UI.text(self, sub_who, "fell_i", 24, UI.with_a(UI.GOLD, int(a * 255)), Vector2(960, y - 34), "tc", 0, true)
+		_draw_speaker(sub_who, y - 34, a)
 		for l in ls:
 			UI.text(self, l, "fell", 31, UI.with_a(UI.BONE, int(a * 255)), Vector2(960, y), "tc", 0, true)
 			y += 39
@@ -481,13 +389,20 @@ func _draw_words() -> void:
 		var ls := UI.wrap_text(narr, "fell_i", 28, 900)
 		var h := ls.size() * 36.0
 		var y := (870.0 if sub_text == "" else 760.0) - h
+		var top := y - 48.0   # room for the name
 		var mid := Color(0, 0, 0, 0.62 * a)
 		var off := Color(0, 0, 0, 0)
 		for side in [[400.0, 960.0, off, mid], [960.0, 1520.0, mid, off]]:
-			draw_polygon(PackedVector2Array([Vector2(side[0], y - 14), Vector2(side[1], y - 14), Vector2(side[1], y + h + 14), Vector2(side[0], y + h + 14)]), PackedColorArray([side[2], side[3], side[3], side[2]]))
+			draw_polygon(PackedVector2Array([Vector2(side[0], top), Vector2(side[1], top), Vector2(side[1], y + h + 14), Vector2(side[0], y + h + 14)]), PackedColorArray([side[2], side[3], side[3], side[2]]))
+		_draw_speaker("", y - 34, a)
 		for l in ls:
 			UI.text(self, l, "fell_i", 28, UI.with_a(Color8(226, 212, 186), int(a * 255)), Vector2(960, y), "tc", 0, true)
 			y += 36
+
+
+## The name over a line, the narrator's like everyone else's.
+func _draw_speaker(who: String, y: float, a: float) -> void:
+	UI.text(self, who if who != "" else NARRATOR, "fell_i", 24, UI.with_a(UI.GOLD, int(a * 255)), Vector2(960, y), "tc", 0, true)
 
 
 func draw_objective() -> void:
@@ -507,12 +422,9 @@ func mouse_down(pos: Vector2, button: int) -> void:
 		super(pos, button)
 		return
 	if not dice.is_empty():
-		if dice["state"] == "shown" and dice["t"] > 0.4:
-			close_dice()
-		else:
-			super(pos, button)
+		super(pos, button)
 		return
-	if sub_text != "" and sub_t > 0.25 and button == MOUSE_BUTTON_LEFT and cutscene:
+	if sub_text != "" and sub_t > 0.25 and button == MOUSE_BUTTON_LEFT and (cutscene or talking):
 		sub_next = true
 		return
 	click(pos, button)
@@ -526,6 +438,9 @@ func click(pos: Vector2, button: int) -> void:
 func key(e: InputEventKey) -> void:
 	if e.keycode == KEY_ESCAPE:
 		if not e.echo:
+			if not paused and table.state == "styles":
+				table.key(KEY_ESCAPE)
+				return
 			if not paused and escape():
 				return
 			toggle_pause()
@@ -533,17 +448,13 @@ func key(e: InputEventKey) -> void:
 	if paused or e.echo:
 		return
 	if not dice.is_empty():
-		if e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
-			if dice["state"] == "ready":
-				throw_dice()
-			elif dice["state"] == "shown" and dice["t"] > 0.4:
-				close_dice()
+		table.key(e.keycode)
 		return
 	if not picks.is_empty():
 		if e.keycode >= KEY_1 and e.keycode < KEY_1 + picks.size():
 			picked = e.keycode - KEY_1
 		return
-	if e.keycode in [KEY_SPACE, KEY_ENTER] and sub_text != "" and cutscene:
+	if e.keycode in [KEY_SPACE, KEY_ENTER] and sub_text != "" and (cutscene or talking):
 		sub_next = true
 		return
 	press(e)

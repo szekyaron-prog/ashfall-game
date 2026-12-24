@@ -4,7 +4,7 @@ extends SubScreen
 const LINES := [["h", "Created by"], ["p", "Áron"], ["h", "Rules"], ["p", "Built on the Daggerheart System Reference Document 1.0"],
 	["i", "Daggerheart is a trademark of Critical Role, LLC. Used under the Darrington Press Community Gaming License."],
 	["h", "Engine"], ["p", "Godot Engine (MIT License)"], ["h", "Typefaces"], ["p", "Grenze Gotisch · IM Fell English · Cormorant Garamond"],
-	["i", "SIL Open Font License"], ["h", "Sound recordings"], ["p", "AntumDeluge · rubberduck · TinyWorlds · kindland"], ["p", "Tsorthan Grove · jasinski · RandomMind · JaggedStone · artisticdude"], ["i", "Released into the public domain (CC0) on OpenGameArt.org"], ["h", "Voices"], ["p", "Original voices made with Kokoro (Apache License 2.0)"], ["h", "Motion capture"], ["p", "The data used in this project was obtained from mocap.cs.cmu.edu."],
+	["i", "SIL Open Font License"], ["h", "Sound recordings"], ["p", "AntumDeluge · rubberduck · TinyWorlds · kindland"], ["p", "Tsorthan Grove · jasinski · RandomMind · JaggedStone · artisticdude"], ["i", "Released into the public domain (CC0) on OpenGameArt.org"], ["h", "Music"], ["p", "Written for Ashfall by Claude"], ["i", "Played with the VSCO 2 Community Edition orchestra (Versilian Studios, CC0)"], ["h", "Voices"], ["p", "Original voices made with Kokoro (Apache License 2.0)"], ["h", "Motion capture"], ["p", "The data used in this project was obtained from mocap.cs.cmu.edu."],
 	["i", "The database was created with funding from NSF EIA-0196217."], ["h", "Interface inspiration"], ["p", "Dark fantasy menu concepts by Rodrigo Bellão"],
 	["h", "Prototype code & placeholder art"], ["p", "Claude"], ["s", ""], ["i", "The dark remembers every roll."]]
 

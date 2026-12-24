@@ -44,6 +44,7 @@ var embers: GPUParticles2D
 func _init() -> void:
 	super()
 	background = "stage"
+	music = "music_vision"
 	vignette = 0.6
 	d = Game.data
 	align = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/alignment.json"))

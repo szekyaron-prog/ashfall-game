@@ -12,12 +12,17 @@ var sel = 0
 var first = 0  # the list scrolls when there are more than five
 var toast = 0.0
 var saves = []
+var pics := {}  # place -> its picture
 
 
 func enter(_p: Dictionary) -> void:
 	saves = Game.saves.duplicate()
 	saves.append_array(SAMPLE_SAVES)
 	sel = 0
+
+
+func leave() -> void:
+	pics.clear()
 
 
 func wheel(dy: float) -> void:
@@ -49,6 +54,22 @@ static func fmt_date(iso: String) -> Array:
 	return ["%s %02d, %d" % [MONTHS[d["month"] - 1], d["day"], d["year"]], "%02d:%02d %s" % [h12, d["minute"], ap]]
 
 
+## Which place to show for a save; the samples borrow one.
+static func _place(sv: Dictionary, i: int) -> String:
+	return ["den", "night", "wood"][i % 3] if sv.get("sample", false) else Chapters.of_save(sv)
+
+
+## The place, cut to a strip and fading out to the left, under the words.
+func _picture(r: Rect2, id: String) -> void:
+	if not pics.has(id):
+		pics[id] = Chapters.picture(id)
+	var t: Texture2D = pics[id]
+	var tall := r.size.y / r.size.x * 0.5
+	var none := Color(1, 1, 1, 0)
+	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([none, Color.WHITE, Color.WHITE, none]),
+		PackedVector2Array([Vector2(0.3, 0.62 - tall), Vector2(0.86, 0.62 - tall), Vector2(0.86, 0.62 + tall), Vector2(0.3, 0.62 + tall)]), t)
+
+
 func draw_screen() -> void:
 	UI.title_bar(self, "Load Game")
 	var x = 510.0
@@ -63,8 +84,7 @@ func draw_screen() -> void:
 			sel = i
 		var active = i == sel
 		draw_rect(r, UI.rgba(10, 7, 8, 200 if active else 160))
-		var th = Art.castle_thumb(240, 140, sv.get("tint", "crimson"))
-		draw_texture(th, Vector2(r.end.x - 244, r.position.y + 4))
+		_picture(Rect2(r.end.x - 330, r.position.y + 4, 326, h - 8), _place(sv, i))
 		UI.frame(self, r, active, Color(0, 0, 0, 0), 32)
 		if not active:
 			draw_rect(r, UI.rgba(0, 0, 0, 70))
