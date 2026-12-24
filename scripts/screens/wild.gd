@@ -140,7 +140,8 @@ func load_zone(z: String) -> void:
 	arm(state["weapon"])
 	if z == "lair":
 		_dress_den()
-		Sfx.scene({"amb_cave": -9.0, "music_gloom": -21.0}, 2.5)
+		Sfx.scene({"amb_cave": -9.0}, 2.5)
+		Music.play("music_den")
 	else:
 		_dress_shore()
 		_dress_forest()
@@ -156,7 +157,9 @@ func _sounds() -> void:
 	Sfx.loop("amb_ocean", linear_to_db(maxf(0.012, 0.42 * (1.0 - f))), 0.6)
 	Sfx.loop("amb_forest", linear_to_db(maxf(0.01, 0.3 * f)), 0.6)
 	Sfx.loop("amb_creek", linear_to_db(maxf(0.002, 0.26 * c)), 0.6)
-	Sfx.loop("music_gloom", -23.0 if f > 0.5 else -30.0, 4.0, true)
+	# the wood takes over under the trees and lets go only back on the sand
+	if flag("awake"):
+		Music.play("music_wood" if f > (0.25 if Music.piece == "music_wood" else 0.6) else "music_shore", 6.0)
 
 
 ## Cold, dirty and wet: skin painted for a bright menu stage would glow out here.
@@ -625,7 +628,8 @@ func _ending() -> void:
 	state["pos"] = [2.2, -470.0]
 	mark("tutorial_done")
 	_auto("Beyond the Den")
-	Sfx.scene({"amb_creek": -13.0, "amb_forest": -22.0, "music_gloom": -19.0}, 3.0)
+	Sfx.scene({"amb_creek": -13.0, "amb_forest": -22.0}, 3.0)
+	Music.play("music_menu", 2.5, 17.1)   # where the cellos begin the lament
 	# out on the hillside above the mill
 	cutscene = true
 	body.visible = false
@@ -672,6 +676,7 @@ func _wake() -> void:
 	cam_pitch = 0.05
 	cam_roll = 1.25
 	Sfx.scene({"heartbeat": -12.0, "tinnitus": -17.0, "amb_ocean": -22.0}, 2.0)
+	Music.stop(1.0)
 	await wait(2.0)
 	await say("", line("wake_1"))
 	Sfx.scene({"heartbeat": -15.0, "tinnitus": -26.0, "amb_ocean": -10.0}, 5.0)

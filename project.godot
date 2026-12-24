@@ -21,6 +21,7 @@ boot_splash/bg_color=Color(0.02, 0.012, 0.014, 1)
 
 Game="*res://scripts/game.gd"
 Sfx="*res://scripts/world/sfx.gd"
+Music="*res://scripts/world/music.gd"
 
 [display]
 

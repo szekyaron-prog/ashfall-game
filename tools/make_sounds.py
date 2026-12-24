@@ -513,48 +513,6 @@ def stone_grind():
     return reverb(y, 1.4, 0.25), 0.85
 
 
-# ---------------- music ----------------
-def _pad(f, d, seed):
-    t = t_(d)
-    y = sum(np.sin(2 * np.pi * (f * m * (1 + c)) * t + s) / m ** 1.25 for m in range(1, 7) for c, s in ((-0.0025, 0.3), (0.0028, 1.9)))
-    return y * env(d, d * 0.35, d * 0.5, 1.3) * (0.8 + 0.2 * np.sin(2 * np.pi * 4.3 * t))
-
-
-@sound
-def music_gloom():
-    d = 64
-    out = np.zeros(SR * d)
-    for i, (root, third) in enumerate(((73.4, 1.189), (58.3, 1.26), (65.4, 1.189), (55.0, 1.189)) * 2):
-        for m, g in ((1, 0.7), (1.498, 0.4), (2, 0.35), (2 * third, 0.25)):
-            add(out, _pad(root * m, 11, i), i * 8, g * 0.2, True)
-    for k, (at, f) in enumerate(((4, 293.7), (7, 349.2), (12, 277.2), (20, 261.6), (23, 220), (30, 207.7), (37, 293.7), (39, 440), (44, 392), (52, 349.2), (55, 329.6), (60, 220))):
-        add(out, _bell(f, 3), at, 0.22, True)
-    return out, 0.45
-
-
-@sound
-def music_battle():
-    d = 24
-    beat = 0.5
-    out = np.zeros(SR * d)
-    for b in range(48):
-        t = t_(0.7)
-        big = b % 8 in (0, 3, 6)
-        f = 52 if big else 84
-        add(out, (np.sin(2 * np.pi * (f * t + 16 * np.exp(-t * 28) * -0.1)) * np.exp(-t * 8) + band(noise(0.7, 970 + b % 4), 150, 1600) * np.exp(-t * 32) * 0.35), b * beat, 1.0 if big else 0.36, True)
-        if b % 2 == 1 or b % 16 > 12:
-            tt = t_(0.12)
-            add(out, band(noise(0.12, 980 + b % 5), 2500, 9000) * np.exp(-tt * 45), b * beat, 0.1, True)
-    for i, r in enumerate((73.4, 73.4, 77.8, 69.3, 73.4, 87.3)):
-        for k in range(8):
-            t = t_(0.42)
-            f = r * (1 if k % 4 else 2)
-            saw = sum(np.sin(2 * np.pi * f * m * t) / m for m in range(1, 9))
-            add(out, saw * env(0.42, 0.015, 0.3), i * 4 + k * 0.5, 0.24, True)
-        add(out, _pad(r * 2.0, 5, i) + _pad(r * 2.378, 5, i + 9) * 0.7, i * 4, 0.12, True)
-    return np.tanh(out * 0.8), 0.6
-
-
 def _ring(d, fs, dec, seed):
     """A thin blade ringing: a few inharmonic partials that die away."""
     t = t_(d); r = rng(seed); y = np.zeros_like(t)
@@ -610,7 +568,7 @@ def write(name):
     y = np.asarray(y, float)
     y = y - np.mean(y)
     y = y / (np.max(np.abs(y)) + 1e-9) * peak
-    loop = name.startswith(("amb_", "music_", "crowd_murmur", "vision_drone", "heartbeat"))
+    loop = name.startswith(("amb_", "crowd_murmur", "vision_drone", "heartbeat"))
     if not loop:
         k = min(200, len(y) // 4)
         y[:k] *= np.linspace(0, 1, k)

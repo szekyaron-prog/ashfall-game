@@ -256,6 +256,7 @@ func walk(pts: Array, speed: float, look_last = null) -> void:
 # ---------------- before ----------------
 func _before() -> void:
 	Sfx.scene({"amb_ship": -7.0, "amb_ocean": -20.0}, 3.0)
+	Music.play("music_ship", 6.0)
 	hold_set = ship.hold()
 	_ceiling()
 	rain.emitting = false
@@ -435,6 +436,7 @@ func _judgement() -> void:
 
 
 func _the_axe() -> void:
+	Music.stop(3.0)
 	Sfx.loop("heartbeat", -4.0, 2.0)
 	Sfx.loop("tinnitus", -22.0, 3.0)
 	guard.walk_to(Vector3(-0.75, 0, 0.6), 1.2)
@@ -474,7 +476,8 @@ func _vision() -> void:
 		ship.visible = false
 		sea.visible = false
 	await wait(1.8)
-	Sfx.scene({"vision_drone": -9.0, "heartbeat": -18.0}, 3.0)
+	Sfx.scene({"vision_drone": -19.0, "heartbeat": -18.0}, 3.0)
+	Music.play("music_vision", 3.0)
 	await wait(1.4)
 	for l in lines["vision_1"]:
 		Sfx.play("vision_voice", -9.0, randf_range(0.92, 1.04))
@@ -573,6 +576,7 @@ func _after() -> void:
 	hero.expression({"Eyes_Large": 0.7, "Brow_Heavy": 0.5})
 	_make_demon()
 	Sfx.scene({"vision_drone": -10.0, "heartbeat": -14.0}, 1.5)
+	Music.stop(2.0)
 	await wait(1.2)
 	Sfx.scene({"amb_storm": -14.0, "amb_ocean": -13.0, "crowd_jeer": -14.0, "heartbeat": -9.0, "tinnitus": -20.0}, 1.0)
 	Sfx.play("gasp", -4.0)
@@ -667,7 +671,8 @@ func _settle() -> void:
 
 func _rise() -> void:
 	demon.visible = true
-	Sfx.loop("vision_drone", -7.0, 2.0)
+	Sfx.loop("vision_drone", -13.0, 2.0)
+	Music.play("music_vision", 2.0)
 	var t := 0.0
 	while t < 3.4:
 		await tick
@@ -807,6 +812,7 @@ func _speech() -> void:
 func _wreck() -> void:
 	# the storm comes back all at once
 	Sfx.scene({"amb_storm": -6.0, "amb_ocean": -8.0, "amb_ship": -5.0, "heartbeat": -12.0}, 0.8)
+	Music.play("music_battle", 0.8)
 	thunder()
 	rain.emitting = true
 	rock_amt = 2.4
@@ -861,6 +867,7 @@ func _wreck() -> void:
 	fade_goal = 1.0
 	fade_col = Color(0.0, 0.012, 0.016)
 	Sfx.scene({"heartbeat": -10.0}, 0.5)
+	Music.stop(0.6)
 	await wait(3.4)
 	Sfx.scene({}, 1.5)
 	await wait(1.0)

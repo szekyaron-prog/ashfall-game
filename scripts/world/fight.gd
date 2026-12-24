@@ -110,6 +110,7 @@ func begin() -> void:
 	w.tutorial = ""
 	w.set_objective("")
 	Sfx.scene({"amb_cave": -14.0, "heartbeat": -14.0}, 1.0)
+	Music.stop(1.0)
 	w.dash(START, 1.5)
 	await w.wait(1.2)
 	Sfx.play_at("growl", beast, -2.0)
@@ -123,7 +124,8 @@ func begin() -> void:
 	Sfx.play_at("roar", beast, 3.0)
 	w.shake = 1.1
 	await w.wait(2.3)
-	Sfx.scene({"amb_cave": -16.0, "music_battle": -13.0}, 1.5)
+	Sfx.scene({"amb_cave": -16.0}, 1.5)
+	Music.play("music_battle", 0.1)
 	w.narrate(w.line("combat_tut_1"))
 	w.narrate(w.line("combat_tut_2"))
 	_player_turn()
@@ -640,7 +642,8 @@ func _win() -> void:
 	await w.wait(1.3)
 	Sfx.play_at("body_fall", beast, 4.0, 0.5)
 	w.shake = 1.0
-	Sfx.scene({"amb_cave": -9.0, "music_gloom": -20.0}, 3.0)
+	Sfx.scene({"amb_cave": -9.0}, 3.0)
+	Music.sting("music_victory")
 	await w.wait(1.6)
 	w.narrate(w.line("win"), true)
 	Sfx.play("stone_grind", -5.0)
@@ -649,6 +652,7 @@ func _win() -> void:
 	w.mark("won")
 	await w.wait(2.4)
 	Sfx.loop("amb_creek", -14.0, 3.0)
+	Music.play("music_den", 10.0)
 	w.land.block(beast.flat(), 1.1)
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
@@ -667,6 +671,7 @@ func _lose() -> void:
 	w.shake = 1.6
 	w.blur = 1.0
 	Sfx.scene({"heartbeat": -8.0}, 0.6)
+	Music.sting("music_defeat")
 	await w.fade_wait(1.0, 2.2)
 	w.narrate(w.line("lose"), true)
 	await w.wait(3.2)
@@ -679,6 +684,7 @@ func _lose() -> void:
 func update(dt: float) -> void:
 	if beast == null or not on:
 		return
+	Music.danger = not over and (beast.rage or int(w.state["hp"]) <= 2)
 	if not over:
 		beast.look_at_p = w.camera.global_position
 		if choosing:

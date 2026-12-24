@@ -131,6 +131,8 @@ func _switch(screen: String, params: Dictionary) -> void:
 	current = screens[screen]
 	current_name = screen
 	host.add_child(current)
+	if current.music != "":
+		Music.play(current.music)
 	current.enter(params)
 	current.queue_redraw()
 	backdrop.visible = current.background == "menu"
