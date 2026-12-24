@@ -435,7 +435,7 @@ func _dress_figure() -> void:
 		figure.set_face(k, float(c.get("face", {}).get(k, 0.0)))
 	figure.play("Idle")
 	var h := figure.height
-	_cam.look_at_from_position(Vector3(0, h * 0.72, h * 2.0), Vector3(0, h * 0.63, 0))
+	_cam.look_at_from_position(Vector3(0, h * 0.62, h * 2.55), Vector3(0, h * 0.49, 0))
 
 
 func _draw_figure() -> void:
@@ -444,11 +444,12 @@ func _draw_figure() -> void:
 	var c := HERO_AT.get_center()
 	for i in 12:   # dim light behind
 		w.draw_circle(c - Vector2(0, 60), 300.0 - i * 22.0, Color(0.5, 0.4, 0.3, 0.011))
+	for i in 7:   # and a pool of it to stand in
+		w.draw_set_transform(Vector2(c.x, HERO_AT.end.y - 52), 0.0, Vector2(1.0, 0.16))
+		w.draw_circle(Vector2.ZERO, 210.0 - i * 26.0, Color(0.55, 0.42, 0.28, 0.035))
+	w.draw_set_transform(Vector2.ZERO)
 	w.draw_texture_rect(view.get_texture(), HERO_AT, false)
-	var y0 := HERO_AT.end.y - 190
-	var none := Color(BACK, 0.0)
-	w.draw_polygon(PackedVector2Array([Vector2(HERO_AT.position.x, y0), Vector2(HERO_AT.end.x, y0), HERO_AT.end, Vector2(HERO_AT.position.x, HERO_AT.end.y)]), PackedColorArray([none, none, BACK, BACK]))
-	UI.text(w, w.hero_c.get("name", ""), "black", 40, UI.BONE, Vector2(HERO_AT.get_center().x, HERO_AT.end.y - 22), "tc", 0, true)
+	UI.text(w, w.hero_c.get("name", ""), "black", 40, UI.BONE, Vector2(HERO_AT.get_center().x, HERO_AT.end.y - 14), "tc", 0, true)
 
 
 # ---------------- character ----------------
