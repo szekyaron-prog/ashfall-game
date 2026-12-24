@@ -812,7 +812,7 @@ func _speech() -> void:
 func _wreck() -> void:
 	# the storm comes back all at once
 	Sfx.scene({"amb_storm": -6.0, "amb_ocean": -8.0, "amb_ship": -5.0, "heartbeat": -12.0}, 0.8)
-	Music.play("music_battle", 0.8)
+	Music.play("music_battle", 0.8, 41.7)   # the low voices, before any dancing
 	thunder()
 	rain.emitting = true
 	rock_amt = 2.4
