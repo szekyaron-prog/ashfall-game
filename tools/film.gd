@@ -55,7 +55,7 @@ func run(main: Node, dir: String) -> void:
 	if p.has("quests"):
 		var tour = load("res://tools/quest_tour.gd").new()
 		add_child(tour)
-		tour.run(main.current, [true] if int(p["quests"]) == 2 else [])
+		tour.run(main.current, [int(p["quests"])])
 	if p.has("answers"):
 		_answer(main, p["answers"])
 	if o["call"] != "":
