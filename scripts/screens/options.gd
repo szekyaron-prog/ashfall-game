@@ -22,12 +22,13 @@ const OPTIONS := {
 		["master", "Master volume", "bar", 5, "Overall volume."],
 		["music", "Music", "bar", 5, "Music volume."],
 		["sfx", "Effects", "bar", 5, "Combat and world sounds."],
+		["voice", "Voices", "bar", 5, "The narrator and everyone who speaks."],
 		["diceSfx", "Dice sounds", "cycle", ["Off", "On"], "The clatter of dice on every roll."],
 	],
 	"Controls": [
 		["camSpeed", "Camera rotation speed", "bar", 5, "How fast the camera turns."],
 		["edgePan", "Edge panning", "cycle", ["Off", "On"], "Move the camera by touching the screen edge."],
-		["confirmMove", "Confirm movement in combat", "cycle", ["Off", "On"], "Click twice to move during combat."],
+		["headBob", "Head bobbing", "cycle", ["Off", "Gentle", "Full"], "How much the view sways as you walk. Turn it down if it makes you queasy."],
 	],
 }
 

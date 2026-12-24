@@ -12,6 +12,8 @@ const SCREENS := {
 	"path": "res://scripts/screens/path.gd",
 	"create": "res://scripts/screens/creation.gd",
 	"prologue": "res://scripts/screens/prologue.gd",
+	"intro": "res://scripts/screens/intro.gd",
+	"wild": "res://scripts/screens/wild.gd",
 }
 
 var backdrop: Node2D
@@ -65,13 +67,20 @@ func _ready() -> void:
 
 	var start = "title"
 	var shots = ""
+	var film = ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--screen="):
 			start = a.split("=")[1]
+		elif a.begins_with("--film="):
+			film = a.split("=")[1]
 		elif a.begins_with("--shots="):
 			shots = a.split("=")[1]
 	_switch(start, {})
 	print("ASHFALL READY ", start)
+	if film != "":
+		var f = load("res://tools/film.gd").new()
+		add_child(f)
+		f.run(self, film)
 	if shots != "":
 		var shooter = preload("res://scripts/shots.gd").new()
 		add_child(shooter)
@@ -110,6 +119,9 @@ func _switch(screen: String, params: Dictionary) -> void:
 	if current:
 		current.leave()
 		host.remove_child(current)
+		if current.is_transient():
+			screens.erase(current_name)
+			current.queue_free()
 	if not screens.has(screen):
 		var s: Screen = load(SCREENS[screen]).new()
 		s.name = screen

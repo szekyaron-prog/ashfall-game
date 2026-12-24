@@ -4,23 +4,34 @@ extends Node
 const TITLE := ["Ashfall", "of the", "Last Vigil"]  # working title
 var VERSION := str(ProjectSettings.get_setting("application/config/version", "0.0"))
 const SAVE_PATH := "user://save.json"
+const TEST_PATH := "user://save_test.json"  # used with --test and --shots, so test runs never touch real saves
 
 const DEFAULT_SETTINGS := {"goreLevel": 3, "aiAggro": 2, "diceShow": 0, "autoEnd": 0, "envDamage": 2, "hud": 1, "subs": 1,
-	"fps": 60, "fullscreen": 0, "brightness": 3, "grain": 1, "master": 4, "music": 3, "sfx": 4,
-	"diceSfx": 1, "camSpeed": 3, "edgePan": 0, "confirmMove": 1}
+	"fps": 60, "fullscreen": 0, "brightness": 3, "grain": 1, "master": 4, "music": 3, "sfx": 4, "voice": 5,
+	"diceSfx": 1, "camSpeed": 3, "edgePan": 0, "headBob": 2}
 
 var data = {}
 var settings = {}
 var saves = []
 var main: Node  # set by main.gd
+var testing := false     # dice throw themselves, the mouse is never captured
+var story_speed := 1.0   # cutscene speed, raised by tests
+var save_path := SAVE_PATH
+var _opening := {}
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a == "--test" or a.begins_with("--shots="):
+			testing = true
+			save_path = TEST_PATH
+		elif a.begins_with("--speed="):
+			story_speed = maxf(0.1, float(a.split("=")[1]))
 	var f = FileAccess.open("res://assets/data/daggerheart.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text())
 	var store = {}
-	if FileAccess.file_exists(SAVE_PATH):
-		var sf = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if FileAccess.file_exists(save_path):
+		var sf = FileAccess.open(save_path, FileAccess.READ)
 		var parsed = JSON.parse_string(sf.get_as_text())
 		if parsed is Dictionary:
 			store = parsed
@@ -33,7 +44,7 @@ func _ready() -> void:
 
 
 func write_store() -> void:
-	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f = FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"settings": settings, "saves": saves}, " "))
 
@@ -47,6 +58,8 @@ func apply_settings(save: bool = true) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)
 	if main:
 		main.apply_look()
+	if is_instance_valid(Sfx) and Sfx.is_node_ready():
+		Sfx.apply_volumes()
 	if save:
 		write_store()
 
@@ -64,8 +77,71 @@ func quit() -> void:
 	get_tree().quit()
 
 
+## Adds a save to the front of the list. Each run keeps one auto save; Merciless keeps one slot.
+func store_save(entry: Dictionary) -> void:
+	entry["date"] = Time.get_datetime_string_from_system()
+	var run = entry.get("run", "")
+	var single: bool = entry.get("path", "") == "Merciless"
+	saves = saves.filter(func(s): return run == "" or s.get("run", "") != run or not (single or (s.get("kind") == "Auto Save" and entry["kind"] == "Auto Save")))
+	saves.push_front(entry)
+	saves = saves.slice(0, 12)
+	write_store()
+
+
+## Continues a saved game where it was left.
+func resume(sv: Dictionary) -> void:
+	var st: Dictionary = sv.get("state", {})
+	var p := {"character": sv["character"], "path": sv["path"], "state": st, "run": sv.get("run", "")}
+	go("wild" if st.get("zone", "ship") != "ship" else "intro", p)
+
+
+## Texts of the opening chapter.
+func opening() -> Dictionary:
+	if _opening.is_empty():
+		_opening = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/opening.json"))
+	return _opening
+
+
+func trait_mod(c: Dictionary, id: String) -> int:
+	var v = c.get("traits", {}).get(id)
+	return int(v) if v != null else 0
+
+
 func by_id(arr: Array, id) -> Variant:
 	for x in arr:
 		if x["id"] == id:
 			return x
 	return null
+
+
+## Evasion, hit points, stress, thresholds and armor of a character.
+## rags: the class armor is only for show in character creation; the story starts without any.
+const RAGS := {"name": "Prisoner's Rags", "thresholds": [4, 9], "score": 0, "feature": "", "evasion": 0}
+
+func derive(c: Dictionary, rags: bool = false) -> Dictionary:
+	var cls = by_id(data["CLASSES"], c["cls"])
+	var sub = null
+	if cls:
+		sub = by_id(cls["subclasses"], c["subclass"])
+	var armor = (RAGS if rags else data["ARMOR"][cls["armor"]]) if cls else null
+	var ev = int(cls["evasion"] + armor["evasion"]) if cls else 0
+	if c["ancestry"] == "simiah":
+		ev += 1
+	var hp = int(cls["hp"]) if cls else 0
+	if c["ancestry"] == "giant":
+		hp += 1
+	var sid: String = sub["id"] if sub else ""
+	if sid == "war":
+		hp += 1
+	var stress = 6 + (1 if c["ancestry"] == "human" else 0) + (1 if sid == "vengeance" else 0)
+	var thr = null
+	if armor:
+		thr = [int(armor["thresholds"][0]) + 1, int(armor["thresholds"][1]) + 1]
+		if sid == "stalwart":
+			thr = [thr[0] + 1, thr[1] + 1]
+		if c["ancestry"] in ["galapa", "earthkin"]:
+			thr = [thr[0] + 1, thr[1] + 1]
+	var score = (int(armor["score"]) if armor else 0) + (1 if cls and not rags and "roundShield" in cls["weapons"] else 0)
+	if armor and not rags and c["ancestry"] == "earthkin":
+		score += 1
+	return {"cls": cls, "sub": sub, "armor": armor, "evasion": ev, "hp": hp, "stress": stress, "thr": thr, "score": score}

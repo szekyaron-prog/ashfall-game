@@ -1,0 +1,178 @@
+{
+ "_about": "The Voice's five questions. Each answer is [text, law, good]: law +1 lawful / -1 chaotic, good +1 good / -1 evil. Four or more of the five the same way set that side; closer is neutral. {a} is the alignment's name.",
+ "prelude": "Now I see thy face. But what kind of heart is in there? I have five questions. Be quick. The axe is already falling.",
+ "verdict": "Now I see. Thou art {a}.",
+ "yes": [
+  "Yes. That's me.",
+  "Good. Remember it. I will ask again."
+ ],
+ "no": [
+  "No. That's not me.",
+  "No? Then tell me. Hardly anyone ever does."
+ ],
+ "questions": [
+  {
+   "q": "Thou art starving. There is bread on a dead man's chest. His widow left it there for him, and nobody is looking. What dost thou do?",
+   "a": [
+    [
+     "Leave it, and sit with her until morning.",
+     1,
+     1
+    ],
+    [
+     "Take it, and share it with the hungry children outside.",
+     -1,
+     1
+    ],
+    [
+     "Offer to buy it from her. She needs the money.",
+     1,
+     -1
+    ],
+    [
+     "Eat it. He won't miss it.",
+     -1,
+     -1
+    ]
+   ]
+  },
+  {
+   "q": "Thou hast sworn to keep a gate shut until morning. It is snowing. Someone outside is knocking.",
+   "a": [
+    [
+     "Wake whoever is in charge, and don't stop until they let me open it.",
+     1,
+     1
+    ],
+    [
+     "Open it. I'll answer for it later.",
+     -1,
+     1
+    ],
+    [
+     "Keep it shut. I gave my word, and that's their problem.",
+     1,
+     -1
+    ],
+    [
+     "Open it a little, and ask what they can pay.",
+     -1,
+     -1
+    ]
+   ]
+  },
+  {
+   "q": "A friend comes to thy door, covered in blood. It is not their own.",
+   "a": [
+    [
+     "Go with them to the judge, and stand by them.",
+     1,
+     1
+    ],
+    [
+     "Help them wash, and get them out of town tonight.",
+     -1,
+     1
+    ],
+    [
+     "Turn them in, and collect the reward.",
+     1,
+     -1
+    ],
+    [
+     "Keep their secret, and remind them of it whenever I need something.",
+     -1,
+     -1
+    ]
+   ]
+  },
+  {
+   "q": "A beast has killed three people in thy village. Thou hast found it asleep. It is wearing thy brother's ring.",
+   "a": [
+    [
+     "Tie it up, bring it home, and beg them to spare him.",
+     1,
+     1
+    ],
+    [
+     "Take it far away, and look for a cure on my own.",
+     -1,
+     1
+    ],
+    [
+     "Kill it. That's the law, and there's a reward.",
+     1,
+     -1
+    ],
+    [
+     "Let it sleep. I know some people it should meet.",
+     -1,
+     -1
+    ]
+   ]
+  },
+  {
+   "q": "Something in the dark has learned thy name, and it is coming for thee.",
+   "a": [
+    [
+     "Light every lamp, and guard the door so it can't reach the others.",
+     1,
+     1
+    ],
+    [
+     "Go out and ask it what's wrong.",
+     -1,
+     1
+    ],
+    [
+     "Kneel, and ask what it wants from me.",
+     1,
+     -1
+    ],
+    [
+     "Offer it other people's names instead of mine.",
+     -1,
+     -1
+    ]
+   ]
+  }
+ ],
+ "alignments": {
+  "lawful good": [
+   "Lawful Good",
+   "Honour with a heart in it. You keep your word, and you give it to those who need it."
+  ],
+  "neutral good": [
+   "Neutral Good",
+   "You do what helps, with the law or around it."
+  ],
+  "chaotic good": [
+   "Chaotic Good",
+   "A kind hand and a deaf ear for orders."
+  ],
+  "lawful neutral": [
+   "Lawful Neutral",
+   "The code, the oath, the letter. Mercy is a clause like any other."
+  ],
+  "true neutral": [
+   "True Neutral",
+   "You weigh each thing as it comes, and owe nobody your answer."
+  ],
+  "chaotic neutral": [
+   "Chaotic Neutral",
+   "Your own road, wherever it forks."
+  ],
+  "lawful evil": [
+   "Lawful Evil",
+   "Rules are the best weapon ever forged, and you hold the handle."
+  ],
+  "neutral evil": [
+   "Neutral Evil",
+   "You take what you need. You need rather a lot."
+  ],
+  "chaotic evil": [
+   "Chaotic Evil",
+   "Let it burn. It was in the way."
+  ]
+ }
+}

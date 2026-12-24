@@ -1,0 +1,514 @@
+{
+ "9cc31833ed15": [
+  "First Sailor",
+  "Up! Come on, get up. The captain wants to see you."
+ ],
+ "532b407f5948": [
+  "Second Sailor",
+  "Don't look it in the eye, Pike. Tam brought it supper, and Tam was dead by morning."
+ ],
+ "d76991375c7c": [
+  "First Sailor",
+  "It's a prisoner, Wick. It's chained to a wall. What's it going to do?"
+ ],
+ "cef468890544": [
+  "Second Sailor",
+  "That's what Tam said!"
+ ],
+ "8f45a2e136e2": [
+  "First Sailor",
+  "Just take the other arm. And hold your breath, if you're that scared."
+ ],
+ "55a7fd9dd0f5": [
+  "",
+  "Eleven bunks. Eleven dead sailors. Nobody has moved them, because nobody wants to touch them."
+ ],
+ "310a0ee80593": [
+  "Captain Hasp",
+  "Bring them here. No, closer. I like to see who I'm talking to."
+ ],
+ "92773749c4e5": [
+  "Captain Hasp",
+  "Right. Do you know why you're up here?"
+ ],
+ "65d05ce825b9": [
+  "First Sailor",
+  "Because it's a murderer!"
+ ],
+ "181cd508efb7": [
+  "Captain Hasp",
+  "Thank you, Pike. I was getting to that."
+ ],
+ "03f8a860e7a3": [
+  "Captain Hasp",
+  "Thirty people died in a chapel at Saint's Ford. The doors were locked from the inside. The only one still breathing was you."
+ ],
+ "59be4ac4478c": [
+  "Captain Hasp",
+  "I get two hundred crowns to bring you north alive. So I didn't ask questions. That was my mistake."
+ ],
+ "99b638c9b636": [
+  "Captain Hasp",
+  "Since you came aboard, eleven of my crew have gone to bed healthy and been dead by morning. Choked. With their mouths full of ash."
+ ],
+ "015689b6b778": [
+  "Boatswain Tolly",
+  "Tam was fifteen."
+ ],
+ "218ecad5ca4c": [
+  "Captain Hasp",
+  "I know how old he was, Tolly."
+ ],
+ "8acf9d7c8fc1": [
+  "Boatswain Tolly",
+  "I was teaching him knots."
+ ],
+ "034ccb3a4b01": [
+  "Boatswain Tolly",
+  "Let us do it, Captain. Me and the lads. We took a vote."
+ ],
+ "7a6de477436d": [
+  "Captain Hasp",
+  "It's a ship, Tolly. You don't get a vote. And that's two hundred crowns you want me to throw in the sea."
+ ],
+ "5cde9724b367": [
+  "Boatswain Tolly",
+  "Then take it out of my pay."
+ ],
+ "461b5fd9ff92": [
+  "Captain Hasp",
+  "I'm a fair man, so you get to speak. Did you kill my crew?"
+ ],
+ "a46ccb7d189d": [
+  "Captain Hasp",
+  "No. You were chained to a wall. And still, every time you fall asleep, I lose someone. What would you do?"
+ ],
+ "540bcdebf4d1": [
+  "Captain Hasp",
+  "I do. But I'd like to have a crew tomorrow. You're just not worth it."
+ ],
+ "407922347263": [
+  "Captain Hasp",
+  "Well. That makes my evening easier."
+ ],
+ "f94b335bfa74": [
+  "Captain Hasp",
+  "Not a word? Fine. I've heard worse excuses."
+ ],
+ "6b6c417f82ca": [
+  "Captain Hasp",
+  "All right, Tolly. One swing. If you make a mess, you're mopping it up."
+ ],
+ "13771ae7055a": [
+  "Crew",
+  "Go on, Tolly! For Tam! For Tam!"
+ ],
+ "cb48f0cc2873": [
+  "",
+  "Your cheek is on the wet deck. Behind you, Tolly is breathing hard. He's never done this before."
+ ],
+ "942210ac527f": [
+  "The Voice",
+  "They were all so afraid of thee. And not one of them asked thy name."
+ ],
+ "4430dda4bd89": [
+  "The Voice",
+  "So I will ask. What is thy name?"
+ ],
+ "e4135ae99486": [
+  "The Voice",
+  "{name}. Good. That is what they call thee. But it is not who thou art."
+ ],
+ "2b3b4dbcc123": [
+  "The Voice",
+  "I can feel thee, like warmth through a closed door. But I cannot see thy face."
+ ],
+ "dc0426734d86": [
+  "The Voice",
+  "Show me. Who art thou?"
+ ],
+ "d66821cea472": [
+  "",
+  "The axe never came down. Tolly is still holding it up, but his hands are shaking."
+ ],
+ "112c8bcc81fb": [
+  "Boatswain Tolly",
+  "Captain? There's someone in my head. It's asking who I am. I don't... I don't..."
+ ],
+ "81d2800077e0": [
+  "Captain Hasp",
+  "My name is Aldric Hasp. I'm the captain of the... I'm... who am I?"
+ ],
+ "7ef52d67e1f4": [
+  "",
+  "He can't remember. Ash is pouring out of his mouth, and he can't remember."
+ ],
+ "766fc45fddc7": [
+  "The Asker",
+  "OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR."
+ ],
+ "0e067d24aff1": [
+  "",
+  "You don't know the words. But it didn't sound angry. It sounded like it was thanking you."
+ ],
+ "c1b7c43b78dd": [
+  "",
+  "Everyone who could steer this ship is dead. And there are rocks ahead."
+ ],
+ "2bfefdf82f87": [
+  "",
+  "You're cold, you're wet, and you're alive. Start with that."
+ ],
+ "b12624c901a1": [
+  "",
+  "One knee, then the other. You're up."
+ ],
+ "fe0ae8c2c388": [
+  "",
+  "You're up. But something in your side really hurts."
+ ],
+ "6f7ed9eadc96": [
+  "",
+  "Your arms give out. You lie there and catch your breath. Then you try again."
+ ],
+ "626362f51cc4": [
+  "",
+  "A wave knocks you flat and drags you back. You crawl out again, coughing."
+ ],
+ "727be9ba140a": [
+  "",
+  "Wreckage everywhere. A dead knight by the rocks. The captain, with a letter in his coat. And a path into the trees."
+ ],
+ "748bcea2baaf": [
+  "",
+  "The wreck, the bodies, a path into the trees. And footprints in the sand next to you. Someone stood here while you slept."
+ ],
+ "3b01c4c77fd6": [
+  "",
+  "Fog and broken wood. But there's something shiny over by the rocks."
+ ],
+ "c9ab95c62e25": [
+  "",
+  "Fog. For a second, there's someone very tall standing in it. Then there isn't."
+ ],
+ "0be77102c860": [
+  "",
+  "He's still holding his sword. You have to open his fingers one at a time."
+ ],
+ "370034dbe330": [
+  "",
+  "He's got nothing left to give you."
+ ],
+ "ea67f0044ca6": [
+  "",
+  "A gutting knife, stuck deep in the mast. You work it loose. It's ugly, but it's sharp, and it's yours."
+ ],
+ "17e9153411ea": [
+  "",
+  "Captain Hasp. His mouth is full of ash, just like the men he said you killed."
+ ],
+ "9805dbd44c9f": [
+  "",
+  "He's dead. He's not going to apologise."
+ ],
+ "dab957e875b1": [
+  "",
+  "There's a letter in his coat. \"Bring the prisoner to the Last Vigil alive. Do not ask its name. Do not let anyone ask.\" He never mentioned that part."
+ ],
+ "e20e2f20f878": [
+  "",
+  "The sailor who dragged you out of your cell. He's still got the captain's keys. The small one looks like it fits a chest."
+ ],
+ "ded5dcf287d6": [
+  "",
+  "A sea chest. It's locked. One of the sailors must have had the key."
+ ],
+ "9d2260e4ff82": [
+  "",
+  "The little key fits. Inside are two red draughts, packed in straw. They're good for wounds."
+ ],
+ "b08c3adf4f3d": [
+  "",
+  "Just straw now."
+ ],
+ "a45ce7ff63b9": [
+  "",
+  "A rock pool. You look terrible. Then a crab walks across your face."
+ ],
+ "200140249426": [
+  "",
+  "What's left of the Contrition. Everyone who sailed on her is dead, except you."
+ ],
+ "fe2fef98a538": [
+  "",
+  "Ropes and broken wood are blocking the way through the cliff. You can't pull it apart by hand. You need something sharp."
+ ],
+ "9e0f71fcb1dc": [
+  "",
+  "You cut through the big rope, and the whole mess comes down. You can get through."
+ ],
+ "a2e39e50e7c2": [
+  "",
+  "You've got nothing to fight with. That dead knight has a sword he won't be needing."
+ ],
+ "b47f3fead898": [
+  "",
+  "There's a knife stuck in the broken mast. Somebody should have it. Why not you?"
+ ],
+ "fc5fcd5c1d4c": [
+  "",
+  "There's nothing else for you on this beach. Try the gap in the cliff, behind all that wreckage."
+ ],
+ "70d1b41a38fd": [
+  "",
+  "The trees close in behind you, and the sound of the sea is gone. You're not alone in here. You can just feel it."
+ ],
+ "d9632bbd5817": [
+  "",
+  "The water is freezing, and it tastes of old leaves. But you feel better for it."
+ ],
+ "5ebec0d8df53": [
+  "",
+  "You've had enough to drink."
+ ],
+ "500069df8a5e": [
+  "",
+  "An old stone shrine, with four lines carved into it. \"The sea gives. The root drinks. The beast wakes. The moon forgets.\" It sounds like an order to do things in."
+ ],
+ "b8f854674fce": [
+  "",
+  "A hunter's camp. Something big came through and dragged half of it away. There's a flask of lamp oil, and a note. \"It's scared of fire. When it lifts its tail, DON'T STAND BEHIND IT.\""
+ ],
+ "999a5a4006b1": [
+  "",
+  "A cold fire and one boot. Nobody's coming back for it."
+ ],
+ "c0e250714127": [
+  "",
+  "Claw marks, higher up than you can reach. And they're fresh."
+ ],
+ "740399c4b121": [
+  "",
+  "A standing stone with a wave carved on it."
+ ],
+ "ded80572b2b5": [
+  "",
+  "A standing stone with a root carved on it."
+ ],
+ "e74514a6f3b3": [
+  "",
+  "A standing stone with a claw carved on it."
+ ],
+ "503fe5da1843": [
+  "",
+  "A standing stone with a moon carved on it."
+ ],
+ "3d9bbf2569ee": [
+  "",
+  "The carving lights up under your hand, and it stays lit. That's the right one."
+ ],
+ "15dadedbeb51": [
+  "",
+  "The light goes out, and so do all the others. That was the wrong one. Start again."
+ ],
+ "27978759ca6b": [
+  "",
+  "All four are lit. Somewhere up ahead, something very heavy starts to move."
+ ],
+ "a466f4d95ab0": [
+  "",
+  "Thick roots have grown right across the path. You can't cut them and you can't climb them. There must be a trick to it."
+ ],
+ "85593798d0f4": [
+  "",
+  "The roots pull back into the ground. The way is open, and warm air comes out of it."
+ ],
+ "618e021cdd0b": [
+  "",
+  "There's a shrine where the path opens up. Go and read what it says."
+ ],
+ "981ecd96d0d3": [
+  "",
+  "Those standing stones light up when you touch them. But they want to be touched in the right order."
+ ],
+ "a9fb8d8dc4eb": [
+  "",
+  "The shrine tells you the order. Wave, root, claw, moon."
+ ],
+ "3fa6b8866e1d": [
+  "",
+  "There's an old camp a little way east of the path. The hunter might have left something useful."
+ ],
+ "74ee5548a564": [
+  "",
+  "Keep following the path, past the creek. There's something made of stone up ahead."
+ ],
+ "060cce73e1ce": [
+  "",
+  "This stream should be a lot louder. Something further up is blocking it."
+ ],
+ "d1d9c8c4fdf4": [
+  "",
+  "Seven straw figures in sheepskin, hanging by the neck. Someone has sewn bread into their mouths."
+ ],
+ "5a4472c8da66": [
+  "",
+  "Someone carved a rhyme into this tree. \"One for the mouth that would not pray, two for the hand that turned away, three for the name they could not say, and shut the gate till break of day.\""
+ ],
+ "c65e9a9aa8c5": [
+  "",
+  "A huge pile of dead trees, mud and bones. Something built this. Something lives in it."
+ ],
+ "412a437dff0a": [
+  "",
+  "Tree trunks. Cart wheels. A church door. Three coffins. It builds with anything it can carry."
+ ],
+ "aefe0f29bd4a": [
+  "",
+  "It's getting warmer. Something big is breathing, further in."
+ ],
+ "7a8651864b1e": [
+  "",
+  "You step over the wire. That was close."
+ ],
+ "82df5058fc1a": [
+  "",
+  "A log swings out of the dark and hits you in the ribs."
+ ],
+ "8661a8c77ca3": [
+  "",
+  "Someone else tried this before you. They had a red draught, and never got to drink it. You might as well take it."
+ ],
+ "741d6e768abc": [
+  "",
+  "Nothing but bones."
+ ],
+ "21839aa16d68": [
+  "",
+  "It's awake. It's as big as a hay cart, and you're standing in its house."
+ ],
+ "8475c221c486": [
+  "",
+  "It's your turn. Take your time, nothing happens until you choose. Click an action, or press its number."
+ ],
+ "827463813e39": [
+  "",
+  "Roll with Hope and you gain Hope. Succeed as well, and you go again. But when you roll with Fear, it helps the beast."
+ ],
+ "28966a3a62df": [
+  "",
+  "It's turned its back and lifted its tail. It's going to flatten you. Reposition, now!"
+ ],
+ "5c8ebd6ecfc3": [
+  "",
+  "The tail smashes down right where you were standing."
+ ],
+ "b5e84f246f75": [
+  "",
+  "It throws mud in your eyes. Your next attack is at a disadvantage."
+ ],
+ "127c27cad5a8": [
+  "",
+  "It roars so loud that you feel it in your chest."
+ ],
+ "54ea178c7ce5": [
+  "",
+  "It drags a tree trunk in front of itself. It'll be harder to hit until you break through."
+ ],
+ "e673777a730e": [
+  "",
+  "It slaps the water and soaks you. You're slipping, so you can't reposition this turn."
+ ],
+ "670ccca8311f": [
+  "",
+  "You've really hurt it now. And now it's furious."
+ ],
+ "28f6e6d72d50": [
+  "",
+  "Everything goes dark. The last thing you notice is the smell of wet fur."
+ ],
+ "b2c01aef42fe": [
+  "",
+  "No. That's not how it ends. Try again."
+ ],
+ "dbcc847ab4a0": [
+  "",
+  "It lies down slowly, like a tired old dog. Black water runs out of its mouth, and then clear water. It wasn't evil. It was sick. And behind it, the dam is starting to break."
+ ],
+ "d21234fe7aa2": [
+  "",
+  "The stream is running again. Down the hill, a mill wheel starts to turn. Then a dog barks. There are people down there."
+ ],
+ "a92a70b8e9c1": [
+  "",
+  "Follow the stream and you'll come to a village. They lock their doors before dark there. Your story continues in the next chapter."
+ ],
+ "3a73a0d497c6": [
+  "The Voice",
+  "Now I see thy face. But what kind of heart is in there? I have five questions. Be quick. The axe is already falling."
+ ],
+ "5e98b97985c7": [
+  "The Voice",
+  "Good. Remember it. I will ask again."
+ ],
+ "c07dda392d4d": [
+  "The Voice",
+  "No? Then tell me. Hardly anyone ever does."
+ ],
+ "da5603844244": [
+  "The Voice",
+  "Thou art starving. There is bread on a dead man's chest. His widow left it there for him, and nobody is looking. What dost thou do?"
+ ],
+ "0a7644912bf8": [
+  "The Voice",
+  "Thou hast sworn to keep a gate shut until morning. It is snowing. Someone outside is knocking."
+ ],
+ "bc82870ce165": [
+  "The Voice",
+  "A friend comes to thy door, covered in blood. It is not their own."
+ ],
+ "e0a105be10c9": [
+  "The Voice",
+  "A beast has killed three people in thy village. Thou hast found it asleep. It is wearing thy brother's ring."
+ ],
+ "3f0b71b6925a": [
+  "The Voice",
+  "Something in the dark has learned thy name, and it is coming for thee."
+ ],
+ "bb80c9fa3536": [
+  "The Voice",
+  "Now I see. Thou art Lawful Good."
+ ],
+ "2eddcbf8dfdc": [
+  "The Voice",
+  "Now I see. Thou art Neutral Good."
+ ],
+ "62091e1b9b9c": [
+  "The Voice",
+  "Now I see. Thou art Chaotic Good."
+ ],
+ "0410d33c3b46": [
+  "The Voice",
+  "Now I see. Thou art Lawful Neutral."
+ ],
+ "4b23437e333b": [
+  "The Voice",
+  "Now I see. Thou art True Neutral."
+ ],
+ "483c232837b0": [
+  "The Voice",
+  "Now I see. Thou art Chaotic Neutral."
+ ],
+ "f03ac68fa1ab": [
+  "The Voice",
+  "Now I see. Thou art Lawful Evil."
+ ],
+ "a2d7e6ebffed": [
+  "The Voice",
+  "Now I see. Thou art Neutral Evil."
+ ],
+ "978739ed4b79": [
+  "The Voice",
+  "Now I see. Thou art Chaotic Evil."
+ ]
+}
