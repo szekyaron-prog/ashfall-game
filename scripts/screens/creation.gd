@@ -285,6 +285,7 @@ func _update_real() -> void:
 	if key != look_key:
 		look_key = key
 		real.dress_as(now, cls["weapons"] if cls else [])
+		queue_redraw()      # the face sliders on offer depend on the head
 
 
 func play_anim(label: String) -> void:

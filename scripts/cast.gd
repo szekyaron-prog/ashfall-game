@@ -18,7 +18,7 @@ const VILLAGE := {
 	"ismay": {"body": "female", "hairStyle": "Bun", "hair": "#6b4a2a", "skin": "#d9a77f", "eyes": "green", "complexion": "",
 		"face": {"Cheeks_Hollow": 0.5, "Eyes_Large": 0.6, "Nose_Long": 0.4, "Lips_Full": -0.3, "Cheekbones_High": 0.6},
 		"build": {"wide": 0.94, "limb": 0.92},
-		"outfit": [["Peasant/Body", 1, "#8c8478"], ["Peasant/Arms", 1, "#8c8478"], ["Peasant/Feet", 1, "#6c6054"], ["Gear/Skirt", 1, "#3e4038"], ["Gear/ApronWide", 1, "#6d6250"], ["Gear/Shawl", 1, "#4a3a34"]]},
+		"outfit": [["Peasant/Body", 1, "#8c8478"], ["Peasant/Arms", 1, "#8c8478"], ["Peasant/Feet", 1, "#6c6054"], ["Gear/Skirt", 1, "#3e4038"], ["Gear/ApronWide", 1, "#6d6250"], ["Gear/Scarf", 1, "#4a3a34"]]},
 	# the wolf hunter: an orc in furs
 	"marta": {"ancestry": "orc", "body": "female", "hairStyle": "Braid", "hair": "#2a211a", "skin": "#7a8a5a", "eyes": "amber",
 		"face": {"Nose_Hump": 0.7, "Jaw_Wide": 0.4, "Cheekbones_High": 0.7},
