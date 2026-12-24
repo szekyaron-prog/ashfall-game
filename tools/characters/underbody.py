@@ -30,7 +30,8 @@ def run(folder, chars, sex):
         uv = VT[u[:, 1]].copy(); uv[:, 1] = 1 - uv[:, 1]
         V = V - n * inset(V)[:, None]
         return dict(V=V, N=n, UV=uv, W=W[u[:, 0]], names=names, T=np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]], mat=mat, imgs={})
-    p = part(pick, lambda V: np.interp(V[:, 1], [neck - .12, neck - .02, neck + .02, neck + .05], [.012, .005, .0015, .006]))
+    # deep under the cloth lower down: when the arms move the shirt slides, and skin must never come through it
+    p = part(pick, lambda V: np.interp(V[:, 1], [neck - .16, neck - .09, neck - .045, neck - .02, neck + .02, neck + .05], [.055, .04, .014, .005, .0015, .006]))
     K.write(f'{chars}/Skin_Neck_{sex}.glb', body, [p], f'Skin_Neck_{sex}'); print('neck', len(p['V']), 'verts', len(p['T']), 'tris')
     p = part(y < rig['LeftFoot'][1] + .20, lambda V: np.zeros(len(V)))
     K.write(f'{chars}/Skin_Feet_{sex}.glb', body, [p], f'Skin_Feet_{sex}'); print('feet', len(p['V']), 'verts', len(p['T']), 'tris', 'lowest', p['V'][:, 1].min().round(3))

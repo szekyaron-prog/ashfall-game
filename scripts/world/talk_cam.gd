@@ -8,6 +8,8 @@ extends RefCounted
 const LONG_LINE := 4.6        # seconds: a longer line gets a second view halfway through
 const FAR := 13.0             # someone further off than this is heard, not shown
 const APART := 4.0            # metres: over this no shot can hold both faces
+## Skins that swallow the little light there is at night.
+const DARK := ["orc", "drakona", "earthkin", "emberkin", "firbolg", "galapa", "simiah", "katari", "clank"]
 const TRIES := {
 	"over": ["over", "close", "two", "wide"],
 	"close": ["close", "over", "two", "wide"],
@@ -30,6 +32,8 @@ var _t := 0.0
 var _next := {}               # {t, who, to, kind}: the second view of a long line
 var _fov := 70.0
 var _lamp: OmniLight3D
+var _unseen: Actor            # not drawn in this shot
+var _shade := {}              # its meshes -> how they cast their shadow
 var _gaze := {}               # Actor -> {at: Callable, now: Vector2, base: Callable}
 var _marks := {}              # Actor -> BoneAttachment3D on the head
 var _solid := []              # meshes that can stand in the way
@@ -108,6 +112,7 @@ func end() -> void:
 	held = false
 	_next = {}
 	w.talking = false
+	_behind_lens(null)
 	w.camera.fov = _fov
 	_lamp.visible = false
 	me.visible = false
@@ -197,7 +202,8 @@ func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dic
 			var down := clampf(l.y - h.y, 0.0, 0.8)   # past a tall shoulder at someone small: higher and wider
 			var p := l - u * 0.95 * back + r * (0.42 + down * 0.45)
 			p.y = lerpf(l.y, h.y, 0.25) + 0.1 + down * 0.4
-			return {"pos": p, "aim": h, "fov": _fit(p, h, 0.95, 23.0, 36.0), "high": 0.3, "off": 0.24 * (-s if who == partner else s), "push": 0.03}
+			var small := down > 0.3
+			return {"pos": p, "aim": h, "fov": _fit(p, h, 0.72 if small else 0.95, 14.0 if small else 23.0, 36.0), "high": 0.3, "off": 0.24 * (-s if who == partner else s), "push": 0.03}
 		"close":
 			var p := h + (-u * 0.92 + r * 0.42) * 1.25 * back
 			p.y = h.y - 0.02
@@ -244,15 +250,33 @@ func _show(k: String, o: Dictionary, who: Actor) -> void:
 	cuts += 1
 	_shot = o
 	_t = 0.0
+	_behind_lens(null)
 	me.visible = k != "eyes"
+	if k == "close":   # a talking hand must not wave right in front of the lens
+		for a in [me, partner]:
+			if a != who and face(a).distance_to(o["pos"]) < 1.5:
+				_behind_lens(a)
 	# a little light on the face, from the lens side and above, so the night stays night
 	var p: Vector3 = o["pos"]
 	var h := face(who)
 	var d := (p - h).normalized()
 	_lamp.global_position = h + (d + d.cross(Vector3.UP) * 0.9 * side).normalized() * 1.15 + Vector3(0, 0.45, 0)
 	_lamp.light_color = Color(1.0, 0.72, 0.48) if w.is_night() else Color(0.86, 0.88, 0.95)
-	_lamp.light_energy = 0.6 if w.is_night() else 0.2
+	_lamp.light_energy = (0.6 if w.is_night() else 0.2) * (2.2 if who.hero and who.hero.ancestry in DARK else 1.0)
 	_lamp.visible = true
+
+
+## Whoever the camera stands next to without showing them. Their shadow stays.
+func _behind_lens(a: Actor) -> void:
+	if is_instance_valid(_unseen):
+		for m in HeroModel._all(_unseen, "GeometryInstance3D"):
+			(m as GeometryInstance3D).cast_shadow = _shade.get(m, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	_shade.clear()
+	_unseen = a
+	if a:
+		for m in HeroModel._all(a, "GeometryInstance3D"):
+			_shade[m] = (m as GeometryInstance3D).cast_shadow
+			(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 # ---------------- every frame ----------------

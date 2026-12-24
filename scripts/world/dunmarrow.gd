@@ -41,7 +41,7 @@ var daub: Material
 var stone: StandardMaterial3D
 var thatch_m: StandardMaterial3D
 var iron: Material
-var cloth: Material
+var cloth: StandardMaterial3D
 
 
 # ---------------- the lie of the land ----------------
@@ -179,7 +179,10 @@ func build(_with_out: bool) -> void:
 	stone.uv1_world_triplanar = true
 	stone.uv1_scale = Vector3.ONE * 0.5
 	iron = Kit.mat(Color(0.07, 0.07, 0.072), 0.55, 0.7)
-	cloth = Kit.mat(Color(0.12, 0.09, 0.065), 1.0, 0.0, "grain_n", 2.0)
+	cloth = Kit.mat(Color(0.34, 0.27, 0.2), 1.0, 0.0, "grain_n", 1.3)
+	cloth.albedo_texture = load("res://assets/characters/Outfit_Warrior_Male_wool_warrior.webp")
+	cloth.normal_texture = load("res://assets/characters/Outfit_Warrior_Male_wool_warrior_n.webp")
+	cloth.metallic_specular = 0.1
 	thatch_m = StandardMaterial3D.new()
 	thatch_m.vertex_color_use_as_albedo = true
 	thatch_m.roughness = 1.0
@@ -998,7 +1001,11 @@ func _green() -> void:
 	# the hunter's cart and her eleven skulls
 	var c := at3(CAMP + Vector2(-2.2, 0.6))
 	put(out, "p_cart_b", c, 0.0)
-	Kit.ball(g, 0.42, c + Vector3(-0.35, 0.98, 0), cloth, Vector3(1.6, 0.7, 1.0))
+	var pelt := Kit.surface("fur", 1.1, Color(0.55, 0.5, 0.46))   # what she has been paid for, and a sack
+	for q in [[-0.5, 0.8, 0.05, 1.15, 12.0], [-0.42, 0.9, -0.04, 1.0, -20.0], [-0.55, 0.99, 0.03, 0.85, 35.0], [-0.45, 1.07, 0.0, 0.7, -8.0]]:
+		Kit.ball(g, 0.4, c + Vector3(q[0], q[1], q[2]), pelt, Vector3(1.35 * q[3], 0.2, 0.95 * q[3])).rotation_degrees.y = q[4]
+	Kit.ball(g, 0.2, c + Vector3(0.42, 0.93, -0.12), cloth, Vector3(1.0, 1.15, 0.9))
+	Kit.ball(g, 0.07, c + Vector3(0.42, 1.18, -0.12), cloth, Vector3(1.0, 0.9, 1.0))
 	var bone := Kit.mat(Color(0.4, 0.36, 0.28), 0.7)
 	Kit.beam(g, c + Vector3(-1.1, 1.9, -0.62), c + Vector3(1.1, 1.9, -0.62), 0.03, dark)
 	for x in [-1.1, 1.1]:

@@ -606,7 +606,11 @@ func _collect_body(n: Node) -> void:
 			face_meshes.append(m)
 		for s in m.mesh.get_surface_count() if m.mesh else 0:
 			var mat := m.get_active_material(s)
-			if mat and _is_skin(mat.resource_name):
+			if mat is BaseMaterial3D and "Horn" in mat.resource_name and mat.albedo_color == Color.WHITE:   # its colour was painted in Blender and is not in the file
+				var horn := _tintable(m, s)
+				horn.albedo_color = Color(0.5, 0.42, 0.31) if "Ivory" in mat.resource_name else Color(0.17, 0.115, 0.075)
+				horn.roughness = 0.65
+			elif mat and _is_skin(mat.resource_name):
 				var t := _tintable(m, s)
 				if t:
 					_skin_look(t)
