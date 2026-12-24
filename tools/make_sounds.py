@@ -589,6 +589,22 @@ def sheathe():
     return y, 0.42
 
 
+def _knock(f, seed, soft):
+    # a heavy little die landing on leather over oak: a hard tick, a woody ring, a dull thump
+    r = rng(seed)
+    t = t_(0.34)
+    y = r.standard_normal(len(t)) * np.exp(-t * 420) * (0.8 - soft * 0.4)
+    for m, g, k in ((1, 0.7, 70), (1.83, 0.45, 95), (2.71, 0.3, 130), (4.2, 0.2, 170)):
+        y += np.sin(2 * np.pi * f * m * t + r.uniform(0, 6)) * np.exp(-t * k) * g
+    y += np.sin(2 * np.pi * (96 + 40 * np.exp(-t * 60)) * t) * np.exp(-t * 28) * (0.55 + soft * 0.5)
+    return band(reverb(y, 0.22, 0.10), 60, 9500), 0.6
+
+
+SOUNDS["dice_knock1"] = lambda: _knock(640, 1201, 0.0)
+SOUNDS["dice_knock2"] = lambda: _knock(530, 1202, 0.3)
+SOUNDS["dice_knock3"] = lambda: _knock(760, 1203, 0.6)
+
+
 def write(name):
     y, peak = SOUNDS[name]()
     y = np.asarray(y, float)

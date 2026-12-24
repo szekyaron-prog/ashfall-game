@@ -87,6 +87,23 @@ func run(main: Node, dir: String) -> void:
 		main.current.fade_goal = 0.0
 		await _frames(tree, 8)
 		_save(main, dir, s[0])
+	# the dice: the picker, a roll waiting, a roll read
+	await _visit(main, tree, "dice", {})
+	_save(main, dir, "13_dice_styles")
+	var tb: DiceTable = main.current.table
+	Game.testing = false     # or the table would close itself before the picture
+	tb.open({"title": "Snare", "why": "Something thin is pulled tight across the path.", "diff": 11, "mod": 1, "parts": [["Agility", 1]], "adv": 1},
+		{"h": 9, "f": 4, "a": 3, "total": 17, "crit": false, "hope": true, "ok": true, "diff": 11, "mod": 1})
+	await _frames(tree, 20)
+	_save(main, dir, "13_dice_ready")
+	tb.press()
+	tb.press()
+	while tb.state == "rolling":
+		await tree.process_frame
+	tb.press()
+	await _frames(tree, 6)
+	_save(main, dir, "13_dice_read")
+	Game.testing = true
 	print("SHOTS DONE avg fps=%d" % Engine.get_frames_per_second())
 	tree.quit()
 

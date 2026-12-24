@@ -7,6 +7,7 @@ const OPTIONS := {
 		["goreLevel", "Gore and blood visuals", "cycle", ["Off", "Restrained", "Grim", "Brutal"], "How much blood and dismemberment combat shows."],
 		["aiAggro", "A.I. combat aggressiveness", "cycle", ["Cautious", "Measured", "Stressful", "Relentless"], "How boldly enemies press attacks and flank."],
 		["diceShow", "Show dice rolls", "cycle", ["Always", "Important only", "Never"], "Show the Duality Dice roll on screen for every check."],
+		["dice", "Your dice", "link", "Choose", "Pick how your Hope and Fear dice look, and try them on the table."],
 		["autoEnd", "Auto-end turn", "cycle", ["Off", "On"], "End your turn automatically when no actions are left."],
 		["envDamage", "Environment damage intensity", "bar", 3, "How strongly fire, falls and hazards hurt."],
 		["hud", "HUD visibility", "cycle", ["Full", "Minimal", "Hidden"], "How much interface stays on screen outside combat."],
@@ -46,6 +47,9 @@ func change(d: int, r: int = -1) -> void:
 	var o: Array = rows()[row]
 	var k: String = o[0]
 	var st = Game.settings
+	if o[2] == "link":
+		Game.go(k)
+		return
 	if o[2] == "bar":
 		st[k] = clampi(int(st[k]) + d, 0, int(o[3]))
 	else:
@@ -100,6 +104,8 @@ func draw_screen() -> void:
 				if j < int(st[k]):
 					draw_colored_polygon(pts, Color8(214, 206, 192))
 				UI.poly_outline(self, pts, UI.BONE_DIM)
+		elif o[2] == "link":
+			UI.text(self, o[3], "serif", 25, UI.BONE if act else UI.BONE_DIM, vc - Vector2(0, 2), "c")
 		else:
 			var v = int(st[k])
 			var vals: Array = o[3]
@@ -109,7 +115,7 @@ func draw_screen() -> void:
 				var cur: int = vals.find(v) if k == "fps" else v
 				for j in vals.size():
 					draw_circle(Vector2(vc.x - (vals.size() - 1) * 5 + j * 10, vc.y + 20), 2, UI.BONE if j == cur else UI.BONE_FAINT)
-		if act:
+		if act and o[2] != "link":
 			for d in [-1, 1]:
 				var ax = vc.x + 190 * d
 				btn(Rect2(ax - 22, vc.y - 22, 44, 44), change.bind(d, i))
