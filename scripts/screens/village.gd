@@ -124,6 +124,8 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				if HeroModel.is_skin(mi, i):
+					continue
 				var m := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
 				if m:
 					m = m.duplicate()
@@ -189,7 +191,7 @@ func _evening() -> void:
 	_put(people["oswin"], town.spots["chapel_step"], Vector2(20, 5), "drink", true)
 	_put(people["ismay"], town.spots["barn_side"], Vector2(30, 22), "arms_crossed", true)
 	_put(people["marta"], Vector2(-7.9, 5.7), Vector2(-1, 4), "arms_crossed", true)
-	_put(people["bett"], hall(2.1, -1.35), fire, "grip", true)
+	_put(people["bett"], hall(2.1, -1.35), fire, "warm_hands", true)
 	_put(people["mosk"], hall(-4.2, 1.3), hall(-4.0, -0.35), "drink", true)
 	_put(people["tibb"], Vector2(4.6, 2.2), Vector2(-1.5, 0.5))
 	_put(folk[3], hall(4.0, 0.9), fire, "weary", true)

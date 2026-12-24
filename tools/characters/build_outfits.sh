@@ -12,3 +12,4 @@ for s in Male Female; do
 done
 ls "$OUT"/Body_*.glb | xargs -P 4 -n 6 python3 skin_fill.py
 python3 outfit_swap.py "$MH" "$OUT"
+python3 mend.py "$MH" "$OUT"

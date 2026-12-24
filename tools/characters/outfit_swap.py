@@ -66,9 +66,14 @@ def loosen(prims, rig, ref, F, amount):
             arm_v[m] = (base + (V - base) * (rw / r)[:, None])[m]
         new = body_v * (1 - arm[:, None]) + arm_v * arm[:, None]
         # sleeve and shirt are separate pieces: leave the armholes where they meet alone
-        sh = np.minimum(*[np.linalg.norm(V - (rig.at[s + 'Arm'] - [0, .04, 0]), axis=1) for s in ('Left', 'Right')])
-        t = sm((sh - .13) / .12)[:, None]
-        p['V'] = V + (new - V) * t
+        sh = np.minimum(*[np.linalg.norm(V - (rig.at[s + 'Arm'] - [.03 * np.sign(rig.at[s + 'Arm'][0]), .11, 0]), axis=1) for s in ('Left', 'Right')])
+        t = sm((sh - .08) / .09)[:, None]
+        V = V + (new - V) * t
+        # and the web between them stays outside the skin
+        N = K.normals(ref, T4); d, i = tree.query(V, 6); w = 1 / (d + 1e-4); w /= w.sum(1, keepdims=True); i = body[i]
+        depth = (((V[:, None] - ref[i]) * N[i]).sum(2) * w).sum(1); n = (N[i] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True)
+        up = sm((V[:, 1] - 1.0) / .1) * (1 - sm((wsum(p, lambda n: 'ForeArm' in n) - .2) / .3))
+        p['V'] = V + n * (np.clip(.012 - depth, 0, .05) * up)[:, None]
         p['N'] = K.normals(p['V'], p['T'])
     return prims
 

@@ -46,6 +46,8 @@ var hair_base: Array[Color] = []
 var current_anim := ""
 var action_end := 0.0
 var height := 1.8
+var at_ease := false   # stands like anyone would, not in the class's fighting stance
+var who := randf()     # everyone stands a little differently
 var own_body := false  # true when the ancestry has its own model (no height scaling needed)
 
 
@@ -253,6 +255,7 @@ func set_class(klass: String, weapons: Array) -> void:
 		outfit_path = path
 		if path != "" and skeleton:
 			outfit_node = _attach(path, "Outfit")
+			_skin_on(outfit_node)
 		_show_body_clothes(outfit_node == null)
 		_show_feet()
 	var wkey := "%s|%s" % [body_path, ",".join(weapons)]
@@ -336,6 +339,22 @@ func _bare_skin(part: String) -> Node3D:
 	for mi in _all(n, "MeshInstance3D"):
 		(mi as MeshInstance3D).material_override = skin_mats[0]
 	return n
+
+
+## Bare arms that belong to an outfit are real skin: the body's own material, whatever its colour.
+func _skin_on(outfit: Node3D) -> void:
+	if skin_mats.is_empty():
+		return
+	for n in _all(outfit, "MeshInstance3D"):
+		var mi := n as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			if is_skin(mi, i):
+				mi.set_surface_override_material(i, skin_mats[0])
+
+
+static func is_skin(mi: MeshInstance3D, surface: int) -> bool:
+	var m := mi.mesh.surface_get_material(surface)
+	return m != null and "bare_skin" in m.resource_name.to_lower()
 
 
 func _show_feet() -> void:
@@ -442,11 +461,14 @@ func anim_list() -> Array:
 func _resolve(label: String) -> String:
 	if player == null:
 		return ""
-	if label == "Idle" and cls != "":
-		for a in player.get_animation_list():
-			var low := String(a).to_lower()
-			if "pose" in low and cls in low:
-				return a
+	if label == "Idle":
+		if cls != "" and not at_ease:
+			for a in player.get_animation_list():
+				var low := String(a).to_lower()
+				if "pose" in low and cls in low:
+					return a
+		if _stand():
+			return "own/Stand"
 	# exact names first ("Idle" must not pick "shared/Idle_Old"), then shared clips, then aliases
 	for nm in [label, "shared/" + label]:
 		if player.has_animation(nm):
@@ -459,6 +481,20 @@ func _resolve(label: String) -> String:
 			if alias in low:
 				return a
 	return ""
+
+
+## The standing clip is made for this body the first time it is needed.
+func _stand() -> bool:
+	if player.has_animation("own/Stand"):
+		return true
+	var root := player.get_node(player.root_node)
+	var clip := StandClip.build(skeleton, String(root.get_path_to(skeleton)), who)
+	if clip == null:
+		return false
+	var lib := AnimationLibrary.new()
+	lib.add_animation("Stand", clip)
+	player.add_animation_library("own", lib)
+	return true
 
 
 func _sway_name() -> String:
