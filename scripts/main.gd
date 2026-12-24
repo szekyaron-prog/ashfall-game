@@ -8,6 +8,7 @@ const SCREENS := {
 	"main": "res://scripts/screens/main_menu.gd",
 	"load": "res://scripts/screens/load.gd",
 	"options": "res://scripts/screens/options.gd",
+	"dice": "res://scripts/screens/dice.gd",
 	"credits": "res://scripts/screens/credits.gd",
 	"path": "res://scripts/screens/path.gd",
 	"create": "res://scripts/screens/creation.gd",
