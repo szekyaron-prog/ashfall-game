@@ -228,12 +228,30 @@ def hood(T, seed=2):
     yc = e[1] + .008 - .040 * t ** 2; X = np.sin(g) * rx; Y = yc + np.cos(g) * ry; under = np.cos(g) < 0
     Y = np.where(under, yc + np.cos(g) * (yc - nk[1] + .010) / .84, Y); X = np.where(under, np.sin(g) * rx * (1 + .10 * np.cos(g)), X)
     peak = np.exp(-(g / .75) ** 2); Z = zc + .050 * peak * (1 - t) ** 2 - .030 * np.clip(-np.cos(g), 0, 1) * (1 - t); Y = Y - .034 * peak * (1 - t) ** 3; X = X * (1 - .10 * (1 - t) ** 2)
-    fo = .0045 * np.sin(g * 5 + t * 9 + seed) * np.sin(np.pi * np.clip(t * 1.1, 0, 1)); V = np.stack([X * (1 + fo * 8), Y + fo, Z], -1); V[-1, :, 0] *= .3; 
+    fo = .0045 * np.sin(g * 5 + t * 9 + seed) * np.sin(np.pi * np.clip(t * 1.1, 0, 1)); V = np.stack([X * (1 + fo * 8), Y + fo, Z], -1); V[-1, :, 0] = 0; V[-2, :, 0] *= .45; 
     d = turn(grid(V, np.stack(np.broadcast_arrays(g * .11 / .12, t * .30 / .12), -1), "Wool"), [0, e[1], e[2] - .06]); rim = tube(V[0], [.0062, .0062], "Wool", 8)
     inner = grid(V * [.965, 1, 1] - [0, .004, 0], np.stack(np.broadcast_arrays(g, t), -1), "Wool"); 
     if ((inner["n"] * (inner["v"] - np.array([0, e[1], e[2] - .06]))).sum(1)).mean() > 0: inner["f"] = inner["f"][:, ::-1]; inner["n"] = -inner["n"]
     inner["c"] = np.full((len(inner["v"]), 4), .16); inner["c"][:, 3] = 1; out = [d, rim, inner]
     for q in out: k = sm(q["v"][:, 1], nk[1] + .015, nk[1] + .085); q["j"], q["w"] = T.w(len(k), ("Head", k), ("Neck", (1 - k) * .5), ("Spine2", (1 - k) * .5))
+    return out
+
+
+def sack(T):
+    """A headsman's hood: a leather bag to the shoulders, laced down the front, with two holes to see through."""
+    e = T.eye; nk = T.J["neck_01"]; hy, hz = e[1], e[2] - .080; s = 1 if T.male else .955; topy = T.head[:, 1].max() - hy + .050; low = nk[1] - .070 - hy
+    n, m = 96, 150; a = np.linspace(-np.pi, np.pi, m + 1)[None]; t = np.linspace(0, 1, n)[:, None]; y = topy + (low - topy) * t; f = np.clip(np.cos(a), 0, 1); q = np.clip((y - .03) / (topy - .03), 0, 1)
+    d0 = sm(-y, .09, -low); k = np.sqrt(np.maximum(1 - q ** 1.35, 0)); fold = (np.sin(a * 7 + 1.3) * .6 + np.sin(a * 12 + y * 20) * .4) * (.015 + .075 * d0 ** 1.2) + .012 * np.sin(y * 95 + a * 2) * (1 - q)
+    rx = (.0985 + .062 * d0 ** 1.3) * s * k * (1 + fold); rz = (.1230 + .020 * d0) * s * k * (1 + fold); V = np.stack([np.sin(a) * rx, hy + y + 0 * a - .035 * f ** 2 * t ** 8, hz + np.cos(a) * rz + .010 * f ** 6 * np.minimum(k * 2, 1) - .030 * q ** 2 - .050 * d0 * np.clip(-np.cos(a), 0, 1) ** .5], -1)
+    d = turn(grid(V, np.stack(np.broadcast_arrays(a * .1 / .12, -y / .12), -1), "Leather"), [0, hy, hz]); c = V.reshape(-1, 3)[d["f"]].mean(1); ex = .0315 if T.male else .030
+    r = np.hypot((np.abs(c[:, 0]) - ex) / .0190, (c[:, 1] - e[1] - .001) / .0105); d["f"] = d["f"][~((r < 1) & (c[:, 2] > hz))]
+    v = d["v"]; r = np.hypot((np.abs(v[:, 0]) - ex) / .0190, (v[:, 1] - e[1] - .001) / .0105); g = .30 + .70 * sm(r, .9, 1.9); g = np.where(v[:, 2] > hz, g, 1) * (.75 + .25 * np.clip(.5 + 9 * fold.reshape(-1), 0, 1)); d["c"] = np.c_[np.repeat(g[:, None], 3, 1), np.ones(len(g))]; out = [d, tube(V[-1], [.0040, .0040], "Leather", 8)]
+    mid = lambda yy, aa=0: V[np.abs(y[:, 0] - yy).argmin(), m // 2 + aa]
+    out.append(tube(spline([mid(x) + [0, 0, .0015] for x in np.linspace(topy * .75, low + .02, 14)], 60), [.0022, .0022], "Leather", 6))
+    for x in np.arange(.075, low + .05, -.021):          # the lacing
+        for sg in (1, -1): out.append(tube([mid(x + .007, -4 * sg) + [0, 0, .002], mid(x) + [0, 0, .005], mid(x - .007, 4 * sg) + [0, 0, .002]], [.0016, .0016], "Straw", 6))
+    cord = np.array([V[np.abs(y[:, 0] + .118).argmin(), j] for j in range(0, m + 1, 3)]); out.append(tube((cord - [0, 0, hz]) * [1.03, 1, 1.03] + [0, 0, hz], [.0050, .0050], "Straw", 9, .08, bump=lambda tt, b: 1 + .2 * np.abs(np.sin(b * 1.5 + tt * 90))))
+    for d in out: k = sm(d["v"][:, 1], nk[1] - .01, nk[1] + .06); d["j"], d["w"] = T.w(len(k), ("Head", k), ("Spine2", (1 - k) * .7), ("Neck", (1 - k) * .3))
     return out
 
 
@@ -298,7 +316,7 @@ def make(sex):
     for piece, trim in (("Tassets", "Plate"), ("TassetsGilt", "Brass")):
         for mid, half, y1 in ((.68, .40, knee + .10), (-.68, .40, knee + .10), (1.60, .42, knee + .16), (-1.60, .42, knee + .16)): many(piece, tasset(T, waist + .012, y1, mid, half, trim, grow=.046 if abs(mid) == 1.60 else .042))
     many("Gauntlets", gauntlets(T)); many("GauntletsSpiked", gauntlets(T, spiked=True)); many("GauntletsGilt", gauntlets(T, "Brass"))
-    for k, n in (("great", "HelmCrown"), ("barbute", "HelmBarbute"), ("horn", "HelmHorned")): many(n, helm(T, k, "Brass" if k == "great" else "Plate"))
+    for k, n in (("great", "HelmCrown"), ("barbute", "HelmBarbute"), ("horn", "HelmHorned"), ("barbute", "HelmGilt")): many(n, helm(T, k, "Brass" if n in ("HelmCrown", "HelmGilt") else "Plate"))
     # ---- torn cloth
     def hang(piece, y0, y1, seed, deep=.45, count=9, red=0, **k):
         n = 60; m = k.pop("m", 120); d = T.skirt(y0, y1, k.pop("mat", "Wool"), k.pop("flare", .07), k.pop("folds", 9), k.pop("deep_", .08), n=n, m=m, seed=seed, **k); d = tear(d, n, tatter(m + 1, seed, deep, count)); T.add(piece, blood(d, seed, red) if red else d)
@@ -321,12 +339,11 @@ def make(sex):
         ds = T.cloak(y1, "Wool", wide, off=.062, seed=seed, folds=11, deep=.042); T.add(piece, [tear(ds[0], 40, tatter(72 * 3, seed + 60, deep, 20)[1::3] if False else tatter(72, seed + 60, deep, 13, .06, .05))] + ds[1:])
     d = T.mantle(.17, "Wool", .026, .036, .020, 9, .02); T.add("Cowl", tear(d, 18, tatter(81, 71, .40, 9, .10, .05)))
     many("DeepHood", hood(T))
-    e = T.eye; ex = .0315 if T.male else .030; eyes = lambda c: np.hypot((np.abs(c[:, 0]) - ex) / .0175, (c[:, 1] - e[1]) / .0095) > 1
-    T.add("Mask", T.shell(lambda c: (c[:, 1] > neck + .045 - .035 * sm(c[:, 2], .0, .06)) & (eyes(c) | (c[:, 2] < e[2] - .02)), .0085, "Leather", 5, .0022, wrinkle=.0015))
+    many("Mask", sack(T))
     many("Rope", rope(T, waist + .012)); many("Strap", strap(T)); many("StrapCross", strap(T) + strap(T, -1))
     many("Relics", [skull(T, waist - .085, -.95, .034), skull(T, waist - .115, -1.32, .029)]); many("Relics", chain(T, swag(T, waist + .000, -.5, -1.9, .085))); many("Relics", chain(T, swag(T, waist - .005, .35, 1.5, .11)))
     many("Relics", [d for a_ in (.95,) for d in pouch(T, waist - .060, a_, .040)])
-    nk = J["neck_01"]; a = np.linspace(-np.pi, np.pi, 60); Q = np.stack([np.sin(a) * .115, nk[1] - .035 - .085 * np.clip(np.cos(a), 0, 1) ** 1.5 + .04 * (np.cos(a) < 0) * -np.cos(a), 0 * a], 1); Q[:, 2] = np.where(np.cos(a) > .1, front(T, Q[:, 0], Q[:, 1], .040), nk[2] + np.cos(a) * .11); many("Chains", chain(T, Q, .011, .0028, bones=(("Spine2", 1.0),)))
+    nk = J["neck_01"]; a = np.linspace(-np.pi, np.pi, 60); Q = np.stack([np.sin(a) * .115, nk[1] - .035 - .085 * np.clip(np.cos(a), 0, 1) ** 1.5 + .075 * np.clip(-np.cos(a), 0, 1), 0 * a], 1); Q[:, 2] = np.where(np.cos(a) > .1, front(T, Q[:, 0], Q[:, 1], .040), nk[2] + np.cos(a) * .11); many("Chains", chain(T, Q, .011, .0028, bones=(("Spine2", 1.0),)))
     T.save("War")
 
 
