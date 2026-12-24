@@ -41,8 +41,12 @@ func _process(dt: float) -> void:
 
 func _update_targets(dt: float) -> void:
 	super(dt)
-	var low := 1.0 - smoothstep(0.0, 1.0, up)
+	# walking carries the weapon at 0.7: the hand stays at the ready, so a long blade never shows without its grip
+	var low := 1.0 - smoothstep(0.0, 0.7, up)
 	right_target.position += Vector3(0.05, -0.42, 0.1) * low
+	# a long blade needs its grip and fist in view, not just the steel
+	if kind == "blade" or kind == "heavy":
+		right_target.position += Vector3(-0.02, 0.085, -0.05) * (1.0 - low)
 	# the left hand only comes up to do something
 	var rest := left_target.position + Vector3(-0.04, -0.4, 0.12)
 	if kind == "heavy" or offhand != "":

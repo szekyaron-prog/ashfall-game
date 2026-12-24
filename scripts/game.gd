@@ -92,7 +92,7 @@ func store_save(entry: Dictionary) -> void:
 func resume(sv: Dictionary) -> void:
 	var st: Dictionary = sv.get("state", {})
 	var p := {"character": sv["character"], "path": sv["path"], "state": st, "run": sv.get("run", "")}
-	go("wild" if st.get("zone", "ship") != "ship" else "intro", p)
+	go({"ship": "intro", "village": "village"}.get(st.get("zone", "ship"), "wild"), p)
 
 
 ## Texts of the opening chapter.
