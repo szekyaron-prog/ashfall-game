@@ -92,9 +92,9 @@ def ragged(src, dst, seed=11):
     dirt = .6 * fbm(p, 16., seed) + .4 * fbm(p, 60., seed + 3, 2); grime = np.clip((dirt - .38) * 2.0, 0, 1) * (.35 + .65 * (1 - h)) ** 1.3
     mud = np.array([.16, .12, .08]); cloth = cloth * (1 - .65 * grime[:, None]) + mud * .65 * grime[:, None] * .4
     stain = np.clip((fbm(p, 11., seed + 7, 3) - .64) * 5, 0, 1)
-    cloth = cloth * (1 - .35 * stain[:, None])
+    cloth = cloth * (1 - .1 * stain[:, None])
     blood = np.clip((fbm(p, 9., seed + 13, 3) - .74) * 7, 0, 1) * (h > .45)
-    cloth = cloth * (1 - .5 * blood[:, None]) + np.array([.18, .04, .03]) * .5 * blood[:, None]
+    cloth = cloth * (1 - .3 * blood[:, None]) + np.array([.18, .04, .03]) * .3 * blood[:, None]
     # weave
     u = np.nonzero(ok); weave = .93 + .07 * np.sin(u[1] * 2.1) * np.sin(u[0] * 2.1)
     cloth = cloth * weave[:, None]

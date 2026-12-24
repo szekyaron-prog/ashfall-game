@@ -33,8 +33,8 @@ def rest_world(j):
     for i in range(len(nodes)): w(i)
     return M
 
-def skinned_rest(j, b):
-    prim = j['meshes'][0]['primitives'][0]; skin = j['skins'][0]
+def skinned_rest(j, b, mi=0):
+    prim = j['meshes'][mi]['primitives'][0]; skin = j['skins'][0]
     P, _ = acc(j, b, prim['attributes']['POSITION']); P = P.astype(np.float64)
     J, _ = acc(j, b, prim['attributes']['JOINTS_0']); Wt, _ = acc(j, b, prim['attributes']['WEIGHTS_0'])
     IBM, _ = acc(j, b, skin['inverseBindMatrices']); IBM = IBM.reshape(-1, 4, 4).transpose(0, 2, 1)

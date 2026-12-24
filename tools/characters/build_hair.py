@@ -96,9 +96,9 @@ def beard(S, V, F, E, yc, HC, bvh, arm, rng, style):
         mu = (GP[:, 2] > M[2] + .004) & (abs(GP[:, 0] - E[0]) < .034)
         def bf(p, s_):
             sx = np.sign(p[:, 0] - E[0])
-            return np.stack([np.where(mu, sx * 1.3, -sx * .22 * s_), np.where(mu, -.1, -.28 + .1 * s_), np.where(mu, -.55 - .5 * s_, -1.)], 1) + rng.normal(0, .08 * (1 + li), (len(p), 3))
+            return np.stack([np.where(mu, sx * .7, -sx * .22 * s_), np.where(mu, -.25, -.28 + .1 * s_), np.where(mu, -1.0 - .5 * s_, -1.)], 1) + rng.normal(0, .08 * (1 + li), (len(p), 3))
         cx = np.clip(1 - abs(GP[:, 0] - E[0]) / .075, .3, 1); lo = np.clip((M[2] + .03 - GP[:, 2]) / .06, .35, 1)
-        L = np.where(mu, .028, bl * cx * lo * 1.25) * rng.uniform(.8, 1.1, ng) * (1 + .12 * li)
+        L = np.where(mu, .016, bl * cx * lo * 1.25) * rng.uniform(.8, 1.1, ng) * (1 + .12 * li)
         G = comb(GP, GN, bf, L, 7, bvh, .002 + clr, .45, .35)
         for i in range(ng):
             pts = G[i]; tg = norm(np.gradient(pts, axis=0)); out = norm(pts - np.array([E[0], yc, M[2]]))
@@ -124,6 +124,14 @@ STYLES = {
     # gritty male: short, messy, swept back with loose strands falling forward
     "Male_Rough": dict(sex="Male", len=.11, ng=1500, layers=[(0., 1.), (.004, .9), (.008, .6)], w=(.013, .008), part=.0, back=.6, fwd_loose=.10, mess=.07, beard=None),
     "Male_Rough_Beard": dict(sex="Male", len=.085, ng=1500, layers=[(0., 1.), (.004, .9), (.008, .6)], w=(.013, .008), part=.0, back=.6, fwd_loose=.10, mess=.07, beard=.045),
+    # long, centre-parted, hanging past the jaw (the video's look, made filthy and tangled)
+    "Male_Long": dict(sex="Male", mode="fall", len=.26, ng=1250, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.09, beard=None),
+    "Male_Long_Beard": dict(sex="Male", mode="fall", len=.26, ng=1250, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.09, beard=.075, beard_ng=1100),
+    # prison crop: a dark shaved cap and a few millimetres of stubble
+    "Male_Shaved": dict(sex="Male", len=.006, ng=900, layers=[(0., 1.)], w=(.004, .003), fwd_loose=0, mess=.02, beard=None),
+    "Female_Long": dict(sex="Female", mode="fall", len=.32, ng=1300, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.05, beard=None),
+    "Female_Short": dict(sex="Female", mode="fall", len=.13, ng=1600, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.013, .008), fwd_loose=.0, mess=.07, beard=None),
+    "Female_Shaved": dict(sex="Female", len=.006, ng=900, layers=[(0., 1.)], w=(.004, .003), fwd_loose=0, mess=.02, beard=None),
 }
 
 def build(style):
@@ -150,18 +158,26 @@ def build(style):
         out = np.stack([np.sign(r[:, 0]), np.zeros(n), np.zeros(n)], 1)
         up = np.tile([0, 0, 1.], (n, 1))
         # front/top swept back (and up a little at the hairline), sides back-and-down, nape down
-        d = (back * (1.2 * top + .5) + up * front * .6 * (1 - s) + down * (1 - top) * 1.1 + out * side * .25) 
+        if S.get("mode") == "fall":
+            sx = np.where(np.abs(r[:, 0]) < .004, np.sign(rng.normal(size=n)), np.sign(r[:, 0]))
+            part = np.stack([sx, np.zeros(n), np.zeros(n)], 1)
+            d = part * (1.3 * top + 1.6 * front) * (1 - s * .7) ** 2 + back * (.25 + .35 * (r[:, 1] > 0)[:, None]) * (1 - .5 * front) + down * (.25 + 1.6 * s)
+        else:
+            d = (back * (1.2 * top + .5) + up * front * .6 * (1 - s) + down * (1 - top) * 1.1 + out * side * .25) 
         d = d - nr * (d * nr).sum(1, keepdims=True) * .9
         return norm(d + rng.normal(0, mess, d.shape) * (s > .3))
     def length(GP):
-        r = GP - HC; top = np.clip((r[:, 2] - .0) / .06, 0, 1); return S["len"] * (.45 + .55 * top)
+        r = GP - HC; top = np.clip((r[:, 2] - .0) / .06, 0, 1)
+        if S.get("mode") == "fall": return S["len"] * (.8 + .2 * top)
+        return S["len"] * (.45 + .55 * top)
     for li, (clr, frac) in enumerate(S["layers"]):
         ng = int(S["ng"] * frac)
         GP, GN = sample(V, F, ng, rng, lambda c: scalp(c, .004 * li))
         rr = GP - np.array([E[0], yc, E[2]]); edge = np.clip((rr[:, 2] - np.interp(abs(np.arctan2(rr[:, 0], -rr[:, 1])), HA, HZ)) / .02, 0, 1)
         L = length(GP) * rng.uniform(.8, 1.1, ng) * (1 + .15 * li) * (.5 + .5 * edge)
         loose = rng.random(ng) < S["fwd_loose"] * (li == 2)
-        G = comb(GP, GN, lambda p, s: field(p, s, S["mess"] * (1 + li * .7)), L, 8, bvh, rng.uniform(.0015, .003, ng) + clr, .55, .12, hug=-9, hugk=np.where(loose, .1, .7 - .2 * li))
+        steps = 8 if S["len"] < .15 else 11
+        G = comb(GP, GN, lambda p, s: field(p, s, S["mess"] * (1 + li * .7)), L, steps, bvh, rng.uniform(.0015, .003, ng) + clr, .55, .12, hug=-9, hugk=np.where(loose, .1, .7 - .2 * li))
         for i in range(ng):
             pts = G[i]; tg = norm(np.gradient(pts, axis=0)); out = norm(pts - HC)
             side = norm(np.cross(tg, out)); twist = rng.normal(0, .08)
