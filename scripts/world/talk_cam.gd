@@ -1,0 +1,422 @@
+class_name TalkCam
+extends RefCounted
+## Conversations filmed from outside: over the shoulder, close, both together, and the player's own
+## face. The player is a second body with a head, shown only while this is on. Shots stay on one side
+## of the two people talking, and any view that is blocked is passed over. While an answer is being
+## chosen the picture does not move at all.
+
+const LONG_LINE := 4.6        # seconds: a longer line gets a second view halfway through
+const FAR := 13.0             # someone further off than this is heard, not shown
+const APART := 4.0            # metres: over this no shot can hold both faces
+const TRIES := {
+	"over": ["over", "close", "two", "wide"],
+	"close": ["close", "over", "two", "wide"],
+	"two": ["two", "wide", "over", "close"],
+	"wide": ["wide", "two", "over", "close"],
+}
+
+var w: WildScreen
+var me: Actor
+var on := false
+var partner: Actor            # who the player is talking to
+var side := 1.0               # which side of the line between them the camera keeps to
+var kind := ""                # the shot now, "eyes" when nothing else had a clear view
+var cuts := 0                 # how many so far
+var held := false
+var unseen := false           # nobody has noticed the player yet, so nobody looks at them
+var _n := 0
+var _shot := {}               # pos, aim (point), fov, high (where the face sits, -1 to 1), push
+var _t := 0.0
+var _next := {}               # {t, who, to, kind}: the second view of a long line
+var _fov := 70.0
+var _lamp: OmniLight3D
+var _gaze := {}               # Actor -> {at: Callable, now: Vector2, base: Callable}
+var _marks := {}              # Actor -> BoneAttachment3D on the head
+var _solid := []              # meshes that can stand in the way
+var _tris := {}               # Mesh -> TriangleMesh
+
+
+func _init(screen: WildScreen, c: Dictionary) -> void:
+	w = screen
+	me = Actor.create(c, [])
+	w.land.add_child(me)
+	me.ground = w.land.height
+	me.visible = false
+	me.process_mode = Node.PROCESS_MODE_DISABLED
+	_lamp = OmniLight3D.new()
+	_lamp.omni_range = 3.2
+	_lamp.omni_attenuation = 1.3
+	_lamp.light_specular = 0.25
+	_lamp.light_volumetric_fog_energy = 0.0
+	_lamp.visible = false
+	w.land.add_child(_lamp)
+	for a in w.bystanders() + [me]:   # the marks need a frame to find the heads
+		face(a)
+
+
+# ---------------- on and off ----------------
+func begin(with: Actor) -> void:
+	partner = with
+	_n = 0
+	_next = {}
+	held = false
+	if on:
+		return
+	on = true
+	w.talking = true
+	_fov = w.camera.fov
+	# not nose to nose: the lens needs room between them
+	var there := Vector2(with.global_position.x, with.global_position.z)
+	var gap := w.pos - there
+	if gap.length() < 1.35:
+		w.pos = w.land.settle(there + (gap.normalized() if gap.length() > 0.05 else Vector2.DOWN) * 1.35)
+	me.process_mode = Node.PROCESS_MODE_INHERIT
+	me.visible = true
+	me.snap(Vector3(w.pos.x, w.land.height(w.pos.x, w.pos.y), w.pos.y), 0.0)
+	me.look(with.global_position)
+	me.rotation.y = me.facing
+	me.anim("Idle")
+	me.behave("breathe")
+	watch_partner()
+	_make_way()
+	_find_solid()
+	side = 1.0 if _room(1.0) >= _room(-1.0) else -1.0
+
+
+## Nobody walks through the talk or stands where the player stands.
+func _make_way() -> void:
+	for a in w.bystanders():
+		if a == partner:
+			continue
+		if a.walking() and a.global_position.distance_to(me.global_position) < 4.0:
+			a._walk_to = null
+			a.anim("Idle")
+		for who in [me, partner]:
+			var d: Vector3 = a.global_position - who.global_position
+			d.y = 0.0
+			if d.length() < 1.0:
+				var away := d.normalized() if d.length() > 0.05 else Vector3.RIGHT
+				var at := w.land.settle(Vector2(who.global_position.x, who.global_position.z) + Vector2(away.x, away.z) * 1.3)
+				a.snap(Vector3(at.x, w.land.height(at.x, at.y), at.y), a.facing)
+
+
+func end() -> void:
+	if not on:
+		return
+	on = false
+	held = false
+	_next = {}
+	w.talking = false
+	w.camera.fov = _fov
+	_lamp.visible = false
+	me.visible = false
+	me.process_mode = Node.PROCESS_MODE_DISABLED
+	for a in _gaze:
+		if is_instance_valid(a):
+			(a as Actor).layer.overlay = _gaze[a]["base"]
+	_gaze.clear()
+	# back behind the player's eyes, still facing them
+	var g := WorldScreen.aim_at(eyes(), face(partner))
+	w.yaw_t = g.x
+	w.pitch_t = clampf(g.y, -0.5, 0.4)
+	w.cam_yaw = w.yaw_t
+	w.cam_pitch = w.pitch_t
+
+
+## The player looks at whoever they are talking to. Again after every me.behave().
+func watch_partner() -> void:
+	_watch(me, func(): return face(partner))
+
+
+## Moves the player during a cut.
+func stand(at: Vector2, towards: Vector3) -> void:
+	w.pos = w.land.settle(at)
+	me.snap(Vector3(w.pos.x, w.land.height(w.pos.x, w.pos.y), w.pos.y), 0.0)
+	me.look(towards)
+	me.rotation.y = me.facing
+	_find_solid()
+
+
+func eyes() -> Vector3:
+	return Vector3(w.pos.x, w.land.height(w.pos.x, w.pos.y) + w.eye, w.pos.y)
+
+
+# ---------------- what to show ----------------
+## Someone speaks for about `secs`. Call after Actor.behave(), which this adds a gaze to.
+func line(who: Actor, secs: float) -> void:
+	held = false
+	var to: Actor = partner if who == me else me
+	if who != me:
+		if who.global_position.distance_to(me.global_position) > FAR:
+			_cut("close", me, who)
+			return
+		partner = who
+		if not unseen:
+			_watch(who, func(): return face(me))
+	var k: String = "over" if who == me else ["over", "close", "over", "two", "close"][_n % 5]
+	_n += 1
+	_cut(k, who, to)
+	_next = {}
+	if secs > LONG_LINE:
+		# the listener's face, or closer in on the one talking
+		var react := _n % 2 == 1
+		_next = {"t": secs * 0.52, "who": to if react else who, "to": who if react else to, "kind": "close" if react or k != "close" else "over"}
+
+
+## The narrator speaks: the two of them together, or the one being described.
+func aside() -> void:
+	held = false
+	_next = {}
+	_n += 1
+	if face(partner).distance_to(face(me)) > APART:
+		_cut("close", me, partner)
+	elif _n % 2 == 0:
+		_cut("close", partner, me)
+	else:
+		_cut("two", partner, me)
+
+
+## The player is choosing: past their shoulder at the other face, and perfectly still.
+func choosing() -> void:
+	_next = {}
+	_cut("over", partner, me)
+	held = true
+
+
+# ---------------- the shots ----------------
+func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dictionary:
+	var h := face(who)
+	var l := face(to)
+	var u := Vector3(h.x - l.x, 0, h.z - l.z)
+	u = u.normalized() if u.length() > 0.01 else Vector3.FORWARD
+	# the same side of the line for both people, whichever way round they are named
+	var r := Vector3(-u.z, 0, u.x) * s * (1.0 if who == partner else -1.0)
+	match k:
+		"over":
+			var down := clampf(l.y - h.y, 0.0, 0.8)   # past a tall shoulder at someone small: higher and wider
+			var p := l - u * 0.95 * back + r * (0.42 + down * 0.45)
+			p.y = lerpf(l.y, h.y, 0.25) + 0.1 + down * 0.4
+			return {"pos": p, "aim": h, "fov": _fit(p, h, 0.95, 23.0, 36.0), "high": 0.3, "off": 0.24 * (-s if who == partner else s), "push": 0.03}
+		"close":
+			var p := h + (-u * 0.92 + r * 0.42) * 1.25 * back
+			p.y = h.y - 0.02
+			return {"pos": p, "aim": h, "fov": _fit(p, h, 0.62, 20.0, 34.0), "high": 0.12, "off": 0.0, "push": 0.05}
+		"two":
+			var m := (h + l) / 2.0
+			var gap := Vector2(h.x - l.x, h.z - l.z).length()
+			var p := m + r * (1.3 + gap * 0.75) * back - u * 0.55
+			p.y = m.y + 0.02
+			return {"pos": p, "aim": m, "fov": 40.0, "high": 0.22, "off": 0.0, "push": 0.03}
+	var m := (h + l) / 2.0
+	var gap := Vector2(h.x - l.x, h.z - l.z).length()
+	var p := m + r * (1.5 + gap * 0.5) * back - u * (0.9 + gap * 0.6)
+	p.y = maxf(h.y, l.y) + 0.45
+	return {"pos": p, "aim": m, "fov": 46.0, "high": 0.2, "off": 0.0, "push": 0.02}
+
+
+## The lens angle that shows `tall` metres at that distance.
+static func _fit(p: Vector3, at: Vector3, tall: float, lo: float, hi: float) -> float:
+	return clampf(rad_to_deg(2.0 * atan(tall / 2.0 / maxf(0.3, p.distance_to(at)))), lo, hi)
+
+
+func _cut(k: String, who: Actor, to: Actor) -> void:
+	if face(who).distance_to(face(to)) > APART:
+		k = "close"
+	for t in (TRIES[k] if face(who).distance_to(face(to)) <= APART else ["close"]):
+		for back in [1.0, 0.8]:
+			var o := _plan(t, who, to, side, back)
+			if _clear(o, t, who, to):
+				_show(t, o, who)
+				return
+	for t in ["over", "close"]:   # better to cross the line than to look at a wall
+		var o := _plan(t, who, to, -side)
+		if _clear(o, t, who, to):
+			_show(t, o, who)
+			return
+	# boxed in: the player's own eyes, always a free view
+	var seen := who if who != me else partner
+	_show("eyes", {"pos": eyes(), "aim": face(seen), "fov": 46.0, "high": 0.2, "off": 0.0, "push": 0.0}, seen)
+
+
+func _show(k: String, o: Dictionary, who: Actor) -> void:
+	kind = k
+	cuts += 1
+	_shot = o
+	_t = 0.0
+	me.visible = k != "eyes"
+	# a little light on the face, from the lens side and above, so the night stays night
+	var p: Vector3 = o["pos"]
+	var h := face(who)
+	var d := (p - h).normalized()
+	_lamp.global_position = h + (d + d.cross(Vector3.UP) * 0.9 * side).normalized() * 1.15 + Vector3(0, 0.45, 0)
+	_lamp.light_color = Color(1.0, 0.72, 0.48) if w.is_night() else Color(0.86, 0.88, 0.95)
+	_lamp.light_energy = 0.85 if w.is_night() else 0.5
+	_lamp.visible = true
+
+
+# ---------------- every frame ----------------
+func view(dt: float) -> void:
+	for a in w.bystanders():
+		if a.walking() and a.global_position.distance_to(me.global_position) < 3.2:
+			a._walk_to = null
+			a.anim("Idle")
+	_turn_heads(dt)
+	if _shot.is_empty():
+		_cut("over", partner, me)
+	if not held:
+		_t += dt * Game.story_speed
+	if not _next.is_empty() and _t >= float(_next["t"]):
+		var n := _next
+		_next = {}
+		_cut(n["kind"], n["who"], n["to"])
+	var p: Vector3 = _shot["pos"]
+	var at: Vector3 = _shot["aim"]
+	p += (at - p).normalized() * minf(_t, 9.0) * float(_shot["push"])
+	var g := WorldScreen.aim_at(p, at)
+	var half := deg_to_rad(float(_shot["fov"])) / 2.0
+	var pitch := g.y - atan(tan(half) * float(_shot["high"]))
+	var yaw := g.x + atan(tan(half) * 16.0 / 9.0 * float(_shot["off"]))
+	w.camera.fov = _shot["fov"]
+	w.camera.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw + PI, 0), EULER_ORDER_YXZ), p)
+	w.cam_p = p
+
+
+## Between the eyes, wherever the pose has put the head.
+func face(a: Actor) -> Vector3:
+	if a.hero == null or a.hero.skeleton == null:
+		return a.global_position + Vector3(0, 1.6, 0)
+	if not _marks.has(a):
+		var m := BoneAttachment3D.new()
+		a.hero.skeleton.add_child(m)
+		m.bone_name = "mixamorig_Head"
+		_marks[a] = m
+	var at := _marks[a] as Node3D
+	return a.head() if at.position.y < 0.2 else at.global_transform * Vector3(0, 0.08, 0)   # not posed yet
+
+
+## Turns a head to follow a point, on top of whatever the body is doing.
+func _watch(a: Actor, at: Callable) -> void:
+	if a.layer == null:
+		return
+	var o := {"at": at, "now": Vector2.ZERO, "base": a.layer.overlay}
+	if _gaze.has(a):
+		o["now"] = _gaze[a]["now"]
+	_gaze[a] = o
+	var base: Callable = o["base"]
+	a.layer.overlay = func(p, t):
+		if base.is_valid():
+			base.call(p, t)
+		var g: Vector2 = o["now"]
+		p["head"] = p["head"] + Vector3(-g.y, g.x, 0)
+
+
+## Lets go of a gaze, before Actor.behave() puts something else in its place.
+func unwatch(a: Actor) -> void:
+	if _gaze.has(a):
+		_gaze.erase(a)
+
+
+func _turn_heads(dt: float) -> void:
+	for a in _gaze:
+		var o: Dictionary = _gaze[a]
+		var g := WorldScreen.aim_at(face(a), (o["at"] as Callable).call())
+		var goal := Vector2(clampf(rad_to_deg(wrapf(g.x - (a as Actor).rotation.y, -PI, PI)), -48.0, 48.0), clampf(rad_to_deg(g.y), -28.0, 28.0))
+		o["now"] = (o["now"] as Vector2).lerp(goal, 1.0 - exp(-dt * 5.0))
+
+
+# ---------------- is the view free? ----------------
+func _room(s: float) -> int:
+	var n := 0
+	for k in ["over", "close", "two"]:
+		for pair in [[partner, me], [me, partner]]:
+			if _clear(_plan(k, pair[0], pair[1], s), k, pair[0], pair[1]):
+				n += 1
+	return n
+
+
+func _clear(o: Dictionary, k: String, who: Actor, to: Actor) -> bool:
+	var p: Vector3 = o["pos"]
+	if p.y < w.land.height(p.x, p.z) + 0.3:
+		return false
+	if not w.land.lens_fits(Vector2(p.x, p.z)):
+		return false
+	if k == "over":   # past the shoulder, not through it
+		var l := face(to)
+		var a2 := Vector2(p.x, p.z)
+		var b2 := Vector2(face(who).x, face(who).z)
+		var c2 := Vector2(l.x, l.z)
+		var q2 := Geometry2D.get_closest_point_to_segment(c2, a2, b2)
+		var y := lerpf(p.y, face(who).y, a2.distance_to(q2) / maxf(0.01, a2.distance_to(b2)))
+		if q2.distance_to(c2) < (0.36 if y < l.y - 0.2 else 0.2):
+			return false
+	var targets := [face(who)]
+	if k in ["two", "wide"]:
+		targets.append(face(to))
+		for a in w.bystanders():   # a third person in the middle would look like the one talking
+			if a == who or a == to:
+				continue
+			var q := Geometry3D.get_closest_point_to_segment(a.global_position, who.global_position, to.global_position)
+			if q.distance_to(a.global_position) < 0.8:
+				return false
+	for at in targets:
+		if not _people_clear(p, at, [who, to]):
+			return false
+		var back: Vector3 = (p - at).normalized() * 0.3
+		var across: Vector3 = back.cross(Vector3.UP).normalized() * 0.11
+		for d in [Vector3.ZERO, across, -across, Vector3.DOWN * 0.18]:   # nor half a face behind a post
+			if _hit(p, at + back + d):
+				return false
+	# nothing pressed against the lens
+	var f: Vector3 = ((o["aim"] as Vector3) - p).normalized()
+	var r := f.cross(Vector3.UP).normalized()
+	for d in [r * 0.3, -r * 0.3, Vector3.UP * 0.2, Vector3.DOWN * 0.2]:
+		if _hit(p, p + f * 0.25 + d):
+			return false
+	return true
+
+
+func _people_clear(p: Vector3, at: Vector3, but: Array) -> bool:
+	for a in w.bystanders():
+		if a in but or not a.visible:
+			continue
+		var h: Vector3 = face(a)
+		var q := Geometry3D.get_closest_point_to_segment(Vector3(h.x, minf(maxf(p.y, at.y), h.y), h.z), p, at)
+		if Vector2(q.x - h.x, q.z - h.z).length() < 0.36 and q.y < h.y + 0.25:
+			return false
+	return true
+
+
+func _find_solid() -> void:
+	_solid.clear()
+	var here := AABB(me.global_position - Vector3(9, 4, 9), Vector3(18, 9, 18))
+	var todo: Array[Node] = [w.land]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		if n is Actor:
+			continue
+		todo.append_array(n.get_children())
+		var m := n as MeshInstance3D
+		if m == null or m.mesh == null or not m.is_visible_in_tree() or m.material_override == w.land.ground_m:
+			continue
+		var mat := m.get_active_material(0) as BaseMaterial3D
+		if mat and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		var box := m.global_transform * m.mesh.get_aabb()
+		if box.get_longest_axis_size() > 0.12 and box.intersects(here):
+			_solid.append([m, box])
+
+
+func _hit(a: Vector3, b: Vector3) -> bool:
+	for s in _solid:
+		if not is_instance_valid(s[0]) or not (s[1] as AABB).grow(0.01).intersects_segment(a, b):
+			continue
+		var m := s[0] as MeshInstance3D
+		if not _tris.has(m.mesh):
+			_tris[m.mesh] = m.mesh.generate_triangle_mesh()
+		var tm: TriangleMesh = _tris[m.mesh]
+		if tm == null:
+			continue
+		var inv := m.global_transform.affine_inverse()
+		if not tm.intersect_segment(inv * a, inv * b).is_empty():
+			return true
+	return false
