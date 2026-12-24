@@ -70,9 +70,9 @@ static func air(zone_name: String) -> Dictionary:
 		"lair":
 			return {"high": Color(0, 0, 0), "low": Color(0, 0, 0), "cloud": Color(0, 0, 0), "sun_energy": 0.0, "ambient": 1.5, "ambient_col": Color(0.38, 0.48, 0.5),
 				"fog": Color(0.02, 0.026, 0.026), "fog_density": 0.02, "volumetric": 0.022, "exposure": 1.5, "saturation": 0.75}
-	return {"high": Color(0.05, 0.06, 0.065), "low": Color(0.17, 0.2, 0.2), "cloud": Color(0.03, 0.036, 0.04), "glow": Color(0.8, 0.8, 0.65), "glow_power": 0.3, "cover": 0.6,
-		"sun_dir": Vector3(-0.32, 0.46, -0.86), "sun": Color(0.85, 0.86, 0.74), "sun_energy": 2.4, "ambient": 2.1, "ambient_col": Color(0.34, 0.46, 0.46),
-		"fog": Color(0.085, 0.11, 0.11), "fog_density": 0.02, "fog_sky": 0.9, "scatter": 0.3, "volumetric": 0.013, "shafts": 1.7, "exposure": 1.35, "saturation": 0.7}
+	return {"high": Color(0.035, 0.045, 0.05), "low": Color(0.125, 0.15, 0.15), "cloud": Color(0.022, 0.028, 0.032), "glow": Color(0.62, 0.68, 0.58), "glow_power": 0.24, "cover": 0.66,
+		"sun_dir": Vector3(-0.32, 0.46, -0.86), "sun": Color(0.76, 0.84, 0.76), "sun_energy": 1.9, "ambient": 4.3, "ambient_col": Color(0.33, 0.41, 0.41),
+		"fog": Color(0.062, 0.083, 0.086), "fog_density": 0.034, "fog_sky": 0.97, "scatter": 0.25, "volumetric": 0.012, "shafts": 1.0, "exposure": 1.35, "saturation": 0.62}
 
 
 func enter(p: Dictionary) -> void:
@@ -140,7 +140,7 @@ func load_zone(z: String) -> void:
 	viewport.add_child(land)
 	land.build(z != "lair")
 	mood = Mood.make(viewport, air("lair" if z == "lair" else "beach"))
-	land.mirror(air("forest"))
+	land.mirror(air("forest"), 0.06)
 	viewport.add_child(body)
 	body.hero.visible = true
 	_first_person_body()
@@ -1133,6 +1133,7 @@ func _weather(dt: float) -> void:
 		var s: DirectionalLight3D = mood["sun"]
 		s.light_color = (a["sun"] as Color).lerp(b["sun"], k)
 		s.light_energy = lerpf(a["sun_energy"], b["sun_energy"], k) * Mood.sun_k()
+		s.light_volumetric_fog_energy = lerpf(a["shafts"], b["shafts"], k)
 	if int(time) != int(time - dt) and not cutscene:
 		_sounds()
 
