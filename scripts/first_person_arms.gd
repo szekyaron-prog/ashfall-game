@@ -41,6 +41,8 @@ func setup(anc: String, sex: String, cls: String, weapons: Array, skin := Color(
 	add_child(hero)
 	hero.set_body(anc, sex)
 	hero.set_hair("")
+	if hero.neck_node:   # right under the camera
+		hero.neck_node.visible = false
 	# the player starts as a prisoner: class outfits are only for show in character creation
 	hero.set_class(cls if cls != "" else "ragged", weapons)
 	hero.tint(skin, hair)

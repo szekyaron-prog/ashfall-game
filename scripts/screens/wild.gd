@@ -184,6 +184,8 @@ func _first_person_body() -> void:
 		return
 	eye = clampf(body.head().y - body.global_position.y + 0.09, 1.2, 1.95)
 	body.hero.set_hair("")
+	if body.hero.neck_node:
+		body.hero.neck_node.visible = false
 	_dusk(body)
 	var sk := body.hero.skeleton
 	var i := sk.find_bone("mixamorig_Head")
