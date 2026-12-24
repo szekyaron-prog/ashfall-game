@@ -54,6 +54,7 @@ var fight: Fight
 var end_card := 0.0
 var saved_t := 0.0
 var forest_k := 0.0
+var cams: TalkCam            # films conversations, in places where there is someone to talk to
 
 
 static func air(zone_name: String) -> Dictionary:
@@ -1019,18 +1020,37 @@ func dash(goal: Vector2, speed: float) -> void:
 	vel = Vector2.ZERO
 
 
+## For the conversation camera: who else could be standing in the picture, and the light to match.
+func bystanders() -> Array:
+	return []
+
+
+func is_night() -> bool:
+	return false
+
+
 func _view(dt: float) -> void:
+	if talking and cams:
+		cams.view(dt)
+		body.visible = false
+		hands.visible = false
+		hands.process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	var set_bob: float = [0.0, 0.5, 1.0][clampi(int(Game.settings.get("headBob", 2)), 0, 2)]
 	var ph := stride / 0.82 * PI
 	var amp := bob_now * set_bob
+	var sway := 1.0
+	if not picks.is_empty():   # hold still while an answer is chosen
+		amp = 0.0
+		sway = 0.0
 	if not cutscene:
 		ground_y = lerpf(ground_y, land.height(pos.x, pos.y), 1.0 - exp(-dt * 11.0))
 		cam_yaw = lerp_angle(cam_yaw, yaw_t, 1.0 - exp(-dt * 13.0))
 		cam_pitch = lerpf(cam_pitch, pitch_t, 1.0 - exp(-dt * 13.0))
 		cam_p = Vector3(pos.x, ground_y + eye - crouch, pos.y)
 		bob_now = lerpf(bob_now, 0.0, 1.0 - exp(-dt * 2.0)) if not play else bob_now
-	var b := Basis.from_euler(Vector3(cam_pitch + sin(ph * 2.0) * 0.0045 * amp + sin(time * 1.5) * 0.0035, cam_yaw + PI + sin(ph) * 0.004 * amp, cam_roll + lean + sin(ph) * 0.0065 * amp), EULER_ORDER_YXZ)
-	var off := b.x * sin(ph) * 0.034 * amp + Vector3.UP * (-absf(sin(ph)) * 0.052 * amp + sin(time * 1.5) * 0.006)
+	var b := Basis.from_euler(Vector3(cam_pitch + sin(ph * 2.0) * 0.0045 * amp + sin(time * 1.5) * 0.0035 * sway, cam_yaw + PI + sin(ph) * 0.004 * amp, cam_roll + lean + sin(ph) * 0.0065 * amp), EULER_ORDER_YXZ)
+	var off := b.x * sin(ph) * 0.034 * amp + Vector3.UP * (-absf(sin(ph)) * 0.052 * amp + sin(time * 1.5) * 0.006 * sway)
 	camera.global_transform = Transform3D(b, cam_p + off + cam_shake())
 	# the body under the eyes
 	body.visible = not cutscene
@@ -1074,7 +1094,7 @@ func _look_for_things(_dt: float) -> void:
 		if t.has("glint"):
 			var a := 0.0
 			var reach := 26.0 if flag("keen") and t["id"] in ["knight", "dagger", "net", "captain"] else 13.0
-			if on and not cutscene and not _spent(t["id"]):
+			if on and not cutscene and not talking and not _spent(t["id"]):
 				a = (1.0 - smoothstep(reach * 0.6, reach, flat)) * (0.35 + 0.65 * pow(maxf(0.0, sin(time * 2.1 + t["at"].x)), 6.0)) * 0.9
 			((t["glint"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = a
 		if not on or not play or busy or modal() or flat > t["r"]:
@@ -1121,7 +1141,7 @@ func mouse_move(_p: Vector2, rel: Vector2) -> void:
 	if book.on() and not paused:
 		book.drag(rel)
 		return
-	if paused or cutscene or not play or modal() or not dice.is_empty() or (fight and fight.on):
+	if paused or cutscene or talking or not picks.is_empty() or not play or modal() or not dice.is_empty() or (fight and fight.on):
 		return
 	var k := 0.0011 * (0.5 + int(Game.settings["camSpeed"]) * 0.25)
 	yaw_t -= rel.x * k
@@ -1145,7 +1165,7 @@ func wheel(dy: float) -> void:
 
 
 func press(e: InputEventKey) -> void:
-	if end_card > 0.0:
+	if end_card > 0.0 or talking:
 		return
 	if book.on():
 		book.key(e)
@@ -1223,6 +1243,8 @@ func draw_hud() -> void:
 		_draw_float(f)
 	if book.on():
 		book.draw()
+		return
+	if talking:
 		return
 	if fight and fight.on:
 		fight.draw()

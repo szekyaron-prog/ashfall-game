@@ -7,6 +7,7 @@ extends Screen
 signal tick
 
 const FEAR_RED := Color8(208, 55, 42)
+const NARRATOR := "Narrator"
 const BOLD_OK := Color8(154, 208, 138)
 
 var box: SubViewportContainer
@@ -18,6 +19,7 @@ var lines := {}          # assets/data/opening.json
 
 var paused := false
 var cutscene := false    # letterbox, no control, can be skipped
+var talking := false     # a conversation shown from outside: letterbox, lines can be clicked on
 var want_capture := false
 var fade_a := 1.0
 var fade_goal := 0.0
@@ -149,7 +151,7 @@ func fade_wait(a: float, secs: float = 1.0, col := Color.BLACK) -> void:
 
 func _step_ui(dt: float) -> void:
 	fade_a = move_toward(fade_a, fade_goal, fade_rate * dt * Game.story_speed)
-	letter = move_toward(letter, 1.0 if cutscene else 0.0, dt * 1.6)
+	letter = move_toward(letter, 1.0 if cutscene or talking else 0.0, dt * 1.6)
 	shake = maxf(0.0, shake - dt * 0.9)
 	sub_t += dt
 	obj_t += dt
@@ -168,6 +170,7 @@ func _step_ui(dt: float) -> void:
 
 # ---------------- words ----------------
 ## A line someone speaks. Waits until it is read (or clicked away).
+## No name means the narrator, and says so on screen.
 ## voice: whose recording to use, when that isn't the name on screen.
 func say(who: String, text: String, hold: float = 0.0, voice = null) -> void:
 	await until(func(): return narr == "" or not Sfx.speaking())
@@ -377,8 +380,7 @@ func _draw_words() -> void:
 		var a := clampf(sub_t * 5.0, 0.0, 1.0)
 		var ls := UI.wrap_text(sub_text, "fell", 31, 1080)
 		var y := 966.0 - ls.size() * 39
-		if sub_who != "":
-			UI.text(self, sub_who, "fell_i", 24, UI.with_a(UI.GOLD, int(a * 255)), Vector2(960, y - 34), "tc", 0, true)
+		_draw_speaker(sub_who, y - 34, a)
 		for l in ls:
 			UI.text(self, l, "fell", 31, UI.with_a(UI.BONE, int(a * 255)), Vector2(960, y), "tc", 0, true)
 			y += 39
@@ -387,13 +389,20 @@ func _draw_words() -> void:
 		var ls := UI.wrap_text(narr, "fell_i", 28, 900)
 		var h := ls.size() * 36.0
 		var y := (870.0 if sub_text == "" else 760.0) - h
+		var top := y - 48.0   # room for the name
 		var mid := Color(0, 0, 0, 0.62 * a)
 		var off := Color(0, 0, 0, 0)
 		for side in [[400.0, 960.0, off, mid], [960.0, 1520.0, mid, off]]:
-			draw_polygon(PackedVector2Array([Vector2(side[0], y - 14), Vector2(side[1], y - 14), Vector2(side[1], y + h + 14), Vector2(side[0], y + h + 14)]), PackedColorArray([side[2], side[3], side[3], side[2]]))
+			draw_polygon(PackedVector2Array([Vector2(side[0], top), Vector2(side[1], top), Vector2(side[1], y + h + 14), Vector2(side[0], y + h + 14)]), PackedColorArray([side[2], side[3], side[3], side[2]]))
+		_draw_speaker("", y - 34, a)
 		for l in ls:
 			UI.text(self, l, "fell_i", 28, UI.with_a(Color8(226, 212, 186), int(a * 255)), Vector2(960, y), "tc", 0, true)
 			y += 36
+
+
+## The name over a line, the narrator's like everyone else's.
+func _draw_speaker(who: String, y: float, a: float) -> void:
+	UI.text(self, who if who != "" else NARRATOR, "fell_i", 24, UI.with_a(UI.GOLD, int(a * 255)), Vector2(960, y), "tc", 0, true)
 
 
 func draw_objective() -> void:
@@ -415,7 +424,7 @@ func mouse_down(pos: Vector2, button: int) -> void:
 	if not dice.is_empty():
 		super(pos, button)
 		return
-	if sub_text != "" and sub_t > 0.25 and button == MOUSE_BUTTON_LEFT and cutscene:
+	if sub_text != "" and sub_t > 0.25 and button == MOUSE_BUTTON_LEFT and (cutscene or talking):
 		sub_next = true
 		return
 	click(pos, button)
@@ -445,7 +454,7 @@ func key(e: InputEventKey) -> void:
 		if e.keycode >= KEY_1 and e.keycode < KEY_1 + picks.size():
 			picked = e.keycode - KEY_1
 		return
-	if e.keycode in [KEY_SPACE, KEY_ENTER] and sub_text != "" and cutscene:
+	if e.keycode in [KEY_SPACE, KEY_ENTER] and sub_text != "" and (cutscene or talking):
 		sub_next = true
 		return
 	press(e)

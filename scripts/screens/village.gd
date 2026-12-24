@@ -81,6 +81,13 @@ func load_zone(_z: String) -> void:
 	arm(state["weapon"])
 	hands.set_sheathed(true)
 	_cast()
+	cams = TalkCam.new(self, hero_c.merged({"cls": "ragged"}, true))
+	_grime(cams.me.hero)
+	_unwashed(cams.me.hero)
+	for m in cams.me.hero.skin_mats:   # as light as the villagers in the same shot
+		m.albedo_color = m.albedo_color * Color(1.57, 1.54, 1.53)
+	for mi in HeroModel._all(cams.me.hero, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
 	_dress_village()
 	_eyes_adjust()
 	if night:
@@ -116,12 +123,7 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	a.hero.scale *= size
 	for m in a.hero.skin_mats:
 		m.albedo_color = m.albedo_color * Color(0.66, 0.57, 0.52)
-	for m in a.hero.hair_mats:   # unwashed: no shine, no glow from behind
-		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
-		m.roughness = 0.9
-		m.metallic_specular = 0.15
-		m.anisotropy_enabled = false
-		m.backlight_enabled = false
+	_unwashed(a.hero)
 	var mud := Color(0.68, 0.59, 0.49).lerp(Color(0.84, 0.76, 0.66), a.rnd)
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
@@ -144,6 +146,24 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	a.ground = land.height
 	a.behave("breathe")
 	return a
+
+
+## Hair with no shine and no glow from behind.
+static func _unwashed(h: HeroModel) -> void:
+	for m in h.hair_mats:
+		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
+		m.roughness = 0.9
+		m.metallic_specular = 0.15
+		m.anisotropy_enabled = false
+		m.backlight_enabled = false
+
+
+func bystanders() -> Array:
+	return people.values() + folk
+
+
+func is_night() -> bool:
+	return night
 
 
 ## Eyes get used to the dark: people close by are never only a black shape. The light goes with
@@ -303,6 +323,8 @@ func _follow(t: Dictionary, with: String = "") -> void:
 		var o: Dictionary = t["choose"][await choose(t["choose"].map(func(c): return c["say"]))]
 		if o.has("sound"):
 			Sfx.play(o["sound"], -6.0)
+		if talking and (o["say"] as String).begins_with("\""):
+			await _answer(o["say"])
 		await converse(o["lines"], with)
 		await _follow(o, with)
 
@@ -328,6 +350,8 @@ var test_pick = null          # tests: always this answer, clamped, or a functio
 
 
 func choose(options: Array) -> int:
+	if talking:
+		cams.choosing()
 	if Game.testing and test_pick != null:
 		await wait(0.2)
 		if test_pick is Callable:
@@ -337,6 +361,11 @@ func choose(options: Array) -> int:
 
 
 # ---------------- talking ----------------
+## Where the player's own eyes are, wherever the camera is.
+func eyes() -> Vector3:
+	return cams.eyes()
+
+
 func _turn_to(p: Vector3) -> void:
 	var g := aim_at(cam_p, p)
 	yaw_t = g.x
@@ -349,12 +378,39 @@ func converse(ls: Array, with: String = "") -> void:
 		var id: String = with if l[0] == "*" else l[0]
 		if people.has(id):
 			var a: Actor = people[id]
-			_turn_to(a.head())
-			a.behave("talk")
-			await say(shown_name(id), l[1], 0.0, id)
-			a.behave("breathe")
+			await _speak(a, shown_name(id), l[1], id)
 		else:
-			await say("", l[1], 0.0, l[0])   # the narrator, or somebody behind a door
+			if talking:
+				cams.aside()
+			await say("Behind the door" if (l[0] as String).begins_with("door_") else "", l[1], 0.0, l[0])
+
+
+## One person's line, with the camera on them if this is a conversation.
+func _speak(a: Actor, who: String, text: String, voice: String) -> void:
+	if talking:
+		cams.unwatch(a)
+	else:
+		_turn_to(a.head())
+	a.behave("talk")
+	if talking:
+		cams.line(a, Sfx.length(voice, text))
+	await say(who, text, 0.0, voice)
+	if talking:
+		cams.unwatch(a)
+	a.behave("breathe")
+
+
+## What the player picked, said out loud by the player. Lines in brackets are not said.
+func _answer(text: String) -> void:
+	text = text.trim_prefix("\"").trim_suffix("\"")
+	var me := cams.me
+	cams.unwatch(me)
+	me.behave("talk")
+	cams.watch_partner()
+	cams.line(me, 0.0)
+	await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", text, 1.1 + text.length() * 0.035)
+	me.behave("breathe")
+	cams.watch_partner()
 
 
 func _talk(id: String) -> void:
@@ -365,7 +421,10 @@ func _talk(id: String) -> void:
 	a._walk_to = null
 	a.anim("Idle")
 	var was := a.facing
-	a.look(camera.global_position)
+	a.look(eyes())
+	cams.begin(a)
+	if night and id in ["oswin", "mosk"]:   # the cup comes down to talk
+		a.pose("stand", 0.4)
 	if flag("met_" + id):
 		await converse([[id, o["again"][randi() % o["again"].size()]]])
 	else:
@@ -392,6 +451,7 @@ func _talk(id: String) -> void:
 			break
 		var t: Dictionary = open[n][2]
 		mark(open[n][3])
+		await _answer(open[n][0])
 		await converse(open[n][1], id)
 		await _follow(t, id)
 		if t.get("id", "") == "fever":
@@ -400,6 +460,11 @@ func _talk(id: String) -> void:
 				await converse([["", line("v_fever_again")]])
 		if t.has("unease"):
 			await upset(int(t["unease"]))
+			if not talking:   # walked out of the village
+				break
+	cams.end()
+	if night and id in ["oswin", "mosk"]:
+		a.pose("drink", 0.6)
 	a.facing = was
 	busy = false
 	refresh_objective()
@@ -412,12 +477,13 @@ func _mutter(i: int) -> void:
 	var was := a.facing
 	a._walk_to = null
 	a.anim("Idle")
-	a.look(camera.global_position)
-	_turn_to(a.head())
+	a.look(eyes())
+	cams.begin(a)
 	var o: Array = tale["people"]["folk"]["again"]
 	var n := int(state.get("mutter", 0))
 	state["mutter"] = n + 1
-	await say(tale["people"]["folk"]["night"], o[n % o.size()], 0.0, "folk_m" if i % 2 == 0 else "folk_f")
+	await _speak(a, tale["people"]["folk"]["night"], o[n % o.size()], "folk_m" if i % 2 == 0 else "folk_f")
+	cams.end()
 	a.facing = was
 	busy = false
 
@@ -431,6 +497,7 @@ func upset(n: int) -> void:
 	await converse(steps[clampi(u - 1, 0, steps.size() - 1)])
 	if u >= steps.size():
 		await fade_wait(1.0, 1.4)
+		cams.end()
 		pos = Vector2(-42.5, 1.4)
 		yaw_t = TOWARDS_EAST
 		cam_yaw = yaw_t
@@ -457,7 +524,7 @@ func _door(id: String) -> void:
 		mark("v_hummed")
 		mark("hummed_" + id)
 		var later: Dictionary = tale["doors"].get("hum_later", {}).get(id, {})
-		await say("", later["line"] if later and holds(later["when"]) else tale["doors"]["hum_after"][id], 0.0, "door_" + id)
+		await say("Behind the door", later["line"] if later and holds(later["when"]) else tale["doors"]["hum_after"][id], 0.0, "door_" + id)
 	elif n == 1:
 		for i in 3:
 			Sfx.play("village_knock", -3.0)
@@ -498,11 +565,13 @@ func _bowls() -> void:
 		mark("v_bowls_eat")
 		for a in [people["bett"], folk[3], folk[4], people["mosk"]]:
 			a.pose("stand", 0.6)
-			a.look(camera.global_position)
+			a.look(eyes())
 		Sfx.play("step_wood2", -6.0, 0.7)
 		await say("", line("v_bowls_eat"))
 	
+		cams.begin(people["mosk"])
 		await converse(tale["bowls"])
+		cams.end()
 		await upset(1)
 	busy = false
 
@@ -547,13 +616,23 @@ func _burial() -> void:
 	vel = Vector2.ZERO
 	bot_wish = null
 	var b: Dictionary = tale["burial"]
-	_turn_to((people["oswin"] as Actor).head())
+	cams.begin(people["oswin"])
+	cams.unseen = true
 	await converse(b["start"].slice(0, 3))
+	cams.unseen = false
+	# during the cut the player has come up to them, and the priest and Bett have stepped out to meet them
+	var g := Dunmarrow.GRAVE
+	_put(people["oswin"], g + Vector2(-3.9, -1.0), g + Vector2(-5.7, -0.3), "stand")
+	_put(people["bett"], g + Vector2(-3.8, 0.1), g + Vector2(-5.7, -0.3), "weary")
+	cams.stand(g + Vector2(-5.7, -0.3), town.at3(g))
 	for a in people.values() + folk:
-		a.look(camera.global_position)
+		a.look(eyes())
 	(people["oswin"] as Actor).pose("stand", 0.6)
 	await converse(b["start"].slice(3))
+	cams.partner = people["oswin"]
 	var n: int = await choose(["Put the cloak on.", "\"I'll keep my shirt, thanks.\""])
+	if n == 1:
+		await _answer("I'll keep my shirt, thanks.")
 	if n == 0:
 		mark("v_cloak")
 	await converse(b["take"] if n == 0 else b["refuse"])
@@ -565,6 +644,7 @@ func _burial() -> void:
 func _bell() -> void:
 	Sfx.play("village_bell", -4.0)
 	await fade_wait(1.0, 2.6)
+	cams.end()
 	mark("v_bell")
 	night = true
 	(mood["node"] as Node).queue_free()
@@ -668,7 +748,7 @@ func _weather(dt: float) -> void:
 		return
 	for w in walkers:
 		var a: Actor = w["who"]
-		if a.walking() or (busy and a.global_position.distance_to(camera.global_position) < 3.0):
+		if a.walking() or (busy and a.global_position.distance_to(eyes()) < 5.0):
 			continue
 		w["rest"] -= dt
 		if w["rest"] > 0.0:
@@ -690,7 +770,7 @@ func _weather(dt: float) -> void:
 			var goal := land.settle(at + (pos - at).normalized() * 1.6)
 			tb.walk_to(town.at3(goal), 1.9)
 		elif not tb.walking():
-			tb.look(camera.global_position)
+			tb.look(eyes())
 
 
 static func _lower(s: String) -> String:

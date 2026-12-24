@@ -156,6 +156,11 @@ func settle(p: Vector2, r: float = 0.32) -> Vector2:
 	return p
 
 
+## Whether a camera can be at this spot, or a wall is there.
+func lens_fits(p: Vector2) -> bool:
+	return settle(p, 0.12).distance_to(p) < 0.01
+
+
 func surface_at(p: Vector2) -> String:
 	if p.y < -300.0:
 		return "stone"

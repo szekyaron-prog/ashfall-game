@@ -31,6 +31,7 @@ var free_look := Vector2.ZERO
 var bob := 0.0
 var bob_amt := 0.0
 var breath := 1.0
+var steady := false       # the mouse does not move the view: someone else's shot, or an answer to pick
 
 var rock_amt := 1.0       # how hard the ship rolls
 var flash := 0.0
@@ -193,8 +194,9 @@ func update(dt: float) -> void:
 	bob += dt * bob_amt
 	var look := Vector2(cam_yaw, cam_pitch) + free_look
 	var p := cam_p + Vector3(sin(bob) * 0.03, absf(cos(bob)) * 0.05 * minf(1.0, bob_amt), 0)
-	p.y += sin(t * 1.9) * 0.008 * breath
-	var b := Basis.from_euler(Vector3(look.y + sin(t * 1.9) * 0.006 * breath, look.x + PI, cam_roll + sin(t * 0.7) * 0.012), EULER_ORDER_YXZ)
+	var still := 0.0 if steady or not picks.is_empty() else breath
+	p.y += sin(t * 1.9) * 0.008 * still
+	var b := Basis.from_euler(Vector3(look.y + sin(t * 1.9) * 0.006 * still, look.x + PI, cam_roll + (0.0 if not picks.is_empty() else sin(t * 0.7) * 0.012)), EULER_ORDER_YXZ)
 	var xf := Transform3D(b, p)
 	if on_ship:
 		xf = ship.global_transform * xf
@@ -208,7 +210,7 @@ func update(dt: float) -> void:
 
 
 func mouse_move(_pos: Vector2, rel: Vector2) -> void:
-	if paused or asking or not on_ship or ship == null:
+	if paused or asking or steady or not picks.is_empty() or not on_ship or ship == null:
 		return
 	var k := 0.0011 * (0.5 + int(Game.settings["camSpeed"]) * 0.25)
 	free_look = Vector2(clampf(free_look.x - rel.x * k, -0.6, 0.6), clampf(free_look.y - rel.y * k, -0.35, 0.35))
@@ -230,6 +232,22 @@ func cut(p: Vector3, at: Vector3, fov: float = 45.0, ship_space: bool = true, ro
 	cam_roll = roll_a
 	free_look = Vector2.ZERO
 	camera.fov = fov
+	steady = false
+
+
+## The court on deck, filmed from outside: past or beside whoever speaks. The prisoner has no face
+## yet (that comes with character creation), so between these the view returns to their own eyes.
+func shot_on(a: Actor, turn: float, away: float = 1.5, low: float = 0.0, fov: float = 30.0) -> void:
+	var h := ship.to_local(a.head())
+	var d := Vector3(sin(a.rotation.y + turn), 0, cos(a.rotation.y + turn))
+	var p := h + d * away + Vector3(0, -low, 0)
+	cut(p, h - Vector3(0, 0.12, 0), fov)
+	glide(p - d * 0.14, h - Vector3(0, 0.12, 0), 7.0)
+	steady = true
+
+
+func own_eyes(at: Vector3) -> void:
+	cut(Vector3(0, 0.98, -0.3), at, 68.0)
 
 
 ## Walks through points, looking ahead.
@@ -400,7 +418,12 @@ func _judgement() -> void:
 	var face := func(): return captain.position + Vector3(0, 1.6, 0)
 	for i in ls.size():
 		match i:
+			1:
+				shot_on(gaoler, 0.45)
+			2:
+				shot_on(captain, -0.5, 1.5, 0.25)
 			3:
+				own_eyes(face.call())
 				captain.pose("point", 0.5)
 				captain.walk_to(Vector3(0.0, 0, -2.5), 0.9)
 				glide(Vector3(0, 0.98, -0.3), Vector3(0, 1.62, -2.5), 1.6)
@@ -408,15 +431,25 @@ func _judgement() -> void:
 				# a look round at the faces
 				captain.pose("proud", 0.8)
 				glide(Vector3(0, 0.98, -0.3), Vector3(-2.5, 1.5, -1.0), 2.2)
+			6:
+				shot_on(headsman, 0.4, 1.6)
+			7:
+				shot_on(captain, 0.45, 1.3, 0.1)
 		await act_lines([ls[i]])
 	captain.behave("breathe")
 	headsman.look(captain.global_position)
+	own_eyes(face.call())
 	glide(Vector3(0, 0.98, -0.3), headsman.position + Vector3(0, 1.75, 0), 1.4)
 	headsman.pose("axe_ready", 1.3)
 	await act_lines(lines["tolly_ask"])
 	glide(Vector3(0, 0.98, -0.3), face.call(), 1.4)
 	captain.pose("stand", 0.8)
-	await act_lines(lines["captain_ask"])
+	var ask: Array = lines["captain_ask"]
+	await act_lines(ask.slice(0, 1))
+	shot_on(headsman, -0.45, 1.6)
+	await act_lines(ask.slice(1, 2))
+	own_eyes(face.call())
+	await act_lines(ask.slice(2))
 	var c: Array = lines["choice"]
 	var i := await choose(c.map(func(x): return x[0]))
 	if i == 2:   # almost grateful

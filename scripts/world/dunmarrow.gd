@@ -131,6 +131,15 @@ func settle(p: Vector2, r: float = 0.32) -> Vector2:
 	return p
 
 
+## Low things like the fire and the benches are no trouble for a camera, only walls and the fence.
+func lens_fits(p: Vector2) -> bool:
+	for q in rects:
+		var l: Vector2 = (p - q[0]).rotated(q[2])
+		if absf(l.x) < q[1].x + 0.12 and absf(l.y) < q[1].y + 0.12:
+			return false
+	return walk_d(p) < 0.4
+
+
 func surface_at(p: Vector2) -> String:
 	if absf(p.x - stream_x(p.y)) < 3.2 and absf(p.y - _bridge_z(p.x)) < 1.4:
 		return "wood"
