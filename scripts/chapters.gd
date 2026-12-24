@@ -11,6 +11,7 @@ const ALL := {
 	"night": ["Chapter One", "Dunmarrow After Dark", "The bell has rung. Nobody uses a name until morning."],
 	"hollow": ["Chapter One", "The Hollow Wood", "Somebody is calling for help. He has been calling for nine days."],
 	"burrow": ["Chapter One", "The Stag's Burrow", "It kept his boots. It kept everybody's boots."],
+	"cult": ["Chapter One", "The Table", "They would like to know if you've eaten."],
 }
 const START := "ship"        # before the first save
 
@@ -19,7 +20,7 @@ static func of_state(st: Dictionary) -> String:
 	var flags: Dictionary = st.get("flags", {})
 	match st.get("zone", "ship"):
 		"village": return "night" if flags.get("v_bell", false) else "village"
-		"hollow", "burrow": return st["zone"]
+		"hollow", "burrow", "cult": return st["zone"]
 		"lair": return "den"
 		"beach": return "wood" if float((st.get("pos", [0, 0]) as Array)[1]) < -10.0 else "beach"
 	return START

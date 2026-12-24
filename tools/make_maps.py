@@ -7,7 +7,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 SS = 2                                        # drawn at twice the size, then shrunk
-PPM = {"shore": 10, "lair": 14, "village": 12, "hollow": 12, "burrow": 18}  # pixels to a metre
+PPM = {"shore": 10, "lair": 14, "village": 12, "hollow": 12, "burrow": 18, "cult": 16}  # pixels to a metre
 INK = np.array([46, 30, 20], np.float32)
 rng = np.random.default_rng(7)
 
@@ -399,6 +399,37 @@ def burrow():
     s.save("burrow", 120)
 
 
-for f in (village, shore, lair, hollow, burrow):
+def cult():
+    """The cave of the Table: one long table, the cells, the larder, the stone and the old room."""
+    s = Sheet("cult")
+    s.shut += -.7 + (cloud(s.size[1], s.size[0], int(s.k * 2.2), 24) - .5) * 1.1 + (cloud(s.size[1], s.size[0], int(s.k * .8), 25) - .5) * .5
+    cave(s)
+    box = lambda x, z, w, d: s.line([(x - w, z - d), (x + w, z - d), (x + w, z + d), (x - w, z + d), (x - w, z - d)], .1, 235, .02)
+    box(598.8, -29.5, .55, 5)
+    for u in (-1, 1):
+        s.line([(598.8 + u * 1.05, -34.4), (598.8 + u * 1.05, -24.6)], .14, 170, .02)
+    for i in range(9):    # nine bowls a side, and one at the end
+        for u in (-.3, .3):
+            s.line([(598.8 + u, -33.9 + i * 1.08), (598.95 + u, -33.9 + i * 1.08)], .16, 215, .02)
+    for c in (-20, -27, -34):
+        for i in range(8):
+            s.line([(600 + c - .75 + i * .21, -33.5), (600 + c - .75 + i * .21, -32.9)], .09, 240, .01)
+    for i in range(6):    # what hangs in the larder
+        a = -1.15 + .52 * i
+        x, z = 620.0 + math.cos(a) * 3.0, -27.0 + math.sin(a) * 3.0
+        s.line([(x, z), (x, z + .75)], .3, 200, .05)
+    box(600, -64, .55, 1.1)
+    for r in (2.6, 2.85):
+        s.line([(600 + math.cos(i / 40 * math.tau) * r, -64 + math.sin(i / 40 * math.tau) * r) for i in range(41)], .08, 190, .02)
+    for i in range(14):
+        a = math.pi / 2 + .42 + (math.tau - .84) * i / 13
+        s.line([(600 + math.cos(a) * 7.2, -64 + math.sin(a) * 6.8), (600 + math.cos(a) * 7.2, -64.3 + math.sin(a) * 6.8)], .16, 235, .01)
+    for u in (-1, 1):     # horns
+        s.line([(600 + u * .2, -70.6), (600 + u * .9, -71.4), (600 + u * 1.5, -70.9), (600 + u * 1.3, -70.2)], .2, 240, .02)
+    box(623.4, -70, .5, 1.0)
+    s.save("cult", 130)
+
+
+for f in (village, shore, lair, hollow, burrow, cult):
     if len(sys.argv) < 4 or f.__name__ in sys.argv[3]:
         f()

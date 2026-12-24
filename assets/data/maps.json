@@ -37,5 +37,16 @@
  "burrow": {"zone": "burrow", "name": "The Stag's Burrow", "tex": "res://assets/ui/map_burrow.webp", "rect": [282, -438, 36, 44], "sight": 6, "places": [
   {"name": "The Way Out", "at": [300, -399.1], "r": 4, "glyph": "gate"},
   {"name": "The Nest", "at": [298.4, -427], "r": 4, "glyph": "cave"},
-  {"name": "Ansel", "at": [303.3, -429.6], "r": 4, "glyph": "grave"}]}
+  {"name": "Ansel", "at": [303.3, -429.6], "r": 4, "glyph": "grave"}]},
+ "cult": {
+  "zone": "cult", "name": "The Table", "tex": "res://assets/ui/map_cult.webp", "rect": [560, -80, 74, 86], "sight": 9,
+  "places": [
+   {"name": "The Way Out", "at": [600, -0.9], "r": 4, "glyph": "gate"},
+   {"name": "The Long Table", "at": [598.8, -29.5], "r": 7, "glyph": "house"},
+   {"name": "The Cells", "at": [573, -31.4], "r": 6, "glyph": "gate"},
+   {"name": "The Larder", "at": [620, -27], "r": 5, "glyph": "skull"},
+   {"name": "The Stone", "at": [600, -64], "r": 7, "glyph": "stone"},
+   {"name": "The Old Room", "at": [621.6, -68.4], "r": 4.5, "glyph": "cave"}
+  ]
+ }
 }

@@ -117,7 +117,7 @@ func build(_outside: bool) -> void:
 	linen.albedo_texture = load("res://assets/characters/tex/M_Wool.webp")
 	iron = Kit.mat(Color(0.05, 0.042, 0.036), 0.6, 0.6, "grain_n", 2.0)
 	wood = Kit.planks(0, Color(0.13, 0.085, 0.05), Color(0.05, 0.034, 0.024), 0.24, 0.25)
-	wax = Kit.mat(Color(0.62, 0.52, 0.36), 0.45)
+	wax = Kit.mat(Color(0.36, 0.27, 0.16), 0.5)
 	wax.emission_enabled = true
 	wax.emission = Color(0.5, 0.22, 0.06)
 	wax.emission_energy_multiplier = 0.35
@@ -151,7 +151,7 @@ func _candles(at: Vector3, n: int, wide: float, tall: float = 0.2, lamp: float =
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
 		Kit.cyl(g, 0.018, 0.028, h, p + Vector3(0, h / 2.0, 0), wax, Vector3.ZERO, 8)
 		Kit.cyl(g, 0.03, 0.07, 0.03, p + Vector3(0, 0.012, 0), wax, Vector3.ZERO, 10)
-		Kit.ball(g, 0.011, p + Vector3(0, h + 0.022, 0), _flame(), Vector3(1, 2.3, 1))
+		Kit.ball(g, 0.015, p + Vector3(0, h + 0.034, 0), _flame(), Vector3(1, 2.6, 1))
 	Kit.bake(g)
 	if lamp <= 0.0:
 		return null
@@ -184,8 +184,8 @@ func _way_in(rock: Mesh) -> void:
 	Kit.lamp(den, Vector3(0, 1.6, 0.6), Color(0.42, 0.55, 0.66), 2.2, 7.0)
 	_bake(func(g: Node3D):              # the stool, and the loaf that is always there
 		for a in 3:
-			Kit.beam(g, Vector3(cos(a * TAU / 3) * 0.17, 0, sin(a * TAU / 3) * 0.17), Vector3(cos(a * TAU / 3) * 0.1, 0.42, sin(a * TAU / 3) * 0.1), 0.02, bark_m["old"])
-		Kit.cyl(g, 0.2, 0.19, 0.05, Vector3(0, 0.44, 0), bark_m["old"], Vector3.ZERO, 14), Vector3(1.0, 0, -1.9))
+			Kit.beam(g, Vector3(cos(a * TAU / 3) * 0.17, 0, sin(a * TAU / 3) * 0.17), Vector3(cos(a * TAU / 3) * 0.1, 0.42, sin(a * TAU / 3) * 0.1), 0.02, bark_m["dead"])
+		Kit.cyl(g, 0.2, 0.19, 0.05, Vector3(0, 0.44, 0), bark_m["dead"], Vector3.ZERO, 14), Vector3(1.0, 0, -1.9))
 	_candles(Vector3(1.05, 0.0, -1.3), 4, 0.12, 0.22, 1.3, 5.0)
 	var heads := [[Vector2(-0.3, -4.2), 0.7], [Vector2(-1.6, -8.6), 0.9], [Vector2(0.9, -12.0), 0.6], [Vector2(0.1, -17.0), 0.8], [Vector2(1.0, -19.4), 0.7]]
 	for i in heads.size():
@@ -280,7 +280,7 @@ static func mark_tex() -> ImageTexture:
 
 
 ## at: a little in front of the wall; rot turns its face away from the wall. Works without decals too.
-func _sign(at: Vector3, size: float, rot: Vector3, tex: Texture2D = null, col := Color(0.16, 0.014, 0.01)) -> void:
+func _sign(at: Vector3, size: float, rot: Vector3, tex: Texture2D = null, col := Color(0.26, 0.022, 0.014)) -> void:
 	if Mood.plain():
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = tex if tex else mark_tex()
@@ -310,13 +310,13 @@ func _cells() -> void:
 		var x: float = CELLS[id]
 		_bake(func(g: Node3D):                         # the frame, walled up on both sides
 			for sx in [-1.0, 1.0]:
-				Kit.box(g, Vector3(0.18, 2.5, 0.18), Vector3(sx * 0.66, 1.2, 0), wood)
+				Kit.box(g, Vector3(0.18, 2.5, 0.18), Vector3(sx * 0.66, 1.2, 0), bark_m["dead"])
 				for i in 9:
-					var s := Kit.shape(g, Kit.rock_mesh(i % 6, 0.4, 12), Vector3(sx * (1.0 + 0.32 * (i % 3)), 0.25 + 0.42 * (i / 2), rng.randf_range(-0.12, 0.12)), rock_m)
+					var s := Kit.shape(g, Kit.rock_mesh(i % 6, 0.3, 22), Vector3(sx * (1.0 + 0.32 * (i % 3)), 0.25 + 0.42 * (i / 2), rng.randf_range(-0.12, 0.12)), rock_m)
 					s.scale = Vector3(0.36, 0.3, 0.3) * rng.randf_range(0.85, 1.2)
-			Kit.box(g, Vector3(1.6, 0.2, 0.22), Vector3(0, 2.38, 0), wood)
+			Kit.box(g, Vector3(1.6, 0.2, 0.22), Vector3(0, 2.38, 0), bark_m["dead"])
 			for i in 6:
-				var s := Kit.shape(g, Kit.rock_mesh(i, 0.4, 12), Vector3(-1.1 + 0.45 * i, 2.72, 0), rock_m)
+				var s := Kit.shape(g, Kit.rock_mesh(i, 0.3, 22), Vector3(-1.1 + 0.45 * i, 2.72, 0), rock_m)
 				s.scale = Vector3(0.34, 0.32, 0.32), Vector3(x, 0, DOOR))
 		var hinge := Node3D.new()
 		den.add_child(hinge)
@@ -335,6 +335,7 @@ func _cells() -> void:
 				Kit.beam(g, p, p + Vector3(cos(a) * 0.3, 0.02, sin(a) * 0.3), 0.006, linen, 4)
 			Kit.box(g, Vector3(0.62, 0.05, 0.42), Vector3(-0.75, 0.07, -0.85), cloth_dark(), Vector3(0, 20, 0))
 			Kit.cyl(g, 0.15, 0.12, 0.3, Vector3(1.05, 0.15, -0.55), wood, Vector3.ZERO, 14), Vector3(x, 0, CELL))
+		Kit.lamp(den, Vector3(x + 0.3, 2.1, CELL + 1.2), Color(0.75, 0.62, 0.5), 0.55, 3.2)
 	for p in [Vector2(-15.4, -29.75), Vector2(-23.4, -29.7), Vector2(-31.0, -29.7)]:
 		_candles(Vector3(p.x, 0.03, p.y), 4, 0.13, 0.2, 1.9, 7.0)
 	_sign(Vector3(-23.6, 1.7, -32.35), 1.1, Vector3.ZERO)
@@ -366,18 +367,22 @@ func _larder(rock: Mesh) -> void:
 			var L := rng.randf_range(1.45, 1.75)
 			var y := maxf(0.35, 2.35 - L)
 			Kit.beam(g, Vector3(0, top, 0), Vector3(0, y + L, 0), 0.012, iron)
-			for k in 5:         # shoulders, chest, hips, knees, feet: a person, and nothing of a person to see
-				var w: float = [0.13, 0.215, 0.19, 0.125, 0.1][k]
-				Kit.ball(g, 1.0, Vector3(0, y + L * [0.08, 0.3, 0.52, 0.74, 0.92][k], 0), linen, Vector3(w, L * 0.17, w * 0.72))
+			Kit.shape(g, _shroud(L, i), Vector3(0, y, 0), linen)
 			for k in 4:
-				Kit.cyl(g, 0.17, 0.17, 0.02, Vector3(0, y + L * (0.18 + 0.21 * k), 0), bark_m["old"], Vector3(4, 0, 3), 12)
+				var e: float = [0.1, 0.38, 0.62, 0.86][k]
+				var n := 14
+				for j in n:
+					var u := TAU * j / n
+					var v := TAU * (j + 1) / n
+					Kit.beam(g, Vector3(cos(u), 0, sin(u) * 0.74) * _girth(e) * 1.02 + Vector3(0, y + L * e + 0.02 * sin(u), 0),
+						Vector3(cos(v), 0, sin(v) * 0.74) * _girth(e) * 1.02 + Vector3(0, y + L * e + 0.02 * sin(v), 0), 0.011, bark_m["dead"], 5)
 			Kit.box(g, Vector3(0.09, 0.055, 0.006), Vector3(0.02, y + L * 0.38, 0.15), Kit.mat(Color(0.5, 0.44, 0.32), 0.9)), Vector3(q.x, 0, q.y), atan2(c.x - q.x, c.y - q.y))
 		block(put(q), 0.3)
 		if gore > 0 and i % 2 == 0:
 			_stain(q, 0.7)
 	var b := Vector2(21.4, -24.2)
 	_bake(func(g: Node3D):          # the block, the knives, and the flowers
-		Kit.cyl(g, 0.42, 0.46, 0.78, Vector3(0, 0.39, 0), wood, Vector3.ZERO, 20)
+		Kit.cyl(g, 0.42, 0.46, 0.78, Vector3(0, 0.39, 0), bark_m["dead"], Vector3.ZERO, 20)
 		Kit.cyl(g, 0.3, 0.3, 0.012, Vector3(0, 0.782, 0), Kit.mat(Color(0.1, 0.02, 0.014) if gore > 0 else Color(0.1, 0.07, 0.05), 0.35), Vector3.ZERO, 20)
 		for i in 3:
 			Kit.box(g, Vector3(0.035, 0.004, 0.2 + 0.05 * i), Vector3(-0.24 + 0.08 * i, 0.795, -0.12), Kit.mat(Color(0.4, 0.39, 0.37), 0.25, 0.9), Vector3(0, 8 * i, 0))
@@ -392,7 +397,7 @@ func _larder(rock: Mesh) -> void:
 		for y in [0.6, 1.15]:
 			Kit.box(g, Vector3(1.5, 0.04, 0.32), Vector3(0, y, 0), wood)
 		for sx in [-0.72, 0.72]:
-			Kit.box(g, Vector3(0.05, 1.3, 0.32), Vector3(sx, 0.65, 0), wood)
+			Kit.box(g, Vector3(0.05, 1.3, 0.32), Vector3(sx, 0.65, 0), bark_m["dead"])
 		for i in 6:
 			Kit.cyl(g, 0.1, 0.06, 0.05, Vector3(-0.55 + 0.22 * i, 1.2, 0), clay, Vector3.ZERO, 14)
 			if i % 2:
@@ -405,6 +410,39 @@ func _larder(rock: Mesh) -> void:
 	_candles(Vector3(b.x + 0.75, 0.03, b.y - 0.5), 5, 0.16, 0.24, 1.8, 6.5)
 	_candles(Vector3(24.2, 0.03, -28.0), 5, 0.16, 0.2, 1.4, 6.0)
 	Kit.lamp(den, Vector3(c.x, 2.6, c.y), Color(0.8, 0.5, 0.32), 0.9, 6.0)
+
+
+## Somebody in a sheet, hung by the feet: how wide at e, from the head (0) to the ankles (1).
+static func _girth(e: float) -> float:
+	var at := [[0.0, 0.03], [0.05, 0.1], [0.1, 0.105], [0.15, 0.09], [0.22, 0.2], [0.32, 0.215], [0.46, 0.165], [0.55, 0.185], [0.72, 0.13], [0.86, 0.1], [0.94, 0.05], [1.0, 0.075]]
+	for i in at.size() - 1:
+		if e <= at[i + 1][0]:
+			return lerpf(at[i][1], at[i + 1][1], smoothstep(at[i][0], at[i + 1][0], e))
+	return at[-1][1]
+
+
+## The sheet itself, with folds that pull towards the ropes.
+static func _shroud(long: float, n: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := 44
+	var cols := 40
+	for i in rows + 1:
+		var e := float(i) / rows
+		for j in cols + 1:
+			var u := TAU * j / cols
+			var fold := sin(u * 7.0 + e * 5.0 + n) * 0.5 + sin(u * 12.0 - e * 9.0 + n * 2.0) * 0.35
+			var w := _girth(e) * (1.0 + 0.055 * fold)
+			st.set_uv(Vector2(u / TAU * 2.0, e * 3.0))
+			st.add_vertex(Vector3(cos(u) * w, e * long, sin(u) * w * 0.74 + 0.03 * sin(e * PI)))
+	for i in rows:
+		for j in cols:
+			var k := i * (cols + 1) + j
+			for t in [k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1]:
+				st.add_index(t)
+	st.generate_normals()
+	st.generate_tangents()
+	return st.commit()
 
 
 func _stain(q: Vector2, r: float) -> void:
@@ -457,6 +495,8 @@ func _sanctum(rock: Mesh) -> void:
 	_idol()
 	for i in 10:
 		var a := -2.7 + 0.6 * i * 0.9
+		if i == 5:              # not in front of its face
+			continue
 		var q := Vector2(sin(a) * 6.0, -64.0 - cos(a) * 5.7)
 		var top := Cave.roof(rock, q, 0.2) + 0.05
 		GoatHead.hang(den, Vector3(q.x, top, q.y), maxf(0.3, top - rng.randf_range(2.5, 3.4)), atan2(STONE.x - q.x, STONE.y - q.y), rng.randf_range(1.0, 1.35), i, 0.25)
@@ -475,13 +515,14 @@ func _idol() -> void:
 	var g := Node3D.new()
 	den.add_child(g)
 	g.position = Vector3(IDOL.x, 0, IDOL.y)
+	g.scale = Vector3.ONE * 1.35
 	for i in 9:                 # a body of roots, sitting
 		var a := TAU * i / 9.0
-		Kit.beam(g, Vector3(cos(a) * 0.95, -0.1, sin(a) * 0.6), Vector3(cos(a + 0.7) * 0.42, 1.5, sin(a + 0.7) * 0.3), 0.1, bark_m["old"], 7)
-		Kit.beam(g, Vector3(cos(a + 0.7) * 0.42, 1.5, sin(a + 0.7) * 0.3), Vector3(cos(a + 1.4) * 0.3, 2.7, sin(a + 1.4) * 0.22 + 0.1), 0.085, bark_m["old"], 7)
+		Kit.beam(g, Vector3(cos(a) * 0.95, -0.1, sin(a) * 0.6), Vector3(cos(a + 0.7) * 0.42, 1.5, sin(a + 0.7) * 0.3), 0.1, bark_m["dead"], 7)
+		Kit.beam(g, Vector3(cos(a + 0.7) * 0.42, 1.5, sin(a + 0.7) * 0.3), Vector3(cos(a + 1.4) * 0.3, 2.7, sin(a + 1.4) * 0.22 + 0.1), 0.085, bark_m["dead"], 7)
 	for sx in [-1.0, 1.0]:      # arms, held out like somebody carrying a thing
-		Kit.beam(g, Vector3(sx * 0.35, 2.4, 0.1), Vector3(sx * 1.05, 1.75, 0.5), 0.085, bark_m["old"], 7)
-		Kit.beam(g, Vector3(sx * 1.05, 1.75, 0.5), Vector3(sx * 0.62, 1.55, 1.25), 0.065, bark_m["old"], 7)
+		Kit.beam(g, Vector3(sx * 0.35, 2.4, 0.1), Vector3(sx * 1.05, 1.75, 0.5), 0.085, bark_m["dead"], 7)
+		Kit.beam(g, Vector3(sx * 1.05, 1.75, 0.5), Vector3(sx * 0.62, 1.55, 1.25), 0.065, bark_m["dead"], 7)
 		for k in 4:
 			Kit.beam(g, Vector3(sx * 0.62, 1.55, 1.25), Vector3(sx * (0.75 - 0.13 * k), 1.6, 1.52), 0.018, bone_m, 5)
 	for i in 15:                # spoons
@@ -497,7 +538,7 @@ func _idol() -> void:
 	g.add_child(skull)
 	skull.scale = Vector3.ONE * 2.5
 	skull.position = Vector3(0, 3.05 - 1.6 * 2.5, 0.1)
-	block(put(IDOL + Vector2(0, 0.4)), 1.35)
+	block(put(IDOL + Vector2(0, 0.5)), 1.7)
 	Kit.lamp(den, Vector3(IDOL.x, 0.9, IDOL.y + 2.2), Color(1.0, 0.45, 0.18), 1.7, 6.0)
 
 

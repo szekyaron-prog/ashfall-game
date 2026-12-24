@@ -4,7 +4,8 @@ extends Node
 
 const Dunmarrow := preload("res://scripts/world/dunmarrow.gd")
 const Hollow := preload("res://scripts/world/hollow.gd")
-const PLACES := {"hollow": Rect2(270, -104, 60, 122), "burrow": Rect2(282, -438, 36, 44), "shore": Rect2(-42, -120, 84, 150), "lair": Rect2(-22, -480, 44, 84), "village": Rect2(-62, -46, 128, 98)}
+const Cult := preload("res://scripts/world/cult.gd")
+const PLACES := {"cult": Rect2(560, -80, 74, 86), "hollow": Rect2(270, -104, 60, 122), "burrow": Rect2(282, -438, 36, 44), "shore": Rect2(-42, -120, 84, 150), "lair": Rect2(-22, -480, 44, 84), "village": Rect2(-62, -46, 128, 98)}
 const STEP := 0.25
 
 
@@ -21,9 +22,13 @@ func _ready() -> void:
 		if only != "" and not id in only.split(","):
 			continue
 		var stag: bool = id in ["hollow", "burrow"]
-		var land: Wilds = Dunmarrow.new() if id == "village" else (Hollow.new() if stag else Wilds.new())
+		var land: Wilds = Dunmarrow.new() if id == "village" else (Hollow.new() if stag else (Cult.new() if id == "cult" else Wilds.new()))
 		add_child(land)
-		land.build(not id in ["lair", "burrow"])
+		land.build(not id in ["lair", "burrow", "cult"])
+		if id == "cult":        # every door open: the sheet shows all of it
+			for c in Cult.CELLS:
+				land.open_cell(c, true)
+			land.roll_slab(true)
 		var r: Rect2 = PLACES[id]
 		var w := int(r.size.x / STEP)
 		var h := int(r.size.y / STEP)
@@ -34,8 +39,8 @@ func _ready() -> void:
 			for ix in w:
 				var p := r.position + Vector2(ix + 0.5, iz + 0.5) * STEP
 				high.append(land.height(p.x, p.y))
-				lane.append(Dunmarrow.lane_d(p) if id == "village" else (Hollow.way_d(p) if stag else Wilds.path_d(p)))
-				shut.append(Dunmarrow.walk_d(p) if id == "village" else (Hollow.room(p) if stag else Wilds.open_d(p)))
+				lane.append(Dunmarrow.lane_d(p) if id == "village" else (Hollow.way_d(p) if stag else (99.0 if id == "cult" else Wilds.path_d(p))))
+				shut.append(Dunmarrow.walk_d(p) if id == "village" else (Hollow.room(p) if stag else (land.room(p) if id == "cult" else Wilds.open_d(p))))
 		var f := FileAccess.open(out.path_join(id + ".bin"), FileAccess.WRITE)
 		f.store_buffer(high.to_byte_array())
 		f.store_buffer(lane.to_byte_array())

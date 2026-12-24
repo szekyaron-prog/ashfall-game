@@ -472,6 +472,9 @@ func _fit_weapon(m: MeshInstance3D, path: String) -> void:
 			s.set_bind_name(i, People.P + "Hips")
 		s.set_bind_pose(i, Transform3D(Basis.from_scale(Vector3.ONE * k), into if String(s.get_bind_name(i)).ends_with("Hand") else Vector3.ZERO) * s.get_bind_pose(i))
 	m.skin = s
+	for i in m.mesh.get_surface_count():      # the ones painted point by point, without a picture
+		if m.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR and m.mesh.surface_get_material(i) is BaseMaterial3D:
+			(m.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_use_as_albedo = true
 
 
 ## Bounds big enough for any pose of any build.

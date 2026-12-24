@@ -7,6 +7,8 @@ const SIZE := Vector2i(2208, 1242)       # 15 % larger than the screen, room for
 const Dunmarrow := preload("res://scripts/world/dunmarrow.gd")
 const Hollow := preload("res://scripts/world/hollow.gd")
 const HollowScreen := preload("res://scripts/screens/hollow.gd")
+const Cult := preload("res://scripts/world/cult.gd")
+const CultScreen := preload("res://scripts/screens/cult.gd")
 const DEPTH := "shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled;
 uniform sampler2D d : hint_depth_texture, filter_nearest;
@@ -41,7 +43,7 @@ func _ready() -> void:
 		elif a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(out)
-	for id in ["village", "night", "beach", "wood", "den", "ship", "hollow", "burrow"]:
+	for id in ["village", "night", "beach", "wood", "den", "ship", "hollow", "burrow", "cult"]:
 		if only == "" or id in only.split(","):
 			await _shoot(id)
 	print("STILLS DONE")
@@ -97,6 +99,19 @@ func _shoot(id: String) -> void:
 				air = air.merged({"exposure": 2.3}, true)
 				_aim(Vector3(302.9, 1.25, -421.9), Vector3(299.2, 1.35, -430.0), 66.0)
 				far = 34.0
+		"cult":
+			var land := Cult.new()
+			view.add_child(land)
+			land.build(false)
+			air = CultScreen.night().merged({"exposure": 2.1}, true)
+			for who in [["host", Vector2(0.9, -62.0), 0.1], ["singer", Vector2(-2.5, -63.6), 0.5], ["porter", Vector2(3.3, -64.6), -0.4]]:
+				var a := Actor.person(Cast.CULT[who[0]]["body"], "", ["crook"] if who[0] == "host" else [], Cast.CULT[who[0]])
+				land.add_child(a)
+				a.snap(land.at3(Cult.put(who[1])), who[2])
+				a.behave("breathe")
+				a.pose("staff" if who[0] == "host" else "stand", 0.0)
+			_aim(land.at3(Cult.put(Vector2(-0.5, -57.2)), 1.45), land.at3(Cult.put(Vector2(0.1, -66.0)), 1.95), 62.0)
+			far = 34.0
 		"ship":
 			air = {"high": Color(0.02, 0.028, 0.04), "low": Color(0.09, 0.11, 0.135), "cloud": Color(0.012, 0.016, 0.022), "cover": 0.55, "speed": 1.0, "glow": Color(0.45, 0.55, 0.7), "glow_power": 0.5,
 				"sun_dir": Vector3(0.6, 0.4, 0.5), "ambient": 0.9, "ambient_col": Color(0.38, 0.48, 0.6), "fog": Color(0.05, 0.065, 0.08), "fog_density": 0.012, "volumetric": 0.002,
