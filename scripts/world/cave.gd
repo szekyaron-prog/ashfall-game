@@ -14,8 +14,8 @@ static var _mats := {}
 static var _parts := {}
 
 
-static func rock(tint := Color(0.8, 0.78, 0.74), wet: float = 0.6, drip: float = 0.0) -> ShaderMaterial:
-	var key := [tint, wet, drip]
+static func rock(tint := Color(0.8, 0.78, 0.74), wet: float = 0.6, drip: float = 0.0, pale: float = 1.0) -> ShaderMaterial:
+	var key := [tint, wet, drip, pale]
 	if not _mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/cave.gdshader")
@@ -25,12 +25,13 @@ static func rock(tint := Color(0.8, 0.78, 0.74), wet: float = 0.6, drip: float =
 		m.set_shader_parameter("tint", tint)
 		m.set_shader_parameter("wet", wet)
 		m.set_shader_parameter("drip", drip)
+		m.set_shader_parameter("pale", pale)
 		_mats[key] = m
 	return _mats[key]
 
 
-static func dripstone(tint := Color(0.8, 0.78, 0.74), wet: float = 0.8) -> ShaderMaterial:
-	return rock(tint, wet, 1.0)
+static func dripstone(tint := Color(0.8, 0.78, 0.74), wet: float = 0.8, pale: float = 1.0) -> ShaderMaterial:
+	return rock(tint, wet, 1.0, pale)
 
 
 static func shell(parent: Node3D, id: String, m: Material = null) -> Mesh:
@@ -85,7 +86,9 @@ static func part(id: String) -> Mesh:
 	return _parts[id]
 
 
-## Looks over the shell and puts things where they belong. o: hang, grow, blocks (how many), long (longest stalactite), seed.
+## Looks over the shell and puts things where they belong. o: hang, grow, blocks (how many), long (longest stalactite), seed,
+## pale (how light the dripstone is, 1 = as in the den; less where the air itself is bright),
+## keep: [[Vector2(x, z), radius], ...] left bare.
 ## Nothing it places reaches into the open ground. Returns the tips that drops fall from.
 static func fill(parent: Node3D, mesh: Mesh, open: Callable, o: Dictionary = {}) -> Array[Vector3]:
 	var r := RandomNumberGenerator.new()
@@ -96,6 +99,7 @@ static func fill(parent: Node3D, mesh: Mesh, open: Callable, o: Dictionary = {})
 	var sets := {}
 	var tips: Array[Vector3] = []
 	var want := {"hang": int(o.get("hang", 120)), "grow": int(o.get("grow", 50)), "blocks": int(o.get("blocks", 60))}
+	var keep: Array = o.get("keep", [])
 	var longest: float = o.get("long", 2.6)
 	var used := {"hang": [], "grow": [], "blocks": []}
 	for i in 60000:
@@ -104,6 +108,8 @@ static func fill(parent: Node3D, mesh: Mesh, open: Callable, o: Dictionary = {})
 		var k := r.randi() % vs.size()
 		var v := vs[k]
 		var n := ns[k]
+		if keep.any(func(q: Array) -> bool: return q[0].distance_to(Vector2(v.x, v.z)) < q[1]):
+			continue
 		var d: float = open.call(Vector2(v.x, v.z))
 		if n.y < -0.55 and v.y > 1.6 and want["hang"] > 0:
 			var room := v.y - CLEAR if d < 0.5 else v.y - 0.5
@@ -149,11 +155,11 @@ static func fill(parent: Node3D, mesh: Mesh, open: Callable, o: Dictionary = {})
 				cells[c] = []
 			cells[c].append(t)
 		for c in cells:
-			many(parent, id, cells[c])
+			many(parent, id, cells[c], o.get("pale", 1.0))
 	return tips
 
 
-static func many(parent: Node3D, id: String, ts: Array) -> MultiMeshInstance3D:
+static func many(parent: Node3D, id: String, ts: Array, pale: float = 1.0) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = part(id)
@@ -162,7 +168,7 @@ static func many(parent: Node3D, id: String, ts: Array) -> MultiMeshInstance3D:
 		mm.set_instance_transform(i, ts[i])
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
-	mi.material_override = rock() if id.begins_with("block") else dripstone()
+	mi.material_override = rock() if id.begins_with("block") else dripstone(Color(0.8, 0.78, 0.74), 0.8, pale)
 	parent.add_child(mi)
 	return mi
 

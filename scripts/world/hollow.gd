@@ -486,41 +486,17 @@ func _bone(parent: Node3D, what: String, at: Vector3, size: float) -> MeshInstan
 
 # ---------------- the burrow ----------------
 func _burrow() -> void:
-	var cm := _ground(1.0)
-	# a soft tube along the middle line, wide where the chamber is
-	var pts := line()
-	var seg := 34
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(0)
-	for i in pts.size():
-		var c: Vector2 = pts[i]
-		var dv: Vector2 = ((pts[mini(i + 1, pts.size() - 1)] as Vector2) - (pts[maxi(i - 1, 0)] as Vector2)).normalized()
-		var across := Vector2(-dv.y, dv.x)
-		var off := c.y - CHAMBER.y
-		var big := sqrt(maxf(0.0, CHAMBER_R * CHAMBER_R - off * off))
-		var wide := maxf(1.5, big)
-		var tall := maxf(2.35, lerpf(2.35, 4.3, big / CHAMBER_R))
-		if c.y < CHAMBER.y - CHAMBER_R + 0.6:
-			wide = maxf(0.05, big)
-			tall = maxf(0.3, big)
-		for k in seg:
-			var a := TAU * k / seg
-			var lump := 1.0 + 0.16 * n2.get_noise_3d(c.x * 5.0 + cos(a) * 9.0, sin(a) * 9.0, c.y * 5.0) + 0.1 * n1.get_noise_3d(cos(a) * 30.0, sin(a) * 30.0, c.y * 8.0)
-			var y := sin(a) * tall * lump if sin(a) > 0.0 else sin(a) * 0.25
-			var s := cos(a) * wide * lump
-			if sin(a) <= 0.0:
-				y = height(HOLE.x + c.x + across.x * s, HOLE.y + c.y + across.y * s) - 0.02
-				y += 0.5 * smoothstep(0.82, 1.0, absf(cos(a)))
-			st.add_vertex(Vector3(c.x + across.x * s, y, c.y + across.y * s))
-	for i in pts.size() - 1:
-		for k in seg:
-			var a := i * seg + k
-			var b := i * seg + (k + 1) % seg
-			for v in [a, a + seg, b, b, a + seg, b + seg]:
-				st.add_index(v)
-	st.generate_normals()
-	Kit.shape(den, st.commit(), Vector3.ZERO, cm)
+	# carved by tools/make_cave.py along the same line, plan "stag"
+	var rock := Cave.shell(den, "stag")
+	var roof := func(q: Vector2) -> float: return Cave.roof(rock, q, 0.2)
+	var heads: Array[Vector2] = []
+	for i in 9:
+		var a := TAU * i / 9.0 + 0.2
+		heads.append(CHAMBER + Vector2(cos(a), sin(a)) * rng.randf_range(1.6, 3.6))
+	var bare := heads.map(func(q: Vector2) -> Array: return [q, 0.45])
+	bare.append_array([[SOLDIER - HOLE, 1.3], [Vector2(-4.0, -29.9), 2.4], [Vector2(3.0, -29.3), 0.6], [Vector2(-2.6, -26.2), 0.5]])
+	var tips := Cave.fill(den, rock, func(p: Vector2) -> float: return room(p + HOLE), {"hang": 150, "grow": 45, "blocks": 60, "long": 1.9, "seed": 5, "pale": 0.5, "keep": bare})
+	Cave.drips(den, tips, 6)
 	var faint := StandardMaterial3D.new()
 	faint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	faint.albedo_color = Color(0.02, 0.028, 0.032)
@@ -546,16 +522,18 @@ func _burrow() -> void:
 	# roots through the roof, and what hangs on them
 	for i in 15:
 		var q := _along(TUNNEL, rng.randf_range(0.1, 0.72))
-		plant(den, "roots_hang", Vector3(q.x + (-0.95 if i % 2 else 0.95), 1.15 + rng.randf_range(0.0, 0.3), q.y), rng.randf() * TAU, rng.randf_range(0.16, 0.25), "wetroot")
+		q.x += -0.95 if i % 2 else 0.95
+		var k := rng.randf_range(0.16, 0.25)
+		plant(den, "roots_hang", Vector3(q.x, roof.call(q) - 2.0 * k, q.y), rng.randf() * TAU, k, "wetroot")
 	for i in 7:
 		var a := rng.randf() * TAU
 		var q := CHAMBER + Vector2(cos(a), sin(a)) * rng.randf_range(3.6, 5.0)
-		plant(den, "roots_hang", Vector3(q.x, rng.randf_range(2.0, 2.5), q.y), a, rng.randf_range(0.28, 0.4), "wetroot")
+		var k := rng.randf_range(0.28, 0.4)
+		plant(den, "roots_hang", Vector3(q.x, roof.call(q) - 2.0 * k, q.y), a, k, "wetroot")
 	for i in 9:
-		var a := TAU * i / 9.0 + 0.2
-		var q := CHAMBER + Vector2(cos(a), sin(a)) * rng.randf_range(1.6, 3.6)
-		var y := rng.randf_range(2.1, 2.7)
-		GoatHead.hang(den, Vector3(q.x, 4.4, q.y), 4.4 - y, rng.randf() * TAU if i % 3 else atan2(-q.x, CHAMBER.y + 7.0 - q.y), rng.randf_range(0.95, 1.2), i, 0.35)
+		var q := heads[i]
+		var top: float = roof.call(q) + 0.05
+		GoatHead.hang(den, Vector3(q.x, top, q.y), top - rng.randf_range(2.1, 2.7), rng.randf() * TAU if i % 3 else atan2(-q.x, CHAMBER.y + 7.0 - q.y), rng.randf_range(0.95, 1.2), i, 0.35)
 	# where it sleeps: branches trodden round, with its own antlers for a rail
 	var nest := NEST - HOLE
 	for i in 60:
@@ -620,7 +598,7 @@ func _letters() -> void:
 	d.texture_albedo = ImageTexture.create_from_image(img)
 	d.modulate = Color(0.01, 0.006, 0.005)
 	d.albedo_mix = 0.92
-	d.size = Vector3(4.6, 3.0, 2.3)
+	d.size = Vector3(4.6, 5.0, 2.3)
 	den.add_child(d)
 	d.position = Vector3(-3.9, 1.5, -29.6)
 	d.rotation = Vector3(PI / 2.0, 0, 0)

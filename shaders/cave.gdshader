@@ -7,6 +7,7 @@ uniform sampler2D silt_n : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float drip = 0.0;
 uniform float wet = 0.6;
+uniform float pale = 1.0;      // how light the dripstone is
 uniform vec3 tint : source_color = vec3(0.8, 0.78, 0.74);
 varying vec3 wp;
 varying vec3 wn;
@@ -54,7 +55,7 @@ void fragment() {
 	a *= mix(1.0, 0.6, film);
 	if (drip > 0.0) {
 		float band = texture(noise, vec2(wp.y * 0.9, (wp.x + wp.z) * 0.04)).r;
-		vec3 lime = mix(vec3(0.13, 0.102, 0.075), vec3(0.235, 0.198, 0.152), smoothstep(0.3, 0.7, band * 0.5 + mid * 0.5)) * mix(0.5, 1.5, lum * 2.2);
+		vec3 lime = mix(vec3(0.13, 0.102, 0.075), vec3(0.235, 0.198, 0.152), smoothstep(0.3, 0.7, band * 0.5 + mid * 0.5)) * mix(0.5, 1.5, lum * 2.2) * pale;
 		a = mix(a, lime, drip * 0.75 * root);
 		rough = mix(rough, mix(0.42, 0.16, wet * run * 1.4), drip);
 		nn = normalize(mix(nn, n, 0.4 * drip * root));

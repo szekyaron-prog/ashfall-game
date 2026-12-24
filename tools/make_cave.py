@@ -16,6 +16,27 @@ PLANS = {"den": {
     "walk": 1.35, "walk_hall": 10.5, "seed": 4}}
 
 
+def bend(pts, step=.42):
+    """The same soft line as Hollow.line() in the game."""
+    out = []
+    for i in range(len(pts) - 1):
+        a, b, p, q = pts[i], pts[i + 1], pts[max(i - 1, 0)], pts[min(i + 2, len(pts) - 1)]
+        n = max(2, int(math.dist(a, b) / step))
+        for k in range(n):
+            t = k / n
+            out.append(tuple(.5 * (2 * a[j] + (b[j] - p[j]) * t + (2 * p[j] - 5 * a[j] + 4 * b[j] - q[j]) * t * t + (3 * a[j] - p[j] - 3 * b[j] + q[j]) * t ** 3) for j in (0, 1)))
+    return out
+
+
+# calm: x, z, radius where the wall is worn smoother (the letters clawed into it)
+PLANS["stag"] = {
+    "tunnels": [([(0, 3.4)] + bend([(0, 1.5), (0, 0), (-1.6, -6), (1.2, -12), (0, -18), (0, -26)])[:-14], 1.5, 2.75)],
+    "halls": [((0, -26), 5.95, 4.7)],
+    "holes": [(3.0, -29.3, .45, 8.5), (-2.6, -26.2, .4, 8.0)],
+    "calm": [(-4.4, -30.0, 2.6)],
+    "walk": .7, "walk_hall": 5.1, "seed": 12, "faces": 60000, "voxel": .125}
+
+
 def new(name, bm):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -47,32 +68,33 @@ def shell(name):
     def blob(x, y, z, sx, sy, sz):       # game directions
         bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1, matrix=Matrix.Translation((x, -z, y)) @ Matrix.Diagonal((sx, sz, sy, 1)))
     for pts, wide, tall in q["tunnels"]:
-        k = 0
+        k, u = 0, wide / 2.15
         for a, b in zip(pts, pts[1:]):
             n = max(1, int(math.dist(a, b) / .7))
             for i in range(n + 1):
-                x, z = [u + (v - u) * i / n for u, v in zip(a, b)]
+                x, z = [e + (f - e) * i / n for e, f in zip(a, b)]
                 h = tall * (1 + .22 * noise.noise((x * .3, z * .22, 7)))
                 blob(x, h * .36, z, wide, h * .64, wide)
                 k += 1
                 if k % 4 == 0:          # alcoves, clefts going up and shelves
                     w = r.choice((-1, 1))
                     if r.random() < .5:
-                        blob(x + w * r.uniform(1.0, 1.7), r.uniform(.8, 1.9), z, r.uniform(1.2, 1.8), r.uniform(.8, 1.3), r.uniform(.8, 1.4))
+                        blob(x + w * r.uniform(1.0, 1.7) * u, r.uniform(.8, 1.9) * u, z, r.uniform(1.2, 1.8) * u, r.uniform(.8, 1.3) * u, r.uniform(.8, 1.4) * u)
                     else:
                         blob(x + r.uniform(-.6, .6), h * .95, z, r.uniform(.5, .9), r.uniform(1.0, 1.9), r.uniform(.8, 1.5))
     for (cx, cz), R, h in q["halls"]:
         blob(cx, h * .22, cz, R, h * .78, R)
+        u = min(1., R / 12.3 * 1.15)
         for i in range(26):
             a = r.uniform(0, math.tau)
             d = R * r.uniform(.62, .95)
-            blob(cx + math.cos(a) * d, r.uniform(1.0, 4.6), cz + math.sin(a) * d, r.uniform(2, 3.6), r.uniform(1.3, 2.8), r.uniform(2, 3.6))
+            blob(cx + math.cos(a) * d, r.uniform(1.0, 4.6) * u, cz + math.sin(a) * d, r.uniform(2, 3.6) * u, r.uniform(1.3, 2.8) * u, r.uniform(2, 3.6) * u)
     for x, z, R, top in q["holes"]:
         for i in range(12):
-            y = 5.0 + (top - 5.0) * i / 11
+            y = min(5.0, top - 5.0) + (top - min(5.0, top - 5.0)) * i / 11
             blob(x + .35 * math.sin(i * .9), y, z + .3 * math.cos(i * .7), R * r.uniform(.8, 1.35), 1.1, R * r.uniform(.8, 1.35))
     o = new("cave", bm)
-    apply(o, "REMESH", mode="VOXEL", voxel_size=.17)
+    apply(o, "REMESH", mode="VOXEL", voxel_size=q.get("voxel", .17))
     apply(o, "SMOOTH", factor=.5, iterations=3)
     # cut everything flat at the floor
     bm = bmesh.new()
@@ -97,6 +119,8 @@ def shell(name):
         t = z * 1.25 + noise.noise(v.co * .35) * 2.2      # layers of stone, each standing a little further out
         ledge = (t - math.floor(t)) ** 2
         push = .30 + .34 * low + .30 * (.32 - min(chip, .6)) + .12 * (.3 - min(d2[1] - d2[0], .5)) + .26 * (ledge - .3) * (1 - abs(out.z))
+        for hx, hz, hr in q.get("calm", []):
+            push = .25 + (push - .25) * min(1., max(.2, math.dist((x, -y), (hx, hz)) / hr))
         if z > -.2:
             c = v.co + out * max(-.12, push)
         else:
@@ -111,7 +135,7 @@ def shell(name):
     bmesh.ops.reverse_faces(bm, faces=bm.faces)        # we stand inside
     bm.to_mesh(o.data)
     bm.free()
-    apply(o, "DECIMATE", ratio=min(1., 105000 / (2. * len(o.data.polygons))))
+    apply(o, "DECIMATE", ratio=min(1., q.get("faces", 105000) / (2. * len(o.data.polygons))))
     c = np.array([v.co for v in o.data.vertices])
     p = np.stack([c[:, 0], -c[:, 1]], 1)
     w = np.full(len(c), 1e9)
