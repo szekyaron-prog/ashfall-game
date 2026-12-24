@@ -217,7 +217,7 @@ func _clear() -> void:
 				continue
 			seen[q] = false
 			var p := org + Vector2(q) * 0.3
-			if absf(p.x) < 60 and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
+			if absf(p.x - org.x) < 60 and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
 				seen[q] = true
 				todo.append(q)
 	var free := []
