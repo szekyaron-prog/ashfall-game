@@ -374,6 +374,17 @@ func _crowd(m: String) -> void:
 		a.behave("breathe")
 
 
+## A scene on deck: whoever speaks moves while they do.
+func act_lines(ls: Array) -> void:
+	for l in ls:
+		var a: Actor = {"Captain Hasp": captain, "Boatswain Tolly": headsman, "First Sailor": gaoler, "Second Sailor": guard}.get(l[0])
+		if a:
+			a.behave("talk")
+		await say(l[0], l[1])
+		if a:
+			a.behave("breathe")
+
+
 func play_lines_part(key: String, from: int, to: int) -> void:
 	for l in (lines.get(key, []) as Array).slice(from, to):
 		await say(l[0], l[1])
@@ -384,32 +395,27 @@ func _judgement() -> void:
 	Sfx.loop("crowd_jeer", -80.0, 2.0)
 	Sfx.loop("crowd_murmur", -17.0, 2.0)
 	captain.pose("oratory", 0.9)
-	captain.behave("talk")
 	var ls: Array = lines["captain"]
 	var face := func(): return captain.position + Vector3(0, 1.6, 0)
 	for i in ls.size():
 		match i:
-			1:
+			3:
 				captain.pose("point", 0.5)
 				captain.walk_to(Vector3(0.0, 0, -2.5), 0.9)
 				glide(Vector3(0, 0.98, -0.3), Vector3(0, 1.62, -2.5), 1.6)
-			2:
+			5:
 				# a look round at the faces
 				captain.pose("proud", 0.8)
 				glide(Vector3(0, 0.98, -0.3), Vector3(-2.5, 1.5, -1.0), 2.2)
-		await say(ls[i][0], ls[i][1])
+		await act_lines([ls[i]])
 	captain.behave("breathe")
 	headsman.look(captain.global_position)
 	glide(Vector3(0, 0.98, -0.3), headsman.position + Vector3(0, 1.75, 0), 1.4)
 	headsman.pose("axe_ready", 1.3)
-	headsman.behave("talk")
-	await play_lines("tolly_ask")
-	headsman.behave("breathe")
+	await act_lines(lines["tolly_ask"])
 	glide(Vector3(0, 0.98, -0.3), face.call(), 1.4)
 	captain.pose("stand", 0.8)
-	captain.behave("talk")
-	await play_lines("captain_ask")
-	captain.behave("breathe")
+	await act_lines(lines["captain_ask"])
 	var c: Array = lines["choice"]
 	var i := await choose(c.map(func(x): return x[0]))
 	if i == 2:   # almost grateful

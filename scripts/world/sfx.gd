@@ -40,6 +40,8 @@ func speak(who: String, text: String) -> float:
 	hush()
 	var path := DIR + "voice/" + (who + "|" + text).md5_text().left(12) + ".ogg"
 	if not ResourceLoader.exists(path):
+		if Game.testing:
+			print("NO VOICE ", who, " | ", text)
 		return 0.0
 	_mouth.stream = load(path)
 	_mouth.stream_paused = false
