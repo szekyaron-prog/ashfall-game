@@ -14,6 +14,7 @@ const SCREENS := {
 	"prologue": "res://scripts/screens/prologue.gd",
 	"intro": "res://scripts/screens/intro.gd",
 	"wild": "res://scripts/screens/wild.gd",
+	"village": "res://scripts/screens/village.gd",
 }
 
 var backdrop: Node2D

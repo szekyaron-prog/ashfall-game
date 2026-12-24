@@ -1,0 +1,133 @@
+{
+ "_about": "Everything said in Dunmarrow. people: day/night are the names shown before and after the dusk bell; hello plays once, again is picked from later; topics: ask = what the player says, lines = [speaker id or '' for the narrator, text], need/until = flags, sets = flag, clue = clue id, unease = how much it upsets the village. shared: topics everybody has. narration: single narrator lines.",
+ "people": {
+  "godric": {"day": "Godric Pell, the reeve", "night": "The reeve",
+   "hello": [["godric", "You're off that ship. How many of you got out?"], ["", "He waits for a number. You are the number."], ["godric", "One. Right. One more for supper, then. I'm the reeve. I count things. It's most of the job."]],
+   "again": ["Make it quick. I've got shutters to count.", "Still here? Good. I'd have had to change the number."],
+   "topics": [
+    {"ask": "Who died?", "lines": [["godric", "Sibb. She drove the cart. Third one in three weeks."], ["godric", "Harlan, then old Wen, now Sibb. All at night. All of them torn up right outside their own doors."], ["godric", "It's a wolf. I've paid a hunter good money to say it's a wolf."]], "sets": "k_dead"},
+    {"ask": "What did the three have in common?", "need": "k_dead", "lines": [["godric", "Nothing."], ["", "He said that before you had finished asking."], ["godric", "They stood watch together, years ago. So did I. So did Bett. Half the village has stood watch. It means nothing."]], "clue": "watch"},
+    {"ask": "Where can I sleep?", "lines": [["godric", "The longhouse. The long roof, north-east of the well. The door is always open and Bett will feed you until you beg."], ["godric", "One night. Then I have to count the bread again."]]}
+   ]},
+  "oswin": {"day": "Brother Oswin, the priest", "night": "The priest",
+   "hello": [["oswin", "Ah! The guest! Forgive me, I had one small drink for the funeral. And one for the next funeral. It saves time."], ["oswin", "I'm the priest here. I bury people and I say it will be all right. I'm very good at the first part."]],
+   "again": ["Careful on the step. It moves. It's only the step that moves, I'm perfectly fine.", "You again! Good. I was about to start talking to the wall."],
+   "topics": [
+    {"ask": "Why was there bread on the body?", "lines": [["oswin", "Oh. You saw that. It's an old custom. The bread soaks up whatever she did wrong, you see. All her sins, into the loaf."], ["oswin", "And then somebody eats it. So that she can go up clean."]], "sets": "k_bread"},
+    {"ask": "Who eats it?", "need": "k_bread", "lines": [["oswin", "Wystan Harl. The shepherd. Poor Wystan. Such a kind man. He's been... he's not been well."], ["oswin", "I taught him how. It was meant to be once. Just the one time. I need to sit down now."]], "clue": "eater"},
+    {"ask": "May I see inside the chapel?", "lines": [["oswin", "No! I mean, it's untidy. There's a book in there I haven't, that nobody has, dusted. Come in the morning. Or don't."]]}
+   ]},
+  "ismay": {"day": "Ismay Harl", "night": "The shepherd's wife",
+   "hello": [["ismay", "Good evening! We're all very well here, thank you. My husband is well. He's asleep. He's away. He's away, asleep."], ["", "She has a hammer in one hand and four nails between her fingers."]],
+   "again": ["Oh, it's you! How nice. You should go, though.", "Everything's still fine! You needn't keep checking."],
+   "topics": [
+    {"ask": "What's in the barn?", "lines": [["ismay", "Sheep. Sick sheep. It's catching."], ["", "Behind you, all six of her sheep are standing in the fold. They're all looking at the barn."], ["ismay", "Different sheep."]]},
+    {"ask": "Those scratches are on the inside.", "need": "clue_barn", "lines": [["ismay", "Please don't tell them. Please. He's never hurt anyone. He cries, after."], ["ismay", "After the mornings, I mean. When he wakes up and doesn't know whose blood it is."], ["ismay", "I nail it shut every night, and every night I sleep against the door. It used to hold."]], "clue": "wystan"},
+    {"ask": "Is there something I can do?", "need": "clue_wystan", "lines": [["ismay", "Say his name. Nobody here will say it any more, not after the bell. He's Wystan. He likes pears. He can't sing, and he does it anyway."], ["ismay", "If people stop saying it, I think he'll forget it too."]], "sets": "k_name"},
+    {"ask": "\"Wystan.\"", "need": "k_name", "lines": [["", "You say it out loud, in the dark. She puts both hands over her mouth, and she laughs, and then she's crying."], ["ismay", "Again. Please. Once more, so he hears it."], ["", "Something heavy moves behind the barn door. It has stopped humming to listen."]], "clue": "name", "unease": 1}
+   ]},
+  "marta": {"day": "Marta Skarn, the hunter", "night": "The hunter",
+   "hello": [["marta", "You're not from here. Good. Sit down, I'm sick of being the only one who blinks."], ["marta", "Marta Skarn. I kill wolves for money. And that's my problem, because this isn't a wolf."]],
+   "again": ["Found anything? Tell me it's a wolf. I'd love it to be a wolf.", "Sit. Don't say anything polite, I've had a week of it."],
+   "topics": [
+    {"ask": "Why isn't it a wolf?", "lines": [["marta", "Wolves eat what they kill. This one didn't take a bite."], ["marta", "And it went to three houses, past nineteen sheep and an open pig pen, to get to three people. Wolves don't pick people. People pick people."]], "clue": "wolf"},
+    {"ask": "Who do you think it is?", "need": "clue_wolf", "lines": [["marta", "I think the shepherd's wife buys a lot of meat for a woman who eats turnips."], ["marta", "Her barn's outside the fence, down through the little gate in the south. I went to look and she offered me tea for two hours. You go. You've got a nicer face."]]},
+    {"ask": "Why are you looking at my mouth?", "lines": [["marta", "Your breath's coming out black. Just a little. It's cold, everyone's breath shows. Yours is the wrong colour."], ["", "You breathe into your hand. There is a fine grey dust on your palm."], ["marta", "Everyone on your ship choked, and you didn't. I'd want to know why, if I were you. I'm not going to ask twice, because I'm not sure I want to hear it."]], "clue": "breath"}
+   ]},
+  "bett": {"day": "Bett Cobble, the alewife", "night": "The alewife",
+   "hello": [["bett", "There you are! Look at you, you're all elbows. Sit, sit. Soup. No, bigger bowl. You'll have the soup and then you'll have the bread and then we'll talk about pie."]],
+   "again": ["You've not eaten. Don't lie to me, love, I can see your ribs from here.", "More? Of course there's more. There's always been... there's more."],
+   "topics": [
+    {"ask": "Tell me the rules again.", "lines": [["bett", "It's nothing, love, it's only manners. Don't knock on doors. Stand there and hum a bit, and we'll open."], ["bett", "After the bell, no names. And no wandering up to the north gate, it's draughty. That's all! Easy."]]},
+    {"ask": "You were on watch with the three who died.", "need": "clue_watch", "lines": [["bett", "Who told you that? Was it... it was the reeve. Well. We were young. It was one night. It was cold."], ["", "She is ladling soup into a bowl that is already full."], ["bett", "There was five of us. There's two now. Eat up, before it gets cold."]], "clue": "next"},
+    {"ask": "\"There's no room.\" You said that. Who to?", "need": "clue_room", "lines": [["bett", "You've got it wrong. I say all sorts. I'm an old woman, I talk to the pans."], ["", "Her hands have started shaking. She puts them in her apron and smiles until they stop."]]}
+   ]},
+  "mosk": {"day": "Mosk, the gravedigger", "night": "The gravedigger",
+   "hello": [["mosk", "Hello. I am eating. I will be finished in a while."], ["", "You wait. It really is a while."], ["mosk", "Now. I am Mosk. I dig the graves. People ask me how deep. Nobody asks me how many. Ask me how many."]],
+   "again": ["You have come back. That was quick. It was only an hour.", "Yes. I am still eating."],
+   "topics": [
+    {"ask": "How many?", "lines": [["mosk", "Forty-one. In one day. It was nine winters ago, and the ground was hard as a door."], ["mosk", "The reeve said, write down that it was a fever. So I wrote it down."], ["mosk", "I have seen a fever, friend. A fever does not freeze people to a gate."]], "clue": "graves"},
+    {"ask": "Which gate?", "need": "clue_graves", "lines": [["mosk", "We have two gates. One is open. I did not say which one. I am only a gravedigger."], ["mosk", "But if you go to look, look low down."]]},
+    {"ask": "Whose are those bowls on the wall?", "lines": [["mosk", "Count them."], ["mosk", "I will wait."]]}
+   ]},
+  "tibb": {"day": "Tibb", "night": "The reeve's grandchild",
+   "hello": [["tibb", "You're wet. Are you dead? You came out of the sea and you're the wrong colour."], ["tibb", "I'm Tibb. What's your name? Quick, before the bell! After the bell you're only Stranger."]],
+   "again": ["Are you still not dead? Good.", "I'm not following you. I'm walking where you walk."],
+   "topics": [
+    {"ask": "I'm {name}.", "until": "bell", "lines": [["tibb", "{name}. That's all right, that is. I'll say it lots now, to use it up."]], "sets": "tibb_name"},
+    {"ask": "Have you seen the beast?", "lines": [["tibb", "Yes. Grandad says I haven't, but I have. It was by the sheep. It was really, really tall."], ["tibb", "I waved. And it waved back. Beasts don't know how to do that, do they?"]], "clue": "waved"},
+    {"ask": "What's that song you hum?", "lines": [["tibb", "One for the mouth that would not pray. Two for the hand that turned away."], ["", "You've seen those words. They were cut into a tree in the forest."], ["tibb", "Everyone knows it. Grown-ups hum it when they're scared. They hum it a lot."]]}
+   ]},
+  "folk": {"day": "Villager", "night": "Villager", "hello": [], "again": ["Good evening to you. A fine evening. Isn't it? Please say it is.", "We're very glad to have you. Very glad. Don't touch the bread.", "Mind the mud, friend. Mind the dark. Mind the reeve, too.", "Nice boots. Where'd you... no. I don't want to know."], "topics": []}
+ },
+ "shared": [
+  {"id": "fever", "ask": "What happened here nine winters ago?", "lines": [["*", "There was a fever that winter, and we were spared."]]}
+ ],
+ "burial": {
+  "start": [["oswin", "...and we ask that Sibb be let in, up there. She was loud, and she cheated at cards, and she fixed my roof for nothing. Amen."], ["godric", "Amen. That's three in three weeks. Everyone stays in after the bell tonight. I mean everyone."], ["tibb", "Grandad. There's somebody there."], ["", "Fourteen people turn round. Nobody gasps. That's the strange part."], ["bett", "Oh, you poor thing. Were you on that ship? You were, look at you. You're soaked."], ["oswin", "Your shirt. Would you put this on? It's a cloak. It's brown. It's just that your shirt is so very white."]],
+  "take": [["oswin", "Thank you. Thank you. That's much better."]],
+  "refuse": [["", "The cup falls out of his hand."], ["oswin", "Please. Please come in out of the snow. We've got room, we have, just come in."], ["", "It isn't snowing. Nobody says so. Bett takes the cloak from him and puts it round you, quickly, like covering a mirror."]],
+  "end": [["marta", "Nobody asks a stranger's name, nobody asks what sank the ship. Just the shirt. You see what I'm dealing with?"], ["bett", "There's soup in the longhouse and a bed. We've a few little rules, love. Don't knock on doors, just stand and hum. And when the bell goes, no names. All right? No names."], ["godric", "That'll be it now. Inside, everybody."]]
+ },
+ "doors": {
+  "hum": [["", "You stand there and hum. You feel stupid. After a moment, someone inside hums the same tune back, and the door opens by one hand's width."]],
+  "hum_after": {"weaver": "\"Good evening. We've no spare cloth. We've brown, if you want brown.\"", "smith": "\"Tell the reeve he'll have his nails tomorrow. She keeps buying them all, the shepherd's wife. Forty a week.\"", "carter": "\"This was Sibb's house. I'm only here to feed her cat. The cat won't come in.\"", "old": "\"Is it morning? No? Then what are you doing out there, you daft thing? Get inside!\"", "baker": "\"The loaf's for the foxes. Don't touch it. No, there aren't any foxes.\"", "bett": "\"Bett's over at the longhouse, love,\" says a sleepy voice. \"She's always at the longhouse.\""},
+  "knock": [["", "You knock. Inside, a chair stops creaking. Somebody stops talking in the middle of a word. Nobody breathes until you go away."]],
+  "knock_bett": [["", "You knock three times, slowly. Bett must have come home for something, because you hear her voice, right behind the wood, very small."], ["bett", "There's no room. I'm sorry. There's no room. Please stop knocking."], ["", "Then she opens the door and sees that it's you, and laughs much too long."], ["bett", "You gave me a fright! Oh, my heart. We don't do that here, love. We don't ever do that."]]
+ },
+ "unease": [
+  [["", "Everything stops for a moment. Then someone says, kindly, \"You weren't to know.\""]],
+  [["", "People have started walking a little faster when they see you."]],
+  [["", "A shutter closes. Then the one beside it. Nobody slams them. It would be rude."]],
+  [["", "Nobody will meet your eye now. Mothers call their children in, without names: \"You. You. In.\""]],
+  [["godric", "I'm sorry. I've got sixty-two people to keep calm and you're one. Sleep on the other side of the bridge tonight."], ["", "He walks you there himself. He even carries the lantern."]]
+ ],
+ "narration": {
+  "v_arrive": "A mill, turning. Smoke, thatch and mud. You had forgotten there were people. By the sound of it, they're all in one place, and one of them is dead.",
+  "v_empty": "Doors open, soup on the tables, nobody home. They're all up by the chapel.",
+  "v_bell": "One bell. By the third stroke, nobody in Dunmarrow has a name.",
+  "v_bowls": "Forty-one bowls, scrubbed clean. You count them twice. There are fourteen people here for supper, and not one of them is using these.",
+  "v_bowls_eat": "You take one down and fill it from the pot. The whole hall stands up. Nobody says a word. Then the old gravedigger takes down a second bowl, fills it, and sits next to you.",
+  "v_bed": "Straw, a blanket, a roof. After the last three weeks it looks like a palace.",
+  "v_loaf": "You bite into it. The bread is still warm, and it whispers, in the baker's voice: \"I heard them, and I turned over, and I went back to sleep.\"",
+  "v_loaf_leave": "It's a small round loaf. Somebody has pressed their mouth against the crust, as if telling it something.",
+  "v_gate": "Six boards and a few hundred nails, and it's the inside that's nailed. Behind you, every single person has turned their back.",
+  "v_gate_crack": "You put your eye to the crack. On the other side the wood is covered in scratches, all of them low down, about where you'd reach if you were on your knees.",
+  "v_barn": "The nails are new. The boards bulge outwards, and the splinters are pointing at you. Whatever scratched this door was inside it.",
+  "v_barn_listen": "You put your ear to the wood. Someone in there is breathing, slowly. Then he starts to hum, and he really can't sing.",
+  "v_graves": "Forty-one graves in six neat rows, all the same age. The crosses say \"fever\". One of them is so short that you could step over it.",
+  "v_bier": "Sibb the carter, sewn into a sack. Nobody has taken the bread off her chest. They keep looking at it, though.",
+  "v_skulls": "Eleven wolf skulls on strings. She has written a name under each of them, and a date, and \"sorry\".",
+  "v_fold": "Six sheep, none of them eating. They're all looking at the barn, and they don't look round when you come near.",
+  "v_well": "Your face, a long way down. Your breath makes a small grey cloud on the water.",
+  "v_mill": "The wheel is going round for the first time in three weeks. The miller has stuck a note on the door: \"WHO DID THAT. THANK YOU.\"",
+  "v_name_out": "You said a name, out loud, after the bell. Somewhere behind you a shutter bangs.",
+  "v_outside": "You sit by the bridge until the cold gets into your teeth. Then someone lights the lantern at the gate. Nobody says you may come back. They just light it.",
+  "v_fever_again": "The same words. The same voice, almost. As if they'd all learned it on the same day.",
+  "v_night_1": "You sleep. For an hour, maybe. Then you're awake, and you don't know why.",
+  "v_night_2": "Knocking. Three knocks, slow, from the north. That gate has been nailed shut for nine years.",
+  "v_night_3": "In every bed in the hall, people have pulled the blankets over their heads. And they're humming.",
+  "v_night_4": "It takes you a moment to notice the worst part. The breathing by your ear is not yours.",
+  "v_end_title": "They Were Spared",
+  "v_end_text": "To be continued. Next: the beast comes to Dunmarrow, and it knows exactly whose door it wants.",
+  "v_nudge_bury": "The voices are coming from the chapel, at the far end of the village.",
+  "v_nudge_eve": "The hunter by the fire looks like someone who'd give you a straight answer.",
+  "v_nudge_bed": "There's a bed for you at the back of the longhouse, whenever you've had enough of today."
+ },
+ "clues": {
+  "watch": "All three of the dead stood watch together, years ago. So did the reeve and Bett.",
+  "eater": "Wystan the shepherd eats bread off the dead, to take their sins.",
+  "wolf": "It isn't a wolf. It chooses people, and it doesn't eat them.",
+  "breath": "Your breath comes out as ash. The whole crew choked, and you didn't.",
+  "barn": "The Harl barn is nailed shut, and the scratches are on the inside.",
+  "wystan": "Ismay hides her husband in the barn. He wakes up with blood on him.",
+  "graves": "Forty-one people died in one day, nine winters ago. It was not a fever.",
+  "bowls": "Forty-one bowls hang in the longhouse. Nobody uses them.",
+  "room": "Bett whispered \"There's no room\" when you knocked.",
+  "gate": "People once knelt outside the north gate and scratched at it.",
+  "next": "Five stood watch that night. Only the reeve and Bett are still alive.",
+  "waved": "Tibb waved at the beast, and it waved back.",
+  "loaf": "The loaves on the sills are full of whispered sins.",
+  "name": "Whatever is in the barn still knows the name Wystan."
+ }
+}
