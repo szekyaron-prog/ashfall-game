@@ -366,7 +366,7 @@ func _draw_words(r: Rect2) -> void:
 	var o := Items.info(pick)
 	var rank: Color = Items.RANKS[int(o.get("rank", 1))]
 	UI.text(w, o["name"], "black", 42, UI.BONE, r.position)
-	UI.text(w, "%s  ·  %s" % [["Worn out", "Common", "Good", "Rare"][int(o.get("rank", 1))], kind_name(o)], "fell_i", 22, rank.lightened(0.25), Vector2(r.end.x, r.position.y + 18), "tr")
+	UI.text(w, "%s  ·  %s" % [["Worn out", "Common", "Good", "Rare", "Storied"][int(o.get("rank", 1))], kind_name(o)], "fell_i", 22, rank.lightened(0.25), Vector2(r.end.x, r.position.y + 18), "tr")
 	UI.hline(w, r.position.x, r.end.x, r.position.y + 58, Color(rank, 0.7), "right")
 	var y := r.position.y + 72
 	if Items.effect(pick) != "":

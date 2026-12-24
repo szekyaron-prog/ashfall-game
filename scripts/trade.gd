@@ -1,6 +1,6 @@
 class_name Trade
 ## Buying and selling (assets/data/traders.json, described there). What a trader has left lies in
-## state.traders as {id: {goods, coin, haggled}}.
+## state.traders as {id: {goods, coin, haggled, came}}.
 
 const HAGGLE := 12            # the Difficulty of talking a price down
 
@@ -17,7 +17,14 @@ static func stall(state: Dictionary, id: String) -> Dictionary:
 	var all: Dictionary = state.get_or_add("traders", {})
 	if not all.has(id):
 		all[id] = {"goods": info(id)["goods"].duplicate(), "coin": int(info(id)["coin"]), "haggled": 0}
-	return all[id]
+	var mine: Dictionary = all[id]
+	for flag in info(id).get("later", {}):   # what comes in as the story goes on, once
+		var came: Array = mine.get_or_add("came", [])
+		if state.get("flags", {}).get(flag, false) and not flag in came:
+			came.append(flag)
+			for thing in info(id)["later"][flag]:
+				mine["goods"][thing] = int(mine["goods"].get(thing, 0)) + int(info(id)["later"][flag][thing])
+	return mine
 
 
 static func _is(thing: String, words: Array) -> bool:

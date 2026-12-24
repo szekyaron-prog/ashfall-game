@@ -278,7 +278,7 @@ func _garment(n: Node3D, o: Dictionary) -> Vector3:
 		"feet": return Vector3(0.3, 0.7, 0)
 		"head": return Vector3(0.12, 0.5, 0)
 		"shoulders":
-			if o.get("wear", [])[0][0] == "Gear/Pauldrons":
+			if String(o.get("pic", o["wear"])[0][0]) in ["Gear/Pauldrons", "War/PauldronSpiked", "War/PauldronGreat", "War/PauldronRound"]:   # a pair
 				_one_side(n)
 			return Vector3(0.25, 0.3, 0)
 	return Vector3(0.05, 0.4, 0)

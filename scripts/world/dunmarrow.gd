@@ -501,6 +501,12 @@ func _props() -> void:
 			["p_shrine", Vector2(6.9, -2.2), -2.4, 0.3], ["p_shrine", Vector2(-27.0, -0.6), 1.2, 0.3], ["p_crow", Vector2(22.6, 15.2), -2.0, 0.2], ["p_crow", Vector2(-17.4, -19.6), 0.6, 0.2],
 			["p_bench", Vector2(-3.7, -2.2), 0.6, 0.45], ["p_bench", Vector2(22.6, -4.6), 0.1, 0.45], ["p_wheel", Vector2(-19.4, 11.6), 0.4, 0.3], ["p_grind", Vector2(12.9, -5.6), 0.5, 0.35]]:
 		stand(q[0], q[1], q[2], q[3])
+	# the hunter's horse at the trough, and a dog that will not stop watching the trees
+	Livestock.add(out, "horse", at3(Vector2(-5.86, 8.68)), 0.4 + PI)
+	for d in [-0.55, 0.0, 0.55]:
+		block(Vector2(-5.86, 8.68) + Vector2(sin(0.4), cos(0.4)) * d, 0.36)
+	Livestock.add(out, "dog", at3(Vector2(-22.4, 5.9)), -PI / 2 - 0.15)
+	block(Vector2(-22.4, 5.9), 0.36)
 	# rails along the open side of the road in
 	for i in 6:
 		var a: Vector2 = LANES[0][0].lerp(LANES[0][1], 0.1 + i * 0.16)

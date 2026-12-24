@@ -3,7 +3,7 @@ class_name Items
 ## {slot: id}; the weapon in hand, the draughts, the oil and some story things keep their older places in
 ## the state, and are read from there.
 
-const RANKS := [Color8(112, 104, 94), Color8(150, 142, 128), Color8(92, 138, 96), Color8(196, 152, 66)]   # worn, plain, fine, rare
+const RANKS := [Color8(112, 104, 94), Color8(150, 142, 128), Color8(92, 138, 96), Color8(196, 152, 66), Color8(178, 74, 52)]   # worn, plain, fine, rare, storied
 const SLOTS := [["weapon", "Weapon"], ["offhand", "Off hand"], ["charm", "Charm"], ["head", "Head"], ["shoulders", "Shoulders"], ["cloak", "Cloak"], ["body", "Body"], ["hands", "Hands"], ["legs", "Legs"], ["feet", "Feet"]]
 const DRAUGHTS_MAX := 9
 const WEAPON_WORTH := {"dagger": 18, "longsword": 60, "battleaxe": 70, "rapier": 55, "shortbow": 48, "roundShield": 26}
