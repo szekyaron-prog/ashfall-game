@@ -118,27 +118,55 @@ const BODY := ["Chest", "Arm", "Fore", "Hand", "Trunk", "Leg", "Foot"]
 const COVERS := {
 	"Peasant/Body": ["Trunk", "Chest"], "Peasant/Arms": ["Arm", "Fore"], "Peasant/Legs": ["Leg"], "Peasant/Feet": ["Foot"],
 	"Ranger/Body": ["Trunk", "Chest"], "Ranger/Arms": ["Arm", "Fore"], "Ranger/Legs": ["Leg"], "Ranger/Feet": ["Foot"],
-	"Gear/Robe": ["Trunk", "Arm", "Fore", "Leg"], "Gear/Skirt": ["Leg"], "Gear/Tunic": ["Trunk"], "Gear/Mail": ["Trunk"], "Gear/Gloves": ["Hand"],
+	"Gear/Robe": ["Trunk", "Arm", "Fore", "Leg"], "Gear/Skirt": ["Leg"], "Gear/Tunic": ["Trunk"], "Gear/Mail": ["Trunk"], "Gear/Gloves": ["Hand"], "War/RobeTorn": ["Trunk", "Arm", "Fore"],
 }
 ## What hides hair: a hat wants it flat, a hood or coif wants none.
-const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood"]
+const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood", "War/DeepHood", "War/Mask", "War/HelmHorned", "War/HelmCrown", "War/HelmBarbute"]
+
+## What each class wears on its head when the helm is on (outfit name with "+helm").
+const HELMS := {
+	"warrior": ["War/HelmBarbute", 1, "#8a6448"], "guardian": ["War/HelmHorned", 1, "#5a5b60"], "seraph": ["War/HelmCrown", 1, "#7a756c"],
+	"ranger": ["War/DeepHood", 1, "#2c3022"], "rogue": ["War/DeepHood", 1, "#2a2c30"], "sorcerer": ["War/DeepHood", 1, "#1e1a24"], "wizard": ["War/DeepHood", 1, "#20242c"],
+	"druid": ["War/DeepHood", 1, "#2e3122"], "bard": ["Gear/HatBrim", 1, "#2e2220"],
+}
 
 ## An outfit: [garment, look, dye] in the order it is put on. Looks: 1 to 3 for the pack's cloth.
 ## Peasant: 1 pale linen and brown, 2 dark grey, 3 blue and buff. Ranger: 1 green and brown, 2 black, 3 olive and grey.
 const OUTFITS := {
-	"warrior": [["Ranger/Arms", 3, "#7d7468"], ["Ranger/Legs", 2, "#a89c90"], ["Ranger/Feet", 1, "#857666"], ["Gear/Mail", 1, "#a8a6a2"], ["Gear/Tabard", 1, "#4e2320"],
-		["Gear/Belt", 1, "#5a4433"], ["Ranger/Bracer", 1, "#85766a"], ["Ranger/Pauldron", 1, "#8c8078"]],
-	"guardian": [["Ranger/Arms", 2, "#a09a94"], ["Ranger/Legs", 2, "#a09a94"], ["Ranger/Feet", 2, "#9a948c"], ["Gear/Mail", 1, "#8e8c88"], ["Gear/Cuirass", 1, "#a6a39d"], ["Gear/Pauldrons", 1, "#a6a39d"],
-		["Gear/Vambraces", 1, "#a6a39d"], ["Gear/Cuisses", 1, "#a6a39d"], ["Gear/Greaves", 1, "#a6a39d"], ["Gear/Gloves", 1, "#4a3b30"], ["Gear/Cloak", 1, "#4a1714"]],
-	"ranger": [["Ranger/Body", 3, "#a09478"], ["Ranger/Arms", 2, "#a8a088"], ["Ranger/Bracer", 1, "#8a7a68"], ["Ranger/Legs", 3, "#6a6050"], ["Ranger/Feet", 1, "#8a7a68"], ["Ranger/Belt", 1, "#8a7a68"],
-		["Ranger/Belt2", 1, "#8a7a68"], ["Ranger/Pauldron", 1, "#84766a"], ["Ranger/Hood", 3, "#8f8a68"], ["Gear/HalfCloak", 1, "#353c28"]],
-	"rogue": [["Ranger/Body", 2, "#b0a69c"], ["Ranger/Arms", 2, "#a09890"], ["Ranger/Bracer", 2, "#a89c90"], ["Ranger/Legs", 2, "#94908c"], ["Ranger/Feet", 2, "#a89c90"], ["Ranger/Belt", 1, "#7c6a5a"],
-		["Ranger/Belt2", 1, "#7c6a5a"], ["Ranger/Hood", 2, "#a09a98"], ["Gear/Scarf", 1, "#3a1c1c"]],
-	"bard": [["Peasant/Body", 3, "#8a5a58"], ["Peasant/Arms", 3, "#a08c7c"], ["Peasant/Legs", 2, "#b0a498"], ["Peasant/Feet", 1, "#8f8070"], ["Gear/Sash", 1, "#7a5a24"], ["Gear/HalfCloak", 1, "#44161c"], ["Gear/HatBrim", 1, "#3a2a22"]],
-	"druid": [["Peasant/Body", 2, "#a0a080"], ["Peasant/Arms", 1, "#7a7256"], ["Peasant/Feet", 1, "#7c6c58"], ["Gear/Skirt", 1, "#3c3f28"], ["Gear/Belt", 1, "#5a4431"], ["Gear/FurMantle", 1, "#57483a"]],
-	"seraph": [["Ranger/Arms", 3, "#8f8878"], ["Ranger/Feet", 1, "#8a7e70"], ["Gear/Skirt", 1, "#7d745f"], ["Gear/Cuirass", 1, "#b5aa90"], ["Gear/Pauldrons", 1, "#b5aa90"],
-		["Gear/Vambraces", 1, "#b5aa90"], ["Gear/Sash", 1, "#5c1d1a"], ["Gear/Cloak", 1, "#6a6252"]],
-	"sorcerer": [["Peasant/Feet", 2, "#8a8078"], ["Gear/Robe", 1, "#33192f"], ["Gear/Collar", 1, "#4a2036"], ["Gear/Sash", 1, "#6a2418"], ["Gear/Belt", 1, "#4a3628"]],
-	"wizard": [["Peasant/Feet", 1, "#80705e"], ["Gear/Robe", 1, "#2a3140"], ["Gear/Belt", 1, "#5a4431"], ["Gear/Scarf", 1, "#3b3a34"], ["Gear/Shawl", 1, "#262a33"]],
+	# rust and leather, one spiked shoulder, a red kilt in rags
+	"warrior": [["Ranger/Arms", 2, "#7d7468"], ["Ranger/Legs", 2, "#8c8074"], ["Ranger/Feet", 1, "#6e6054"], ["Gear/Mail", 1, "#7a7670"], ["Gear/Cuirass", 1, "#8a6448"], ["War/Belly", 1, "#7c583e"], ["War/PauldronOne", 1, "#8a6448"],
+		["War/Gauntlets", 1, "#7c5a42"], ["War/Strips", 1, "#4a1c18"], ["War/StrapCross", 1, "#3c2c22"], ["War/Rope", 1, "#6a5638"], ["Gear/Greaves", 1, "#7c5a42"]],
+	# near-black iron, spikes on both shoulders, a torn brown cloak
+	"guardian": [["Ranger/Arms", 2, "#6a6662"], ["Ranger/Legs", 2, "#6a6662"], ["Ranger/Feet", 2, "#5c5854"], ["Gear/Mail", 1, "#5e5e60"], ["Gear/Cuirass", 1, "#5a5b60"], ["War/Belly", 1, "#54555a"], ["War/Gorget", 1, "#5a5b60"], ["War/PauldronSpiked", 1, "#5a5b60"],
+		["War/GauntletsSpiked", 1, "#54555a"], ["War/Tassets", 1, "#54555a"], ["Gear/Cuisses", 1, "#54555a"], ["Gear/Greaves", 1, "#54555a"], ["War/CloakTorn", 1, "#3e3128"]],
+	# a hooded hunter in dark leather
+	"ranger": [["Ranger/Body", 2, "#8a8478"], ["Ranger/Arms", 2, "#8a8478"], ["Ranger/Bracer", 2, "#8a7a68"], ["Ranger/Legs", 2, "#6a6050"], ["Ranger/Feet", 1, "#6e6050"], ["Ranger/Belt", 1, "#6a5a48"],
+		["Gear/FurMantle", 1, "#4a4036"], ["War/PauldronRound", 1, "#6a5e50"], ["War/Strips", 1, "#2e3024"], ["War/Strap", 1, "#3c2e22"], ["War/CapeTorn", 1, "#2c3022"]],
+	# a grey cultist's coat
+	"rogue": [["Ranger/Body", 2, "#8a8684"], ["Ranger/Arms", 2, "#8a8684"], ["Ranger/Bracer", 2, "#7c746c"], ["Ranger/Legs", 2, "#74706c"], ["Ranger/Feet", 2, "#7c746c"], ["War/Strips", 1, "#26272a"], ["War/Cowl", 1, "#2a2c30"],
+		["War/StrapCross", 1, "#3a2c22"], ["War/Relics", 1, "#5a4a3a"], ["Ranger/Belt", 1, "#5c4c3e"]],
+	"bard": [["Peasant/Body", 2, "#8a7068"], ["Peasant/Arms", 3, "#8a786a"], ["Peasant/Legs", 2, "#948a80"], ["Peasant/Feet", 1, "#6f6254"], ["War/Strips", 1, "#3a171a"], ["Gear/Sash", 1, "#6a4e22"], ["War/Strap", 1, "#4a3828"], ["War/CapeTorn", 1, "#3a1418"], ["Gear/Collar", 1, "#3a1a1c"]],
+	# moss, hides and rope
+	"druid": [["Peasant/Body", 2, "#7e7e64"], ["Peasant/Arms", 1, "#5e5844"], ["Peasant/Feet", 1, "#5c5042"], ["War/RobeTorn", 1, "#2e3122"], ["War/Rope", 1, "#6a5a3c"], ["Gear/FurMantle", 1, "#4a3e32"], ["War/Relics", 1, "#4a3c2c"]],
+	# a crusader: gilt plate under a bloody surcoat
+	"seraph": [["Ranger/Arms", 2, "#7a746a"], ["Ranger/Legs", 2, "#7a746a"], ["Ranger/Feet", 2, "#6a6258"], ["Gear/Mail", 1, "#77736c"], ["Gear/Cuirass", 1, "#7a756c"], ["War/SurcoatBlood", 1, "#a89c84"], ["War/GorgetGilt", 1, "#7a756c"], ["War/PauldronGreat", 1, "#7a756c"],
+		["War/GauntletsGilt", 1, "#7a756c"], ["Gear/Greaves", 1, "#7a756c"], ["Gear/Belt", 1, "#4a3526"], ["War/Relics", 1, "#5a4636"], ["War/CapeTorn", 1, "#4a1512"]],
+	# black rags with something violet in the folds
+	"sorcerer": [["Peasant/Feet", 2, "#5a5450"], ["War/RobeTorn", 1, "#1e1a22"], ["War/Cowl", 1, "#1e1a24"], ["Gear/Collar", 1, "#33203a"], ["Gear/Sash", 1, "#38204a"], ["War/Relics", 1, "#3a2c30"], ["War/Chains", 1, "#6a6a6a"]],
+	"wizard": [["Peasant/Feet", 1, "#5e5448"], ["War/RobeTorn", 1, "#262b34"], ["War/PauldronRound", 1, "#6a5c4a"], ["War/Cowl", 1, "#20242c"], ["War/Rope", 1, "#6a5a40"], ["War/CloakTorn", 1, "#1e222a"], ["War/Chains", 1, "#6a6a6a"]],
 	"ragged": [["Peasant/Body", 1, "#8a7c68"], ["Peasant/Arms", 1, "#8a7c68"], ["Peasant/Legs", 1, "#c0b098"]],
 }
+
+
+## A muzzle or horns don't go into a full helm: these wear a hood instead. A mushroom's cap is its own hat.
+const HOODED := ["drakona", "firbolg", "katari", "infernis", "faun"]
+
+
+## A named outfit; "guardian+helm" is the guardian's with the helm on.
+static func outfit(nm: String, anc: String = "human") -> Array:
+	var at := nm.split("+")
+	var worn: Array = OUTFITS[at[0]]
+	if at.size() < 2 or not HELMS.has(at[0]) or anc == "fungril":
+		return worn
+	var on: Array = HELMS[at[0]]
+	return worn + [["War/DeepHood", 1, "#2a2624"] if anc in HOODED and "Helm" in on[0] else on]

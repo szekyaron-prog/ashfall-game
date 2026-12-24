@@ -320,7 +320,7 @@ func set_class(klass: String, weapons: Array, outfit: Variant = "") -> void:
 	if outfit is Array or outfit != "":
 		set_outfit(outfit)
 	else:
-		set_outfit(klass if People.OUTFITS.has(klass) else DEFAULT_OUTFIT)
+		set_outfit(klass if People.OUTFITS.has(klass.get_slice("+", 0)) else DEFAULT_OUTFIT)
 	var wkey := "%s|%s" % [_build_key, ",".join(weapons)]
 	if wkey != weapon_key or (weapon_node == null and not weapons.is_empty() and skeleton):
 		if weapon_node:
@@ -353,7 +353,8 @@ func set_outfit(what: Variant) -> void:
 	skeleton.add_child(outfit_node)
 	var covered := []
 	var hat := false
-	for g in (People.OUTFITS[what] if what is String or what is StringName else what):
+	var worn: Array = what if what is Array else People.outfit(nm, ancestry)
+	for g in worn:
 		var at: PackedStringArray = String(g[0]).split("/")
 		hat = hat or g[0] in People.HATS
 		var dye := Color.html(g[2]) if g.size() > 2 else Color.WHITE
@@ -363,7 +364,9 @@ func set_outfit(what: Variant) -> void:
 	for p in pieces:
 		pieces[p].visible = not p in covered
 	hatted = hat
-	covered_head = outfit_node.find_child("Coif", false, false) != null or outfit_node.find_child("Kerchief", false, false) != null
+	covered_head = false
+	for n in ["Coif", "Kerchief", "DeepHood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute"]:
+		covered_head = covered_head or outfit_node.find_child(n, false, false) != null
 	_flatten_hair()
 	if "Foot" in covered:   # bare shins go into the boots
 		for mi in _all(outfit_node, "MeshInstance3D"):
@@ -374,7 +377,7 @@ func set_outfit(what: Variant) -> void:
 ## An outfit with nobody in it, for pictures of things.
 static func garment(what: String, sex: String = "male") -> Node3D:
 	var n := Node3D.new()
-	for g in People.OUTFITS[what]:
+	for g in People.outfit(what):
 		var at: PackedStringArray = String(g[0]).split("/")
 		var scene: Node3D = (load("%s/Wear_%s_%s.glb" % [DIR, at[0], sex.capitalize()]) as PackedScene).instantiate()
 		for mi in _all(scene, "MeshInstance3D"):
@@ -388,7 +391,7 @@ static func garment(what: String, sex: String = "male") -> Node3D:
 
 
 ## Hats and hoods are made on the plain head and follow the skull like hair does.
-const ON_SKULL := ["HatKettle", "HatBrim", "HatStraw", "HatFelt", "Kerchief", "Coif", "Bandage", "Eyepatch", "Hood"]
+const ON_SKULL := ["HatKettle", "HatBrim", "HatStraw", "HatFelt", "Kerchief", "Coif", "Bandage", "Eyepatch", "Hood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute"]
 
 ## Nothing on at all.
 func hide_outfit() -> void:
@@ -405,7 +408,7 @@ func hide_outfit() -> void:
 ## Under a hat hair lies close: it is drawn in to the skull, and only what hangs below still shows.
 func _flatten_hair() -> void:
 	if hair_node:
-		hair_node.visible = not hatted or hair_name in ["Long", "Braid", "Tied Back", "Short", "Shaved"] or not covered_head
+		hair_node.visible = not outfit_node or outfit_node.find_child("DeepHood", false, false) == null and (not hatted or hair_name in ["Long", "Braid", "Tied Back", "Short", "Shaved"] or not covered_head)
 		for m in hair_mats:
 			if m.resource_name == "Strands":
 				m.grow = hatted
