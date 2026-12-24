@@ -40,13 +40,17 @@ func _ready() -> void:
 	for k in settings:
 		settings[k] = int(settings[k])
 	saves = store.get("saves", [])
+	# a new version of the game leaves a copy of the saves as they were
+	var copy := save_path.replace(".json", "_before_%s.json" % VERSION)
+	if not store.is_empty() and store.get("version", "") != VERSION and not testing and not FileAccess.file_exists(copy):
+		DirAccess.copy_absolute(save_path, copy)
 	apply_settings(false)
 
 
 func write_store() -> void:
 	var f = FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"settings": settings, "saves": saves}, " "))
+		f.store_string(JSON.stringify({"version": VERSION, "settings": settings, "saves": saves}, " "))
 
 
 func apply_settings(save: bool = true) -> void:
