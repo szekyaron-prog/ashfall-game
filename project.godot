@@ -57,3 +57,8 @@ texture={
 "detect_3d/compress_to": 0,
 "mipmaps/generate": true
 }
+
+[threading]
+
+; With one thread per core, all of them could wait for a shader that needed one of them: a freeze on loading.
+worker_pool/max_threads=32
