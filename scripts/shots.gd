@@ -96,10 +96,10 @@ func run(main: Node, dir: String) -> void:
 		main.current.viewport.scaling_3d_scale = 0.3
 		main.current.fade_a = 0.0
 		main.current.fade_goal = 0.0
-		await _frames(tree, 8)
-		_save(main, dir, s[0])
 		if s[0] != "10_ship":
 			await _book(main, tree, dir, s[0])
+		await _frames(tree, 8)
+		_save(main, dir, s[0])
 	print("SHOTS DONE avg fps=%d" % Engine.get_frames_per_second())
 	tree.quit()
 
