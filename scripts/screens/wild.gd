@@ -7,7 +7,8 @@ const WALK := 2.25
 const RUN := 3.9
 const REACH := 2.4
 const STONE_ORDER := ["wave", "root", "claw", "moon"]
-const LIT_IN_TALKS := 1 | 1 << 9   # the village's light for faces, see village.gd
+const FACES := 1 << 9               # the layer that near_light shines on
+const LIT_IN_TALKS := 1 | FACES
 const GAUGE_AT := Vector2(960, 1022)
 
 var run_id := ""
@@ -56,6 +57,11 @@ var end_card := 0.0
 var saved_t := 0.0
 var forest_k := 0.0
 var cams: TalkCam            # films conversations, in places where there is someone to talk to
+var near_light: OmniLight3D
+var people := {}             # id -> Actor: who can be talked to here
+var company: Company         # those who came along, and those still to be met
+var mates := {}              # id -> Actor: the companions walking with the player
+var faces: Faces             # portraits of the player and the companions
 
 
 static func air(zone_name: String) -> Dictionary:
@@ -93,7 +99,10 @@ func enter(p: Dictionary) -> void:
 	art = ItemArt.new()
 	add_child(art)
 	hud = Hud.new(self, art)
+	faces = Faces.new()
+	add_child(faces)
 	book = Book.new(self, art)
+	company = Company.new(self)
 	_known = Quests.snapshot(state)
 	body = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
 	hands = Hands.new()
@@ -445,6 +454,205 @@ func thing(id: String, label: String, at: Vector2, up: float, act: Callable, con
 		t["glint"] = Kit.shape(land, q, t["at"] + Vector3(0, 0.12, 0), m)
 		(t["glint"] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	things.append(t)
+
+
+# ---------------- talking ----------------
+## Sets up the camera for conversations: call it from load_zone once the land and the body are there.
+## The people who can be talked to belong in `people`.
+func film_talks() -> void:
+	cams = TalkCam.new(self, hero_c.merged({"cls": "ragged"}, true))
+	_grime(cams.me.hero)
+	_unwashed(cams.me.hero)
+	for m in cams.me.hero.skin_mats:   # as light as the villagers in the same shot
+		m.albedo_color = m.albedo_color * Color(1.57, 1.54, 1.53)
+	for mi in HeroModel._all(cams.me.hero, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
+
+
+## The name over the lines of someone in `people`.
+func shown_name(id: String) -> String:
+	return company.named(id) if id in Party.IDS else id.capitalize()
+
+
+## How someone sits or stands here while nobody talks to them, "" for no way in particular.
+func camp_pose(_id: String) -> String:
+	return ""
+
+
+## A flag, "a|b" for either of them, or a list for all of them.
+func holds(spec) -> bool:
+	if spec is Array:
+		return spec.all(holds)
+	return Array((spec as String).split("|")).any(flag)
+
+
+## Is this topic, answer or thing on offer now?
+func _open(t: Dictionary) -> bool:
+	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"]))
+
+
+## What follows from a topic, an answer or a thing, once its lines are said. It may ask a question of its own.
+func _follow(t: Dictionary, with: String = "") -> void:
+	if t.has("sets"):
+		mark(t["sets"])
+	if t.has("clue"):
+		clue(t["clue"])
+	if t.has("note"):
+		note(t["note"])
+	if t.has("gain"):
+		gain(t["gain"])
+	if t.has("potions"):
+		state["potions"] = mini(Items.DRAUGHTS_MAX, int(state["potions"]) + int(t["potions"]))
+		note("Red draught")
+	if t.has("hope"):
+		state["hope"] = mini(6, int(state["hope"]) + int(t["hope"]))
+	if t.has("stress"):
+		state["stress"] = clampi(int(state["stress"]) + int(t["stress"]), 0, int(stats["stress"]))
+	if t.has("choose"):
+		var o: Dictionary = t["choose"][await choose(t["choose"].map(func(c): return c["say"]))]
+		if o.has("sound"):
+			Sfx.play(o["sound"], -6.0)
+		if talking and (o["say"] as String).begins_with("\""):
+			await _answer(o["say"])
+		await converse(o["lines"], with)
+		await _follow(o, with)
+	if t.has("roll"):
+		var q: Dictionary = t["roll"]
+		var r: Dictionary = await roll(q["title"], q["why"], q["trait"], int(q["diff"]))
+		take_roll(r)
+		var o: Dictionary = q["ok" if r["ok"] else "fail"]
+		await converse(o["lines"], with)
+		await _follow(o, with)
+	company.follow_up(t)
+
+
+## Something learned: once each, noted in the pack.
+func clue(id: String) -> void:
+	if not flag("clue_" + id):
+		mark("clue_" + id)
+		note("You learned something")
+
+
+var test_pick = null          # tests: always this answer, clamped, or a function that picks one
+
+
+func choose(options: Array) -> int:
+	if talking and cams:
+		cams.choosing()
+	if Game.testing and test_pick != null:
+		await wait(0.2)
+		if test_pick is Callable:
+			return test_pick.call(options)
+		return mini(int(test_pick), options.size() - 1)
+	return await super(options)
+
+
+## Where the player's own eyes are, wherever the camera is.
+func eyes() -> Vector3:
+	return cams.eyes() if cams else Vector3(pos.x, land.height(pos.x, pos.y) + eye, pos.y)
+
+
+func _turn_to(p: Vector3) -> void:
+	var g := aim_at(cam_p, p)
+	yaw_t = g.x
+	pitch_t = clampf(g.y, -0.5, 0.4)
+
+
+## Says lines from the data file, looking at whoever speaks. "*" is the person being talked to.
+func converse(ls: Array, with: String = "") -> void:
+	for l in ls:
+		var id: String = with if l[0] == "*" else l[0]
+		if people.has(id):
+			var a: Actor = people[id]
+			await _speak(a, shown_name(id), l[1], id)
+		else:
+			if talking:
+				cams.aside()
+			await say("Behind the door" if (l[0] as String).begins_with("door_") else "", l[1], 0.0, l[0])
+
+
+## One person's line, with the camera on them if this is a conversation.
+func _speak(a: Actor, who: String, text: String, voice: String) -> void:
+	if talking:
+		cams.unwatch(a)
+	else:
+		_turn_to(a.head())
+	a.behave("talk")
+	if talking:
+		cams.line(a, Sfx.length(voice, text))
+	await say(who, text, 0.0, voice)
+	if talking:
+		cams.unwatch(a)
+	a.behave("breathe")
+
+
+## What the player picked, said out loud by the player. Lines in brackets are not said.
+func _answer(text: String) -> void:
+	text = text.trim_prefix("\"").trim_suffix("\"")
+	var me := cams.me
+	cams.unwatch(me)
+	me.behave("talk")
+	cams.watch_partner()
+	cams.line(me, 0.0)
+	await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", text, 1.1 + text.length() * 0.035)
+	me.behave("breathe")
+	cams.watch_partner()
+
+
+# ---------------- people ----------------
+## Someone from cast.gd: grubby, standing on the ground, lit by near_light.
+func _person(look: Dictionary) -> Actor:
+	var a := Actor.person(look["body"], "", [], look)
+	land.add_child(a)
+	for m in a.hero.skin_mats:
+		m.albedo_color = m.albedo_color * Color(0.66, 0.57, 0.52)
+	_unwashed(a.hero)
+	var mud := Color(0.68, 0.59, 0.49).lerp(Color(0.84, 0.76, 0.66), a.rnd)
+	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
+		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
+			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				var m := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
+				if m and not m in a.hero.skin_mats:
+					m = m.duplicate()
+					m.albedo_color = m.albedo_color * mud
+					m.metallic = 0.0
+					m.metallic_texture = null
+					m.roughness_texture = null
+					m.roughness = 0.88
+					m.metallic_specular = 0.25
+					m.emission_enabled = false
+					(mi as MeshInstance3D).set_surface_override_material(i, m)
+	for mi in HeroModel._all(a, "MeshInstance3D"):
+		(mi as MeshInstance3D).layers = 1 | FACES
+	a.ground = land.height
+	a.behave("breathe")
+	return a
+
+
+## Hair with no shine and no glow from behind.
+static func _unwashed(h: HeroModel) -> void:
+	for m in h.hair_mats:
+		m.albedo_color = Color(m.albedo_color.r * 0.55, m.albedo_color.g * 0.52, m.albedo_color.b * 0.5, m.albedo_color.a)
+		m.roughness = 0.9
+		m.metallic_specular = 0.15
+		m.anisotropy_enabled = false
+		m.backlight_enabled = false
+
+
+## Eyes get used to the dark: people close by are never only a black shape. The light goes with
+## the camera, throws no shadow and touches nobody but the villagers.
+func _eyes_adjust() -> void:
+	if not is_instance_valid(near_light):
+		near_light = OmniLight3D.new()
+		near_light.light_cull_mask = FACES
+		near_light.shadow_enabled = false
+		near_light.omni_range = 7.0
+		near_light.omni_attenuation = 0.8
+		near_light.light_specular = 0.15
+		near_light.position = Vector3(-0.5, 0.35, 0.0)
+		camera.add_child(near_light)
+	near_light.light_color = Color(1.0, 0.84, 0.66) if is_night() else Color(0.86, 0.9, 1.0)
+	near_light.light_energy = 0.55 if is_night() else 0.35
 
 
 # ---------------- the shore ----------------
@@ -1026,6 +1234,7 @@ func update(dt: float) -> void:
 		_walk(dt)
 	if fight:
 		fight.update(dt)
+	company.update(dt)
 	_view(dt)
 	if fight:
 		fight.view(dt)
@@ -1114,7 +1323,7 @@ func dash(goal: Vector2, speed: float) -> void:
 
 ## For the conversation camera: who else could be standing in the picture, and the light to match.
 func bystanders() -> Array:
-	return []
+	return people.values()
 
 
 func is_night() -> bool:
