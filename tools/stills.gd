@@ -24,6 +24,8 @@ const NIGHT := {"high": Color(0.012, 0.02, 0.042), "low": Color(0.05, 0.075, 0.1
 	"sun_dir": Vector3(-0.3, 0.45, -0.85), "sun": Color(0.45, 0.6, 1.0), "sun_energy": 1.7, "ambient": 2.2, "ambient_col": Color(0.2, 0.29, 0.48),
 	"fog": Color(0.05, 0.078, 0.14), "fog_density": 0.013, "fog_sky": 0.55, "scatter": 0.15, "volumetric": 0.004, "shafts": 0.8, "exposure": 1.5, "saturation": 0.9}
 
+const FILM := [Vector3(-30, 6.2, -4), Vector3(8, 2.2, 9), 46.0]   # where the village films (tools/menu_shot.gd) begin: eye, target, field of view
+
 var out := "/tmp/stills"
 var view: SubViewport
 var cam: Camera3D
@@ -65,10 +67,7 @@ func _shoot(id: String) -> void:
 			town.build(true)
 			town.night(true)
 			air = DUSK if id == "village" else NIGHT
-			if id == "village":
-				_aim(Vector3(-24.0, 5.6, -3.0), Vector3(10.0, 1.0, 7.0), 54.0)
-			else:
-				_aim(Vector3(-23.0, 2.3, 1.2), Vector3(12.0, 2.4, 1.5), 56.0)
+			_aim(town.at3(Vector2(FILM[0].x, FILM[0].z), FILM[0].y), town.at3(Vector2(FILM[1].x, FILM[1].z), FILM[1].y), FILM[2])
 			for h in Dunmarrow.HOUSES:
 				Mood.smoke(view, town.at3(h["at"], 5.6), 26, 1.5, Vector3(0.15, 0.1, 0.15), Color(0.5, 0.56, 0.62, 0.10), 0.9, 7.0)
 		"beach", "wood", "den":
@@ -98,6 +97,9 @@ func _shoot(id: String) -> void:
 			(sea.material_override as ShaderMaterial).set_shader_parameter("ship_inv", ship.global_transform.affine_inverse())
 			_aim(Vector3(-20.0, 1.7, 16.0), Vector3(8.0, 4.2, 5.0), 60.0)
 	var mood := Mood.make(view, air)
+	for n in view.get_children():   # the puddles show the sky
+		if n.has_method("mirror"):
+			n.mirror(air.merged({"fog": (air["fog"] as Color).darkened(0.65), "glow_power": 0.08}, true))
 	var e: Environment = mood["env"]
 	e.ssao_enabled = true
 	e.ssao_radius = 1.2

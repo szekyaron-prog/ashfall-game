@@ -36,6 +36,7 @@ func _ready() -> void:
 		f.close()
 		var o := {"rect": [r.position.x, r.position.y, r.size.x, r.size.y], "w": w, "h": h, "blocks": land.blocks.map(func(b): return [b[0].x, b[0].y, b[1]] if b is Array else [b.x, b.y, b.z])}
 		if id == "village":
+			o["props"] = _props(land)
 			o["rects"] = land.rects.map(func(q): return [q[0].x, q[0].y, q[1].x, q[1].y, q[2]])
 			o["house"] = Dunmarrow.HOUSES.map(func(q): return [q["at"].x, q["at"].y, q["yaw"], q["w"], q["d"]]) + [[Dunmarrow.LONG.x, Dunmarrow.LONG.y, Dunmarrow.LONG_YAW, Dunmarrow.LONG_W, Dunmarrow.LONG_D], [Dunmarrow.MILL.x, Dunmarrow.MILL.y, PI, 6.6, 5.0], [Dunmarrow.BARN.x, Dunmarrow.BARN.y, PI, 8.0, 6.0]]
 			o["chapel"] = [Dunmarrow.CHAPEL.x, Dunmarrow.CHAPEL.y]
@@ -48,3 +49,17 @@ func _ready() -> void:
 		print("MAP ", id, " ", w, "x", h, " blocks=", land.blocks.size())
 		land.queue_free()
 	get_tree().quit()
+
+
+## The small things worth a mark on the map: [name, x, z, yaw, stretch].
+func _props(land: Node) -> Array:
+	var got := []
+	var names := {}
+	var models: Dictionary = land.get("_models") if land.get("_models") != null else {}
+	for k in models:
+		names[models[k]] = k
+	for n in land.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		if names.has(m.mesh) and String(names[m.mesh]).begins_with("p_"):
+			got.append([names[m.mesh], m.global_position.x, m.global_position.z, m.global_rotation.y, m.scale.x])
+	return got
