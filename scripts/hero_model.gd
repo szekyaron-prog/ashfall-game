@@ -455,9 +455,9 @@ static func _local_to_root(n: Node3D, root: Node3D) -> Transform3D:
 
 ## The weapons were made for other hands: how far each has to move, in the hand's own space, to lie in this fist.
 const GRIP := {
-	"male": {"longsword": Vector3(-0.036, 0.018, 0.014), "battleaxe": Vector3(-0.040, 0.010, 0.019), "dagger": Vector3(-0.036, 0.022, 0.014), "greatstaff": Vector3(-0.031, 0.030, 0.010),
+	"male": {"longsword": Vector3(-0.036, 0.018, 0.014), "battleaxe": Vector3(-0.040, 0.010, 0.019), "scythe": Vector3(-0.040, 0.010, 0.019), "dagger": Vector3(-0.036, 0.022, 0.014), "greatstaff": Vector3(-0.031, 0.030, 0.010),
 		"rapier": Vector3(-0.037, 0.016, 0.016), "shortstaff": Vector3(-0.054, 0.009, 0.026), "hallowedAxe": Vector3(-0.037, 0.017, 0.015), "dualstaff": Vector3(-0.031, 0.023, 0.012), "shortbow": Vector3(0.031, 0.025, 0.017)},
-	"female": {"longsword": Vector3(-0.034, 0.0, 0.017), "battleaxe": Vector3(-0.034, -0.030, 0.023), "dagger": Vector3(-0.038, 0.005, 0.018), "greatstaff": Vector3(-0.031, 0.008, 0.014),
+	"female": {"longsword": Vector3(-0.034, 0.0, 0.017), "battleaxe": Vector3(-0.034, -0.030, 0.023), "scythe": Vector3(-0.034, -0.030, 0.023), "dagger": Vector3(-0.038, 0.005, 0.018), "greatstaff": Vector3(-0.031, 0.008, 0.014),
 		"rapier": Vector3(-0.039, -0.004, 0.020), "shortstaff": Vector3(-0.054, -0.018, 0.030), "hallowedAxe": Vector3(-0.038, -0.005, 0.020), "dualstaff": Vector3(-0.035, 0.006, 0.016), "shortbow": Vector3(0.030, 0.015, 0.020)},
 }
 

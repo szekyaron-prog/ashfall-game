@@ -64,10 +64,11 @@ func run(screen: WildScreen, steps: Array) -> void:
 				e.pressed = true
 				w.key(e)
 			"passage": _passage(int(s[1]))
+			"weak": w.fight.hp = int(s[1])      # an enemy near its end
 			"fight":
 				var round_ := -1
 				var since := 0   # frames: a round that never ends is a fault
-				while is_instance_valid(w) and not w.flag("won"):
+				while is_instance_valid(w) and not w.flag("stag_dead" if w.zone == "hollow" else "won"):
 					if w.fight.rounds != round_:
 						round_ = w.fight.rounds
 						since = Engine.get_process_frames()
@@ -149,7 +150,7 @@ func _reload() -> void:
 	await get_tree().create_timer(1.2).timeout
 	print("BOT LOAD LIST ", main.current.saves.slice(0, 2).map(func(s): return [s["name"], s["kind"], s["progress"]]))
 	main.current.load_slot(0)
-	while not main.current_name in ["wild", "village"]:
+	while not main.current_name in ["wild", "village", "hollow"]:
 		await get_tree().process_frame
 	w = main.current
 	while not w.play:

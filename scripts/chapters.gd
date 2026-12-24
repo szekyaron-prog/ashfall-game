@@ -9,6 +9,8 @@ const ALL := {
 	"den": ["Prologue", "The Den", "The water goes down, and so do you."],
 	"village": ["Chapter One", "Dunmarrow", "They are very polite about what they won't tell you."],
 	"night": ["Chapter One", "Dunmarrow After Dark", "The bell has rung. Nobody uses a name until morning."],
+	"hollow": ["Chapter One", "The Hollow Wood", "Somebody is calling for help. He has been calling for nine days."],
+	"burrow": ["Chapter One", "The Stag's Burrow", "It kept his boots. It kept everybody's boots."],
 }
 const START := "ship"        # before the first save
 
@@ -17,6 +19,7 @@ static func of_state(st: Dictionary) -> String:
 	var flags: Dictionary = st.get("flags", {})
 	match st.get("zone", "ship"):
 		"village": return "night" if flags.get("v_bell", false) else "village"
+		"hollow", "burrow": return st["zone"]
 		"lair": return "den"
 		"beach": return "wood" if float((st.get("pos", [0, 0]) as Array)[1]) < -10.0 else "beach"
 	return START
@@ -31,15 +34,19 @@ static func now() -> String:
 	return START if Game.saves.is_empty() else of_save(Game.saves[0])
 
 
+## Places that borrow another one's picture until they have their own.
+const LIKE := {"hollow": "wood", "burrow": "den"}
+
+
 static func picture(id: String) -> Texture2D:
-	return load("res://assets/ui/menu/%s.webp" % id)   # keep what this returns for as long as it is drawn
+	return load("res://assets/ui/menu/%s.webp" % LIKE.get(id, id))   # keep what this returns for as long as it is drawn
 
 
 static func depth(id: String) -> Texture2D:
-	return load("res://assets/ui/menu/%s_depth.webp" % id)
+	return load("res://assets/ui/menu/%s_depth.webp" % LIKE.get(id, id))
 
 
 ## A looping film of the place takes over from the picture when there is one: assets/ui/menu/{id}.ogv
 static func film(id: String) -> String:
-	var p := "res://assets/ui/menu/%s.ogv" % id
+	var p := "res://assets/ui/menu/%s.ogv" % LIKE.get(id, id)
 	return p if ResourceLoader.exists(p) else ""

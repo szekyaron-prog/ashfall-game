@@ -270,11 +270,22 @@ func _dress_village() -> void:
 	lootable("hall_chest", hall(6.0, 0.9), 0.5, func(): return night)
 	lootable("mill_sack", town.spots["mill_door"] + Vector2(1.3, 0.1), 0.35)
 	preload("res://scripts/world/ship_props.gd").new().sack(land, town.at3(town.spots["mill_door"] + Vector2(1.3, 0.1)), 1.0)
+	thing("hill", "Take the hill path into the wood", Vector2(-56.6, -8.1), 1.3, _to_hollow, func(): return night, true, 3.0)
 	thing("mill", "Read the note", town.spots["mill_door"], 1.4, func(): await _read_once("v_mill", "v_mill"), Callable(), true, 2.6)
+
+
+## Up the path the player came down by, and into the Hollow Wood (hollow.gd).
+func _to_hollow() -> void:
+	busy = true
+	play = false
+	narrate(line("v_hill"), true)
+	await fade_wait(1.0, 1.8)
+	Game.go("hollow", {"character": hero_c, "path": path_name, "run": run_id, "state": state})
 
 
 func _spent(id: String) -> bool:
 	match id:
+		"hill": return flag("stag_told")
 		"bowls": return flag("v_bowls")
 		"north": return flag("v_gate")
 		"barn": return flag("clue_barn")
