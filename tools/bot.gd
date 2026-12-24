@@ -54,8 +54,18 @@ func run(screen: WildScreen, steps: Array) -> void:
 				w.key(e)
 			"passage": _passage(int(s[1]))
 			"fight":
+				var round_ := -1
+				var since := 0   # frames: a round that never ends is a fault
 				while is_instance_valid(w) and not w.flag("won"):
+					if w.fight.rounds != round_:
+						round_ = w.fight.rounds
+						since = Engine.get_process_frames()
+						print("BOT FIGHT t=%.0f round=%d hp=%s beast=%s" % [w.time, round_, w.state["hp"], w.fight.get("hp")])
+					elif Engine.get_process_frames() - since == 1500:
+						print("BOT FIGHT STUCK t=%.0f round=%d turn=%s choosing=%s acted=%s over=%s hp=%s tail_up=%s swift=%s splash=%s" % [w.time, round_, w.fight.turn, w.fight.choosing, w.fight.acted, w.fight.over, w.state["hp"], w.fight.tail_up, w.fight.swift, w.fight.splash])
 					await get_tree().process_frame
+				if not is_instance_valid(w):
+					print("BOT FIGHT LOST")
 	print("BOT DONE zone=%s pos=%s flags=%s" % [w.zone, w.pos, w.state["flags"].keys()])
 
 
