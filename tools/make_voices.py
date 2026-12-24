@@ -86,6 +86,10 @@ def village():
     for k, t in load("hollow")["narration"].items():     # the wood above the village, and the stag in it
         if k not in SILENT:
             yield "A man's voice" if k in ("h_voice", "h_voice_1") else "", t
+    for who, p in load("traders").items():             # what they say over the goods; the player's "ask" stays silent
+        if isinstance(p, dict):
+            for k in ("hello", "deal", "none", "broke", "haggle", "offended"):
+                yield who, p[k]
 
 
 def key(who, t):

@@ -90,7 +90,7 @@ func run(main: Node, dir: String) -> void:
 	_save(main, dir, "09_prologue")
 	# the opening: heavy scenes, and the build machine draws them without a graphics card
 	var hero_c: Dictionary = cr.c.duplicate(true)
-	for s in [["10_ship", "intro", {"path": "Strenuous"}], ["11_wood", "wild", {"path": "Strenuous", "character": hero_c, "state": SHORE}], ["12_village", "village", {"path": "Strenuous", "character": hero_c, "state": TOWN}]]:
+	for s in [["10_ship", "intro", {"path": "Strenuous"}], ["11_wood", "wild", {"path": "Strenuous", "character": hero_c, "state": SHORE.duplicate(true)}], ["12_village", "village", {"path": "Strenuous", "character": hero_c, "state": TOWN.duplicate(true)}]]:
 		if Time.get_ticks_msec() - t0 > 960000:
 			print("shot skipped, out of time: ", s[0])
 			continue
