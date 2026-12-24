@@ -201,7 +201,34 @@ func arm(id: String) -> void:
 	state["weapon"] = id
 	hands.dress(hero_c, id)
 	_grime(hands.hero)
-	hands.up = 0.0
+	hands.set_sheathed(id == "" or _put_away())
+
+
+## Is the weapon in its scabbard? (Kept in the save.)
+func _put_away() -> bool:
+	return bool(state.get("sheathed", false))
+
+
+## R: into the scabbard, or out of it.
+func holster() -> void:
+	if state["weapon"] == "" or not play or busy or modal() or hands.is_attacking():
+		return
+	state["sheathed"] = not _put_away()
+	if _put_away():
+		hands.sheathe()
+	else:
+		hands.draw()
+	if tutorial == line("tut_holster"):
+		tutorial = ""
+
+
+## A fight does not wait for a scabbard.
+func ready_weapon() -> void:
+	if state["weapon"] == "":
+		return
+	state["sheathed"] = false
+	hands.draw()
+	await until(func(): return hands.is_out())
 
 
 func _dead(c: Dictionary, cls: String, at: Vector2, yaw: float, p: String) -> Actor:
@@ -310,7 +337,10 @@ func _read_once(first: String, again: String) -> void:
 
 func _swap(id: String, gone: String) -> void:
 	Sfx.play("pickup", -4.0)
+	state["sheathed"] = false
 	arm(id)
+	hands.set_sheathed(true)
+	hands.draw()
 	var n := land.get_node_or_null(gone)
 	if n:
 		n.visible = false
@@ -348,7 +378,10 @@ func _armed() -> void:
 	if first:
 		_auto("The Wreck of the Contrition")
 		tutorial = line("tut_menu")
-		_clear_tutorial("tut_menu", 9.0)
+		await _clear_tutorial("tut_menu", 9.0)
+		if tutorial == "":
+			tutorial = line("tut_holster")
+			_clear_tutorial("tut_holster", 9.0)
 
 
 func _captain() -> void:
@@ -958,7 +991,11 @@ func _view(dt: float) -> void:
 	body.facing = cam_yaw
 	body.rotation.y = cam_yaw
 	body.anim("Idle" if vel.length() < 0.4 else ("Run" if vel.length() > 3.0 else "Walk"))
-	hands.up_goal = 0.0 if state["weapon"] == "" else (1.0 if fight and fight.on else 0.7)   # lower while walking
+	var fighting: bool = fight != null and fight.on
+	hands.up_goal = 0.0 if state["weapon"] == "" else (1.0 if fighting else 0.7)   # lower while walking
+	if fighting and state["weapon"] != "" and hands.is_sheathed():
+		state["sheathed"] = false
+		hands.draw()
 	hands.move_speed = bob_now * set_bob
 	hands.reach_w = left_w
 	hands.reach_at = left_p
@@ -966,6 +1003,7 @@ func _view(dt: float) -> void:
 
 ## One blow with whatever is in hand. Returns when it lands, or goes past.
 func strike_motion(hit: bool = true) -> void:
+	await ready_weapon()
 	hands.blow(hit)
 	await wait(0.27 * Game.story_speed)
 	Sfx.play("swing", -5.0, 1.35 if state["weapon"] == "dagger" else 0.95)
@@ -1054,6 +1092,8 @@ func press(e: InputEventKey) -> void:
 				note("You cannot save here")
 		KEY_Q:
 			drink()
+		KEY_R:
+			holster()
 
 
 func use() -> void:

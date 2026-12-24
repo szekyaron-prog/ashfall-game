@@ -79,6 +79,7 @@ func load_zone(_z: String) -> void:
 	cam_yaw = yaw_t
 	ground_y = land.height(pos.x, pos.y)
 	arm(state["weapon"])
+	hands.set_sheathed(true)
 	_cast()
 	_dress_village()
 	if night:
@@ -620,9 +621,10 @@ static func _lower(s: String) -> String:
 	return s.replace("The ", "the ")
 
 
-func _view(dt: float) -> void:
-	super(dt)
-	hands.up_goal = 0.0   # nobody walks into a village with a sword up
+## Nobody walks into a village with a sword up.
+func holster() -> void:
+	if state["weapon"] != "" and play and not busy and not modal():
+		note("Not among these people")
 
 
 # ---------------- saving ----------------
