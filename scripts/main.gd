@@ -17,6 +17,7 @@ const SCREENS := {
 	"wild": "res://scripts/screens/wild.gd",
 	"village": "res://scripts/screens/village.gd",
 	"hollow": "res://scripts/screens/hollow.gd",
+	"camp": "res://scripts/screens/camp.gd",
 }
 
 var backdrop: Node2D

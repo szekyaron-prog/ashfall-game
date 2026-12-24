@@ -663,5 +663,9 @@ func save_now(kind: String) -> bool:
 	return _store("Dunmarrow After Dark" if night else "Dunmarrow", kind)
 
 
+func why_no_rest() -> String:
+	return "" if flag("v_bell") else "Not at a burial"
+
+
 func can_skip() -> bool:
 	return false
