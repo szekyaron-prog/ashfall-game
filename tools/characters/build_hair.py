@@ -186,6 +186,14 @@ def build(style):
             w0, w1 = S["w"]; sc = rng.uniform(.8, 1.25) * (1.25 if li == 0 else 1)
             sc *= .45 + .55 * edge[i]
             C.strip(pts, side, w0 * sc, w1 * sc, col, rng)
+    # flyaways: a sparse outer layer of thin, messier strands so the outline isn't a hard shell
+    nf = int(S["ng"] * .14)
+    GP, GN = sample(V, F, nf, rng, lambda c: scalp(c, .004))
+    L = length(GP) * rng.uniform(.9, 1.2, nf)
+    G = comb(GP, GN, lambda p, s: field(p, s, S["mess"] * 3.2), L, 8 if S["len"] < .15 else 11, bvh, rng.uniform(.010, .016, nf), .55, .12, hug=-9, hugk=np.full(nf, .25))
+    for i in range(nf):
+        pts = G[i]; tg = norm(np.gradient(pts, axis=0)); out = norm(pts - HC); side = norm(np.cross(tg, out))
+        w0, w1 = S["w"]; C.strip(pts, side, w0 * .35, w1 * .3, 0, rng)
     hair = C.obj("Hair_" + style, hm)
     nv = len(C.V); skin(hair, arm, [("mixamorig:Head", np.ones(nv))])
     objs = [hair]

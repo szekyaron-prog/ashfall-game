@@ -605,11 +605,14 @@ static func _strand_look(mat: BaseMaterial3D) -> void:
 	mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE_AND_TO_ONE
 	mat.alpha_antialiasing_edge = 0.3
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.48
+	# matte and soft, like unwashed hair: a faint broad sheen, light wrapping round the strands
+	mat.roughness = 0.66
+	mat.metallic_specular = 0.36
 	mat.anisotropy_enabled = true
-	mat.anisotropy = 0.7
+	mat.anisotropy = 0.2
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	mat.backlight_enabled = true
-	mat.backlight = Color(0.35, 0.22, 0.14)
+	mat.backlight = Color(0.22, 0.14, 0.09)
 	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 
 

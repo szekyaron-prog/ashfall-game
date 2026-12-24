@@ -64,8 +64,11 @@ def run(path, sex, N=2048, seed=4):
     mul(hands * np.clip((f2 - .45) * 3, 0, 1), [1.08, .92, .9])
     # lips: dry, darker, slightly purple, with cracks
     crack = np.clip((Rg.vnoise(P * np.array([6, 1, 6]), 900, seed + 11) - .7) * 4, 0, 1)
-    lipc = np.array([.60, .38, .37]) * (1 - .25 * crack[:, None])
+    lipc = (np.array([.60, .38, .37]) if male else np.array([.62, .42, .40])) * (1 - .25 * crack[:, None])
     c = c * (1 - lips[:, None]) + lipc * lips[:, None] * (0.9 + 0.2 * f2[:, None])
+    # inside of the mouth (the lips stay a little parted): dark, so the gap reads as a shadow
+    inner = g(mouth, .03) * np.clip((mouth[2] - .004 - z) / .004, 0, 1) * (np.abs(y - mouth[1]) < .02)
+    c = c * (1 - inner[:, None]) + np.array([.10, .045, .04]) * inner[:, None]
     # stubble and beard shadow (men): blue-grey cast and dark dots below the cheekbones
     if male:
         jaw = np.clip((eye[1] - .045 - y) / .02, 0, 1) * np.clip((y - (neck[1] + .005)) / .03, 0, 1)
