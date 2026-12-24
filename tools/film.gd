@@ -49,6 +49,10 @@ func run(main: Node, dir: String) -> void:
 		var bot = load("res://tools/bot.gd").new()
 		add_child(bot)
 		bot.run(main.current, p["bot"])
+	if p.has("quests"):
+		var tour = load("res://tools/quest_tour.gd").new()
+		add_child(tour)
+		tour.run(main.current, [true] if int(p["quests"]) == 2 else [])
 	if p.has("answers"):
 		_answer(main, p["answers"])
 	if o["call"] != "":
