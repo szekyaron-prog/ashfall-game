@@ -283,8 +283,8 @@ func draw_blade() -> void:
 				return
 
 
-func _dead(c: Dictionary, cls: String, at: Vector2, yaw: float, p: String) -> Actor:
-	var a := Actor.person(c.get("body", "male"), cls, [], c)
+func _dead(c: Dictionary, at: Vector2, yaw: float, p: String) -> Actor:
+	var a := Actor.person(c.get("body", "male"), "", [], c)
 	land.add_child(a)
 	_dusk(a)
 	a.snap(Vector3(at.x, land.height(at.x, at.y) - 0.03, at.y), yaw)
@@ -339,10 +339,10 @@ func thing(id: String, label: String, at: Vector2, up: float, act: Callable, con
 
 # ---------------- the shore ----------------
 func _dress_shore() -> void:
-	_dead({"hair": "#3a2418"}, "warrior", Vector2(-9, 9), 0.6, "dead_side")
-	_dead({"hair": "#141010", "hairStyle": "Tied"}, "sorcerer", Vector2(8.5, 14.6), 2.2, "supine")
-	_dead({"hair": "#e6e1d6"}, "druid", Vector2(14.5, 4.5), -1.0, "supine")
-	_dead({"hair": "#a0662f"}, "rogue", Vector2(-20, 5), 0.3, "prone")
+	_dead(Cast.CREW[0], Vector2(-9, 9), 0.6, "dead_side")
+	_dead(Cast.SHIP["captain"], Vector2(8.5, 14.6), 2.2, "supine")
+	_dead(Cast.SHIP["gaoler"], Vector2(14.5, 4.5), -1.0, "supine")
+	_dead(Cast.CREW[2], Vector2(-20, 5), 0.3, "prone")
 	if not Items.has(state, "longsword"):
 		var s := _blade("longsword", Vector3(-8.2, land.height(-8.2, 9.7) + 0.62, 9.7), Vector3(PI + 0.2, 0.7, 0.16))
 		s.name = "Sword"

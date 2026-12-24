@@ -111,12 +111,8 @@ func _model(id: String, o: Dictionary) -> void:
 		"key": _key(n, col)
 		"letter": _letter(n, col)
 		"tunic":
-			var path := HeroModel.outfit_for("ragged", "human", "male")
-			if path == "":
-				_cloak(n, col)
-			else:
-				n.add_child((load(path) as PackedScene).instantiate())
-				turn = Vector3(0, 0.35, 0)
+			n.add_child(HeroModel.garment("ragged"))
+			turn = Vector3(0, 0.35, 0)
 		"cloak":
 			_cloak(n, col)
 			turn = Vector3(0.1, -0.3, 0)

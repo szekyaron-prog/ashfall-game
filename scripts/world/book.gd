@@ -422,17 +422,7 @@ func _dress_figure() -> void:
 	if look == _dressed:
 		return
 	_dressed = look
-	var anc: String = c.get("ancestry", "human")
-	var types := HeroModel.body_types(anc)
-	var sex: String = c.get("body", "female")
-	if not sex in types and not types.is_empty():
-		sex = types[0]
-	figure.set_body(anc, sex)
-	figure.set_hair(c.get("hairStyle", ""))
-	figure.set_class("ragged", [w.state["weapon"], Items.worn(w.state, "offhand")].filter(func(i): return i != ""))
-	figure.tint(Color.html(c.get("skin", "#d9a77f")), Color.html(c.get("hair", "#3a2418")), Color.html(preload("res://scripts/character.gd").skin_tones(anc)[1]) if figure.own_body else Color(0.85, 0.655, 0.498))
-	for k in figure.face_keys():
-		figure.set_face(k, float(c.get("face", {}).get(k, 0.0)))
+	figure.dress_as(c, [w.state["weapon"], Items.worn(w.state, "offhand")].filter(func(i): return i != ""), "ragged")
 	figure.play("Idle")
 	var h := figure.height
 	_cam.look_at_from_position(Vector3(0, h * 0.62, h * 2.55), Vector3(0, h * 0.49, 0))

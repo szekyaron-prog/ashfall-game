@@ -1,17 +1,20 @@
-Drop the Blender exports here (.glb). They are found by file name (case does not matter):
+# People
 
-- Body_{Ancestry}_{Female|Male}.glb: rig, body, face shape keys and animations
-  (Idle, Walk, Run, MeleeAttack, CastSpell, Hair_Sway, Pose_{Class}). Modelled at true size.
-  Ancestry ids: clank drakona dwarf elf faerie faun firbolg fungril galapa giant goblin halfling
-  human infernis katari orc ribbet simiah. Missing ancestries use the human body, scaled.
-  Character_{Female|Male}.glb is the human body (older name).
-- Hair_{Female|Male}_{Style}.glb, or Hair_{Ancestry}_{Sex}_{Style}.glb for ancestry-only styles.
-- Outfit_{Class}_{Sex}.glb, or Outfit_{Class}_{Ancestry}_{Sex}.glb. Body meshes named Outfit*/Clothes*
-  are hidden while a class outfit is worn.
-- Weapon_{id}.glb (game weapon ids, e.g. Weapon_longsword.glb). The class's first weapon goes in the
-  right hand, the second in the left.
-- Anims_{Sex}.glb: optional shared animations (class poses); only rotations are copied over.
+Everything here except the weapons is built by `tools/characters/people` out of three CC0 packs by Quaternius:
+Universal Base Characters, Modular Character Outfits (Fantasy) and Universal Animation Library. Unpack them to
+`$PACKS/{base,outfits,anim}` (default `/tmp/packs`). The Fantasy Races kit has another licence: nothing from it may go in here.
 
-Hair, outfits and weapons are skinned to the body rig's bone names. Unskinned meshes are pinned to
-the head bone (hair) or the hand bone (weapons).
-Skin materials need "skin" or "body" in their name to be tinted; hair materials need "hair".
+| File | What | Built by |
+|---|---|---|
+| `Body_{Sex}.glb` | the body in pieces (Chest Arm Fore Hand Trunk Leg Foot) on the game's skeleton | `body.py body` |
+| `Head_{Sex}.glb` | head, eyes, brows; shapes: the face sliders and `Race_{Ancestry}`; `head_fits.json` seats hair and beards | `body.py head` |
+| `Moves_{Sex}.glb` | all clips (the pack's, the older mocap and the class stances) | `body.py moves` |
+| `Hair_{Sex}_{Style}.glb`, `Beard_Male_{Style}.glb` | strand cards | `hair.py [Style...]` |
+| `Parts_{Ancestry}_{Sex}.glb` | horns, ears, tusks, tails, wings, shells, fur | `parts.py [Ancestry...]` |
+| `Wear_{Peasant,Ranger}_{Sex}.glb` | the pack's outfits as pieces, with the skin they leave bare | `cloth.py` |
+| `Wear_Gear_{Sex}.glb` | plate, mail, robes, cloaks, hats, aprons | `gear.py` |
+| `Weapon_{id}.glb` | weapons by game id | older, by hand |
+| `tex/` | skins (`skin.py [Kind...]`), eyes, strands, materials (`eyes.py`, `strands.py`, `stuff.py` DIR) | |
+
+`scripts/people.gd` says which ancestry has which build, skin and eyes, and what the outfits are made of.
+`scripts/cast.gd` has everyone the player meets. `scripts/hero_model.gd` puts a person together.

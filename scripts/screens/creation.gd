@@ -38,6 +38,8 @@ var real: HeroModel  # Blender characters, when present
 var align := {}       # assets/data/alignment.json
 var look_tab := 0
 var slider_drag := ""
+var shape_shown := {}
+var look_key := 0
 var embers: GPUParticles2D
 
 
@@ -161,7 +163,7 @@ func new_character() -> Dictionary:
 	for t in d["TRAITS"]:
 		traits[t["id"]] = null
 	return {"name": "", "pronouns": "they/them", "ancestry": "human", "community": null, "cls": null, "subclass": null,
-		"traits": traits, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "Cropped", "experiences": ["", ""], "body": "female", "face": {}, "alignment": null, "answers": []}
+		"traits": traits, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "Rough", "beard": "", "eyes": "", "complexion": "", "shape": {}, "experiences": ["", ""], "body": "female", "face": {}, "alignment": null, "answers": []}
 
 
 # ---------- rules ----------
@@ -206,6 +208,8 @@ func enter(p: Dictionary) -> void:
 	if p.get("fresh", true):
 		c = new_character()
 		step = 0
+	look_tab = int(p.get("tab", 0))
+	c.merge(p.get("look", {}), true)
 	if p.has("step"):
 		step = int(p["step"])
 		for i in p.get("answers", []):
@@ -224,7 +228,7 @@ func update(dt: float) -> void:
 		_update_real()
 	var key = "%s|%s|%s|%s|%s" % [c["ancestry"], c["cls"] if c["cls"] else "none", c["skin"], c["hair"], c["hairStyle"]]
 	if real:
-		key = "real|%s|%s|%s" % [c["ancestry"], c["body"], real.body_path]
+		key = "real|%s|%s" % [c["ancestry"], c["body"]]
 	if key != mesh_key and real:
 		mesh_key = key
 		var hs: float = _real_scale()
@@ -265,19 +269,23 @@ func _update_real() -> void:
 		return
 	if not c["body"] in types:
 		c["body"] = types[0]
-	real.set_body(c["ancestry"], c["body"])
 	var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
 	if styles.is_empty():
 		c["hairStyle"] = ""
 	elif not c["hairStyle"] in styles:
-		c["hairStyle"] = styles[0]
-	real.set_hair(c["hairStyle"])
+		c["hairStyle"] = "Rough"
+	if not c["beard"] in HeroModel.beard_styles(c["ancestry"], c["body"]):
+		c["beard"] = ""
 	var cls = Game.by_id(d["CLASSES"], c["cls"]) if c["cls"] else null
-	real.set_class(c["cls"] if c["cls"] else "", cls["weapons"] if cls else [])
-	real.tint(Color.html(c["skin"]), Color.html(c["hair"]), Color.html(CM.skin_tones(c["ancestry"])[1]) if real.own_body else Color(0.85, 0.655, 0.498))
-	var face: Dictionary = c["face"]
-	for k in real.face_keys():
-		real.set_face(k, float(face.get(k, 0.0)))
+	if not slider_drag in SHAPE.keys():      # a new build is a new body: not while the slider is still moving
+		shape_shown = c["shape"].duplicate()
+	var now := c.duplicate()
+	now["shape"] = shape_shown
+	var key := now.hash()
+	if key != look_key:
+		look_key = key
+		real.dress_as(now, cls["weapons"] if cls else [])
+		queue_redraw()      # the face sliders on offer depend on the head
 
 
 func play_anim(label: String) -> void:
@@ -398,7 +406,20 @@ func randomize_all() -> void:
 		var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
 		if not styles.is_empty():
 			c["hairStyle"] = styles.pick_random()
+		var beards := HeroModel.beard_styles(c["ancestry"], c["body"])
+		c["beard"] = beards.pick_random() if not beards.is_empty() and randf() < 0.6 else ""
+		c["eyes"] = "" if randf() < 0.5 else People.EYES.pick_random()
+		c["complexion"] = ["", "", "Weathered", "Old"].pick_random()
+		if c["complexion"] == "Old":
+			c["hair"] = ["#8a8478", "#e6e1d6", "#4a4038"].pick_random()
+		c["shape"] = {}
+		for part in SHAPE:
+			c["shape"][part] = snappedf(randf_range(0.2, 0.8), 0.01)
 		c["face"] = {}
+		var keys := real.face_keys()
+		keys.shuffle()
+		for key in keys.slice(0, 6):
+			c["face"][key] = snappedf(randf_range(0.2, 0.8), 0.01)
 
 
 ## The alignment the five answers add up to.
@@ -737,6 +758,8 @@ func draw_choice() -> void:
 			draw_bio(x, y, w)
 
 
+## The body sliders; the middle is how the ancestry is built.
+const SHAPE := {"height": "Height", "shoulders": "Shoulders", "weight": "Weight", "muscle": "Muscle"}
 const SLIDER_X0 := 470.0
 const SLIDER_W := 270.0
 
@@ -751,7 +774,7 @@ func start_slider(k: String) -> void:
 
 
 func set_slider(k: String, mx: float) -> void:
-	c["face"][k] = clampf((mx - SLIDER_X0) / SLIDER_W, 0.0, 1.0)
+	c["shape" if k in SHAPE else "face"][k] = clampf((mx - SLIDER_X0) / SLIDER_W, 0.0, 1.0)
 
 
 func reset_face() -> void:
@@ -759,9 +782,9 @@ func reset_face() -> void:
 
 
 func draw_look_real(x: float, y: float, w: float) -> void:
-	var tabs := ["Body & Hair", "Face"]
-	var tw := (w - 8) / 2
-	for i in 2:
+	var tabs := ["Body", "Hair", "Face"]
+	var tw := (w - 16) / 3
+	for i in 3:
 		var r := Rect2(x + i * (tw + 8), y, tw, 40)
 		var hov := btn(r, set_look_tab.bind(i))
 		var on := look_tab == i
@@ -770,38 +793,71 @@ func draw_look_real(x: float, y: float, w: float) -> void:
 		UI.text(self, tabs[i], "fell", 22, UI.BONE if on or hov else UI.BONE_DIM, r.get_center(), "c")
 	y += 56
 	if look_tab == 0:
-		UI.text(self, "Body type", "fell", 23, UI.BONE_DIM, Vector2(x, y))
-		y += 36
-		var bodies := HeroModel.body_types(c["ancestry"]).map(func(b): return {"id": b, "name": "Feminine" if b == "female" else ("Masculine" if b == "male" else String(b).capitalize())})
-		y = tile_grid(bodies, x, y, 2, w, 44, c["body"], func(it): pick("body", it["id"]))
-		var tones = CM.skin_tones(c["ancestry"])
-		y = swatches("Skin tone", tones, "skin", x, y + 6)
-		y = swatches("Hair color", CM.HAIR_COLORS, "hair", x, y)
-		UI.text(self, "Hairstyle", "fell", 23, UI.BONE_DIM, Vector2(x, y))
-		y += 36
-		var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
-		if styles.is_empty():
-			UI.text(self, "No hair for this ancestry", "serif_i", 19, UI.BONE_FAINT, Vector2(x, y))
-		else:
-			y = tile_grid(styles, x, y, 3, w, 44, c["hairStyle"], func(it): pick("hairStyle", it))
+		draw_look_body(x, y, w)
+	elif look_tab == 1:
+		draw_look_hair(x, y, w)
 	else:
 		var keys := real.face_keys()
-		if keys.is_empty():
-			UI.para(self, "This model has no face sliders yet.", "serif_i", 20, UI.BONE_FAINT, Vector2(x, y), w)
-			return
 		var face: Dictionary = c["face"]
 		var row_h := minf(34.0, (P_BOTTOM - 60 - y) / keys.size())
 		for k in keys:
-			var v := float(face.get(k, 0.0))
-			UI.text(self, String(k).replace("_", " ").capitalize(), "serif", 18, UI.BONE_DIM, Vector2(x, y + row_h / 2), "ml")
-			var bar := Rect2(SLIDER_X0, y + row_h / 2 - 3, SLIDER_W, 6)
-			btn(Rect2(SLIDER_X0 - 8, y, SLIDER_W + 16, row_h), start_slider.bind(k))
-			draw_rect(bar, UI.rgba(236, 228, 214, 40))
-			draw_rect(Rect2(bar.position, Vector2(SLIDER_W * v, 6)), UI.BLOOD)
-			UI.diamond(self, Vector2(SLIDER_X0 + SLIDER_W * v, bar.get_center().y), 8, UI.BONE)
+			slider(k, String(k).replace("_", " ").capitalize(), float(face.get(k, 0.0)), x, y, row_h)
 			y += row_h
 		var rb := Rect2(x, y + 8, 150, 40)
 		UI.button(self, rb, "Reset face", btn(rb, reset_face), true, false, 19)
+
+
+func slider(k: String, label: String, v: float, x: float, y: float, row_h: float, middle := false) -> void:
+	UI.text(self, label, "serif", 18, UI.BONE_DIM, Vector2(x, y + row_h / 2), "ml")
+	var bar := Rect2(SLIDER_X0, y + row_h / 2 - 3, SLIDER_W, 6)
+	btn(Rect2(SLIDER_X0 - 8, y, SLIDER_W + 16, row_h), start_slider.bind(k))
+	draw_rect(bar, UI.rgba(236, 228, 214, 40))
+	var from := 0.5 if middle else 0.0
+	draw_rect(Rect2(bar.position + Vector2(SLIDER_W * minf(from, v), 0), Vector2(SLIDER_W * absf(v - from), 6)), UI.BLOOD)
+	UI.diamond(self, Vector2(SLIDER_X0 + SLIDER_W * v, bar.get_center().y), 8, UI.BONE)
+
+
+func draw_look_body(x: float, y: float, w: float) -> void:
+	UI.text(self, "Body type", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+	y += 36
+	var bodies := HeroModel.body_types(c["ancestry"]).map(func(b): return {"id": b, "name": "Feminine" if b == "female" else "Masculine"})
+	y = tile_grid(bodies, x, y, 2, w, 44, c["body"], func(it): pick("body", it["id"]))
+	var coat: String = {"firbolg": "Fur", "katari": "Fur", "simiah": "Fur", "clank": "Plating", "drakona": "Scales", "galapa": "Scales", "fungril": "Flesh", "earthkin": "Stone"}.get(c["ancestry"], "Skin")
+	y = swatches(coat + " tone", CM.skin_tones(c["ancestry"]), "skin", x, y + 6)
+	if People.kind(c["ancestry"], "skin", "Human") == "Human":
+		UI.text(self, "Complexion", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+		y = tile_grid(People.COMPLEXIONS, x, y + 36, 3, w, 44, c["complexion"], func(it): pick("complexion", it["id"])) + 6
+	UI.text(self, "Eyes", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+	y += 38
+	var own: String = People.kind(c["ancestry"], "eyes", "brown")
+	var eyes: Array = [own] + People.EYES.filter(func(e): return e != own)
+	for i in eyes.size():
+		var at := Vector2(x + 24 + i * 52, y + 22)
+		btn(Rect2(at.x - 22, at.y - 22, 44, 44), pick.bind("eyes", eyes[i]))
+		UI.diamond(self, at, 20, Color.html(People.EYE_COLORS[eyes[i]]))
+		var on: bool = eyes[i] == (c["eyes"] if c["eyes"] != "" else own)
+		UI.diamond(self, at, 20, UI.BONE if on else Color8(80, 74, 70), true, 2.0 if on else 1.0)
+	y += 64
+	UI.text(self, "Build", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+	y += 32
+	for k in SHAPE:
+		slider(k, SHAPE[k], float(c["shape"].get(k, 0.5)), x, y, 34, true)
+		y += 34
+
+
+func draw_look_hair(x: float, y: float, w: float) -> void:
+	var styles := HeroModel.hair_styles(c["ancestry"], c["body"])
+	if styles.is_empty():
+		UI.text(self, "No hair grows on this ancestry", "serif_i", 20, UI.BONE_FAINT, Vector2(x, y))
+		return
+	y = swatches("Hair color", CM.HAIR_COLORS, "hair", x, y)
+	UI.text(self, "Hairstyle", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+	y = tile_grid(styles, x, y + 36, 3, w, 44, c["hairStyle"], func(it): pick("hairStyle", it)) + 12
+	var beards := HeroModel.beard_styles(c["ancestry"], c["body"])
+	if not beards.is_empty():
+		UI.text(self, "Beard", "fell", 23, UI.BONE_DIM, Vector2(x, y))
+		var all: Array = [{"id": "", "name": "None"}] + beards.map(func(b): return {"id": b, "name": b})
+		tile_grid(all, x, y + 36, 3, w, 44, c["beard"], func(it): pick("beard", it["id"]))
 
 
 func draw_anim_buttons() -> void:

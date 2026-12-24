@@ -3,7 +3,7 @@ extends Node
 ## saves a PNG of each, then quits. Run: godot -- --shots=DIR
 ## With --ui it only visits the menus, the HUD and the book (pack, map, journal, character), world hidden.
 
-const HERO := {"name": "Vesna Ashborn", "ancestry": "human", "community": "wanderborne", "cls": "rogue", "subclass": "nightwalker", "body": "female", "hairStyle": "Ponytail", "hair": "#3a2418", "traits": {"agility": 1, "strength": -1, "finesse": 2, "instinct": 0, "presence": 1, "knowledge": 0}, "experiences": ["Grave Robber", "Silver Tongue"], "face": {}}
+const HERO := {"name": "Vesna Ashborn", "ancestry": "human", "community": "wanderborne", "cls": "rogue", "subclass": "nightwalker", "body": "female", "hairStyle": "Tied Back", "hair": "#3a2418", "traits": {"agility": 1, "strength": -1, "finesse": 2, "instinct": 0, "presence": 1, "knowledge": 0}, "experiences": ["Grave Robber", "Silver Tongue"], "face": {}}
 const SHORE := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "potions": 3, "oil": 1, "hope": 4, "stress": 2, "pack": {"longsword": 1, "dagger": 1}, "found": ["The Contrition", "The Gap in the Bluff", "Hunter's Camp", "The Creek"],
 	"flags": {"awake": true, "armed": true, "net": true, "forest": true, "key": true, "captain_body": true, "camp": true}}
 const TOWN := {"zone": "village", "pos": [-7, 1], "yaw": 1.6, "weapon": "dagger", "potions": 2, "hope": 3, "stress": 1, "unease": 1, "pack": {"longsword": 1, "dagger": 1, "bent_nail": 1, "pear_pie": 1}, "found": ["The Well", "The Hunter's Fire", "The Chapel", "The Mill"],
@@ -48,6 +48,10 @@ func run(main: Node, dir: String) -> void:
 		await _frames(tree, 30)
 		_save(main, dir, "07b_look_body")
 		cr.look_tab = 1
+		cr.queue_redraw()
+		await _frames(tree, 30)
+		_save(main, dir, "07b_look_hair")
+		cr.look_tab = 2
 		for k in cr.real.face_keys().slice(0, 4):
 			cr.c["face"][k] = 0.8
 		cr.queue_redraw()

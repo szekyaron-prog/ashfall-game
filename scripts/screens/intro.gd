@@ -86,17 +86,15 @@ func _build() -> void:
 	_sea("swell", 1.5)
 	_sea("hole", 1.0)
 	rain = Mood.rain(viewport)
-	var dark := {"skin": "#b07a52"}
-	captain = _person("male", "sorcerer", [], {"hair": "#141010", "hairStyle": "Tied"}, Vector3(0, 0, -3.7), 0.0)
-	headsman = _person("male", "guardian", ["battleaxe"], {"hairStyle": "none", "skin": "#7d5136"}, Vector3(1.35, 0, -0.5), -PI / 2)
-	headsman.hero.scale *= 1.1
-	crew.append(_person("male", "warrior", ["longsword"], {"hair": "#3a2418"}, Vector3(-1.7, 0, -3.0), 0.35))
-	crew.append(_person("female", "warrior", ["longsword"], {"hair": "#6b3e22"}, Vector3(1.8, 0, -3.1), -0.4))
-	crew.append(_person("male", "rogue", [], {"hair": "#a0662f", "hairStyle": "Swept"}, Vector3(-2.68, 0, -1.5), 1.25))
-	crew.append(_person("male", "ranger", [], dark, Vector3(-3.3, 1.12, 0.5), 1.85))
-	crew.append(_person("female", "rogue", [], {"hair": "#141010"}, Vector3(2.75, 0, -1.75), -0.95))
-	guard = _person("male", "guardian", ["longsword"], {"hair": "#141010", "hairStyle": "Swept"}, Vector3(1.6, 0, 1.0), PI)
-	gaoler = _person("male", "druid", [], {"hair": "#e6e1d6", "skin": "#d9a77f"}, Vector3(-1.5, 0, 1.0), PI)
+	captain = _person("captain", [], Vector3(0, 0, -3.7), 0.0)
+	headsman = _person("headsman", ["battleaxe"], Vector3(1.35, 0, -0.5), -PI / 2)
+	crew.append(_person(0, ["longsword"], Vector3(-1.7, 0, -3.0), 0.35))
+	crew.append(_person(1, ["longsword"], Vector3(1.8, 0, -3.1), -0.4))
+	crew.append(_person(2, [], Vector3(-2.68, 0, -1.5), 1.25))
+	crew.append(_person(3, [], Vector3(-3.3, 1.12, 0.5), 1.85))
+	crew.append(_person(4, [], Vector3(2.75, 0, -1.75), -0.95))
+	guard = _person("guard", ["longsword"], Vector3(1.6, 0, 1.0), PI)
+	gaoler = _person("gaoler", [], Vector3(-1.5, 0, 1.0), PI)
 	# everyone has a place and a way of waiting
 	_place(crew[0], "sword_plant")
 	_place(crew[1], "sword_shoulder")
@@ -114,8 +112,10 @@ func _build() -> void:
 	lamp.visible = false
 
 
-func _person(sex: String, cls: String, weapons: Array, look: Dictionary, pos: Vector3, yaw: float) -> Actor:
-	var a := Actor.person(sex, cls, weapons, look)
+## who: a name out of Cast.SHIP, or a number out of the crew.
+func _person(who, weapons: Array, pos: Vector3, yaw: float) -> Actor:
+	var look: Dictionary = Cast.SHIP[who] if who is String else Cast.CREW[who]
+	var a := Actor.person(look["body"], "", weapons, look)
 	ship.add_child(a)
 	a.snap(pos, yaw)
 	return a
@@ -386,7 +386,7 @@ func _crowd(m: String) -> void:
 	for a in _all_hands().slice(2):
 		if a.mode == "haul":
 			continue
-		if m == "jeer" and not a.hero.cls in ["warrior", "guardian"]:
+		if m == "jeer" and a._weapons.is_empty():   # hands full of sword stay still
 			a.behave(m)
 			continue
 		a.pose(a.post if a.post != "" else "stand", 0.6)

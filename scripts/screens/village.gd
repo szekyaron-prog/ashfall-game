@@ -119,10 +119,9 @@ static func hall(x: float, z: float) -> Vector2:
 
 
 # ---------------- the people ----------------
-func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> Actor:
-	var a := Actor.person(sex, cls, [], look)
+func _person(look: Dictionary) -> Actor:
+	var a := Actor.person(look["body"], "", [], look)
 	land.add_child(a)
-	a.hero.scale *= size
 	for m in a.hero.skin_mats:
 		m.albedo_color = m.albedo_color * Color(0.66, 0.57, 0.52)
 	_unwashed(a.hero)
@@ -130,10 +129,8 @@ func _person(sex: String, cls: String, look: Dictionary, size: float = 1.0) -> A
 	if a.hero.outfit_node:   # nothing clean, nothing bright, nothing white
 		for mi in HeroModel._all(a.hero.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
-				if HeroModel.is_skin(mi, i):
-					continue
 				var m := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
-				if m:
+				if m and not m in a.hero.skin_mats:
 					m = m.duplicate()
 					m.albedo_color = m.albedo_color * mud
 					m.metallic = 0.0
@@ -188,21 +185,10 @@ func _eyes_adjust() -> void:
 
 
 func _cast() -> void:
-	people = {
-		"godric": _person("male", "bard", {"hair": "#d8d2c6", "hairStyle": "Short"}),
-		"oswin": _person("male", "wizard", {"ancestry": "faun", "hair": "#5a4632"}),
-		"ismay": _person("female", "ragged", {"hair": "#6b4a2a", "hairStyle": "Ponytail"}),
-		"marta": _person("female", "ranger", {"ancestry": "orc", "hair": "#2a211a", "hairStyle": "Ponytail"}),
-		"bett": _person("female", "bard", {"ancestry": "halfling", "hair": "#a89a86", "hairStyle": "Short"}),
-		"mosk": _person("male", "druid", {"ancestry": "galapa"}),
-		"tibb": _person("female", "ragged", {"hair": "#8d6f45", "hairStyle": "Long"}, 0.66),
-	}
-	for q in [["male", "rogue", "#3a2418", "Rough"], ["female", "druid", "#4a3524", "Long"], ["male", "ragged", "#77726a", "Tied"], ["female", "ragged", "#2a1e16", "Short"], ["male", "druid", "#4e3a24", "Swept"], ["female", "rogue", "#9a9184", "Long"]]:
-		folk.append(_person(q[0], q[1], {"hair": q[2], "hairStyle": q[3]}))
-	var h := people["tibb"].hero as HeroModel   # a child's head is big for the body
-	if h.skeleton:
-		var i := h.skeleton.find_bone("mixamorig_Head")
-		(people["tibb"] as Actor).layer.overlay = func(_p, _t): h.skeleton.set_bone_pose_scale(i, Vector3.ONE * 1.22)
+	for id in Cast.VILLAGE:
+		people[id] = _person(Cast.VILLAGE[id])
+	for look in Cast.FOLK:
+		folk.append(_person(look))
 
 
 func _put(a: Actor, p: Vector2, at: Vector2, pose_name: String = "stand", solid: bool = false) -> void:
