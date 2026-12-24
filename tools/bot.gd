@@ -48,7 +48,15 @@ func run(screen: WildScreen, steps: Array) -> void:
 				eye.look_at(Vector3(s[4], s[5], s[6]))
 				eye.make_current()
 			"clear": _clear()
-			"pick": w.set("test_pick", s[1])
+			"pick":           # a number, or pieces of the answers to give: ["pick", ["father", "Goodbye"]], the last option when none fits
+				var want = s[1]
+				w.set("test_pick", want if not want is Array else func(options: Array) -> int:
+					for k in want:
+						for i in options.size():
+							if k in options[i]:
+								print("BOT SAYS ", options[i])
+								return i
+					return options.size() - 1)
 			"free":
 				var t := 0.0
 				while is_instance_valid(w) and (w.busy or not w.play) and w.end_card <= 0.0 and t < 90.0:
@@ -152,7 +160,7 @@ func _reload() -> void:
 	await get_tree().create_timer(1.2).timeout
 	print("BOT LOAD LIST ", main.current.saves.slice(0, 2).map(func(s): return [s["name"], s["kind"], s["progress"]]))
 	main.current.load_slot(0)
-	while not main.current_name in ["wild", "village", "hollow"]:
+	while not main.current_name in ["wild", "village", "hollow", "cult"]:
 		await get_tree().process_frame
 	w = main.current
 	while not w.play:
@@ -166,15 +174,18 @@ func _reload() -> void:
 func _use(id: String) -> void:
 	for t in w.things:
 		if t["id"] == id:
-			var at: Vector3 = t["at"]
-			var dir := Vector2(at.x, at.z) - w.pos
-			if dir.length() > t["r"] - 0.3:
-				await _go(Vector2(at.x, at.z) - dir.normalized() * (float(t["r"]) - 0.5))
-			var a := WorldScreen.aim_at(w.cam_p, at)
-			w.yaw_t = a.x
-			w.pitch_t = a.y
-			for i in 40:
-				await get_tree().process_frame
+			for again in 3:                  # whoever walks about may have walked on
+				var at: Vector3 = t["at"]
+				var dir := Vector2(at.x, at.z) - w.pos
+				if dir.length() > t["r"] - 0.3:
+					await _go(Vector2(at.x, at.z) - dir.normalized() * (float(t["r"]) - 0.8))
+				for i in 40:
+					var a := WorldScreen.aim_at(w.cam_p, t["at"])
+					w.yaw_t = a.x
+					w.pitch_t = a.y
+					await get_tree().process_frame
+				if w.near_thing != null and w.near_thing["id"] == id:
+					break
 			if w.near_thing == null or w.near_thing["id"] != id:
 				print("BOT CANNOT USE ", id, " near=", w.near_thing["id"] if w.near_thing else "none", " from ", w.pos)
 			w.use()
@@ -217,7 +228,7 @@ func _clear() -> void:
 				continue
 			seen[q] = false
 			var p := org + Vector2(q) * 0.3
-			if absf(p.x) < 60 and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
+			if absf(p.x - org.x) < 60 and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
 				seen[q] = true
 				todo.append(q)
 	var free := []

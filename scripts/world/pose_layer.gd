@@ -85,6 +85,15 @@ const POSES := {
 	"sword_shoulder": {"body": 0.7, "hips": Vector3(0.05, 0.98, 0), "rot": Vector3(0, 0, -4), "spine": Vector3(0, 0, 6), "head": Vector3(4, 6, -4), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.12, 0.09, 0.0), "foot_r": Vector3(-0.24, 0.09, 0.12),
 		"tool": 1.0, "grip": Vector3(-0.23, -0.12, 0.24), "haft": Vector3(-0.02, 0.8, -0.6), "arm_l": 1.0, "hand_l": Vector3(0.25, -0.33, 0.04), "elbow_l": Vector3(1, -0.1, -0.5), "elbow_r": Vector3(-1, -0.7, -0.2)},
 	"sword_low": {"spine": Vector3(6, 0, 0), "head": Vector3(8, 0, 0), "tool": 1.0, "grip": Vector3(-0.2, -0.24, 0.32), "haft": Vector3(0.12, -0.28, 1.0), "elbow_r": Vector3(-1, -0.7, -0.4)},
+	# a long staff stood beside one, and swung up to be looked at
+	"staff": {"spine": Vector3(5, 0, 0), "head": Vector3(6, 0, 0), "tool": 1.0, "grip": Vector3(-0.34, 0.0, 0.26), "haft": Vector3(-0.05, 1.0, 0.04), "elbow_r": Vector3(-1, -0.7, -0.2)},
+	# hands through the bars; arms round oneself; down on the floor with the face hidden
+	"bars": {"spine": Vector3(10, 0, 0), "head": Vector3(-8, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.14, 0.06, 0.34), "hand_r": Vector3(-0.15, 0.02, 0.34), "elbow_l": Vector3(1, -0.9, 0), "elbow_r": Vector3(-1, -0.9, 0), "curl": 0.9},
+	"beg": {"spine": Vector3(14, 0, 0), "head": Vector3(-12, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.14, 0.06, 0.34), "hand_r": Vector3(-0.1, -0.06, 0.6), "elbow_l": Vector3(1, -0.9, 0), "elbow_r": Vector3(-0.8, -1, 0), "curl": 0.35},
+	"huddle": {"spine": Vector3(17, 0, 0), "head": Vector3(8, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(-0.1, -0.02, 0.2), "hand_r": Vector3(0.1, -0.07, 0.235), "elbow_l": Vector3(0.7, -1, 0.1), "elbow_r": Vector3(-0.7, -1, 0.1), "curl": 0.6, "shake": 0.35,
+		"point_l": Vector3(-0.9, 0.3, -0.2), "palm_l": Vector3(0, 0, -1), "point_r": Vector3(0.9, 0.3, -0.2), "palm_r": Vector3(0, 0, -1)},
+	"bow_down": {"body": 1.0, "hips": Vector3(0, 0.36, -0.22), "rot": Vector3(58, 0, 0), "spine": Vector3(32, 0, 0), "head": Vector3(18, 0, 0), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.24, 0.42, 0.2), "hand_r": Vector3(-0.24, 0.42, 0.2), "elbow_l": Vector3(1, 0, -0.4), "elbow_r": Vector3(-1, 0, -0.4),
+		"leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.15, 0.09, -0.52), "foot_r": Vector3(-0.15, 0.09, -0.52), "toe": 60.0, "curl": 0.1},
 	# sailors at their places: sat on a crate, hung in the shrouds, on the end of a rope, with the lamp
 	"sit": {"body": 1.0, "hips": Vector3(0, 0.64, 0), "spine": Vector3(30, 0, 0), "head": Vector3(-16, 0, 0), "leg_l": 1.0, "leg_r": 1.0, "foot_l": Vector3(0.2, 0.09, 0.4), "foot_r": Vector3(-0.17, 0.09, 0.52),
 		"knee_l": Vector3(0.3, 0.3, 1), "knee_r": Vector3(-0.25, 0.3, 1), "arm_l": 1.0, "arm_r": 1.0, "hand_l": Vector3(0.04, -0.27, 0.36), "hand_r": Vector3(-0.05, -0.3, 0.34), "elbow_l": Vector3(1, -0.7, 0), "elbow_r": Vector3(-1, -0.7, 0), "curl": 0.6},

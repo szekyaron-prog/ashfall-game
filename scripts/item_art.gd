@@ -110,6 +110,9 @@ func _model(id: String, o: Dictionary) -> void:
 		"flask": _flask(n, col)
 		"key": _key(n, col)
 		"letter": _letter(n, col)
+		"scroll":
+			_scroll(n, col)
+			turn = Vector3(0.2, 0.3, -0.5)
 		"tunic":
 			n.add_child(HeroModel.garment("ragged"))
 			turn = Vector3(0, 0.35, 0)
@@ -445,3 +448,16 @@ func _candle(n: Node3D, col: Color) -> void:
 		Kit.ball(n, 0.05, Vector3(q[0], q[1], q[2]), Kit.mat(col, 0.45), Vector3(0.8, 3.0, 0.8))
 	Kit.beam(n, Vector3(0, 0.74, 0), Vector3(0.03, 0.9, 0), 0.015, Kit.mat(Color(0.05, 0.04, 0.03), 0.9))
 	n.rotation.z = -0.35
+
+
+## Rolled up, tied and sealed. The colour is that of the seal and the ends.
+func _scroll(n: Node3D, c: Color) -> void:
+	var paper := Kit.mat(Color(0.5, 0.42, 0.29), 0.95, 0.0, "grain_n", 2.0)
+	Kit.cyl(n, 0.12, 0.125, 1.0, Vector3.ZERO, paper, Vector3.ZERO, 24)
+	Kit.cyl(n, 0.105, 0.11, 1.02, Vector3(0.05, 0.0, 0.045), paper, Vector3.ZERO, 24)
+	for y in [-0.6, 0.6]:
+		Kit.cyl(n, 0.045, 0.045, 0.22, Vector3(0.02, y * 0.92, 0.02), Kit.mat(Color(0.12, 0.075, 0.045), 0.7), Vector3.ZERO, 14)
+		Kit.ball(n, 0.075, Vector3(0.02, y * 1.12, 0.02), Kit.mat(c.darkened(0.45), 0.6))
+	for y in [-0.035, 0.035]:
+		Kit.cyl(n, 0.142, 0.142, 0.018, Vector3(0.018, y, 0.016), Kit.mat(c.darkened(0.25), 0.8), Vector3.ZERO, 24)
+	Kit.cyl(n, 0.085, 0.09, 0.03, Vector3(0.03, 0.0, 0.158), Kit.mat(c, 0.35), Vector3(90, 0, 0), 20)

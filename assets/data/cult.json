@@ -1,0 +1,1308 @@
+{
+ "_about": "The Table: everything said in the cult's cave and by the woman who walked out of it. Read by scripts/screens/cult.gd and scripts/world/linnet.gd. people: hello the first time, again after that, topics as in dunmarrow.json (ask, lines, need, unless, sets, choose, again), plus roll: {title, why, trait, diff, win, lose} and do: what the scene does when the talk is over. A question in quotes is said out loud, one in brackets is done. freed: what a prisoner says when the door opens.",
+ "people": {
+  "porter": {
+   "name": "The one at the door",
+   "hello": [
+    [
+     "",
+     "Somebody is sitting on a stool just inside, with a ram's skull where the face should be. There's a loaf on their knees."
+    ],
+    [
+     "porter",
+     "Have you eaten?"
+    ]
+   ],
+   "again": [
+    "Still hungry? Straight on. Follow the smell.",
+    "Wipe your feet. Somebody has to mop that."
+   ],
+   "topics": [
+    {
+     "ask": "\"Who are you?\"",
+     "lines": [
+      [
+       "*",
+       "I do the door. Come in or go out, you're letting the cold through."
+      ]
+     ]
+    },
+    {
+     "ask": "\"What is this place?\"",
+     "lines": [
+      [
+       "*",
+       "The Table. Everybody sits down, everybody gets a bowl."
+      ],
+      [
+       "*",
+       "We had a bad winter once. A door was shut on us. So now nobody gets turned away from this one. Not anybody, not ever."
+      ]
+     ],
+     "sets": "cult_table"
+    },
+    {
+     "ask": "\"Why are you wearing a skull?\"",
+     "lines": [
+      [
+       "*",
+       "Have you ever watched somebody eat when they're really starving? You don't want to know who it is."
+      ],
+      [
+       "*",
+       "So we don't. It's only manners."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Somebody is shouting back there.\"",
+     "lines": [
+      [
+       "*",
+       "That's the larder."
+      ],
+      [
+       "*",
+       "Don't shout back at them. It gets their hopes up."
+      ]
+     ],
+     "sets": "cult_heard"
+    },
+    {
+     "ask": "\"Does anybody ever leave?\"",
+     "lines": [
+      [
+       "*",
+       "One did. Ten days ago. She got up off the stone and walked right past this stool."
+      ],
+      [
+       "*",
+       "We all had our faces on the floor, so nobody can say which way she went. The Host asked me four times. I still can't say."
+      ]
+     ],
+     "sets": "cult_walked"
+    }
+   ]
+  },
+  "server": {
+   "name": "The one with the bowls",
+   "hello": [
+    [
+     "server",
+     "Sit anywhere. Not there, that's Perrin's."
+    ],
+    [
+     "server",
+     "Well. It was Perrin's."
+    ]
+   ],
+   "again": [
+    "There's more if you want it. There's always more.",
+    "Bowl or no bowl?"
+   ],
+   "topics": [
+    {
+     "ask": "\"What's in the pot?\"",
+     "lines": [
+      [
+       "*",
+       "Tonight? A charcoal burner."
+      ],
+      [
+       "*",
+       "Big man. We'll have him till Thursday."
+      ],
+      [
+       "",
+       "She holds out a bowl. It has barley in it, and a bit of carrot. It smells very good, and that's the worst thing about it."
+      ]
+     ],
+     "sets": "cult_pot",
+     "choose": [
+      {
+       "say": "[Eat it.]",
+       "lines": [
+        [
+         "",
+         "It tastes like pork. You finish it before you've decided to."
+        ],
+        [
+         "*",
+         "There. You see? Everybody thinks it'll be harder."
+        ]
+       ],
+       "sets": "cult_ate",
+       "stress": 1,
+       "feeds": 2
+      },
+      {
+       "say": "[Give it back.]",
+       "lines": [
+        [
+         "*",
+         "Suit yourself. It won't be wasted."
+        ]
+       ],
+       "sets": "cult_pushed"
+      }
+     ]
+    },
+    {
+     "ask": "\"Who's Perrin?\"",
+     "lines": [
+      [
+       "*",
+       "My husband. He got thin, the second winter. When they get thin you have to be quick about it."
+      ],
+      [
+       "*",
+       "He'd have wanted it. He always said, don't waste anything."
+      ]
+     ]
+    },
+    {
+     "ask": "\"How long have you been down here?\"",
+     "lines": [
+      [
+       "*",
+       "Nine winters. There were nineteen of us who came in. I'm the eleventh bowl. You get a number, it keeps it fair."
+      ],
+      [
+       "*",
+       "There's six bowls now. I still call mine the eleventh."
+      ]
+     ]
+    },
+    {
+     "ask": "[Tip the pot over.]",
+     "lines": [
+      [
+       "",
+       "It takes both hands. Nineteen dinners go hissing into the fire."
+      ],
+      [
+       "*",
+       "Oh, no. And we'd laid you a place."
+      ]
+     ],
+     "need": "cult_pot",
+     "do": "war"
+    }
+   ]
+  },
+  "carver": {
+   "name": "The one with the apron",
+   "hello": [
+    [
+     "carver",
+     "Mind the floor. It's wet."
+    ]
+   ],
+   "again": [
+    "If you're staying, hold this.",
+    "Not now. This bit wants looking at."
+   ],
+   "topics": [
+    {
+     "ask": "\"What are you doing?\"",
+     "lines": [
+      [
+       "*",
+       "Thursday."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Do they suffer?\"",
+     "lines": [
+      [
+       "*",
+       "Not with me. I was a butcher in Dunmarrow. I had the shop by the well, till I went to see my sister in the hills and it snowed."
+      ],
+      [
+       "*",
+       "You talk to them, you keep your hand warm, and you're quick."
+      ],
+      [
+       "*",
+       "The Host isn't quick. The Host says that when it's for the Guest it has to be slow, or it isn't grace."
+      ]
+     ],
+     "sets": "cult_slow"
+    },
+    {
+     "ask": "\"Dunmarrow knew you?\"",
+     "lines": [
+      [
+       "*",
+       "I shouted my name at that gate till my voice went. I'd sold every one of them their Sunday dinner."
+      ],
+      [
+       "*",
+       "Somebody up on the wall said they had no butcher called that."
+      ]
+     ]
+    },
+    {
+     "ask": "\"You could just stop.\"",
+     "lines": [
+      [
+       "*",
+       "I could. And then what's everybody going to eat?"
+      ],
+      [
+       "",
+       "You wait for the rest of it, but that was all of it."
+      ]
+     ]
+    }
+   ]
+  },
+  "singer": {
+   "name": "The one who listens",
+   "hello": [
+    [
+     "singer",
+     "Shh. We're listening."
+    ]
+   ],
+   "again": [
+    "Nothing yet.",
+    "Shh."
+   ],
+   "topics": [
+    {
+     "ask": "\"What for?\"",
+     "lines": [
+      [
+       "*",
+       "It used to talk to us. Every night at supper, nine years. She'd open her mouth, and it came out."
+      ],
+      [
+       "*",
+       "Ten days ago it stopped in the middle of a word."
+      ]
+     ]
+    },
+    {
+     "ask": "\"What did it say?\"",
+     "lines": [
+      [
+       "*",
+       "It said thank you."
+      ],
+      [
+       "",
+       "She says it as if it's the best thing that ever happened to her. It might be."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Whose mouth?\"",
+     "lines": [
+      [
+       "*",
+       "The Host's girl's. She lay on the stone there. She never got hungry and she hardly got older."
+      ],
+      [
+       "*",
+       "We loved her very much. We kept her hair combed."
+      ]
+     ],
+     "sets": "cult_girl"
+    }
+   ]
+  },
+  "keeper": {
+   "name": "The one with the chain",
+   "hello": [
+    [
+     "keeper",
+     "You can look. Don't put your fingers in."
+    ]
+   ],
+   "again": [
+    "Same three as before. Well. Two and a half.",
+    "Don't promise them things. It makes them cry, and then I can't sleep."
+   ],
+   "topics": [
+    {
+     "ask": "\"Where do these people come from?\"",
+     "lines": [
+      [
+       "*",
+       "The road. They come to the door and they're hungry, same as you. So we give them supper."
+      ],
+      [
+       "*",
+       "It's very hard to run away in the middle of supper."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Let them out.\"",
+     "lines": [
+      [
+       "*",
+       "Can't. I haven't got the key. It hangs on the Host's staff, with the birds."
+      ]
+     ],
+     "sets": "cult_key_known"
+    },
+    {
+     "ask": "\"Doesn't it bother you, listening to them?\"",
+     "lines": [
+      [
+       "*",
+       "The one with the red hair sells me a comb every night. I've bought it eleven times. He's still got it."
+      ],
+      [
+       "*",
+       "I like him. I hope he's not Thursday."
+      ]
+     ]
+    },
+    {
+     "ask": "[Tell him to look the other way for a while.]",
+     "lines": [
+      [
+       "",
+       "You say it quietly, and you don't smile."
+      ]
+     ],
+     "unless": "keeper_gone",
+     "roll": {
+      "title": "A Quiet Word",
+      "why": "Persuade the keeper to be somewhere else",
+      "trait": "presence",
+      "diff": 13,
+      "win": {
+       "lines": [
+        [
+         "*",
+         "My back itches. I'm going to go and have somebody look at it."
+        ],
+        [
+         "*",
+         "It's a big back. It'll take them a while."
+        ]
+       ],
+       "sets": "keeper_gone",
+       "do": "leave"
+      },
+      "lose": {
+       "lines": [
+        [
+         "*",
+         "No. You want to be careful, saying that sort of thing. They'll think you're not hungry."
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "host": {
+   "name": "The Host",
+   "hello": [
+    [
+     "",
+     "He's taller than the others, and his staff is taller than he is. There are birds' skulls tied to it, and they knock together when he turns round."
+    ],
+    [
+     "host",
+     "There you are. Have they fed you?"
+    ],
+    [
+     "host",
+     "I'm the Host. I sit at the end and I eat last. That's all it means."
+    ]
+   ],
+   "again": [
+    "Sit down, if you like. Everybody else does.",
+    "Have you found her?",
+    "You look tired. Have you eaten?"
+   ],
+   "topics": [
+    {
+     "ask": "\"What is all this for?\"",
+     "lines": [
+      [
+       "*",
+       "Nine winters ago there were sixty of us in front of a gate. You could see the smoke from their chimneys. Forty-one of us stayed and waited for it to open."
+      ],
+      [
+       "*",
+       "Nineteen of us turned round and found this hole. We ate our boots. Then we ate Tam Oakes, who was dead already."
+      ],
+      [
+       "*",
+       "I said grace over him, because you do. And something said it with me."
+      ]
+     ],
+     "sets": "cult_story"
+    },
+    {
+     "ask": "\"What said it with you?\"",
+     "lines": [
+      [
+       "*",
+       "We call it the Guest. You lay a place for it, and it comes."
+      ],
+      [
+       "*",
+       "It had no mouth of its own, so it borrowed one. It was kind to us. Nobody else had been."
+      ]
+     ],
+     "need": "cult_story",
+     "sets": "cult_guest"
+    },
+    {
+     "ask": "\"What do you want from me?\"",
+     "lines": [
+      [
+       "*",
+       "There's a woman out in the trees, in a grey shift. She doesn't know what year it is. She lay on this stone for nine years, and then she got up and left."
+      ],
+      [
+       "*",
+       "She runs when she sees horns. But you've got a face. She'd come with you."
+      ],
+      [
+       "*",
+       "What's in her belongs to the whole table. If we don't share it out it'll go cold, and then it was all for nothing. Every one of them."
+      ]
+     ],
+     "sets": "cult_asked",
+     "choose": [
+      {
+       "say": "\"I'll find her.\"",
+       "lines": [
+        [
+         "*",
+         "Be nice to her. She likes to be told what's going to happen."
+        ]
+       ],
+       "sets": "cult_bargain"
+      },
+      {
+       "say": "\"What do I get?\"",
+       "lines": [
+        [
+         "*",
+         "There was a man who talked to the dead, and he wore it on his back. It would fit you. There's a good knife. And a few old words, written down, that work once."
+        ],
+        [
+         "*",
+         "And you'd never eat alone again. I'd have started with that."
+        ]
+       ],
+       "sets": "cult_bargain"
+      },
+      {
+       "say": "\"You want me to bring her here to die.\"",
+       "lines": [
+        [
+         "*",
+         "Yes."
+        ],
+        [
+         "",
+         "He waits, in case you have another question."
+        ]
+       ],
+       "sets": "cult_refused"
+      }
+     ]
+    },
+    {
+     "ask": "\"All right. I'll bring her to you.\"",
+     "lines": [
+      [
+       "*",
+       "Good. She'll be cold. Take her the short way."
+      ]
+     ],
+     "need": "cult_refused",
+     "unless": [
+      "cult_bargain"
+     ],
+     "sets": "cult_bargain"
+    },
+    {
+     "ask": "\"Let the people in the cells go.\"",
+     "lines": [
+      [
+       "*",
+       "And eat what?"
+      ],
+      [
+       "*",
+       "I'm not trying to be clever. Tell me what, and I'll go and open the doors myself."
+      ],
+      [
+       "",
+       "You think about it. He really does wait."
+      ],
+      [
+       "*",
+       "No. Nobody ever has an answer."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Linnet thinks she's nineteen. She asked me where her father is.\"",
+     "lines": [
+      [
+       "",
+       "The little skulls on the staff stop moving."
+      ]
+     ],
+     "need": "linnet_father",
+     "unless": "host_asked",
+     "sets": "host_asked",
+     "roll": {
+      "title": "Her Father",
+      "why": "Reach the man under the skull",
+      "trait": "presence",
+      "diff": 13,
+      "win": {
+       "lines": [
+        [
+         "",
+         "He takes hold of the horns, one in each hand, and lifts the skull off. There's an old man under it. He looks like nobody in particular."
+        ],
+        [
+         "host",
+         "She was so cold. She was nineteen and she couldn't feel her feet. And it said it would keep her warm. I only had to say yes for her."
+        ],
+        [
+         "host",
+         "Take the key. Go on, take it now, before I get hungry."
+        ],
+        [
+         "host",
+         "The others won't let you by. I'm sorry about that. I taught them to be polite, and it's all they've got left."
+        ]
+       ],
+       "sets": "host_yields",
+       "gain": "cult_key",
+       "do": "fight"
+      },
+      "lose": {
+       "lines": [
+        [
+         "*",
+         "She hasn't got a father. She's got a place at the table."
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "ask": "[Draw your weapon.]",
+     "lines": [
+      [
+       "",
+       "He looks at the blade, and then at the pot, as if he's working something out."
+      ],
+      [
+       "host",
+       "Oh dear. And you haven't even eaten."
+      ]
+     ],
+     "do": "fight"
+    }
+   ],
+   "after": [
+    "Sit down. It's your place now, we've moved everybody up one.",
+    "It asked about you last night. It said to say you're welcome.",
+    "She was the best we ever had. Everybody said so."
+   ]
+  },
+  "jory": {
+   "name": "The pedlar",
+   "hello": [
+    [
+     "jory",
+     "You! You with the face! Oh, thank God, a face. Come here, come here."
+    ],
+    [
+     "jory",
+     "Jory Quill. Needles, ribbon, combs, a very good soap. You can have it all. The whole lot. Just get me out."
+    ]
+   ],
+   "again": [
+    "You came back! Is that a key? That's not a key.",
+    "Any news? It's all right, you can lie."
+   ],
+   "topics": [
+    {
+     "ask": "\"What happened to you?\"",
+     "lines": [
+      [
+       "*",
+       "I knocked. That's all I did! It was raining, I saw a light, and a fellow with horns asked me if I'd eaten."
+      ],
+      [
+       "*",
+       "And I said no. I've thought about that a lot."
+      ]
+     ]
+    },
+    {
+     "ask": "\"What do they do with you?\"",
+     "lines": [
+      [
+       "*",
+       "They come and take one out. And after a while it smells like supper."
+      ],
+      [
+       "*",
+       "And God help me, my mouth waters. Every time."
+      ]
+     ],
+     "sets": "cult_pot"
+    },
+    {
+     "ask": "\"How do I get this open?\"",
+     "lines": [
+      [
+       "*",
+       "The tall one's got the key. It's tied to his stick."
+      ],
+      [
+       "*",
+       "Or you could hit the lock, very hard. But then they'd all hear it, and there'd be a lot of horns in here all at once."
+      ]
+     ],
+     "sets": "cult_key_known"
+    },
+    {
+     "ask": "\"I'll get you out.\"",
+     "lines": [
+      [
+       "*",
+       "You will? Say it again."
+      ],
+      [
+       "*",
+       "No, don't. Don't say it. The last one said it too. Just go and do it."
+      ]
+     ],
+     "sets": "cult_promised",
+     "hope": 1
+    },
+    {
+     "ask": "\"They've offered me a trade.\"",
+     "lines": [
+      [
+       "*",
+       "What, for us? What for?"
+      ],
+      [
+       "",
+       "You tell him."
+      ],
+      [
+       "*",
+       "One woman. And after that they'd stop, would they?"
+      ],
+      [
+       "*",
+       "They won't stop. I sell soap, and even I can see they won't stop."
+      ]
+     ],
+     "need": "cult_asked"
+    }
+   ],
+   "freed": [
+    [
+     "jory",
+     "Is it done? Is it really done? Oh, I could kiss you. I won't. I haven't washed since Tuesday."
+    ],
+    [
+     "jory",
+     "Here. They took the combs and left me the coat, and these were sewn in the lining. I had them off a man in a ditch. He said they work once each."
+    ],
+    [
+     "jory",
+     "Which I thought was a good joke, at the time. A thing that works once."
+    ]
+   ]
+  },
+  "aldith": {
+   "name": "The charcoal burner",
+   "hello": [
+    [
+     "aldith",
+     "Is it my turn?"
+    ],
+    [
+     "aldith",
+     "Oh. You haven't got horns. Sorry, I can't see very well in here."
+    ]
+   ],
+   "again": [
+    "I'm still here.",
+    "Talk to the pedlar, will you? He stops crying when somebody talks to him."
+   ],
+   "topics": [
+    {
+     "ask": "\"Who are you?\"",
+     "lines": [
+      [
+       "*",
+       "Aldith. We burn charcoal, me and Wat, up behind the mill."
+      ],
+      [
+       "*",
+       "Wat went yesterday."
+      ]
+     ]
+    },
+    {
+     "ask": "\"I'm sorry about your husband.\"",
+     "lines": [
+      [
+       "*",
+       "I could smell it."
+      ],
+      [
+       "*",
+       "They'd given us nothing for two days, and I could smell it, and I was hungry."
+      ],
+      [
+       "*",
+       "Don't tell anybody that. Please don't tell anybody I was hungry."
+      ]
+     ],
+     "sets": "aldith_told"
+    },
+    {
+     "ask": "\"Can you fight?\"",
+     "lines": [
+      [
+       "*",
+       "I've split logs for thirty years. But not through a door."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Did you see the woman on the stone?\"",
+     "lines": [
+      [
+       "*",
+       "When they brought us in. She was flat on her back with her eyes open, and that voice was coming out of her. It wasn't her voice."
+      ],
+      [
+       "*",
+       "Then one night it stopped. She sat up and said, I'm cold. Just like a girl would."
+      ],
+      [
+       "*",
+       "And there they all were with their faces on the floor. I thought, run, you stupid girl. And she did."
+      ]
+     ],
+     "sets": "cult_walked"
+    }
+   ],
+   "freed": [
+    [
+     "aldith",
+     "Which way is out? No, don't walk me. Just point."
+    ],
+    [
+     "aldith",
+     "I'm going by the kitchen first. He's still in that pot, and I'm taking him home."
+    ],
+    [
+     "aldith",
+     "You keep this. It's only a whetstone. It was his. He'd have liked you, and he didn't like people."
+    ]
+   ]
+  },
+  "osbert": {
+   "name": "The old man",
+   "hello": [
+    [
+     "osbert",
+     "You can come in if you like. It isn't locked."
+    ]
+   ],
+   "again": [
+    "Still here. Well, I would be.",
+    "Is it snowing out? It sounds like it's snowing."
+   ],
+   "topics": [
+    {
+     "ask": "\"It isn't locked? Then why don't you leave?\"",
+     "lines": [
+      [
+       "*",
+       "If I go, they'll only have to catch somebody else."
+      ],
+      [
+       "*",
+       "I'm seventy-one. I've had my dinners."
+      ]
+     ],
+     "sets": "osbert_stays"
+    },
+    {
+     "ask": "\"You know these people.\"",
+     "lines": [
+      [
+       "*",
+       "I stood in the snow with them. I was one of the nineteen."
+      ],
+      [
+       "*",
+       "I ate what they ate. Then one evening I said I wasn't hungry, and that's when I got a room of my own."
+      ]
+     ],
+     "need": "osbert_stays",
+     "sets": "osbert_told"
+    },
+    {
+     "ask": "\"What if there was nobody left to feed?\"",
+     "lines": [
+      [
+       "*",
+       "That's a terrible thing to say."
+      ],
+      [
+       "",
+       "He thinks about it for a while."
+      ],
+      [
+       "*",
+       "Come and tell me, if it's ever true. I'll want to hear it from somebody."
+      ]
+     ],
+     "need": "osbert_stays"
+    },
+    {
+     "ask": "\"What's behind the big stone?\"",
+     "lines": [
+      [
+       "*",
+       "The old room. Somebody painted it before there was any of us."
+      ],
+      [
+       "*",
+       "There's a knight buried in there. She came to stop us, the second winter. Big woman, very polite. She said it wasn't our fault, and then she drew her sword anyway."
+      ],
+      [
+       "*",
+       "The Host was fond of her. He wouldn't let anybody touch her things."
+      ]
+     ],
+     "need": "osbert_told",
+     "sets": "cult_knight"
+    }
+   ],
+   "freed": [
+    [
+     "osbert",
+     "All of them?"
+    ],
+    [
+     "",
+     "You tell him. He asks for the names, and you only know one or two."
+    ],
+    [
+     "osbert",
+     "All right. Then I'll go and see what the sky looks like."
+    ],
+    [
+     "osbert",
+     "The knight in the old room. The lid's chained, but the pin only looks rusted in. She said nobody was to have her things until somebody finished what she came for. Well. That's you."
+    ]
+   ]
+  },
+  "linnet": {
+   "name": "A woman in a grey shift",
+   "hello": [
+    [
+     "",
+     "She hears you and stops dead. A grey shift, bare feet, both arms wrapped round herself. She looks at the top of your head first, as if she's checking for something."
+    ],
+    [
+     "linnet",
+     "You haven't got horns."
+    ],
+    [
+     "linnet",
+     "Sorry. That's a stupid thing to say to a person. Hello."
+    ]
+   ],
+   "again": [
+    "Oh, it's you. I thought... no. It's you.",
+    "Have they opened the gate yet?",
+    "I keep walking and it keeps being the same trees."
+   ],
+   "topics": [
+    {
+     "ask": "\"Who are you?\"",
+     "lines": [
+      [
+       "*",
+       "Linnet. Linnet Sayer. I'm nineteen. My father's Edric, he mends harness."
+      ],
+      [
+       "*",
+       "We're going to Dunmarrow, all of us. There's sixty of us on the road. You must have walked right past them."
+      ],
+      [
+       "",
+       "There's nobody on the road. And she isn't nineteen."
+      ]
+     ],
+     "sets": "linnet_father"
+    },
+    {
+     "ask": "\"What are you so afraid of?\"",
+     "lines": [
+      [
+       "*",
+       "There's a cave, back over there. I woke up in it. I was on a big flat stone, and there were people all round me with horns on, and they all had their faces on the floor."
+      ],
+      [
+       "*",
+       "So I got up and walked out. Nobody said anything. I don't know how I got there, I've tried and tried. There's the snow, and then there's the stone."
+      ]
+     ],
+     "sets": "cult_cave"
+    },
+    {
+     "ask": "\"What's the last thing you remember?\"",
+     "lines": [
+      [
+       "*",
+       "Snow. My father was rubbing my feet. He said, somebody's coming who'll keep you warm, and all you have to do is say yes."
+      ],
+      [
+       "*",
+       "I think I said yes."
+      ],
+      [
+       "*",
+       "Then it's like falling asleep with your mouth open. My throat hurts as if I've been talking for a week."
+      ]
+     ],
+     "sets": "linnet_yes"
+    },
+    {
+     "ask": "\"Are you hurt?\"",
+     "lines": [
+      [
+       "*",
+       "Just cold. And look at my hands. Do they look right to you? They look like my mother's."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Is anybody looking for you?\"",
+     "lines": [
+      [
+       "*",
+       "My sister will be. Wren. She's only little. She ran on ahead, shouting her name at everybody, so they'd know who to open the gate for."
+      ],
+      [
+       "*",
+       "Have they opened it? Do you know?"
+      ]
+     ],
+     "sets": "linnet_wren",
+     "choose": [
+      {
+       "say": "\"Yes. They opened it.\"",
+       "lines": [
+        [
+         "*",
+         "Oh, good. Oh, that's good. She'd never have stopped shouting."
+        ]
+       ]
+      },
+      {
+       "say": "\"I don't know.\"",
+       "lines": [
+        [
+         "*",
+         "No. Well. Somebody will."
+        ]
+       ]
+      },
+      {
+       "say": "\"No. They never opened it.\"",
+       "lines": [
+        [
+         "*",
+         "Don't say that."
+        ],
+        [
+         "*",
+         "She was really loud. They'd have had to hear her."
+        ]
+       ],
+       "stress": 1
+      }
+     ]
+    },
+    {
+     "ask": "\"Stay away from that cave.\"",
+     "lines": [
+      [
+       "*",
+       "You don't have to tell me twice."
+      ],
+      [
+       "*",
+       "If you go in there, don't let them give you anything to eat. I don't know why I said that."
+      ]
+     ],
+     "need": "cult_cave",
+     "unless": "cult_in",
+     "sets": "linnet_warned"
+    },
+    {
+     "ask": "\"Your father's in the cave. He's asking for you.\"",
+     "lines": [
+      [
+       "*",
+       "He is? Is he all right? Is he warm?"
+      ]
+     ],
+     "need": "cult_bargain",
+     "unless": [
+      "cult_cleared|cult_war|cult_served"
+     ],
+     "again": true,
+     "choose": [
+      {
+       "say": "\"He's waiting for you. I'll take you.\"",
+       "lines": [
+        [
+         "*",
+         "Then why didn't you say so? Come on. I'm freezing."
+        ],
+        [
+         "",
+         "She takes hold of your sleeve, the way you'd do with somebody you trust."
+        ]
+       ],
+       "sets": "linnet_follows",
+       "do": "follow"
+      },
+      {
+       "say": "\"No. Forget I said it. Don't go near there.\"",
+       "lines": [
+        [
+         "*",
+         "You've gone a funny colour."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "ask": "\"It's over. I have to tell you something.\"",
+     "lines": [
+      [
+       "*",
+       "Is it a bad thing? Say it quickly, then."
+      ]
+     ],
+     "need": "cult_freed",
+     "unless": "woman_saved",
+     "sets": "woman_saved",
+     "choose": [
+      {
+       "say": "[Tell her all of it.]",
+       "lines": [
+        [
+         "",
+         "You tell her. The gate, the winter, the stone, the nine years. You don't leave out her father."
+        ],
+        [
+         "*",
+         "Nine."
+        ],
+        [
+         "*",
+         "So I'm twenty-eight. I missed the whole... all right."
+        ],
+        [
+         "*",
+         "And Wren?"
+        ],
+        [
+         "",
+         "You don't have to say it."
+        ],
+        [
+         "*",
+         "She shouted it, though. She shouted it really loud."
+        ],
+        [
+         "*",
+         "I'm going to go and sit with her. Somebody ought to tell her she can stop."
+        ],
+        [
+         "*",
+         "Here, take this. It was in my hand when I woke up. It kept me warm, and I don't think I want to know how."
+        ]
+       ],
+       "sets": "linnet_truth",
+       "gain": "linnet_charm",
+       "hope": 2
+      },
+      {
+       "say": "[Tell her they were only robbers.]",
+       "lines": [
+        [
+         "*",
+         "Robbers. Well, that makes sense. With the horns and everything."
+        ],
+        [
+         "*",
+         "You're not very good at that, are you?"
+        ],
+        [
+         "*",
+         "It's all right. You can tell me when I'm warm. Come and find me at the gate."
+        ]
+       ],
+       "sets": "linnet_lied",
+       "hope": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "brought": [
+   [
+    "",
+    "c_kneel"
+   ],
+   [
+    "linnet",
+    "That's the stone. That's my stone. Why have we come back to..."
+   ],
+   [
+    "",
+    "She looks at the tall one. Then she looks at his hands."
+   ],
+   [
+    "linnet",
+    "Dad?"
+   ],
+   [
+    "host",
+    "Hello, little bird. You must be frozen. Come and lie down."
+   ],
+   [
+    "linnet",
+    "You said he was asking for me."
+   ]
+  ],
+  "give": [
+   [
+    "linnet",
+    "Will it be warm?"
+   ],
+   [
+    "host",
+    "Warmer than you've ever been."
+   ],
+   [
+    "",
+    "c_climbs"
+   ],
+   [
+    "linnet",
+    "Will you tell Wren? She'll be at the gate."
+   ]
+  ],
+  "refuse": [
+   [
+    "host",
+    "Oh, don't. Not when we've all come to the table."
+   ]
+  ],
+  "supper": [
+   [
+    "server",
+    "There's a bowl for you. It's only right, you brought it."
+   ]
+  ],
+  "gift": [
+   [
+    "host",
+    "The robes in the old room are yours. So is this. It's called Grace, and it's never once been washed."
+   ],
+   [
+    "host",
+    "Go home, if you like. You'll be back. Nobody else is going to know what you know."
+   ]
+  ]
+ },
+ "narration": {
+  "c_mouth": "There's a loaf on a flat stone beside the hole, and a jug of water. It's today's loaf.",
+  "c_mouth_heads": "The heads hang lower here. Somebody has turned them all to face the door.",
+  "c_enter": "It's warm in here. That's the first thing that's wrong.",
+  "c_hall": "One long table, and places laid for nineteen. There's a pot on the fire that a calf would fit in. It smells like Sunday.",
+  "c_cells": "\"Is somebody there? You're walking differently. You're not one of them, are you? Please! Over here!\"",
+  "c_larder": "They hang in a row, wrapped in clean cloth. Somebody has pinned a name to every one of them, so that grace can be said properly.",
+  "c_sanctum": "The stone is as long as a person, and worn in the middle. The candles have been burning so long that they've grown into the floor.",
+  "c_old": "Nobody comes in here. There's dust on the floor, and it's the only dust you've seen.",
+  "c_wall": "Somebody painted this before there was a village, or a gate. A long table, and people sitting at it. At the end there's a place with nobody in it, and everybody in the picture is looking at that place.",
+  "c_wall_ash": "The tall shape at the end holds its hands out, like somebody carrying a thing home. There are three marks under it, and you've heard them said out loud. The last one is a house.",
+  "c_idol": "It's made of horns, and rope, and other people's spoons. There's a clean plate in front of it. There's always a clean plate.",
+  "c_stone": "There's a dent in the stone, the shape of somebody lying on her back. Nine years is a long time to lie still.",
+  "c_names": "Nineteen names, scratched into the end of the table. Thirteen are crossed out. Each cross has a little fork next to it, and it takes you a moment to see that it's meant to be a joke.",
+  "c_block": "The block has a dip in the middle. The knives are very clean. Next to them there's a little pot of flowers.",
+  "c_boots": "Shoes, all in pairs, all polished. There's a child's pair. They haven't been here long enough to get dusty.",
+  "c_bed": "One blanket, folded. He makes his bed.",
+  "c_locked": "It's a good lock. You can hear somebody behind it trying not to breathe.",
+  "c_break_ok": "The lock goes on the second blow. It rings all the way down the passage, and somewhere a bench scrapes back.",
+  "c_break_fail": "The lock holds. The noise doesn't care. Somewhere a bench scrapes back.",
+  "c_break_quiet": "The lock goes on the second blow. You wait. Nobody comes. It must be a very big back.",
+  "c_war": "\"Somebody's hurting the door,\" says a voice in the dark. It sounds worried about the door.",
+  "c_wait": "\"Not yet,\" says the voice behind the bars. \"They're still out there. I'd only get to the table.\"",
+  "c_unlocked": "It was never locked. It only looks like the other two.",
+  "c_war_host": "\"Everybody up, please. Our guest is leaving.\"",
+  "c_hall_won": "The pot is still going. You take it off the fire. It seems like the least you can do.",
+  "c_won": "The candles go out from the back to the front, one after the other, as if somebody was walking along them. Then it's just a cave.",
+  "c_won_host": "He sits down on the stone with the skull in his lap. \"I never liked the taste,\" he says. \"I want you to know that.\"",
+  "c_key": "The key was tied on with a bit of ribbon. It's a child's ribbon.",
+  "c_open": "The door swings open. It's never been oiled on the inside.",
+  "c_all_out": "That's all of them. The passage is very quiet without the begging.",
+  "c_empty": "The cells are open. Somebody has folded the blankets. There's a comb on the floor, a good one, and nobody in here to sell it.",
+  "c_kneel": "They see her. Nobody says a word. One after another they get down and put their faces on the floor.",
+  "c_climbs": "She climbs up by herself. She lies down and folds her hands, because that's how she woke up.",
+  "c_long": "It takes a long time. He wasn't lying about that.",
+  "c_sing": "Somebody is singing. After a while you notice that it isn't anybody in the room.",
+  "c_ate_her": "You eat. Nobody watches you do it. It's only manners.",
+  "c_not_ate": "You put the bowl down. Nobody minds. They move it along one place, to the empty chair.",
+  "c_guest_1": "Six people lift their heads at once. Six mouths open.",
+  "c_guest_2": "\"Thank you,\" they say, all of them, in one voice, and it isn't any of theirs. \"It's been a long time since somebody brought me one who trusted them.\"",
+  "c_guest_3": "\"I'll sit down with you sometimes. You won't mind. You didn't mind this.\"",
+  "c_tomb_shut": "A long stone box with a chain round it. Somebody has kept it very clean, and very shut.",
+  "c_robes_burnt": "There's a rack here for a robe and a hood. Aldith has been past. It's a heap of ash, and she stamped on it.",
+  "c_robes": "A robe, a hood and a pair of gloves on a rack. They're standing up a bit straighter than empty clothes should.",
+  "c_robes_not": "A robe, a hood and a pair of gloves on a rack. The sleeves move when you reach for them. You let them be.",
+  "c_leave": "Behind you, somebody puts the loaf back on the stone.",
+  "c_nudge": "You could go on standing here. They'd bring you a chair.",
+  "c_nudge_served": "There's nothing left to do here but eat.",
+  "c_nudge_won": "It's getting cold in here. It should have been cold in here for nine years.",
+  "c_lose": "The last thing you hear is somebody laying another place.",
+  "c_retry": "Not yet. You haven't been asked properly.",
+  "c_linnet_waits": "\"There's people back there,\" she says. \"I can hear them. Go on. I'll wait here, I'm good at it.\"",
+  "l_seen": "There's somebody between the trees. A grey shift, bare feet. She's walking fast, and she keeps looking behind her.",
+  "l_bolt": "She sees you, and she's behind a tree before you can blink. She doesn't run any further. She's watching what you do with your hands."
+ }
+}

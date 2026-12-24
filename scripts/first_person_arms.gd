@@ -15,7 +15,7 @@ signal contact(hit: bool)   ## the blade reaches the target (hit) or passes it (
 signal finished              ## the swing is over and the arms are back at ready
 
 const WEAPON_KIND := {
-	"longsword": "blade", "rapier": "thrust", "dagger": "thrust", "smallDagger": "thrust",
+	"longsword": "blade", "rapier": "thrust", "dagger": "thrust", "smallDagger": "thrust", "grace": "thrust", "crook": "staff",
 	"battleaxe": "heavy", "scythe": "reap", "hallowedAxe": "blade", "shortstaff": "staff", "dualstaff": "staff",
 	"greatstaff": "staff", "shortbow": "bow", "roundShield": "shield",
 }
@@ -70,10 +70,10 @@ func setup(anc: String, sex: String, cls: String, weapons: Array, skin := Color(
 static func _pose_for(weapons: Array) -> String:
 	var w := String(weapons[0]) if not weapons.is_empty() else ""
 	match w:
-		"dagger", "smallDagger": return "rogue"
+		"dagger", "smallDagger", "grace": return "rogue"
 		"rapier": return "bard"
 		"battleaxe", "scythe": return "guardian"
-		"greatstaff": return "wizard"
+		"greatstaff", "crook": return "wizard"
 		"shortbow": return "ranger"
 	return "warrior"
 

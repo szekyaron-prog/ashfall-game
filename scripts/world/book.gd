@@ -207,7 +207,7 @@ func use(id: String) -> void:
 func verb(id: String) -> String:
 	var o := Items.info(id)
 	if o.has("use"):
-		return {"drink": "Drink", "eat": "Eat", "mend": "Mend"}[o["use"]] if w.helps(id) else ""
+		return {"drink": "Drink", "eat": "Eat", "mend": "Mend", "read": "Read"}[o["use"]] if w.helps(id) else ""
 	if o.has("slot") and not o.get("fixed", false):
 		return "Put away" if Items.is_worn(w.state, id) else ("Take in hand" if o["kind"] == "weapon" else "Wear")
 	return ""

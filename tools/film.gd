@@ -1,6 +1,7 @@
 extends Node
 ## Test camera: plays a screen by itself and saves a picture every few seconds.
 ## godot -- --test --film=DIR --open=intro --params='{"stage":"after"}' --every=1.5 --count=40 [--call=name]
+## --walk: only the "bot" steps, to their end, without any pictures (works with --headless).
 ## --cuts: a picture at every line and camera cut instead, after the first --from=N. params "talk": "marta" starts that conversation.
 
 func run(main: Node, dir: String) -> void:
@@ -51,6 +52,10 @@ func run(main: Node, dir: String) -> void:
 	if p.has("bot"):
 		var bot = load("res://tools/bot.gd").new()
 		add_child(bot)
+		if "--walk" in OS.get_cmdline_user_args():      # no pictures: only the walk, to its end
+			await bot.run(main.current, p["bot"])
+			tree.quit()
+			return
 		bot.run(main.current, p["bot"])
 	if p.has("quests"):
 		var tour = load("res://tools/quest_tour.gd").new()
