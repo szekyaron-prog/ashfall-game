@@ -90,6 +90,7 @@ func load_zone(_z: String) -> void:
 		m.albedo_color = m.albedo_color * Color(1.57, 1.54, 1.53)
 	for mi in HeroModel._all(cams.me.hero, "MeshInstance3D"):
 		(mi as MeshInstance3D).layers = 1 | FACES
+	redress()
 	_dress_village()
 	_eyes_adjust()
 	if night:
@@ -264,6 +265,11 @@ func _dress_village() -> void:
 		var at: Vector2 = town.spots[t["spot"]] if t["spot"] is String else Vector2(t["spot"][0], t["spot"][1])
 		var off: Array = t.get("off", [0.0, 0.0])
 		thing(t["id"], t["label"], at + Vector2(off[0], off[1]), t.get("up", 1.0), _quest_thing.bind(t), func(): return night and _open(t), true, t.get("r", REACH))
+	Ship.crate(land, town.at3(hall(6.0, 0.9)), 0.55, Dunmarrow.LONG_YAW + 0.1)
+	land.block(hall(6.0, 0.9), 0.4)
+	lootable("hall_chest", hall(6.0, 0.9), 0.5, func(): return night)
+	lootable("mill_sack", town.spots["mill_door"] + Vector2(1.3, 0.1), 0.35)
+	preload("res://scripts/world/ship_props.gd").new().sack(land, town.at3(town.spots["mill_door"] + Vector2(1.3, 0.1)), 1.0)
 	thing("mill", "Read the note", town.spots["mill_door"], 1.4, func(): await _read_once("v_mill", "v_mill"), Callable(), true, 2.6)
 
 
@@ -301,7 +307,7 @@ func _follow(t: Dictionary, with: String = "") -> void:
 	if t.has("gain") and has_method("gain"):   # the pack of the new inventory
 		call("gain", t["gain"])
 	if t.has("potions"):
-		state["potions"] = mini(POTIONS_MAX, int(state["potions"]) + int(t["potions"]))
+		state["potions"] = mini(Items.DRAUGHTS_MAX, int(state["potions"]) + int(t["potions"]))
 		note("Red draught")
 	if t.has("hope"):
 		state["hope"] = mini(6, int(state["hope"]) + int(t["hope"]))
@@ -431,10 +437,14 @@ func _talk(id: String) -> void:
 		for t in tale["shared"]:
 			if id != "marta" and id != "mosk" and not flag("asked_%s_%s" % [id, t["id"]]):
 				open.append([t["ask"], t["lines"], t, "asked_%s_%s" % [id, t["id"]]])
-		if open.is_empty():
+		if open.is_empty() and (Trade.info(id).is_empty() or not night):
 			break
 		open = open.slice(0, 5)
-		var n: int = await choose(open.map(func(q): return q[0]) + ["Goodbye."])
+		var shop: bool = night and not Trade.info(id).is_empty()
+		var n: int = await choose(open.map(func(q): return q[0]) + ([Trade.info(id)["ask"]] if shop else []) + ["Goodbye."])
+		if shop and n == open.size():
+			await _trade(id)
+			continue
 		if n >= open.size():
 			break
 		var t: Dictionary = open[n][2]
@@ -456,6 +466,33 @@ func _talk(id: String) -> void:
 	a.facing = was
 	busy = false
 	refresh_objective()
+
+
+## The trader lays things out, and has a word for how it went.
+func _trade(id: String) -> void:
+	var o := Trade.info(id)
+	await _answer(o["ask"])
+	await converse([[id, o["hello"]]])
+	cams.watch_partner()
+	cams.front()
+	var m := TradeMenu.new(self, id)
+	panel = m
+	if Game.testing and not test_trade:
+		m.close()
+	else:
+		await m.closed
+	if not m.dealt:
+		await converse([[id, o["none"]]])
+
+
+var test_trade := false       # tests: leave the trade open
+
+
+## They count their things here. All of them.
+func _stolen(n: int) -> void:
+	await wait(0.6)
+	await say("", "Nobody shouts. But in the next room somebody stops talking.")
+	await upset(n)
 
 
 func _mutter(i: int) -> void:

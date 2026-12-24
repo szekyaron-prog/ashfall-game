@@ -7,7 +7,7 @@ const WALK := 2.25
 const RUN := 3.9
 const REACH := 2.4
 const STONE_ORDER := ["wave", "root", "claw", "moon"]
-const POTIONS_MAX := 9
+const LIT_IN_TALKS := 1 | 1 << 9   # the village's light for faces, see village.gd
 const GAUGE_AT := Vector2(960, 1022)
 
 var run_id := ""
@@ -47,6 +47,7 @@ var nudge_n := 0
 var art: ItemArt
 var hud: Hud
 var book: Book            # pack, map, journal and character page
+var panel = null           # an open LootMenu or TradeMenu, over the world
 var _known := {}            # the quests as last seen, to notice what changes
 var _flags_were := 0
 var floats := []             # numbers that hang in the air: {text, small, at, t, col, size}
@@ -80,7 +81,7 @@ func enter(p: Dictionary) -> void:
 	path_name = p.get("path", "Strenuous")
 	run_id = p.get("run", "")
 	stats = Game.derive(hero_c, true)
-	state = {"pack": {}, "worn": {}, "zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
+	state = {"pack": {}, "worn": {}, "zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "coin": 0, "loot": {}, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
 	state.merge(p.get("state", {}), true)
 	stats = Items.dress(stats, state)
 	state["armor"] = mini(int(state["armor"]), armor_max())
@@ -184,13 +185,17 @@ static func _dusk(a: Actor) -> void:
 static func _grime(h: HeroModel) -> void:
 	for m in h.skin_mats:
 		m.albedo_color = m.albedo_color * Color(0.42, 0.37, 0.34)
+	_grime_clothes(h)
+
+
+static func _grime_clothes(h: HeroModel) -> void:
 	if h.cls == "ragged" and h.outfit_node:   # eleven days in the hold
 		for mi in HeroModel._all(h.outfit_node, "MeshInstance3D"):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
 				var cloth := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
 				if cloth:
 					cloth = cloth.duplicate()
-					cloth.albedo_color = cloth.albedo_color * Color(0.4, 0.34, 0.28)
+					cloth.albedo_color = cloth.albedo_color * (Color(0.4, 0.34, 0.28) if cloth.resource_name in ["Cloth_Peasant", "Skin_body"] else Color(0.72, 0.68, 0.62))
 					(mi as MeshInstance3D).set_surface_override_material(i, cloth)
 
 
@@ -215,12 +220,31 @@ func _first_person_body() -> void:
 		lay.to({"spine": Vector3(0.05, 0, 0)}, 0.0)
 
 
+## Puts what is worn on the body under the eyes, on the hands before them and on the player seen in talks.
+func redress() -> void:
+	for q in [[body.hero, ["head", "shoulders", "cloak"]], [hands.hero, ["head", "shoulders", "cloak", "legs", "feet"]], [cams.me.hero if cams else null, []]]:
+		var h: HeroModel = q[0]
+		if h == null or h.skeleton == null:
+			continue
+		var was := h.outfit_node
+		h.set_outfit(Items.outfit(state, q[1]))
+		if h.outfit_node == was:
+			continue
+		_grime_clothes(h)
+		for mi in HeroModel._all(h.outfit_node, "MeshInstance3D"):
+			if h == hands.hero:
+				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif h != body.hero:
+				(mi as MeshInstance3D).layers = LIT_IN_TALKS
+
+
 func arm(id: String) -> void:
 	if id != "" and int(state["pack"].get(id, 0)) <= 0:   # saves from before the pack
 		Items.gain(state, id)
 	state["weapon"] = id
 	hands.dress(hero_c, id)
 	_grime(hands.hero)
+	redress()
 	hands.set_sheathed(id == "" or _put_away())
 
 
@@ -254,8 +278,9 @@ func ready_weapon() -> void:
 ## Something new for the pack, with a word on the screen.
 func gain(id: String, n: int = 1) -> void:
 	Items.gain(state, id, n)
-	var o := Items.info(id)
-	note(o["name"] if n == 1 else "%d × %s" % [n, o["name"]])
+	if n > 0:
+		var o := Items.info(id)
+		note(o["name"] if n == 1 else "%d × %s" % [n, o["name"]])
 
 
 ## Puts a thing on, or takes it off again.
@@ -268,10 +293,95 @@ func wear(id: String) -> void:
 		state["sheathed"] = false
 		arm("" if on else id)
 	else:
+		# Armor Slots already marked stay marked, whatever is put on over them
+		var marked := armor_max() - int(state["armor"])
+		state["dents"] = marked if int(state["armor"]) > 0 else maxi(marked, int(state.get("dents", 0)))
 		state["worn"][slot] = "" if on else id
 		stats = Items.dress(Game.derive(hero_c, true), state)
-		state["armor"] = mini(int(state["armor"]), armor_max())
+		state["armor"] = maxi(0, armor_max() - int(state["dents"]))
+		state["stress"] = mini(int(state["stress"]), int(stats["stress"]))
+		redress()
 	Sfx.play("pickup", -9.0, 0.7 if on else 1.0)
+
+
+## Would eating, drinking or using this do anything now?
+func helps(id: String) -> bool:
+	var o := Items.info(id)
+	return (o.has("heal") and int(state["hp"]) < int(stats["hp"])) or (o.has("calm") and int(state["stress"]) > 0) or (o.has("mend") and int(state["armor"]) < armor_max())
+
+
+## Eats, drinks or uses one of a thing.
+func consume(id: String) -> bool:
+	if not Items.has(state, id):
+		return false
+	if not helps(id):
+		note({"mend": "Your armor is whole", "eat": "You are not hurt"}.get(Items.info(id)["use"], "You don't need it now"))
+		return false
+	var o := Items.info(id)
+	Items.gain(state, id, -1)
+	if o.has("heal"):
+		var n := mini(randi_range(int(o["heal"][0]), int(o["heal"][1])), int(stats["hp"]) - int(state["hp"]))
+		state["hp"] = int(state["hp"]) + n
+		note("+%d Hit Point%s" % [n, "" if n == 1 else "s"])
+	if o.has("calm"):
+		var n := mini(int(o["calm"]), int(state["stress"]))
+		state["stress"] = int(state["stress"]) - n
+		note("−%d Stress" % n)
+	if o.has("mend"):
+		state["armor"] = mini(armor_max(), int(state["armor"]) + int(o["mend"]))
+		note("Armor mended")
+	Sfx.play("hit_wood" if o.has("mend") else "pickup", -12.0, 1.6 if o.has("mend") else 0.8)
+	return true
+
+
+# ---------------- looting and trading ----------------
+## Puts something to search into the world: a body, a chest, a sack. id is its entry in
+## assets/data/loot.json. The prompt goes away for good once everything is taken.
+func lootable(id: String, at: Vector2, up: float = 0.35, cond := Callable(), r: float = REACH) -> void:
+	thing("loot_" + id, Loot.info(id).get("label", "Search"), at, up, search.bind(id),
+		func(): return not Loot.empty(state, id) and (not cond.is_valid() or cond.call()), true, r)
+
+
+## Reaches out, says what there is to say, and opens the list.
+func search(id: String) -> Dictionary:
+	await _reach_out(true)
+	return await loot(id)
+
+
+## Opens what a body or a box holds and waits until the player is done. Returns what was taken, {thing: how many}.
+func loot(id: String) -> Dictionary:
+	var o := Loot.info(id)
+	var fresh := not Loot.opened(state, id)
+	busy = true
+	vel = Vector2.ZERO
+	if fresh and o.has("text"):
+		narrate(line(o["text"]), true)
+	if fresh and o.has("sets"):
+		mark(o["sets"])
+	if Loot.empty(state, id):
+		if o.has("again"):
+			narrate(line(o["again"]), true)
+		busy = false
+		return {}
+	var m := LootMenu.new(self, id)
+	panel = m
+	if Game.testing and test_loot != "leave":
+		m.take_all()
+	if panel == m:
+		await m.closed
+	busy = false
+	refresh_objective()
+	if o.has("theft") and not m.took.is_empty():
+		await _stolen(int(o["theft"]))
+	return m.took
+
+
+var test_loot := ""          # tests: "leave" keeps the menu open instead of taking everything
+
+
+## Somebody owned that.
+func _stolen(_n: int) -> void:
+	pass
 
 
 ## A blade in the hand when one is needed and one is carried.
@@ -343,16 +453,20 @@ func _dress_shore() -> void:
 	_dead(Cast.SHIP["captain"], Vector2(8.5, 14.6), 2.2, "supine")
 	_dead(Cast.SHIP["gaoler"], Vector2(14.5, 4.5), -1.0, "supine")
 	_dead(Cast.CREW[2], Vector2(-20, 5), 0.3, "prone")
-	if not Items.has(state, "longsword"):
+	if Items.has(state, "longsword"):   # saves from before the pockets
+		state["flags"]["sword"] = true
+	if not flag("sword"):
 		var s := _blade("longsword", Vector3(-8.2, land.height(-8.2, 9.7) + 0.62, 9.7), Vector3(PI + 0.2, 0.7, 0.16))
 		s.name = "Sword"
 	if not Items.has(state, "dagger"):
 		var g := _blade("dagger", Vector3(0.2, land.height(0.2, 5.9) + 0.56, 5.9), Vector3(PI, 0.4, 0.3))
 		g.name = "Dagger"
-	thing("knight", "Take the knight's longsword", Vector2(-8.6, 9.4), 0.5, _take_sword)
+	thing("knight", "Take the knight's longsword", Vector2(-8.6, 9.4), 0.5, _take_sword, func(): return not flag("sword"))
+	lootable("knight", Vector2(-8.6, 9.4), 0.5, func(): return flag("sword"))
 	thing("dagger", "Work the dagger loose", Vector2(0.2, 5.9), 0.6, _take_dagger, func(): return not Items.has(state, "dagger"))
-	thing("captain", "Search Captain Hasp", Vector2(8.5, 14.6), 0.35, _captain)
-	thing("gaoler", "Search the sailor", Vector2(14.5, 4.5), 0.35, _gaoler)
+	thing("captain", "Search Captain Hasp", Vector2(8.5, 14.6), 0.35, _captain, func(): return not Loot.empty(state, "captain"))
+	lootable("gaoler", Vector2(14.5, 4.5))
+	lootable("sailor", Vector2(-20, 5))
 	Ship.crate(land, Vector3(25, land.height(25, 9) - 0.12, 9), 0.75, 0.5)
 	land.block(Vector2(25, 9), 0.6)
 	thing("chest", "Open the sea chest", Vector2(25, 9), 0.6, _chest)
@@ -399,10 +513,8 @@ func _swap(id: String, gone: String) -> void:
 
 
 func _take_sword() -> void:
-	if Items.has(state, "longsword"):
-		narrate(line("knight_again"), true)
-		return
 	await _reach_out(true)
+	mark("sword")
 	_swap("longsword", "Sword")
 	narrate(line("knight"), true)
 	_armed()
@@ -431,37 +543,23 @@ func _armed() -> void:
 
 
 func _captain() -> void:
-	await _reach_out(true)
-	if flag("captain_body"):
-		narrate(line("captain_again"), true)
-		return
-	mark("captain_body")
-	note("Sealed writ")
-	Sfx.play("pickup", -9.0, 0.8)
-	narrate(line("captain_body"), true)
-	narrate(line("writ"))
-
-
-func _gaoler() -> void:
-	await _reach_out(true)
-	if not flag("key"):
-		mark("key")
-		Sfx.play("chain", -9.0)
-		note("Brass key")
-	narrate(line("gaoler"), true)
+	var had := flag("captain_body")
+	if had and not Loot.opened(state, "captain"):   # saves from before the menu: the letter is taken
+		Loot.left(state, "captain", run_id).erase("writ")
+	await search("captain")
+	if flag("captain_body") and not had:
+		mark("captain_body")
+		narrate(line("writ"))
 
 
 func _chest() -> void:
-	await _reach_out(true)
-	if flag("chest"):
-		narrate(line("chest_empty"), true)
-	elif flag("key"):
+	if flag("chest") or flag("key"):
+		if not flag("chest"):
+			Sfx.play("door_clang", -13.0, 1.5)
 		mark("chest")
-		Sfx.play("door_clang", -13.0, 1.5)
-		state["potions"] = mini(POTIONS_MAX, int(state["potions"]) + 2)
-		note("2 red draughts")
-		narrate(line("chest_open"), true)
+		await search("sea_chest")
 	else:
+		await _reach_out(true)
 		narrate(line("chest_locked"), true)
 
 
@@ -528,15 +626,8 @@ func _creek() -> void:
 
 
 func _camp() -> void:
-	await _reach_out(true)
-	if not flag("camp"):
-		mark("camp")
-		state["oil"] = 1
-		Sfx.play("pickup", -7.0)
-		note("Flask of lamp oil")
-		narrate(line("camp"), true)
-	else:
-		narrate(line("camp_again"), true)
+	mark("camp")
+	await search("camp")
 
 
 func _stone(id: String) -> void:
@@ -603,18 +694,13 @@ func _dress_den() -> void:
 	fight.setup(self)
 	if not flag("won"):
 		fight.place()
+	elif state.has("beast_at"):
+		fight.lay_dead(Vector2(state["beast_at"][0], state["beast_at"][1]), float(state["beast_at"][2]))
 
 
 func _bones() -> void:
-	await _reach_out(true)
-	if flag("bones"):
-		narrate(line("bones_again"), true)
-	else:
-		mark("bones")
-		state["potions"] = mini(POTIONS_MAX, int(state["potions"]) + 1)
-		Sfx.play("pickup", -7.0)
-		note("1 red draught")
-		narrate(line("bones"), true)
+	mark("bones")
+	await search("bones")
 
 
 func _trap() -> void:
@@ -903,7 +989,7 @@ func _store(where: String, kind: String) -> bool:
 
 # ---------------- every frame ----------------
 func modal() -> bool:
-	return book.on() or end_card > 0.0 or (fight != null and fight.choosing)
+	return book.on() or panel != null or end_card > 0.0 or (fight != null and fight.choosing)
 
 
 func wish() -> Vector2:
@@ -932,6 +1018,8 @@ func update(dt: float) -> void:
 	floats = floats.filter(func(f): return f["t"] < 2.4)
 	book.update(dt)
 	hud.update(dt)
+	if panel:
+		panel.update(dt)
 	_follow_quests()
 	if play:
 		_walk(dt)
@@ -1108,11 +1196,10 @@ func _look_for_things(_dt: float) -> void:
 
 func _spent(id: String) -> bool:
 	match id:
-		"knight": return Items.has(state, "longsword")
 		"dagger": return Items.has(state, "dagger")
-		"gaoler": return flag("key")
-		"captain": return flag("captain_body")
-		"chest", "camp", "bones", "creek", "shrine", "pool", "claw_tree", "rhyme": return flag(id)
+		"captain", "camp", "bones": return Loot.empty(state, id)
+		"chest": return Loot.empty(state, "sea_chest")
+		"creek", "shrine", "pool", "claw_tree", "rhyme": return flag(id)
 	return id.begins_with("stone_") and id.trim_prefix("stone_") in state.get("lit", [])
 
 
@@ -1150,7 +1237,9 @@ func mouse_move(_p: Vector2, rel: Vector2) -> void:
 
 
 func click(p: Vector2, button: int) -> void:
-	if book.on() and (button != MOUSE_BUTTON_LEFT or not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p))):
+	if panel and button != MOUSE_BUTTON_LEFT:
+		panel.press(p, button)
+	elif book.on() and (button != MOUSE_BUTTON_LEFT or not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p))):
 		book.press(p, button)
 	else:
 		super(p, button)
@@ -1161,11 +1250,16 @@ func mouse_up(_p: Vector2, _button: int) -> void:
 
 
 func wheel(dy: float) -> void:
-	if book.on() and not paused:
+	if panel and not paused:
+		panel.wheel(dy)
+	elif book.on() and not paused:
 		book.wheel(dy)
 
 
 func press(e: InputEventKey) -> void:
+	if panel:
+		panel.key(e)
+		return
 	if end_card > 0.0 or talking:
 		return
 	if book.on():
@@ -1224,6 +1318,9 @@ func drink() -> bool:
 
 
 func escape() -> bool:
+	if panel:
+		panel.close()
+		return true
 	if book.on():
 		book.close()
 		return true
@@ -1239,6 +1336,8 @@ func draw_hud() -> void:
 	if lids > 0.0:
 		_draw_lids()
 	if cutscene or end_card > 0.0:
+		return
+	if panel:   # drawn later, over the black bars
 		return
 	for f in floats:
 		_draw_float(f)
@@ -1308,11 +1407,15 @@ func _draw_float(f: Dictionary) -> void:
 
 ## Nothing is said over an open book.
 func _draw_words() -> void:
-	if not book.on():
+	if not book.on() and not panel is TradeMenu:
 		super()
 
 
 func draw_over() -> void:
+	if panel:
+		panel.draw()
+		for f in floats:
+			_draw_float(f)
 	if end_card <= 0.0:
 		return
 	var a := int(end_card * 255)

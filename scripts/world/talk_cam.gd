@@ -15,6 +15,7 @@ const TRIES := {
 	"close": ["close", "over", "two", "wide"],
 	"two": ["two", "wide", "over", "close"],
 	"wide": ["wide", "two", "over", "close"],
+	"front": ["front", "close", "over"],
 }
 
 var w: WildScreen
@@ -189,6 +190,13 @@ func choosing() -> void:
 	held = true
 
 
+## The two of them trade: the other face straight on, high in the picture, with room for the trays below.
+func front() -> void:
+	_next = {}
+	_cut("front", partner, me)
+	held = true
+
+
 # ---------------- the shots ----------------
 func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dictionary:
 	var h := face(who)
@@ -208,6 +216,10 @@ func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dic
 			var p := h + (-u * 0.92 + r * 0.42) * 1.25 * back
 			p.y = h.y - 0.02
 			return {"pos": p, "aim": h, "fov": _fit(p, h, 0.62, 20.0, 34.0), "high": 0.12, "off": 0.0, "push": 0.05}
+		"front":
+			var p := h - u * 1.5 * back
+			p.y = h.y
+			return {"pos": p, "aim": h, "fov": _fit(p, h, 1.15, 26.0, 46.0), "high": 0.46, "off": 0.0, "push": 0.0}
 		"two":
 			var m := (h + l) / 2.0
 			var gap := Vector2(h.x - l.x, h.z - l.z).length()

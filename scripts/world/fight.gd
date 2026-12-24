@@ -65,6 +65,24 @@ func place() -> void:
 	beast.play("sleep", 0.0, 60.0)
 
 
+## The beast as it fell, for a game loaded after the fight.
+func lay_dead(at: Vector2, yaw: float) -> void:
+	place()
+	beast.global_position = Vector3(at.x, 0.03, at.y)
+	beast.facing = yaw
+	beast.rotation.y = yaw
+	beast.dead = true
+	beast.play("die", 0.0, 7.0)
+	beast.act_t = 5.0
+	w.land.block(at, 1.1)
+	_remains()
+
+
+## What can be taken from it, from whichever side one stands.
+func _remains() -> void:
+	w.lootable("den_beast", beast.flat(), 0.5, func(): return not on, 3.0)
+
+
 # ---------------- dice, unseen ----------------
 static func dmg_roll(spec: String, crit: bool = false) -> int:
 	var s := spec.get_slice(" ", 0)
@@ -656,6 +674,8 @@ func _win() -> void:
 	Sfx.loop("amb_creek", -14.0, 3.0)
 	Music.play("music_den", 10.0)
 	w.land.block(beast.flat(), 1.1)
+	w.state["beast_at"] = [snappedf(beast.flat().x, 0.01), snappedf(beast.flat().y, 0.01), snappedf(beast.facing, 0.01)]
+	_remains()
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
 	on = false
