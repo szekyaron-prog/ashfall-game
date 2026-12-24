@@ -563,8 +563,13 @@ static func _skin_look(mat: BaseMaterial3D) -> void:
 	mat.subsurf_scatter_enabled = true
 	mat.subsurf_scatter_strength = 0.35
 	mat.subsurf_scatter_skin_mode = true
-	mat.roughness = 0.6
 	mat.metallic_specular = 0.42
+	if mat.roughness_texture != null:
+		# baked high-detail skin (tools/characters/skin_hd.py): pores and shine are in the maps
+		mat.roughness = 1.0
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		return
+	mat.roughness = 0.6
 	if _pores == null:
 		var n := FastNoiseLite.new()
 		n.noise_type = FastNoiseLite.TYPE_CELLULAR
@@ -600,11 +605,14 @@ static func _strand_look(mat: BaseMaterial3D) -> void:
 	mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE_AND_TO_ONE
 	mat.alpha_antialiasing_edge = 0.3
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.48
+	# matte and soft, like unwashed hair: a faint broad sheen, light wrapping round the strands
+	mat.roughness = 0.66
+	mat.metallic_specular = 0.36
 	mat.anisotropy_enabled = true
-	mat.anisotropy = 0.7
+	mat.anisotropy = 0.2
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	mat.backlight_enabled = true
-	mat.backlight = Color(0.35, 0.22, 0.14)
+	mat.backlight = Color(0.22, 0.14, 0.09)
 	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 
 

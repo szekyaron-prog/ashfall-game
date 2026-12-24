@@ -102,7 +102,7 @@ def beard(S, V, F, E, yc, HC, bvh, arm, rng, style):
         G = comb(GP, GN, bf, L, 7, bvh, .002 + clr, .45, .35)
         for i in range(ng):
             pts = G[i]; tg = norm(np.gradient(pts, axis=0)); out = norm(pts - np.array([E[0], yc, M[2]]))
-            side = norm(np.cross(tg, out)); w = (.008 if mu[i] else .012) * rng.uniform(.8, 1.2)
+            side = norm(np.cross(tg, out)); w = (.009 if mu[i] else .016) * rng.uniform(.8, 1.2)
             C.strip(pts, side, w, w * .6, int(rng.integers(0, 3)) if li else 3, rng)
     bm = hair_material("M_HairBeard_" + style, .55)
     b = C.obj("Beard_" + style, bm); skin(b, arm, [("mixamorig:Head", np.ones(len(C.V)))])
@@ -123,10 +123,10 @@ def beard(S, V, F, E, yc, HC, bvh, arm, rng, style):
 STYLES = {
     # gritty male: short, messy, swept back with loose strands falling forward
     "Male_Rough": dict(sex="Male", len=.11, ng=1500, layers=[(0., 1.), (.004, .9), (.008, .6)], w=(.013, .008), part=.0, back=.6, fwd_loose=.10, mess=.07, beard=None),
-    "Male_Rough_Beard": dict(sex="Male", len=.085, ng=1500, layers=[(0., 1.), (.004, .9), (.008, .6)], w=(.013, .008), part=.0, back=.6, fwd_loose=.10, mess=.07, beard=.045),
+    "Male_Rough_Beard": dict(sex="Male", len=.085, ng=1500, layers=[(0., 1.), (.004, .9), (.008, .6)], w=(.013, .008), part=.0, back=.6, fwd_loose=.10, mess=.07, beard=.045, beard_ng=1500),
     # long, centre-parted, hanging past the jaw (the video's look, made filthy and tangled)
     "Male_Long": dict(sex="Male", mode="fall", len=.26, ng=1250, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.09, beard=None),
-    "Male_Long_Beard": dict(sex="Male", mode="fall", len=.26, ng=1250, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.09, beard=.075, beard_ng=1100),
+    "Male_Long_Beard": dict(sex="Male", mode="fall", len=.26, ng=1250, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.09, beard=.075, beard_ng=1800),
     # prison crop: a dark shaved cap and a few millimetres of stubble
     "Male_Shaved": dict(sex="Male", len=.006, ng=900, layers=[(0., 1.)], w=(.004, .003), fwd_loose=0, mess=.02, beard=None),
     "Female_Long": dict(sex="Female", mode="fall", len=.32, ng=1300, layers=[(0., 1.), (.004, .9), (.008, .7)], w=(.014, .008), fwd_loose=.0, mess=.05, beard=None),
@@ -186,6 +186,14 @@ def build(style):
             w0, w1 = S["w"]; sc = rng.uniform(.8, 1.25) * (1.25 if li == 0 else 1)
             sc *= .45 + .55 * edge[i]
             C.strip(pts, side, w0 * sc, w1 * sc, col, rng)
+    # flyaways: a sparse outer layer of thin, messier strands so the outline isn't a hard shell
+    nf = int(S["ng"] * .14)
+    GP, GN = sample(V, F, nf, rng, lambda c: scalp(c, .004))
+    L = length(GP) * rng.uniform(.9, 1.2, nf)
+    G = comb(GP, GN, lambda p, s: field(p, s, S["mess"] * 3.2), L, 8 if S["len"] < .15 else 11, bvh, rng.uniform(.010, .016, nf), .55, .12, hug=-9, hugk=np.full(nf, .25))
+    for i in range(nf):
+        pts = G[i]; tg = norm(np.gradient(pts, axis=0)); out = norm(pts - HC); side = norm(np.cross(tg, out))
+        w0, w1 = S["w"]; C.strip(pts, side, w0 * .35, w1 * .3, 0, rng)
     hair = C.obj("Hair_" + style, hm)
     nv = len(C.V); skin(hair, arm, [("mixamorig:Head", np.ones(nv))])
     objs = [hair]
