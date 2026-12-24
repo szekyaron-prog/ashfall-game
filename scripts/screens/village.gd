@@ -192,12 +192,12 @@ func _cast() -> void:
 		"godric": _person("male", "bard", {"hair": "#d8d2c6", "hairStyle": "Short"}),
 		"oswin": _person("male", "wizard", {"ancestry": "faun", "hair": "#5a4632"}),
 		"ismay": _person("female", "ragged", {"hair": "#6b4a2a", "hairStyle": "Ponytail"}),
-		"marta": _person("female", "ranger", {"ancestry": "orc", "hair": "#17130f"}),
-		"bett": _person("female", "bard", {"ancestry": "halfling", "hair": "#a89a86"}),
+		"marta": _person("female", "ranger", {"ancestry": "orc", "hair": "#2a211a", "hairStyle": "Ponytail"}),
+		"bett": _person("female", "bard", {"ancestry": "halfling", "hair": "#a89a86", "hairStyle": "Short"}),
 		"mosk": _person("male", "druid", {"ancestry": "galapa"}),
-		"tibb": _person("female", "ragged", {"hair": "#8d6f45", "hairStyle": "Bob"}, 0.66),
+		"tibb": _person("female", "ragged", {"hair": "#8d6f45", "hairStyle": "Long"}, 0.66),
 	}
-	for q in [["male", "rogue", "#3a2418", "Rough"], ["female", "druid", "#4a3524", "Long"], ["male", "ragged", "#77726a", "Tied"], ["female", "ragged", "#2a1e16", "Short"], ["male", "druid", "#4e3a24", "Swept"], ["female", "rogue", "#9a9184", "Bob"]]:
+	for q in [["male", "rogue", "#3a2418", "Rough"], ["female", "druid", "#4a3524", "Long"], ["male", "ragged", "#77726a", "Tied"], ["female", "ragged", "#2a1e16", "Short"], ["male", "druid", "#4e3a24", "Swept"], ["female", "rogue", "#9a9184", "Long"]]:
 		folk.append(_person(q[0], q[1], {"hair": q[2], "hairStyle": q[3]}))
 	var h := people["tibb"].hero as HeroModel   # a child's head is big for the body
 	if h.skeleton:
