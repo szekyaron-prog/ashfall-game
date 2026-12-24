@@ -133,7 +133,7 @@ func _put(a: Actor, p: Vector2, at: Vector2, pose_name: String = "stand", solid:
 	a.snap(town.at3(p), atan2(at.x - p.x, at.y - p.y))
 	a.pose(pose_name, 0.0)
 	a.anim("Idle")
-	if solid:
+	if solid and not people.find_key(a) in Party.active(state):
 		land.block(p, 0.32)
 
 
@@ -172,6 +172,8 @@ func _evening() -> void:
 
 
 func shown_name(id: String) -> String:
+	if id in Party.IDS and (Party.has(state, id) or not tale["people"].has(id)):
+		return super(id)
 	return "" if id == "" else tale["people"][id]["night" if night else "day"]
 
 
@@ -272,9 +274,15 @@ func _talk(id: String) -> void:
 		for t in tale["shared"]:
 			if id != "marta" and id != "mosk" and not flag("asked_%s_%s" % [id, t["id"]]):
 				open.append([t["ask"], t["lines"], t, "asked_%s_%s" % [id, t["id"]]])
-		if open.is_empty() and (Trade.info(id).is_empty() or not night):
+		var more: Array = company.offers(id) if night else []
+		if open.is_empty() and more.is_empty() and (Trade.info(id).is_empty() or not night):
 			break
-		open = open.slice(0, 5)
+		if Party.has(state, id):   # whether they come along or wait is always the last answer
+			var last: Array = more.filter(func(q): return q[2].has("stay") or q[2].has("back"))
+			more = more.filter(func(q): return not q in last)
+			open = (more.slice(0, 2) + open + more.slice(2)).slice(0, 5 - last.size()) + last
+		else:
+			open = more + open.slice(0, 5 - more.size())
 		var shop: bool = night and not Trade.info(id).is_empty()
 		var n: int = await choose(open.map(func(q): return q[0]) + ([Trade.info(id)["ask"]] if shop else []) + ["Goodbye."])
 		if shop and n == open.size():
@@ -283,10 +291,13 @@ func _talk(id: String) -> void:
 		if n >= open.size():
 			break
 		var t: Dictionary = open[n][2]
-		mark(open[n][3])
+		if open[n][3] != "":
+			mark(open[n][3])
 		await _answer(open[n][0])
 		await converse(open[n][1], id)
 		await _follow(t, id)
+		if ["stay", "back", "join"].any(func(k): return t.has(k)):
+			break
 		if t.get("id", "") == "fever":
 			state["fever"] = int(state.get("fever", 0)) + 1
 			if int(state["fever"]) == 2:
@@ -299,6 +310,7 @@ func _talk(id: String) -> void:
 	if night and id in ["oswin", "mosk"]:
 		a.pose("drink", 0.6)
 	a.facing = was
+	await company.off_to_camp(id)
 	busy = false
 	refresh_objective()
 

@@ -59,6 +59,9 @@ var forest_k := 0.0
 var cams: TalkCam            # films conversations, in places where there is someone to talk to
 var near_light: OmniLight3D
 var people := {}             # id -> Actor: who can be talked to here
+var company: Company         # those who came along, and those still to be met
+var mates := {}              # id -> Actor: the companions walking with the player
+var faces: Faces             # portraits of the player and the companions
 
 
 static func air(zone_name: String) -> Dictionary:
@@ -96,7 +99,10 @@ func enter(p: Dictionary) -> void:
 	art = ItemArt.new()
 	add_child(art)
 	hud = Hud.new(self, art)
+	faces = Faces.new()
+	add_child(faces)
 	book = Book.new(self, art)
+	company = Company.new(self)
 	_known = Quests.snapshot(state)
 	body = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
 	hands = Hands.new()
@@ -465,7 +471,12 @@ func film_talks() -> void:
 
 ## The name over the lines of someone in `people`.
 func shown_name(id: String) -> String:
-	return id.capitalize()
+	return company.named(id) if id in Party.IDS else id.capitalize()
+
+
+## How someone sits or stands here while nobody talks to them, "" for no way in particular.
+func camp_pose(_id: String) -> String:
+	return ""
 
 
 ## A flag, "a|b" for either of them, or a list for all of them.
@@ -505,6 +516,14 @@ func _follow(t: Dictionary, with: String = "") -> void:
 			await _answer(o["say"])
 		await converse(o["lines"], with)
 		await _follow(o, with)
+	if t.has("roll"):
+		var q: Dictionary = t["roll"]
+		var r: Dictionary = await roll(q["title"], q["why"], q["trait"], int(q["diff"]))
+		take_roll(r)
+		var o: Dictionary = q["ok" if r["ok"] else "fail"]
+		await converse(o["lines"], with)
+		await _follow(o, with)
+	company.follow_up(t)
 
 
 ## Something learned: once each, noted in the pack.
@@ -1214,6 +1233,7 @@ func update(dt: float) -> void:
 		_walk(dt)
 	if fight:
 		fight.update(dt)
+	company.update(dt)
 	_view(dt)
 	_look_for_things(dt)
 	if zone != "lair":
