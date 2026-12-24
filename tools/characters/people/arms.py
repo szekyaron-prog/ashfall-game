@@ -296,7 +296,7 @@ def make(sex):
                 if sg > 0: T.add("PauldronOne", dict(d))
     many("Belly", belly(T)); many("BellyGilt", belly(T, "Brass", 5)); many("Gorget", gorget(T)); many("GorgetGilt", gorget(T, "Brass"))
     for piece, trim in (("Tassets", "Plate"), ("TassetsGilt", "Brass")):
-        for mid, half, y1 in ((.68, .40, knee + .10), (-.68, .40, knee + .10), (1.60, .42, knee + .16), (-1.60, .42, knee + .16), (2.7, .40, knee + .20), (-2.7, .40, knee + .20)): many(piece, tasset(T, waist + .012, y1, mid, half, trim, grow=.046 if abs(mid) == 1.60 else .042))
+        for mid, half, y1 in ((.68, .40, knee + .10), (-.68, .40, knee + .10), (1.60, .42, knee + .16), (-1.60, .42, knee + .16)): many(piece, tasset(T, waist + .012, y1, mid, half, trim, grow=.046 if abs(mid) == 1.60 else .042))
     many("Gauntlets", gauntlets(T)); many("GauntletsSpiked", gauntlets(T, spiked=True)); many("GauntletsGilt", gauntlets(T, "Brass"))
     for k, n in (("great", "HelmCrown"), ("barbute", "HelmBarbute"), ("horn", "HelmHorned")): many(n, helm(T, k, "Brass" if k == "great" else "Plate"))
     # ---- torn cloth
@@ -309,7 +309,7 @@ def make(sex):
         T.add(piece, q)
         if red: T.out[piece] = [blood(d, 5, red * .7) if d["mat"] == "Wool" else d for d in T.out[piece]]
     for i, (p, y1) in enumerate((((-.42, .42), knee - .10), ((.35, 1.15), knee - .02), ((-1.15, -.35), knee - .06), ((1.0, 2.0), knee - .10), ((-2.0, -1.0), knee + .02), ((1.9, 2.75), knee - .06), ((-2.75, -1.9), knee - .12), ((2.65, 3.65), knee - .02))): hang("Strips", waist + .02, y1 - .06 * (i % 3), 20 + i, .82, 7, parts=p, grow=.047 + .006 * (i % 2), folds=15, deep_=.15, flare=.060, m=64)
-    for i, (y0, y1, g, fl) in enumerate(((waist + .02, ankle - .005, .020, .165 if T.male else .085), (waist + .02, knee - .13, .030, .110 if T.male else .055), (waist + .02, knee + .10, .038, .060 if T.male else .03))): hang("RobeTorn", y0, y1, 40 + i, .42, 22, grow=g, flare=fl, folds=15, deep_=.18 if T.male else .11, m=240)
+    for i, (y0, y1, g, fl) in enumerate(((waist + .02, ankle - .005, .020, .165 if T.male else .085), (waist + .02, knee - .13, .030, .110 if T.male else .055), (waist + .02, knee + .10, .038, .060 if T.male else .03))): hang("RobeTorn", y0, y1, 40 + i, .42, 22, grow=g if T.male else .015 + .004 * i, flare=fl, folds=15, deep_=.18 if T.male else .11, m=240)
     T.add("RobeTorn", T.shell(lambda c: (np.abs(c[:, 0]) < J["hand_l"][0] - .025) & (c[:, 1] > waist - .02) & (c[:, 1] < neck + .012 - .045 * sm(c[:, 2], -.02, .09)), .015, "Wool", 14, .0045, wrinkle=.004, drape=True))
     for i, s in enumerate((1, -1)):
         n, m = 30, 90; t = np.linspace(0, 1, n)[:, None]; a = np.linspace(-np.pi, np.pi, m + 1)[None]; xa, xb = J["upperarm_l"][0] + .10, J["hand_l"][0] + .075; x = xa + t * (xb - xa); k = 1 if T.male else .88; r = np.interp(t, [0, .35, 1], [.064, .072, .150]) * k
@@ -318,7 +318,7 @@ def make(sex):
         c = np.stack([d["v"][:, 0], np.interp(np.abs(d["v"][:, 0]), x[:, 0], at[0][:, 0]), np.interp(np.abs(d["v"][:, 0]), x[:, 0], at[1][:, 0])], 1); d = turn(d, c); d["c"] = np.c_[np.repeat(np.clip(.8 + (fo - 1) * 3 * np.ones_like(V[..., 0]), .4, 1).reshape(-1, 1), 3, 1), np.ones(V[..., 0].size)]
         S = "Left" if s > 0 else "Right"; el = J["lowerarm_l"][0]; k = sm(np.abs(d["v"][:, 0]), el - .06, el + .06); d["j"], d["w"] = T.w(len(k), (S + "Arm", 1 - k), (S + "ForeArm", k)); T.add("RobeTorn", tear(d, n, tatter(m + 1, 50 + i, .50, 9)))
     for piece, y1, wide, seed, deep in (("CloakTorn", ankle + .02, .40, 3, .50), ("CapeTorn", hip - .16, .30, 7, .55)):
-        ds = T.cloak(y1, "Wool", wide, seed=seed, folds=11, deep=.042); T.add(piece, [tear(ds[0], 40, tatter(72 * 3, seed + 60, deep, 20)[1::3] if False else tatter(72, seed + 60, deep, 13, .06, .05))] + ds[1:])
+        ds = T.cloak(y1, "Wool", wide, off=.062, seed=seed, folds=11, deep=.042); T.add(piece, [tear(ds[0], 40, tatter(72 * 3, seed + 60, deep, 20)[1::3] if False else tatter(72, seed + 60, deep, 13, .06, .05))] + ds[1:])
     d = T.mantle(.17, "Wool", .026, .036, .020, 9, .02); T.add("Cowl", tear(d, 18, tatter(81, 71, .40, 9, .10, .05)))
     many("DeepHood", hood(T))
     e = T.eye; ex = .0315 if T.male else .030; eyes = lambda c: np.hypot((np.abs(c[:, 0]) - ex) / .0175, (c[:, 1] - e[1]) / .0095) > 1

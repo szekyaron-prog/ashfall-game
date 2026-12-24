@@ -134,7 +134,7 @@ const HELMS := {
 ## Peasant: 1 pale linen and brown, 2 dark grey, 3 blue and buff. Ranger: 1 green and brown, 2 black, 3 olive and grey.
 const OUTFITS := {
 	# rust and leather, one spiked shoulder, a red kilt in rags
-	"warrior": [["Ranger/Arms", 2, "#7d7468"], ["Ranger/Legs", 2, "#8c8074"], ["Ranger/Feet", 1, "#6e6054"], ["Gear/Mail", 1, "#7a7670"], ["Gear/Cuirass", 1, "#8a6448"], ["War/Belly", 1, "#7c583e"], ["War/PauldronOne", 1, "#8a6448"],
+	"warrior": [["Ranger/Arms", 2, "#7d7468"], ["Ranger/Legs", 2, "#8c8074"], ["Ranger/Feet", 1, "#6e6054"], ["Gear/Tunic", 1, "#4a1c18"], ["Gear/Mail", 1, "#7a7670"], ["Gear/Cuirass", 1, "#8a6448"], ["War/Belly", 1, "#7c583e"], ["War/PauldronOne", 1, "#8a6448"],
 		["War/Gauntlets", 1, "#7c5a42"], ["War/Strips", 1, "#4a1c18"], ["War/StrapCross", 1, "#3c2c22"], ["War/Rope", 1, "#6a5638"], ["Gear/Greaves", 1, "#7c5a42"]],
 	# near-black iron, spikes on both shoulders, a torn brown cloak
 	"guardian": [["Ranger/Arms", 2, "#6a6662"], ["Ranger/Legs", 2, "#6a6662"], ["Ranger/Feet", 2, "#5c5854"], ["Gear/Mail", 1, "#5e5e60"], ["Gear/Cuirass", 1, "#5a5b60"], ["War/Belly", 1, "#54555a"], ["War/Gorget", 1, "#5a5b60"], ["War/PauldronSpiked", 1, "#5a5b60"],
@@ -143,9 +143,9 @@ const OUTFITS := {
 	"ranger": [["Ranger/Body", 2, "#8a8478"], ["Ranger/Arms", 2, "#8a8478"], ["Ranger/Bracer", 2, "#8a7a68"], ["Ranger/Legs", 2, "#6a6050"], ["Ranger/Feet", 1, "#6e6050"], ["Ranger/Belt", 1, "#6a5a48"],
 		["Gear/FurMantle", 1, "#4a4036"], ["War/PauldronRound", 1, "#6a5e50"], ["War/Strips", 1, "#2e3024"], ["War/Strap", 1, "#3c2e22"], ["War/CapeTorn", 1, "#2c3022"]],
 	# a grey cultist's coat
-	"rogue": [["Ranger/Body", 2, "#8a8684"], ["Ranger/Arms", 2, "#8a8684"], ["Ranger/Bracer", 2, "#7c746c"], ["Ranger/Legs", 2, "#74706c"], ["Ranger/Feet", 2, "#7c746c"], ["War/Strips", 1, "#26272a"], ["War/Cowl", 1, "#2a2c30"],
+	"rogue": [["Ranger/Body", 2, "#8a8684"], ["Ranger/Arms", 2, "#8a8684"], ["Ranger/Bracer", 2, "#7c746c"], ["Ranger/Legs", 2, "#74706c"], ["Ranger/Feet", 2, "#7c746c"], ["Gear/Tunic", 1, "#242427"], ["War/Strips", 1, "#26272a"], ["War/Cowl", 1, "#2a2c30"],
 		["War/StrapCross", 1, "#3a2c22"], ["War/Relics", 1, "#5a4a3a"], ["Ranger/Belt", 1, "#5c4c3e"]],
-	"bard": [["Peasant/Body", 2, "#8a7068"], ["Peasant/Arms", 3, "#8a786a"], ["Peasant/Legs", 2, "#948a80"], ["Peasant/Feet", 1, "#6f6254"], ["War/Strips", 1, "#3a171a"], ["Gear/Sash", 1, "#6a4e22"], ["War/Strap", 1, "#4a3828"], ["War/CapeTorn", 1, "#3a1418"], ["Gear/Collar", 1, "#3a1a1c"]],
+	"bard": [["Peasant/Body", 2, "#8a7068"], ["Peasant/Arms", 3, "#8a786a"], ["Peasant/Legs", 2, "#948a80"], ["Peasant/Feet", 1, "#6f6254"], ["War/Strips", 1, "#3a171a"], ["Gear/Sash", 1, "#6a4e22"], ["War/CapeTorn", 1, "#3a1418"], ["Gear/Collar", 1, "#3a1a1c"]],
 	# moss, hides and rope
 	"druid": [["Peasant/Body", 2, "#7e7e64"], ["Peasant/Arms", 1, "#5e5844"], ["Peasant/Feet", 1, "#5c5042"], ["War/RobeTorn", 1, "#2e3122"], ["War/Rope", 1, "#6a5a3c"], ["Gear/FurMantle", 1, "#4a3e32"], ["War/Relics", 1, "#4a3c2c"]],
 	# a crusader: gilt plate under a bloody surcoat
