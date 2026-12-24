@@ -252,6 +252,10 @@ func _dress_village() -> void:
 	thing("skulls", "Look at the skulls", town.spots["skulls"], 1.6, func(): await _read_once("v_skulls", "v_skulls"), Callable(), true, 2.6)
 	thing("fold", "Look at the sheep", town.spots["fold"], 0.9, func(): await _read_once("v_fold", "v_fold"), Callable(), false, 3.0)
 	thing("well", "Look into the well", Dunmarrow.WELL, 0.9, func(): await _read_once("v_well", "v_well"), Callable(), true, 2.6)
+	for t in tale.get("things", []):   # what the quests add, from the data file
+		var at: Vector2 = town.spots[t["spot"]] if t["spot"] is String else Vector2(t["spot"][0], t["spot"][1])
+		var off: Array = t.get("off", [0.0, 0.0])
+		thing(t["id"], t["label"], at + Vector2(off[0], off[1]), t.get("up", 1.0), _quest_thing.bind(t), func(): return night and _open(t), true, t.get("r", REACH))
 	thing("mill", "Read the note", town.spots["mill_door"], 1.4, func(): await _read_once("v_mill", "v_mill"), Callable(), true, 2.6)
 
 
@@ -266,6 +270,53 @@ func _spent(id: String) -> bool:
 	return false
 
 
+## A flag, "a|b" for either of them, or a list for all of them.
+func holds(spec) -> bool:
+	if spec is Array:
+		return spec.all(holds)
+	return Array((spec as String).split("|")).any(flag)
+
+
+## Is this topic, answer or thing on offer now?
+func _open(t: Dictionary) -> bool:
+	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"]))
+
+
+## What follows from a topic, an answer or a thing, once its lines are said. It may ask a question of its own.
+func _follow(t: Dictionary, with: String = "") -> void:
+	if t.has("sets"):
+		mark(t["sets"])
+	if t.has("clue"):
+		clue(t["clue"])
+	if t.has("note"):
+		note(t["note"])
+	if t.has("gain") and has_method("gain"):   # the pack of the new inventory
+		call("gain", t["gain"])
+	if t.has("potions"):
+		state["potions"] = mini(POTIONS_MAX, int(state["potions"]) + int(t["potions"]))
+		note("Red draught")
+	if t.has("hope"):
+		state["hope"] = mini(6, int(state["hope"]) + int(t["hope"]))
+	if t.has("stress"):
+		state["stress"] = clampi(int(state["stress"]) + int(t["stress"]), 0, int(stats["stress"]))
+	if t.has("choose"):
+		var o: Dictionary = t["choose"][await choose(t["choose"].map(func(c): return c["say"]))]
+		if o.has("sound"):
+			Sfx.play(o["sound"], -6.0)
+		await converse(o["lines"], with)
+		await _follow(o, with)
+
+
+func _quest_thing(t: Dictionary) -> void:
+	await _reach_out(t.get("low", false))
+	busy = true
+	vel = Vector2.ZERO
+	await converse(t["lines"])
+	await _follow(t)
+	busy = false
+	refresh_objective()
+
+
 ## Something learned: once each, noted in the pack.
 func clue(id: String) -> void:
 	if not flag("clue_" + id):
@@ -273,12 +324,14 @@ func clue(id: String) -> void:
 		note("You learned something")
 
 
-var test_pick = null          # tests: always this answer, clamped
+var test_pick = null          # tests: always this answer, clamped, or a function that picks one
 
 
 func choose(options: Array) -> int:
 	if Game.testing and test_pick != null:
 		await wait(0.2)
+		if test_pick is Callable:
+			return test_pick.call(options)
 		return mini(int(test_pick), options.size() - 1)
 	return await super(options)
 
@@ -301,7 +354,7 @@ func converse(ls: Array, with: String = "") -> void:
 			await say(shown_name(id), l[1], 0.0, id)
 			a.behave("breathe")
 		else:
-			await say("", l[1])
+			await say("", l[1], 0.0, l[0])   # the narrator, or somebody behind a door
 
 
 func _talk(id: String) -> void:
@@ -320,12 +373,14 @@ func _talk(id: String) -> void:
 		await converse(o["hello"])
 	while true:
 		var open := []
+		var fresh := []   # what the player found out opens these: they come first
 		for i in o["topics"].size():
 			var t: Dictionary = o["topics"][i]
 			var key := "asked_%s_%d" % [id, i]
-			if flag(key) or (t.has("need") and not flag(t["need"])) or (t.get("until", "") == "bell" and night):
+			if (flag(key) and not t.get("again", false)) or not _open(t) or (t.get("until", "") == "bell" and night):
 				continue
-			open.append([fill(t["ask"]), t["lines"], t, key])
+			(fresh if t.has("need") else open).append([fill(t["ask"]), t["lines"], t, key])
+		open = fresh + open
 		for t in tale["shared"]:
 			if id != "marta" and id != "mosk" and not flag("asked_%s_%s" % [id, t["id"]]):
 				open.append([t["ask"], t["lines"], t, "asked_%s_%s" % [id, t["id"]]])
@@ -338,10 +393,7 @@ func _talk(id: String) -> void:
 		var t: Dictionary = open[n][2]
 		mark(open[n][3])
 		await converse(open[n][1], id)
-		if t.has("sets"):
-			mark(t["sets"])
-		if t.has("clue"):
-			clue(t["clue"])
+		await _follow(t, id)
 		if t.get("id", "") == "fever":
 			state["fever"] = int(state.get("fever", 0)) + 1
 			if int(state["fever"]) == 2:
@@ -392,13 +444,20 @@ func upset(n: int) -> void:
 func _door(id: String) -> void:
 	busy = true
 	vel = Vector2.ZERO
-	var n: int = await choose(["Hum, and wait.", "Knock three times, slowly.", "Leave it."])
-	if n == 0:
+	var more: Array = tale["doors"].get("more", {}).get(id, []).filter(_open)
+	var n: int = await choose(more.map(func(m): return m["say"]) + ["Hum, and wait.", "Knock three times, slowly.", "Leave it."]) - more.size()
+	if n < 0:
+		var m: Dictionary = more[n + more.size()]
+		await converse(m["lines"])
+		await _follow(m)
+	elif n == 0:
 		Sfx.play("village_hum", -9.0)
 		await wait(2.2)
 		await converse(tale["doors"]["hum"] if not flag("v_hummed") else [])
 		mark("v_hummed")
-		await say("", tale["doors"]["hum_after"][id], 0.0, "door_" + id)
+		mark("hummed_" + id)
+		var later: Dictionary = tale["doors"].get("hum_later", {}).get(id, {})
+		await say("", later["line"] if later and holds(later["when"]) else tale["doors"]["hum_after"][id], 0.0, "door_" + id)
 	elif n == 1:
 		for i in 3:
 			Sfx.play("village_knock", -3.0)

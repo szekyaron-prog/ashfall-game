@@ -70,8 +70,14 @@ def village():
         if who not in ("folk", "marta", "mosk"):
             for q in d["shared"]:
                 yield from ((who if w == "*" else w, t) for w, t in q["lines"])
-    for part in list(d["burial"].values()) + d["unease"] + [d["bowls"]] + [v for k, v in d["doors"].items() if k != "hum_after"]:
+    for part in list(d["burial"].values()) + d["unease"] + [d["bowls"]] + [v for v in d["doors"].values() if isinstance(v, list)]:
         yield from map(tuple, part)
+    # the quests: things to look at, extra words at the doors, and answers with lines of their own
+    asks = [q for p in d["people"].values() for q in p["topics"]]
+    for t in d.get("things", []) + [m for v in d["doors"].get("more", {}).values() for m in v] + [c for q in asks + d.get("things", []) for c in q.get("choose", [])]:
+        yield from map(tuple, t["lines"])
+    for k, t in d["doors"].get("hum_later", {}).items():
+        yield "door_" + k, t["line"]
     for k, t in d["doors"]["hum_after"].items():
         yield "door_" + k, t
     for k, t in d["narration"].items():

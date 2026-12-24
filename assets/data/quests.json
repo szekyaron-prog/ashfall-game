@@ -1,0 +1,640 @@
+{
+ "_about": "The journal. Text: story thread. Format: see story/quests.md. when/until/done/failed: one flag, 'a|b' for either, a list for all of them.",
+ "quests": [
+  {
+   "id": "three_dead",
+   "kind": "main",
+   "title": "Three Doors",
+   "giver": "godric",
+   "chapter": "Dunmarrow",
+   "when": "v_arrive",
+   "summary": "I walked out of the woods into a village called Dunmarrow. Something here kills people at night, outside their own doors. Three in three weeks. Everyone is very calm about it, and nobody has told me why.",
+   "stages": [
+    {
+     "when": "v_arrive",
+     "until": "v_buried",
+     "text": "A mill, smoke, mud, and not a soul in sight.",
+     "hint": "The doors are open and the soup is still warm. Somewhere there are voices.",
+     "area": [
+      34,
+      4,
+      16
+     ]
+    },
+    {
+     "when": "v_buried",
+     "until": "clue_wolf",
+     "text": "They buried Sibb the carter today. Harlan and old Wen went before her. The reeve says it's a wolf, and he said it the way you'd say it to a child.",
+     "hint": "The reeve is paying somebody to know about wolves. I'd like to hear if they believe in this one.",
+     "area": [
+      -9,
+      4.5,
+      11
+     ]
+    },
+    {
+     "when": "clue_wolf",
+     "until": "clue_watch",
+     "text": "It isn't a wolf. It walked past nineteen sheep and an open pig pen to reach three people, and it didn't eat any of them. It chose them.",
+     "hint": "If it chooses, there's a reason. Harlan, Wen and Sibb must have shared something. The reeve counts everything here, so he'd know what.",
+     "area": [
+      2.6,
+      -2.2,
+      9
+     ]
+    },
+    {
+     "when": "clue_watch",
+     "until": "clue_next",
+     "text": "The three dead stood watch together, years ago. The reeve told me it means nothing. He told me that before I'd finished asking.",
+     "hint": "He let slip another name from that watch. A person who feeds strangers might also talk to them.",
+     "area": [
+      18,
+      -15,
+      10
+     ]
+    },
+    {
+     "when": "clue_next",
+     "until": "clue_gate",
+     "text": "Five people stood watch on one cold night. Three are dead now. The reeve and Bett are the two who are left.",
+     "hint": "A watch guards something. There's one place in this village that everybody takes care not to look at.",
+     "area": [
+      -2,
+      -24,
+      12
+     ]
+    },
+    {
+     "when": "clue_gate",
+     "until": "clue_graves",
+     "text": "There are scratches on the outside of the north gate, all of them low down. People were on their knees out there.",
+     "hint": "So who was let in, and who wasn't? Somebody had to dig for them. The older crosses are up behind the chapel, and there's a man who knows how deep they go.",
+     "area": [
+      40,
+      3,
+      14
+     ]
+    },
+    {
+     "when": "clue_graves",
+     "until": "clue_bowls",
+     "text": "Forty-one people were buried in one day, nine winters ago. The crosses say fever. The gravedigger says a fever doesn't freeze people to a gate.",
+     "hint": "Somebody in Dunmarrow still keeps a place for forty-one guests. I should look at the walls where they eat.",
+     "area": [
+      18,
+      -15,
+      10
+     ]
+    },
+    {
+     "when": [
+      "clue_next",
+      "clue_gate",
+      "clue_graves"
+     ],
+     "until": "beast_faced",
+     "text": "I can see the shape of it now. Forty-one people knocked, and five people on watch heard them. Something is going down the list of those five, one door at a time.",
+     "hint": "Whatever it is, it comes at night, when they're all in bed and listening. There's a bed for me in the longhouse, if I'm done asking questions today.",
+     "area": [
+      18,
+      -15,
+      10
+     ]
+    }
+   ],
+   "clues": [
+    "wolf",
+    "watch",
+    "next",
+    "gate",
+    "graves",
+    "bowls",
+    "room",
+    "waved",
+    "loaf",
+    "cards"
+   ],
+   "done": "beast_faced",
+   "done_text": "It came to the door it wanted, and I was there."
+  },
+  {
+   "id": "shepherd",
+   "kind": "main",
+   "title": "The Man Who Eats for Everyone",
+   "giver": "oswin",
+   "chapter": "Dunmarrow",
+   "when": "k_bread|clue_barn|asked_marta_1|clue_eater",
+   "summary": "There was bread on a dead woman's chest. There's a barn outside the fence that nobody wants to talk about. I think those two things know each other.",
+   "stages": [
+    {
+     "when": "k_bread",
+     "until": "clue_eater",
+     "text": "There was a loaf on Sibb's chest. The priest told me what it's for, and then he stopped a little too early.",
+     "hint": "The priest explained the bread but not the mouth. He'd rather talk than be alone, so I only have to ask.",
+     "area": [
+      24,
+      5,
+      10
+     ]
+    },
+    {
+     "when": "clue_eater",
+     "until": "clue_barn",
+     "text": "The one who eats the bread is Wystan Harl, a shepherd. A kind man, says the priest, who has not been well. The priest taught him how, and it was meant to be only once.",
+     "hint": "I've seen no shepherd here, but I have heard sheep. Outside the little gate in the south, all of them stand and stare the same way.",
+     "area": [
+      33,
+      32,
+      13
+     ]
+    },
+    {
+     "when": "asked_marta_1",
+     "until": "clue_barn",
+     "text": "Marta has been watching the shepherd's wife, who buys a lot of meat for a woman who eats turnips. Marta went to look and got two hours of tea.",
+     "hint": "Marta looked at the cups. I should look at the building behind them.",
+     "area": [
+      33,
+      32,
+      13
+     ]
+    },
+    {
+     "when": "clue_barn",
+     "until": "clue_wystan",
+     "text": "The Harl barn is nailed shut with new nails, and the scratches are on the inside. The boards bend outwards.",
+     "hint": "The shepherd's wife told me it's sick sheep. She's a bad liar, and she might stop if I tell her what I saw.",
+     "area": [
+      33,
+      40,
+      9
+     ]
+    },
+    {
+     "when": "clue_wystan",
+     "until": "clue_eater",
+     "text": "Ismay Harl has her husband in that barn. He wakes with blood on his hands and asks her whose it is.",
+     "hint": "A man doesn't turn into that by himself. The priest went pale when I noticed the bread on Sibb. He's sitting on the chapel step.",
+     "area": [
+      24,
+      5,
+      10
+     ]
+    }
+   ],
+   "clues": [
+    "eater",
+    "barn",
+    "wystan",
+    "name"
+   ],
+   "done": [
+    "clue_eater",
+    "clue_wystan"
+   ],
+   "done_text": "The beast is Wystan Harl. He has eaten the sins of Dunmarrow for nine years, and they've eaten him back. His wife nails him in every night, and it used to hold. Now I know who comes to the doors. I don't know yet what I'm going to do about it."
+  },
+  {
+   "id": "ash",
+   "kind": "main",
+   "title": "The Ash in My Mouth",
+   "giver": "",
+   "chapter": "Dunmarrow",
+   "when": "v_arrive",
+   "summary": "Everyone on the Contrition choked on ash except me. The thing from the hold looked me in the face, spoke three sentences and let me live. OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR. I don't know what I was told.",
+   "stages": [
+    {
+     "when": "v_arrive",
+     "until": "clue_breath",
+     "text": "My chest hurts in a way that salt water doesn't explain.",
+     "hint": "I could look at my own breath, somewhere still and cold. Or I could find someone too rude to tell me I'm fine.",
+     "area": [
+      -6,
+      3,
+      12
+     ]
+    },
+    {
+     "when": "clue_breath",
+     "until": "word_breath",
+     "text": "My breath comes out grey, and it leaves dust on my hand. Something came off that ship with me.",
+     "hint": "It spoke to me in a language nobody knows. But I may not be the only one it has spoken to. Someone else here has it worse than I do, and he hums at night.",
+     "area": [
+      33,
+      32,
+      13
+     ]
+    },
+    {
+     "when": "word_breath",
+     "until": "word_name",
+     "text": "One word has a meaning now. Tamar is breath, and it says it is holding theirs. Whoever they are, they aren't here to ask.",
+     "hint": "The priest has a book in the chapel that he calls dusty, with a very frightened face. He told me to come back in the morning.",
+     "area": [
+      28,
+      1,
+      9
+     ]
+    },
+    {
+     "when": "word_name",
+     "until": "word_home",
+     "text": "Velun is name. It holds my name, and it holds their breath.",
+     "hint": "One word is left. The oldest one, I think. Nobody wrote it in a book. Somebody may have painted it."
+    }
+   ],
+   "clues": [
+    "breath",
+    "word_breath"
+   ],
+   "done": [
+    "word_breath",
+    "word_name",
+    "word_home"
+   ],
+   "done_text": "I hold thy name. I hold their breath. Carry me home. It wasn't a threat. It was asking me for something."
+  },
+  {
+   "id": "cat",
+   "kind": "side",
+   "title": "No Cat Here",
+   "giver": "",
+   "chapter": "Dunmarrow",
+   "when": "hummed_carter",
+   "summary": "Somebody lights a fire in Sibb's empty house every night, so that her cat has a warm place to come home to. The cat won't come in.",
+   "stages": [
+    {
+     "when": "hummed_carter",
+     "until": "cat_seen|cat_found",
+     "text": "The food is there and the fire is there. It isn't food or fire that's missing.",
+     "hint": "Sibb drove a cart, and the cat went wherever Sibb went. Perhaps it still does.",
+     "area": [
+      37,
+      8,
+      13
+     ]
+    },
+    {
+     "when": "cat_seen",
+     "until": "cat_ways|cat_found",
+     "text": "The cat is under the bier. It has been keeping watch over Sibb, and it doesn't care for me.",
+     "hint": "There's a trick to this cat, and only Sibb had it. Somebody small in this village watches how everybody does everything.",
+     "area": [
+      4,
+      2,
+      12
+     ]
+    },
+    {
+     "when": "cat_ways",
+     "until": "cat_found",
+     "text": "Tibb says Sibb never looked at the cat. She turned her back on it and said there was no cat.",
+     "hint": "This whole village is good at turning its back. For once it might be the kind thing to do.",
+     "area": [
+      38,
+      9.5,
+      7
+     ]
+    },
+    {
+     "when": "cat_found",
+     "until": "cat_home",
+     "text": "A wet, heavy, furious cat is following me. If I look round, she isn't.",
+     "hint": "There's a fire burning in a house with nobody in it.",
+     "area": [
+      6.5,
+      -19,
+      8
+     ]
+    }
+   ],
+   "clues": [
+    "cards"
+   ],
+   "done": "cat_home",
+   "done_text": "Button is asleep on the good blanket. Somebody shouted her name in the street, after the bell, and the sky stayed where it was."
+  },
+  {
+   "id": "short_grave",
+   "kind": "side",
+   "title": "The Short Grave",
+   "giver": "mosk",
+   "chapter": "Dunmarrow",
+   "when": "v_graves",
+   "summary": "Forty-one crosses behind the chapel, and every one says fever. None of them says who. One of the graves is so short that I could step over it.",
+   "stages": [
+    {
+     "when": "v_graves",
+     "until": "short_asked",
+     "text": "I counted them twice. I kept coming back to the short one.",
+     "hint": "Somebody dug every one of these by hand. He sits with the bowls now, eating slowly, and he likes the right question.",
+     "area": [
+      18,
+      -15,
+      10
+     ]
+    },
+    {
+     "when": "short_asked",
+     "until": "bird_seen",
+     "text": "Mosk dug it, and he doesn't know who is in it. He asked at every door who it was. They all answered with what it was. He left room on the cross.",
+     "hint": "Forty-one graves and forty-one bowls. A child wouldn't eat from a big one.",
+     "area": [
+      16,
+      -17,
+      8
+     ]
+    },
+    {
+     "when": "bird_seen",
+     "until": "bird_told",
+     "text": "There's a bird scratched into the bottom of the smallest bowl. Round, with its tail stuck straight up. Whoever made it couldn't write, but they knew something.",
+     "hint": "Whoever hung up these bowls has scrubbed them every week for nine years. She's never far from the pot.",
+     "area": [
+      18,
+      -15,
+      8
+     ]
+    },
+    {
+     "when": "bird_told",
+     "until": "name_cut",
+     "text": "They called their names through the gate, all forty-one. The child called last, and loudest. Bett can't make herself say it, but she drew it.",
+     "hint": "Smallest in the hedge, loudest in the next village, tail in the air. Mosk still has his knife. He'll cut it once, so I should be sure.",
+     "area": [
+      18,
+      -15,
+      8
+     ]
+    }
+   ],
+   "clues": [
+    "graves",
+    "bowls",
+    "wren"
+   ],
+   "done": "name_cut",
+   "done_text": "Her name was Wren. In the morning there will be one cross in Dunmarrow that doesn't say fever. Mosk says that leaves forty."
+  },
+  {
+   "id": "foxes",
+   "kind": "side",
+   "title": "Bread for the Foxes",
+   "giver": "",
+   "chapter": "Dunmarrow",
+   "when": "clue_loaf",
+   "summary": "I ate a loaf off somebody's windowsill. It whispered to me, in the baker's voice, that he had heard them knocking and gone back to sleep.",
+   "stages": [
+    {
+     "when": "clue_loaf",
+     "until": "baker_opened",
+     "text": "That's what the loaves are for. They tell the bread, and in the morning the bread is gone. Somebody has been eating it, and it wasn't foxes.",
+     "hint": "A loaf can't answer him. I can. The house with the warm oven stands very near the north gate, which can't be a good place to sleep.",
+     "area": [
+      -9.5,
+      -18,
+      9
+     ]
+    },
+    {
+     "when": "baker_opened",
+     "until": "baker_spoke|baker_silent",
+     "text": "The baker has confessed to bread every night for nine years. He said it to me through the gap in the door, and then he didn't shut it.",
+     "hint": "He's waiting for something the bread never gave him. I could let him off, or I could tell him who he ought to be talking to.",
+     "area": [
+      -9.5,
+      -18,
+      9
+     ]
+    }
+   ],
+   "clues": [
+    "loaf"
+   ],
+   "done": "baker_spoke|baker_silent",
+   "done_text": [
+    {
+     "when": "baker_spoke",
+     "text": "He said it out loud, in his own voice, to forty-one people who couldn't hear him. It took nine years and one sentence. If one of them can do it, maybe the others can."
+    },
+    {
+     "when": "baker_silent",
+     "text": "I told him it was all right. He thanked me and closed the door, and I could smell that he had started another loaf."
+    }
+   ]
+  },
+  {
+   "id": "marta",
+   "kind": "companion",
+   "title": "Eleven Times Sorry",
+   "giver": "marta",
+   "chapter": "Dunmarrow",
+   "when": "v_skulls",
+   "summary": "Marta Skarn has eleven wolf skulls hanging on her cart. Under each one is a name, a date and the word sorry. She doesn't seem like a person who says sorry to wolves.",
+   "stages": [
+    {
+     "when": "v_skulls",
+     "until": "marta_sorry",
+     "text": "The writing is very neat. She took her time over it.",
+     "hint": "Marta hates polite questions. I should try one that isn't.",
+     "area": [
+      -9,
+      4.5,
+      9
+     ]
+    },
+    {
+     "when": "marta_sorry",
+     "until": "marta_dates",
+     "text": "She told me it's manners, and that I should look at the dates if I'm so clever.",
+     "hint": "I may have read those skulls the wrong way round. They're still hanging there.",
+     "area": [
+      -11,
+      4.6,
+      6
+     ]
+    },
+    {
+     "when": "marta_dates",
+     "until": "marta_truth",
+     "text": "Agnes. Tomas. Little Piet. Nobody gives a wolf a name like that. And there's a twelfth string with nothing on it.",
+     "hint": "I think I know whose names they are. She should be the one to say it.",
+     "area": [
+      -9,
+      4.5,
+      9
+     ]
+    },
+    {
+     "when": "marta_truth",
+     "until": "marta_told|marta_kept",
+     "text": "They're the people she reached too late. One for every wolf. The twelfth string is for Dunmarrow, and she stopped at an inn the night before Sibb died, because it was raining.",
+     "hint": "She's hunting something she doesn't understand. When I know what it is, I'll have to choose how much of it she hears, and I should think about who else that costs.",
+     "area": [
+      -9,
+      4.5,
+      9
+     ]
+    }
+   ],
+   "clues": [
+    "wolf",
+    "wystan"
+   ],
+   "done": "marta_told|marta_kept",
+   "done_text": [
+    {
+     "when": "marta_told",
+     "text": "I told Marta that the beast is a man, and where he sleeps. She gave me one night. She didn't promise anything about the morning."
+    },
+    {
+     "when": "marta_kept",
+     "text": "I told Marta that I know, and that I won't say. She took it better than a lie. If somebody dies because of it, I'm the one who writes the name on the twelfth string."
+    }
+   ]
+  },
+  {
+   "id": "ismay",
+   "kind": "companion",
+   "title": "He Likes Pears",
+   "giver": "ismay",
+   "chapter": "Dunmarrow",
+   "when": "clue_wystan",
+   "summary": "Ismay Harl nails her husband into the barn every night, and then she sleeps against the door. She's the only one in Dunmarrow who still talks about him as if he were a man.",
+   "stages": [
+    {
+     "when": "clue_wystan",
+     "until": "k_name",
+     "text": "She begged me not to tell. She didn't ask me for anything else, and I think that's because nobody has offered.",
+     "hint": "She has a hammer, four nails and nobody to talk to. I could offer.",
+     "area": [
+      33,
+      40,
+      9
+     ]
+    },
+    {
+     "when": "k_name",
+     "until": "clue_name",
+     "text": "He's forgetting who he is. She thinks that if nobody says his name, he'll lose it for good.",
+     "hint": "There's a word that nobody here will say after the bell. I'm not from here.",
+     "area": [
+      33,
+      40,
+      9
+     ]
+    },
+    {
+     "when": "clue_name",
+     "until": "has_pie",
+     "text": "I said his name, and the thing in the barn stopped humming to listen. So something can still get in.",
+     "hint": "She told me two things about him. The singing can't be helped. The other might be sitting in somebody's kitchen.",
+     "area": [
+      18,
+      -15,
+      10
+     ]
+    },
+    {
+     "when": "has_pie",
+     "until": "pie_given",
+     "text": "Bett cut me a piece of pear pie. She cut it big enough for two, and we both pretended not to know why.",
+     "hint": "Nobody opens that door at night. But a barn door never quite reaches the mud.",
+     "area": [
+      33,
+      39,
+      8
+     ]
+    },
+    {
+     "when": "pie_given",
+     "until": "pie_told",
+     "text": "He picked it up carefully. He ate it slowly. Then he asked if it was Sunday.",
+     "hint": "Someone sleeps against that door every night hoping to hear him say something. She ought to be told.",
+     "area": [
+      33,
+      40,
+      9
+     ]
+    }
+   ],
+   "clues": [
+    "wystan",
+    "name"
+   ],
+   "done": "pie_told",
+   "done_text": "Wystan spoke. It was one question about pie, and Ismay had to sit down. She says that if anybody out there can put him right, she'll walk to them, and she'll walk with me."
+  },
+  {
+   "id": "oswin",
+   "kind": "companion",
+   "title": "One More Nail",
+   "giver": "oswin",
+   "chapter": "Dunmarrow",
+   "when": "v_gate|hummed_smith",
+   "summary": "The north gate was nailed shut nine years ago. The smith in Dunmarrow still can't make nails fast enough.",
+   "stages": [
+    {
+     "when": "v_gate|hummed_smith",
+     "until": "nails_new",
+     "text": "Forty a week go to the shepherd's wife. The reeve wants some too. That's a lot of nails for a village that says nothing is wrong.",
+     "hint": "Nine years of weather ought to leave nine years of rust. I could go and see if it's all the same colour.",
+     "area": [
+      -2,
+      -26,
+      8
+     ]
+    },
+    {
+     "when": "nails_new",
+     "until": "thumb",
+     "text": "There are fresh nails low down on the north gate. They're crooked, there's candle wax on the wood, and whoever did it hit something soft at least once.",
+     "hint": "Half this village owns a hammer. I want the one who shouldn't be holding it. I should look at people's hands.",
+     "area": [
+      20,
+      8,
+      26
+     ]
+    },
+    {
+     "when": "thumb",
+     "until": "nail_in|nail_out",
+     "text": "It's the priest. Some nights somebody knocks, and he can't pray for them, so he puts in one more nail. Tonight his hands shake too much, and he gave me the last one.",
+     "hint": "He asked me to put it in. He didn't ask what I think of that gate. It's my hand on the hammer.",
+     "area": [
+      -2,
+      -26,
+      8
+     ]
+    },
+    {
+     "when": "nail_in|nail_out",
+     "until": "oswin_told",
+     "text": "It's done. The gate looks just the same.",
+     "hint": "He'll be on the step that moves, waiting to hear how it went.",
+     "area": [
+      24,
+      5,
+      9
+     ]
+    }
+   ],
+   "clues": [
+    "eater",
+    "gate"
+   ],
+   "done": "oswin_told",
+   "done_text": [
+    {
+     "when": "nail_out",
+     "text": "I pulled one out instead. Oswin has dreamt of doing that for nine years. He says the people who taught him the bread live in a castle to the north, and he wants to ask them how to undo it. He'd come, if I'll carry him some of the way."
+    },
+    {
+     "when": "nail_in",
+     "text": "I put in his nail, and it went in straight. Oswin thanked me and didn't look any better for it. He says the people who taught him the bread live in a castle to the north. He'd like to ask them how to undo it, if somebody would take him."
+    }
+   ]
+  }
+ ]
+}
