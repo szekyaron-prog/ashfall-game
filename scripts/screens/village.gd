@@ -643,15 +643,6 @@ func _bed() -> void:
 
 
 # ---------------- guidance and every frame ----------------
-func refresh_objective() -> void:
-	if not flag("v_buried"):
-		set_objective("Find the people of the village.")
-	elif not flag("met_marta") and not flag("met_bett"):
-		set_objective("Ask around. Find out what is killing them.")
-	else:
-		set_objective("Ask around, or sleep in the longhouse.")
-
-
 func _nudge() -> void:
 	narrate(line("v_nudge_bury" if not flag("v_buried") else ("v_nudge_eve" if not flag("met_marta") else "v_nudge_bed")))
 	nudge_n += 1

@@ -1,0 +1,31 @@
+{
+ "_about": "The sheets of the map. rect is [x, z, width, height] in metres and must match PLACES in tools/map_dump.gd. A place gets its name on the map once the player has been within r metres of it.",
+ "shore": {"zone": "beach", "name": "The Shore and the Drowned Wood", "tex": "res://assets/ui/map_shore.webp", "rect": [-42, -120, 84, 150], "sight": 15, "places": [
+  {"name": "The Contrition", "at": [-12, 14], "r": 14, "glyph": "wreck"},
+  {"name": "Tide Pool", "at": [-24, 1.5], "r": 7, "glyph": "wave"},
+  {"name": "The Gap in the Bluff", "at": [1, -9], "r": 8, "glyph": "gate"},
+  {"name": "Hunter's Camp", "at": [13.4, -38.6], "r": 8, "glyph": "fire"},
+  {"name": "The Creek", "at": [1.5, -61], "r": 7, "glyph": "wave"},
+  {"name": "The Four Stones", "at": [0, -85.6], "r": 10, "glyph": "stone"},
+  {"name": "The Den", "at": [0, -113], "r": 11, "glyph": "cave"}]},
+ "lair": {"zone": "lair", "name": "The Den", "tex": "res://assets/ui/map_lair.webp", "rect": [-22, -480, 44, 84], "sight": 8, "places": [
+  {"name": "The Bone Heap", "at": [1, -428.4], "r": 5, "glyph": "skull"},
+  {"name": "Where It Sleeps", "at": [0, -447], "r": 9, "glyph": "cave"},
+  {"name": "The Dam", "at": [0, -458], "r": 5, "glyph": "wave"}]},
+ "village": {"zone": "village", "name": "Dunmarrow", "tex": "res://assets/ui/map_village.webp", "rect": [-62, -46, 128, 98], "sight": 17, "places": [
+  {"name": "The Mill", "at": [-25.5, 11.5], "r": 12, "glyph": "mill"},
+  {"name": "The Bridge", "at": [-37, 2], "r": 7, "glyph": "wave"},
+  {"name": "The Hunter's Fire", "at": [-9, 4.5], "r": 7, "glyph": "fire"},
+  {"name": "The Well", "at": [-1.5, 0.5], "r": 6, "glyph": "well"},
+  {"name": "The Longhouse", "at": [18, -15], "r": 11, "glyph": "house"},
+  {"name": "The Chapel", "at": [28, 1], "r": 10, "glyph": "cross"},
+  {"name": "The Forty-One", "at": [44.5, -0.6], "r": 9, "glyph": "grave"},
+  {"name": "The New Grave", "at": [38, 9.5], "r": 8, "glyph": "grave"},
+  {"name": "The North Gate", "at": [-2, -28], "r": 9, "glyph": "gate"},
+  {"name": "Harl's Barn", "at": [33, 36], "r": 12, "glyph": "house"},
+  {"name": "Bett's House", "at": [-1.5, 15.5], "r": 7, "glyph": "house"},
+  {"name": "The Weaver", "at": [-15, -11.5], "r": 7, "glyph": "house"},
+  {"name": "The Smith", "at": [-14.5, 14.5], "r": 7, "glyph": "house"},
+  {"name": "Sibb's House", "at": [6.5, -20], "r": 7, "glyph": "house"},
+  {"name": "The Baker", "at": [-9.5, -20], "r": 7, "glyph": "house"}]}
+}

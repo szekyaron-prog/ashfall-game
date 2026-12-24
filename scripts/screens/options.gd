@@ -10,7 +10,7 @@ const OPTIONS := {
 		["dice", "Your dice", "link", "Choose", "Pick how your Hope and Fear dice look, and try them on the table."],
 		["autoEnd", "Auto-end turn", "cycle", ["Off", "On"], "End your turn automatically when no actions are left."],
 		["envDamage", "Environment damage intensity", "bar", 3, "How strongly fire, falls and hazards hurt."],
-		["hud", "HUD visibility", "cycle", ["Full", "Minimal", "Hidden"], "How much interface stays on screen outside combat."],
+		["hud", "HUD visibility", "cycle", ["Full", "Minimal", "Hidden"], "Full keeps the hint of your quest on screen. Minimal lets it fade. Hidden leaves only the world."],
 		["subs", "Subtitles", "cycle", ["Off", "Cutscene only", "Always"], "When subtitles appear."],
 	],
 	"Graphics": [

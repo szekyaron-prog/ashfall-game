@@ -1,0 +1,291 @@
+"""Draws the in-game maps as ink on parchment, from what tools/map_dump.gd measured.
+python3 tools/make_maps.py /tmp/maps assets/ui"""
+import json, math, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy.ndimage import gaussian_filter, zoom
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+SS = 2                                        # drawn at twice the size, then shrunk
+PPM = {"shore": 10, "lair": 14, "village": 12}  # pixels to a metre
+INK = np.array([46, 30, 20], np.float32)
+rng = np.random.default_rng(7)
+
+
+def cloud(h, w, size, seed):
+    r = np.random.default_rng(seed)
+    g = r.random((int(h / size) + 4, int(w / size) + 4), np.float32)
+    return zoom(g, size, order=3)[:h, :w]
+
+
+def parchment(h, w, seed):
+    a = cloud(h, w, 190, seed) * 0.5 + cloud(h, w, 61, seed + 1) * 0.3 + cloud(h, w, 17, seed + 2) * 0.2
+    fibre = gaussian_filter(rng.random((h, w), np.float32), (0.6, 3.5)) - 0.5
+    v = np.clip(0.80 + (a - 0.5) * 0.34 + fibre * 0.35, 0, 1)[..., None]
+    base = np.array([196, 170, 126], np.float32) * v + np.array([16, 8, 0], np.float32)
+    stain = np.clip((cloud(h, w, 240, seed + 5) - 0.62) * 5, 0, 1)[..., None]
+    return base * (1 - 0.18 * stain)
+
+
+class Sheet:
+    def __init__(self, id):
+        self.o = json.load(open(f"{SRC}/{id}.json"))
+        x, z, w, h = self.o["rect"]
+        self.k = PPM[id] * SS
+        self.org = (x, z)
+        self.size = (int(w * self.k), int(h * self.k))
+        n = self.o["w"] * self.o["h"]
+        raw = np.fromfile(f"{SRC}/{id}.bin", np.float32).reshape(3, self.o["h"], self.o["w"])
+        f = (self.size[1] / self.o["h"], self.size[0] / self.o["w"])
+        self.high, self.lane, self.shut = [zoom(a, f, order=1) for a in raw]
+        self.lane += (cloud(self.size[1], self.size[0], int(self.k * 2.4), 11) - 0.5) * 1.3   # nobody paved it straight
+        self.ink = Image.new("L", self.size, 0)     # how much ink lies where
+        self.d = ImageDraw.Draw(self.ink)
+        self.wash = np.zeros(self.size[::-1] + (4,), np.float32)   # colour washes, rgb + strength
+
+    def p(self, x, z):
+        return ((x - self.org[0]) * self.k, (z - self.org[1]) * self.k)
+
+    def at(self, a, x, z):
+        i, j = self.p(x, z)
+        return a[min(a.shape[0] - 1, max(0, int(j))), min(a.shape[1] - 1, max(0, int(i)))]
+
+    def tint(self, mask, col, k):
+        a = (mask * k)[..., None]
+        self.wash[..., :3] = self.wash[..., :3] * (1 - a) + np.array(col, np.float32) * a
+        self.wash[..., 3:] = self.wash[..., 3:] * (1 - a) + a
+
+    def line(self, pts, width, v=220, wob=0.05, step=0.5):
+        """A hand-drawn line through points in metres."""
+        out = []
+        for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot(bx - ax, bz - az) / step))
+            for i in range(n):
+                t = i / n
+                out.append((ax + (bx - ax) * t + rng.normal(0, wob), az + (bz - az) * t + rng.normal(0, wob)))
+        out.append(pts[-1])
+        self.d.line([self.p(*q) for q in out], fill=v, width=max(1, round(width * self.k)), joint="curve")
+
+    def relief(self):
+        g = gaussian_filter(self.high, self.k * 0.5)
+        gz, gx = np.gradient(g, 1.0 / self.k)
+        shade = np.clip(-(gx * 0.7 + gz * 0.7), -1.2, 1.2)
+        self.tint(np.clip(shade, 0, 1), (70, 46, 28), 0.5)
+        self.tint(np.clip(-shade, 0, 1), (236, 214, 170), 0.4)
+        # hachures: short strokes down the steep places
+        w, h = self.size
+        for _ in range(int(w * h / (self.k * self.k) * 2.2)):
+            x, y = rng.random() * w, rng.random() * h
+            sx, sz = gx[int(y), int(x)], gz[int(y), int(x)]
+            s = math.hypot(sx, sz)
+            if s < 0.42:
+                continue
+            L = self.k * min(1.3, 0.35 + s * 0.6)
+            self.d.line([(x, y), (x - sx / s * L, y - sz / s * L)], fill=int(min(150, 60 + s * 60)), width=max(1, round(self.k * 0.05)))
+
+    def path(self, half):
+        k = np.clip((half - self.lane) / 0.7 + 0.5, 0, 1)
+        self.tint(gaussian_filter(k, self.k * 0.12), (222, 196, 148), 0.7)
+        edge = np.exp(-((self.lane - half) / 0.12) ** 2) * (cloud(*self.lane.shape, int(self.k * 0.9), 3) > 0.42)
+        self._add(edge * 130)
+
+    def _add(self, a):
+        self.ink = Image.fromarray(np.maximum(np.asarray(self.ink), a.astype(np.uint8)))
+        self.d = ImageDraw.Draw(self.ink)
+
+    def tree(self, x, z, s, kind=0):
+        j = lambda q: rng.normal(0, q)
+        if kind == 0:   # fir: a stack of strokes
+            self.d.polygon([self.p(x - 0.62 * s, z), self.p(x + 0.62 * s, z), self.p(x + j(.05), z - 2.1 * s)], fill=28)
+            for i in range(4):
+                t = i / 4
+                r = 0.75 * s * (1 - t * 0.8)
+                y = z - 1.75 * s * t
+                self.line([(x - r, y + 0.1 * s), (x - r * 0.2, y - 0.22 * s + j(.04)), (x + r, y + 0.12 * s)], 0.09, 205, 0.02, 0.4)
+            self.line([(x, z - 0.1), (x + j(.03), z - 2.2 * s)], 0.08, 215, 0.015)
+            self.line([(x, z), (x, z + 0.35 * s)], 0.13, 215, 0.01)
+            for i in range(4):
+                self.line([(x + 0.1 * s + i * .12 * s, z - 0.05 - i * .1), (x + 0.42 * s, z - 0.55 * s - i * .25 * s)], 0.05, 120, 0.01)
+        else:           # bare tree
+            self.line([(x, z), (x + j(.1), z - 1.2 * s), (x + j(.25), z - 2.0 * s)], 0.11, 200, 0.03)
+            for i in range(4):
+                a, y = (-1) ** i * (0.5 + rng.random() * 0.5), z - (0.8 + 0.3 * i) * s
+                self.line([(x, y), (x + a * s, y - 0.6 * s)], 0.06, 185, 0.03)
+
+    def rock(self, x, z, r):
+        pts = [(x + math.cos(a) * r * rng.uniform(.75, 1.1), z + math.sin(a) * r * .75 * rng.uniform(.75, 1.1)) for a in np.linspace(0, math.tau, 9)[:-1]]
+        self.d.polygon([self.p(*q) for q in pts], fill=20)
+        self.line(pts + [pts[0]], 0.09, 200, 0.02)
+        self.line([pts[1], (x, z)], 0.05, 130, 0.02)
+
+    def house(self, x, z, yaw, w, d, chim=True):
+        c, s = math.cos(-yaw), math.sin(-yaw)
+        f = lambda u, v: (x + u * c - v * s, z + u * s + v * c)
+        a, b = w / 2 + 0.4, d / 2 + 0.5
+        box = [f(-a, -b), f(a, -b), f(a, b), f(-a, b)]
+        sh = [(q[0] + 0.55, q[1] + 0.6) for q in box]
+        self.d.polygon([self.p(*q) for q in sh], fill=95)
+        im = Image.new("L", self.size, 0)
+        ImageDraw.Draw(im).polygon([self.p(*q) for q in box], fill=255)
+        m = np.asarray(im, np.float32) / 255
+        self._add(np.zeros(m.shape))
+        keep = np.asarray(self.ink).copy(); keep[m > 0.5] = 0
+        self.ink = Image.fromarray(keep); self.d = ImageDraw.Draw(self.ink)
+        self.tint(m, (150, 108, 68), 0.85)
+        for i in range(int(w / 0.34)):   # thatch, darker on the far slope
+            u = -a + (i + 0.5) * 2 * a / int(w / 0.34)
+            self.line([f(u, 0.1), f(u + rng.normal(0, .05), b)], 0.045, 95, 0.02, 2)
+            self.line([f(u, -0.1), f(u + rng.normal(0, .05), -b)], 0.07, 165, 0.02, 2)
+        self.line(box + [box[0]], 0.13, 235, 0.03)
+        self.line([f(-a, 0), f(a, 0)], 0.13, 235, 0.03)
+        if chim:
+            q = f(a * 0.55, -b * 0.25)
+            self.d.rectangle([self.p(q[0] - .4, q[1] - .4), self.p(q[0] + .4, q[1] + .4)], fill=230)
+
+    def water(self, mask, col=(96, 116, 118), seed=9):
+        m = gaussian_filter(mask.astype(np.float32), self.k * 0.12)
+        self.tint(m, col, 0.72)
+        rim = np.exp(-((m - 0.5) / 0.16) ** 2)
+        self._add(rim * 210)
+        w, h = self.size
+        for _ in range(int(m.sum() / (self.k * self.k) * 0.9)):
+            x, y = rng.random() * w, rng.random() * h
+            if m[int(y), int(x)] > 0.95:
+                L = self.k * rng.uniform(0.4, 1.4)
+                self.d.line([(x - L, y), (x - L * .3, y - 2 * SS), (x + L * .3, y + SS), (x + L, y)], fill=105, width=SS)
+
+    def scatter(self, n, ok, seed, gap=1.6, size=(0.8, 1.25), bare=0.12):
+        r = np.random.default_rng(seed)
+        x0, z0, w, h = self.o["rect"]
+        got = []
+        for _ in range(n):
+            x, z = x0 + r.random() * w, z0 + r.random() * h
+            if ok(x, z) and all((x - a) ** 2 + (z - b) ** 2 > gap * gap for a, b in got):
+                got.append((x, z))
+        for x, z in sorted(got, key=lambda q: q[1]):
+            self.tree(x, z, r.uniform(*size), int(r.random() < bare))
+
+    def save(self, id, seed):
+        w, h = self.size
+        im = parchment(h, w, seed)
+        a = self.wash[..., 3:]
+        im = im * (1 - a) + (self.wash[..., :3] * 0.75 + im * 0.25) * a
+        ink = np.asarray(self.ink.filter(ImageFilter.GaussianBlur(0.7)), np.float32)[..., None] / 255
+        ink = ink * (0.72 + 0.4 * cloud(h, w, 9, seed + 20)[..., None])
+        im = im * (1 - np.clip(ink, 0, 1)) + INK * np.clip(ink, 0, 1)
+        # the drawing thins out towards the edge of the sheet, and the edge is dark and handled
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        e = np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) / (self.k * 3.2) + (cloud(h, w, 70, seed + 30) - 0.5) * 1.1
+        t = np.clip(e, 0, 1)[..., None]
+        im = parchment(h, w, seed) * (1 - t) + im * t
+        d = np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) / (self.k * 4.0)
+        im *= (0.55 + 0.45 * np.clip(d + (cloud(h, w, 50, seed + 31) - .5) * .5, 0, 1))[..., None]
+        Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).resize((w // SS, h // SS), Image.LANCZOS).save(f"{OUT}/map_{id}.webp", quality=88, method=4)
+        print(id, w // SS, h // SS)
+
+
+def village():
+    s = Sheet("village")
+    s.relief()
+    st = s.o["stream"]
+    line = Image.new("L", s.size, 0)
+    ImageDraw.Draw(line).line([s.p(*q) for q in st], fill=255, width=int(4.4 * s.k), joint="curve")
+    s.water(np.asarray(line) > 127)
+    s.path(0.0)
+    f, gaps = s.o["fence"], s.o["gaps"]
+    for i in range(len(f)):
+        if i in gaps:
+            continue
+        a, b = f[i], f[(i + 1) % len(f)]
+        n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.75))
+        s.line([a, b], 0.08, 190)
+        for k in range(n):
+            x, z = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+            s.line([(x, z + 0.35), (x + rng.normal(0, .06), z - 0.95)], 0.17, 225, 0.02)
+    # the bridge
+    x = st[int(2 - st[0][1])][0]
+    s.d.polygon([s.p(x - 3.2, .4), s.p(x + 3.2, 1), s.p(x + 3.2, 3.6), s.p(x - 3.2, 3)], fill=40)
+    for k in range(14):
+        u = x - 3.2 + k * 6.4 / 13
+        s.line([(u, .5 + (u - x + 3.2) * .1), (u, 3.0 + (u - x + 3.2) * .1)], 0.1, 215, 0.02)
+    things = [("h", q) for q in s.o["house"]] + [("c", s.o["chapel"])]
+    for kind, q in sorted(things, key=lambda t: t[1][1]):
+        if kind == "h":
+            s.house(*q)
+        else:
+            s.house(q[0], q[1], math.pi / 2, 7, 5, False)
+            s.d.rectangle([s.p(q[0] - 4.6, q[1] - 1.7), s.p(q[0] - 1.4, q[1] + 1.7)], fill=60)
+            s.line([(q[0] - 4.6, q[1] - 1.7), (q[0] - 1.4, q[1] - 1.7), (q[0] - 1.4, q[1] + 1.7), (q[0] - 4.6, q[1] + 1.7), (q[0] - 4.6, q[1] - 1.7)], .15, 240, .02)
+            s.line([(q[0] - 3, q[1] - 5), (q[0] - 3, q[1] + .6)], .22, 250, .01)
+            s.line([(q[0] - 4.2, q[1] - 3.6), (q[0] - 1.8, q[1] - 3.6)], .22, 250, .01)
+    for i in range(41):   # the old graves
+        gx, gz = 41.2 + (i % 7) * 1.25, -4.6 + (i // 7) * 1.55
+        s.line([(gx, gz - .45), (gx, gz + .45)], .09, 220, .01)
+        s.line([(gx - .27, gz - .18), (gx + .27, gz - .18)], .09, 220, .01)
+    # the well
+    c = s.p(-1.5, .5); r = 1.0 * s.k
+    s.d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=70, outline=240, width=5)
+    s.d.ellipse([c[0] - r * .5, c[1] - r * .5, c[0] + r * .5, c[1] + r * .5], fill=230)
+    s.scatter(9000, lambda x, z: s.at(s.shut, x, z) > 2.6 and s.at(s.lane, x, z) > 2.6 and abs(x - st[int(max(0, min(len(st) - 1, z - st[0][1])))][0]) > 4.2 and math.hypot(x - 33, z - 36) > 8, 3)
+    s.save("village", 40)
+
+
+def shore():
+    s = Sheet("shore")
+    real = s.high
+    s.high = gaussian_filter(real, (s.k * 2.0, s.k * 0.4))   # the land steps at z = -20, a map should not
+    s.relief()
+    s.high = real
+    h, w = s.high.shape
+    zz = np.linspace(s.org[1], s.org[1] + s.o["rect"][3], h)[:, None]
+    xx = np.linspace(s.org[0], s.org[0] + s.o["rect"][2], w)[None, :]
+    s.water((s.high < 0.34) & (zz > 0), (88, 112, 120))
+    s.water((s.high < 6.4) & (zz < -52) & (zz > -72))
+    s.path(1.1)
+    # the wreck
+    s.line([(-20, 15), (-17, 18.2), (-8, 18.6), (-3.5, 15.5), (-8, 13.4), (-17, 13.2), (-20, 15)], .2, 235, .06)
+    for u in range(-17, -5, 2):
+        s.line([(u, 13.3), (u + .5, 18.4)], .12, 200, .06)
+    s.line([(-11, 16), (-6, 9)], .2, 235, .05)
+    s.scatter(9000, lambda x, z: z < -12 and s.at(s.shut, x, z) > 1.4 and s.at(s.lane, x, z) > 3 and abs(z + 62) > 7 and math.hypot(x, z + 119) > 9, 5, 1.9)
+    for q in s.o["blocks"]:
+        if -9 < q[1] < 12 and q[2] > .5:
+            s.rock(q[0], q[1], q[2] * 1.2)
+    for a in range(4):   # the four stones round the clearing
+        t = a * math.pi / 2 + .8
+        s.rock(math.cos(t) * 8, -84 + math.sin(t) * 7, 1.0)
+    # the den's mouth
+    c, r = s.p(0, -116), 3.2 * s.k
+    s.d.pieslice([c[0] - r, c[1] - r, c[0] + r, c[1] + r], 180, 360, fill=245)
+    s.save("shore", 60)
+
+
+def lair():
+    s = Sheet("lair")
+    m = gaussian_filter(np.clip(-s.shut / .5 + .5, 0, 1), s.k * .15)
+    s.tint(1 - m, (74, 54, 38), .8)
+    s.tint(m, (214, 188, 142), .4)
+    s._add(np.exp(-((m - .5) / .2) ** 2) * 230)
+    w, h = s.size
+    gz, gx = np.gradient(gaussian_filter(s.shut, s.k * .4))
+    for _ in range(9000):   # hatching round the rock
+        x, y = rng.random() * w, rng.random() * h
+        o = s.shut[int(y), int(x)]
+        if .1 < o < 2.6 and rng.random() < 1.2 - o * .4:
+            g = math.hypot(gx[int(y), int(x)], gz[int(y), int(x)]) + 1e-6
+            L = s.k * rng.uniform(.3, .8)
+            s.d.line([(x, y), (x + gx[int(y), int(x)] / g * L, y + gz[int(y), int(x)] / g * L)], fill=150, width=SS)
+    for q in s.o["blocks"]:
+        s.rock(q[0], q[1], q[2] * 1.3)
+    for i in range(5):   # the dam
+        s.line([(-2.5, -458 - i * .6), (3, -458.4 - i * .5)], .3, 235, .1)
+    for _ in range(26):
+        x, z = rng.normal(0, 4), -447 + rng.normal(0, 4)
+        a = rng.random() * 6.3
+        s.line([(x, z), (x + math.cos(a) * .7, z + math.sin(a) * .7)], .12, 170, .02)
+    s.save("lair", 80)
+
+
+for f in (village, shore, lair):
+    if len(sys.argv) < 4 or f.__name__ in sys.argv[3]:
+        f()

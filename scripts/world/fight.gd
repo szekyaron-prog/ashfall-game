@@ -212,6 +212,8 @@ func press(e: InputEventKey) -> void:
 	var a := actions()
 	if n >= 0 and n < a.size():
 		act(a[n][0])
+	elif e.keycode == KEY_Q and choosing:
+		act("drink")
 	elif e.keycode == KEY_SPACE and choosing:
 		_end_player()
 
@@ -731,15 +733,15 @@ func draw() -> void:
 	if splash:
 		mine.append("Slipping: you cannot reposition")
 	if not mine.is_empty():
-		UI.text(w, "   ·   ".join(mine), "fell_i", 22, Color8(214, 150, 110), Vector2(960, 912), "tc", 0, true)
+		UI.text(w, "   ·   ".join(mine), "fell_i", 22, Color8(214, 150, 110), Vector2(960, 158), "tc", 0, true)
 	if not choosing:
 		return
 	var list := actions()
 	var bw := 158.0
-	var x := 960.0 - (list.size() * (bw + 10) - 10) / 2.0 + 90.0
+	var x := 960.0 - (list.size() * (bw + 10) - 10) / 2.0
 	for i in list.size():
 		var a: Array = list[i]
-		var r := Rect2(x + i * (bw + 10), 946, bw, 86)
+		var r := Rect2(x + i * (bw + 10), 880, bw, 86)
 		var hov := w.btn(r, act.bind(a[0]), a[3])
 		var on_it: bool = a[3]
 		UI.frame(w, r, hov, Color8(30, 18, 16, 235) if hov else Color8(12, 9, 10, 205), 18)
@@ -751,4 +753,4 @@ func draw() -> void:
 		UI.text(w, a[4], "serif_i", 16, UI.BONE_DIM if on_it else UI.BONE_FAINT, Vector2(r.get_center().x, r.position.y + 66), "c")
 		UI.text(w, str(i + 1), "serif", 15, UI.BONE_FAINT, r.position + Vector2(12, 8), "tl")
 		w.tip(r, a[1], a[2], "", a[4])
-	UI.text(w, "Space ends your turn", "serif_i", 17, UI.BONE_FAINT, Vector2(x + list.size() * (bw + 10) - 10, 1044), "tr", 0, true)
+	UI.text(w, "Space ends your turn", "serif_i", 17, UI.BONE_FAINT, Vector2(1420, 1012), "tl", 0, true)
