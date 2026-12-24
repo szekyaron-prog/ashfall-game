@@ -18,4 +18,6 @@ Recordings, all released under CC0 (public domain) on OpenGameArt.org. CC0 asks 
 
 Recordings are cut, pitched and mixed by `tools/build_recordings.py`. Every other sound is synthesised by `tools/make_sounds.py`.
 
+Music (`music_*.ogg`) is written for this game in `tools/music/score.py` and played by `tools/music/make_music.py` with the recordings of VSCO 2 Community Edition, an orchestra released under CC0 by Versilian Studios (https://github.com/sgossner/VSCO-2-CE). No AI-generated audio and no one else's tunes.
+
 Voices (`voice/`) are original blends made with Kokoro (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M) by `tools/make_voices.py` and `tools/pack_voices.py`. No real person's voice is copied. `voice/lines.json` lists which file is which line.

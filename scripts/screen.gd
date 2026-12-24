@@ -6,6 +6,7 @@ extends Control
 var background = "menu"  # "menu" or "stage"
 var dim = 1.0           # backdrop brightness
 var vignette = 0.85
+var music = "music_menu"  # what plays here, "" when the scene decides for itself
 var push = 0.0          # backdrop zoom toward the camera on sub-screens
 var animated = false    # redraw every frame?
 

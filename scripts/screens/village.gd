@@ -95,7 +95,7 @@ func _sounds() -> void:
 	Sfx.loop("amb_forest", -27.0 if indoors else -18.0, 0.8)
 	Sfx.loop("village_wind", -24.0 if indoors else -13.0, 1.2)
 	Sfx.loop("village_fire", -14.0 if indoors else linear_to_db(maxf(0.003, 0.2 * (1.0 - smoothstep(2.0, 11.0, pos.distance_to(Dunmarrow.CAMP))))), 0.8)
-	Sfx.loop("music_gloom", -26.0, 4.0, true)
+	Music.play("music_night" if night else "music_village", 6.0)
 
 
 func _in_hall(p: Vector2) -> bool:
@@ -523,6 +523,7 @@ func _bed() -> void:
 	cam_roll = 0.5
 	lids = 1.0
 	Sfx.scene({"village_wind": -15.0, "village_fire": -20.0}, 2.0)
+	Music.stop(4.0)
 	await say("", line("v_night_1"))
 	fade_a = 0.0
 	fade_goal = 0.0
@@ -537,6 +538,7 @@ func _bed() -> void:
 	await glide(town.at3(at, 0.95), town.at3(hall(-5.0, 2.3), 0.5), 3.0, 0.2)
 	await say("", line("v_night_3"))
 	Sfx.scene({"heartbeat": -9.0, "village_hum": -20.0}, 1.5)
+	Music.play("music_vision", 3.0)
 	await glide(town.at3(at, 0.9), town.at3(hall(4.9, 2.2), 0.6), 4.0, 0.35)
 	await say("", line("v_night_4"))
 	Sfx.play("gasp", -5.0, 0.7)
@@ -544,6 +546,7 @@ func _bed() -> void:
 	fade_a = 0.82
 	fade_goal = 0.82
 	Sfx.scene({}, 2.0)
+	Music.play("music_menu", 2.0, 17.1)
 	want_capture = false
 	var t := 0.0
 	while t < 1.5:

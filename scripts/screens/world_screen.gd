@@ -60,6 +60,7 @@ var menu_note_t := 0.0
 func _init() -> void:
 	super()
 	background = "stage"
+	music = ""
 	vignette = 0.75
 	animated = true
 
