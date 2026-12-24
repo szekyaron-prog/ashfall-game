@@ -1,0 +1,50 @@
+extends Node
+## Writes the lie of each place to files, for tools/make_maps.py to draw as ink on parchment.
+## godot --headless --path . res://tools/map_dump.tscn -- --test --out=DIR
+
+const Dunmarrow := preload("res://scripts/world/dunmarrow.gd")
+const PLACES := {"shore": Rect2(-42, -120, 84, 150), "lair": Rect2(-22, -480, 44, 84), "village": Rect2(-62, -46, 128, 98)}
+const STEP := 0.25
+
+
+func _ready() -> void:
+	var out := "/tmp/maps"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.trim_prefix("--out=")
+	DirAccess.make_dir_recursive_absolute(out)
+	for id in PLACES:
+		var land: Wilds = Dunmarrow.new() if id == "village" else Wilds.new()
+		add_child(land)
+		land.build(id != "lair")
+		var r: Rect2 = PLACES[id]
+		var w := int(r.size.x / STEP)
+		var h := int(r.size.y / STEP)
+		var high := PackedFloat32Array()   # height, then distance to the nearest path
+		var lane := PackedFloat32Array()
+		var shut := PackedFloat32Array()   # how far outside the walkable ground
+		for iz in h:
+			for ix in w:
+				var p := r.position + Vector2(ix + 0.5, iz + 0.5) * STEP
+				high.append(land.height(p.x, p.y))
+				lane.append(Dunmarrow.lane_d(p) if id == "village" else Wilds.path_d(p))
+				shut.append(Dunmarrow.walk_d(p) if id == "village" else Wilds.open_d(p))
+		var f := FileAccess.open(out.path_join(id + ".bin"), FileAccess.WRITE)
+		f.store_buffer(high.to_byte_array())
+		f.store_buffer(lane.to_byte_array())
+		f.store_buffer(shut.to_byte_array())
+		f.close()
+		var o := {"rect": [r.position.x, r.position.y, r.size.x, r.size.y], "w": w, "h": h, "blocks": land.blocks.map(func(b): return [b[0].x, b[0].y, b[1]] if b is Array else [b.x, b.y, b.z])}
+		if id == "village":
+			o["rects"] = land.rects.map(func(q): return [q[0].x, q[0].y, q[1].x, q[1].y, q[2]])
+			o["house"] = Dunmarrow.HOUSES.map(func(q): return [q["at"].x, q["at"].y, q["yaw"], q["w"], q["d"]]) + [[Dunmarrow.LONG.x, Dunmarrow.LONG.y, Dunmarrow.LONG_YAW, Dunmarrow.LONG_W, Dunmarrow.LONG_D], [Dunmarrow.MILL.x, Dunmarrow.MILL.y, PI, 6.6, 5.0], [Dunmarrow.BARN.x, Dunmarrow.BARN.y, PI, 8.0, 6.0]]
+			o["chapel"] = [Dunmarrow.CHAPEL.x, Dunmarrow.CHAPEL.y]
+			o["fence"] = Dunmarrow.FENCE.map(func(p): return [p.x, p.y])
+			o["gaps"] = Dunmarrow.GAPS
+			o["stream"] = range(int(r.position.y), int(r.end.y) + 1).map(func(z): return [Dunmarrow.stream_x(z), z])
+		var j := FileAccess.open(out.path_join(id + ".json"), FileAccess.WRITE)
+		j.store_string(JSON.stringify(o))
+		j.close()
+		print("MAP ", id, " ", w, "x", h, " blocks=", land.blocks.size())
+		land.queue_free()
+	get_tree().quit()

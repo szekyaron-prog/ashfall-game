@@ -9,7 +9,7 @@ const OPTIONS := {
 		["diceShow", "Show dice rolls", "cycle", ["Always", "Important only", "Never"], "Show the Duality Dice roll on screen for every check."],
 		["autoEnd", "Auto-end turn", "cycle", ["Off", "On"], "End your turn automatically when no actions are left."],
 		["envDamage", "Environment damage intensity", "bar", 3, "How strongly fire, falls and hazards hurt."],
-		["hud", "HUD visibility", "cycle", ["Full", "Minimal", "Hidden"], "How much interface stays on screen outside combat."],
+		["hud", "HUD visibility", "cycle", ["Full", "Minimal", "Hidden"], "Full keeps the hint of your quest on screen. Minimal lets it fade. Hidden leaves only the world."],
 		["subs", "Subtitles", "cycle", ["Off", "Cutscene only", "Always"], "When subtitles appear."],
 	],
 	"Graphics": [

@@ -1,11 +1,23 @@
 extends Node
 ## Screenshot tour used by the automated build: visits every screen,
 ## saves a PNG of each, then quits. Run: godot -- --shots=DIR
+## With --ui it only visits the menus, the HUD and the book (pack, map, journal, character), world hidden.
+
+const HERO := {"name": "Vesna Ashborn", "ancestry": "human", "community": "wanderborne", "cls": "rogue", "subclass": "nightwalker", "body": "female", "hairStyle": "Ponytail", "hair": "#3a2418", "traits": {"agility": 1, "strength": -1, "finesse": 2, "instinct": 0, "presence": 1, "knowledge": 0}, "experiences": ["Grave Robber", "Silver Tongue"], "face": {}}
+const SHORE := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "potions": 3, "oil": 1, "hope": 4, "stress": 2, "pack": {"longsword": 1, "dagger": 1}, "found": ["The Contrition", "The Gap in the Bluff", "Hunter's Camp", "The Creek"],
+	"flags": {"awake": true, "armed": true, "net": true, "forest": true, "key": true, "captain_body": true, "camp": true}}
+const TOWN := {"zone": "village", "pos": [-7, 1], "yaw": 1.6, "weapon": "dagger", "potions": 2, "hope": 3, "stress": 1, "unease": 1, "pack": {"longsword": 1, "dagger": 1, "bent_nail": 1, "pear_pie": 1}, "found": ["The Well", "The Hunter's Fire", "The Chapel", "The Mill"],
+	"flags": {"awake": true, "armed": true, "net": true, "gate": true, "won": true, "captain_body": true, "tutorial_done": true, "v_arrive": true, "v_empty": true, "v_buried": true, "met_marta": true, "met_bett": true, "met_ismay": true}}
+
 
 func run(main: Node, dir: String) -> void:
 	print("SHOTS START ", dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var tree = main.get_tree()
+	if "--ui" in OS.get_cmdline_user_args():
+		await _ui(main, tree, dir)
+		tree.quit()
+		return
 	var t0 := Time.get_ticks_msec()
 	var steps = [
 		["01_title", "title", {}],
@@ -72,8 +84,7 @@ func run(main: Node, dir: String) -> void:
 	_save(main, dir, "09_prologue")
 	# the opening: heavy scenes, and the build machine draws them without a graphics card
 	var hero_c: Dictionary = cr.c.duplicate(true)
-	var awake := {"zone": "beach", "pos": [4, -68], "yaw": 3.6, "weapon": "longsword", "flags": {"awake": true, "armed": true, "net": true, "forest": true}}
-	for s in [["10_ship", "intro", {"path": "Strenuous"}], ["11_wood", "wild", {"path": "Strenuous", "character": hero_c, "state": awake}], ["12_village", "village", {"path": "Strenuous", "character": hero_c}]]:
+	for s in [["10_ship", "intro", {"path": "Strenuous"}], ["11_wood", "wild", {"path": "Strenuous", "character": hero_c, "state": SHORE}], ["12_village", "village", {"path": "Strenuous", "character": hero_c, "state": TOWN}]]:
 		if Time.get_ticks_msec() - t0 > 960000:
 			print("shot skipped, out of time: ", s[0])
 			continue
@@ -87,8 +98,43 @@ func run(main: Node, dir: String) -> void:
 		main.current.fade_goal = 0.0
 		await _frames(tree, 8)
 		_save(main, dir, s[0])
+		if s[0] != "10_ship":
+			await _book(main, tree, dir, s[0])
 	print("SHOTS DONE avg fps=%d" % Engine.get_frames_per_second())
 	tree.quit()
+
+
+## The menus over every chapter, then the HUD and the book in both places.
+func _ui(main: Node, tree: SceneTree, dir: String) -> void:
+	var saves: Array = Game.saves
+	for id in Chapters.ALL:
+		var st := {"zone": {"den": "lair", "wood": "beach", "night": "village"}.get(id, id), "pos": [0, -50 if id == "wood" else 5], "flags": {"v_bell": id == "night"}}
+		Game.saves = [] if id == "ship" else [{"name": Chapters.ALL[id][1], "path": "Strenuous", "progress": 20, "kind": "Auto Save", "date": "2026-12-24T15:00:00", "hero": "Vesna", "character": HERO, "state": st}]
+		main.go("credits")
+		await _frames(tree, 12)
+		await _visit(main, tree, "main", {})
+		_save(main, dir, "menu_" + id)
+	await _visit(main, tree, "load", {})
+	_save(main, dir, "load")
+	Game.saves = saves
+	for s in [["shore", "wild", SHORE], ["town", "village", TOWN]]:
+		main.go(s[1], {"path": "Strenuous", "character": HERO, "state": s[2].duplicate(true)})
+		while main.current_name != s[1]:
+			await tree.process_frame
+		main.current.land.visible = false
+		main.current.fade_a = 0.0
+		main.current.fade_goal = 0.0
+		await _frames(tree, 30)
+		_save(main, dir, s[0] + "_hud")
+		await _book(main, tree, dir, s[0])
+
+
+func _book(main: Node, tree: SceneTree, dir: String, name: String) -> void:
+	for t in Book.TABS:
+		main.current.book.open(t[0])
+		await _frames(tree, 25)
+		_save(main, dir, "%s_%s" % [name, t[0]])
+	main.current.book.close()
 
 
 func _visit(main: Node, tree: SceneTree, screen: String, params: Dictionary) -> void:

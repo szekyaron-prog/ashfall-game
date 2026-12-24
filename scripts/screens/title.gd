@@ -1,5 +1,5 @@
 extends Screen
-## Title card: game name over the blood moon, "press any key".
+## Title card: game name over the place the story has reached, "press any key".
 
 
 func _init() -> void:

@@ -133,6 +133,8 @@ func _switch(screen: String, params: Dictionary) -> void:
 	current.enter(params)
 	current.queue_redraw()
 	backdrop.visible = current.background == "menu"
+	if backdrop.visible:
+		backdrop.show_chapter(Chapters.now())
 
 
 func _process(dt: float) -> void:

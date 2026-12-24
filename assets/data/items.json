@@ -1,0 +1,11 @@
+{
+ "_about": "Everything that can be carried, besides the weapons in daggerheart.json. kind: weapon, apparel, supply, paper, misc. slot: head, body, hands, feet, cloak, charm. look: the shape made for its picture (scripts/item_art.gd). use: drink. gone: the flag that takes it away again. bonus: evasion, score, thresholds while worn.",
+ "draught": {"name": "Red Draught", "kind": "supply", "look": "bottle", "color": "#8e1410", "rank": 2, "use": "drink", "effect": "Clears 1 to 4 Hit Points", "text": "Bitter, thick and warm, as if somebody had just been holding it."},
+ "oil": {"name": "Flask of Lamp Oil", "kind": "supply", "look": "flask", "color": "#a8702a", "rank": 2, "effect": "Throw it in a fight: 2 Hit Points on a hit, 1 on a miss", "text": "Burns well. Something in the forest minds fire."},
+ "brass_key": {"name": "Small Brass Key", "kind": "misc", "look": "key", "color": "#b08a3c", "rank": 1, "text": "Made for a box, not a door."},
+ "writ": {"name": "Sealed Writ", "kind": "paper", "look": "letter", "color": "#c9b48a", "rank": 3, "text": "\"Bring the prisoner to the Last Vigil alive. Do not ask its name. Do not let anyone ask.\""},
+ "rags": {"name": "Prisoner's Rags", "kind": "apparel", "slot": "body", "look": "tunic", "color": "#5a4a3a", "rank": 0, "fixed": true, "effect": "Thresholds 5 / 10, no Armor Slots", "text": "Eleven days in the hold. They could stand up without you."},
+ "bent_nail": {"name": "Bent Nail", "kind": "misc", "look": "nail", "color": "#6a625a", "rank": 1, "gone": "nail_in", "text": "The priest's nail for tonight. Still warm from his hand."},
+ "pear_pie": {"name": "Pear Pie", "kind": "misc", "look": "pie", "color": "#a8743a", "rank": 1, "gone": "pie_given", "text": "Cut big enough for two. Nobody said who it's for."},
+ "cloak": {"name": "Brown Village Cloak", "kind": "apparel", "slot": "cloak", "look": "cloak", "color": "#4a3524", "rank": 1, "text": "It went round your shoulders so that nobody would have to look at a white shirt. It smells of sheep."}
+}
