@@ -159,8 +159,16 @@ func _visit(main: Node, tree: SceneTree, screen: String, params: Dictionary) -> 
 	await _frames(tree, 50)
 
 
+## Waits n pictures. The build machine has no graphics card, so the 3D stage is only drawn for the last two.
 func _frames(tree: SceneTree, n: int) -> void:
 	for i in n:
+		var at = Game.main.current
+		var stage = at.get("viewport") if at and Game.main.current_name == "create" else null
+		if stage:
+			stage.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+			stage.scaling_3d_scale = 0.6
+			stage.msaa_3d = Viewport.MSAA_2X
+			stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS if i >= n - 2 else SubViewport.UPDATE_DISABLED
 		await tree.process_frame
 
 
