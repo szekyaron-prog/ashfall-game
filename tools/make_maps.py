@@ -1,9 +1,9 @@
 """Draws the in-game maps as ink on parchment, from what tools/map_dump.gd measured.
 python3 tools/make_maps.py /tmp/maps assets/ui"""
-import json, math, sys
+import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter, zoom
+from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 SS = 2                                        # drawn at twice the size, then shrunk
@@ -88,6 +88,51 @@ class Sheet:
         self.tint(gaussian_filter(k, self.k * 0.12), (222, 196, 148), 0.7)
         edge = np.exp(-((self.lane - half) / 0.12) ** 2) * (cloud(*self.lane.shape, int(self.k * 0.9), 3) > 0.42)
         self._add(edge * 130)
+
+    def road(self, file, x, z, w, h):
+        """The trodden road from the ground's own road map: r is height, g standing water, b mud."""
+        im = Image.open(file).convert("RGB")
+        k = im.size[0] / w
+        a = [self.org[0], self.org[1], self.o["rect"][2], self.o["rect"][3]]
+        cut = im.crop([round(q) for q in ((a[0] - x) * k, (a[1] - z) * k, (a[0] - x + a[2]) * k, (a[1] - z + a[3]) * k)])
+        # outside the road map the crop is black: level ground there
+        level = Image.new("L", cut.size, 0)
+        level.paste(255, [round(q) for q in ((x - a[0]) * k, (z - a[1]) * k, (x - a[0] + w) * k, (z - a[1] + h) * k)])
+        flat = np.median(np.asarray(im)[..., 0])
+        r, g, b = [np.asarray(c.resize(self.size, Image.BILINEAR), np.float32) for c in cut.split()]
+        r = np.where(np.asarray(level.resize(self.size)) > 250, r, flat)
+        mud = gaussian_filter(b / 255, self.k * 0.55)
+        self.lane = np.minimum(self.lane, distance_transform_edt(mud < 0.42) / self.k)   # trees keep off it
+        self.tint(np.clip((mud - 0.3) / 0.25, 0, 1), (206, 176, 124), 0.75)
+        self._add(np.exp(-((mud - 0.42) / 0.05) ** 2) * (cloud(*mud.shape, int(self.k * 0.9), 3) > 0.36) * 150)
+        rut = np.clip((flat - gaussian_filter(r, self.k * 0.05) - 9) / 22, 0, 1) * (mud > 0.45)
+        self._add(gaussian_filter(rut, self.k * 0.05) * 120)
+        self.tint(np.clip(gaussian_filter((g > 90).astype(np.float32), self.k * 0.2) * 4 - 1.6, 0, 1), (112, 128, 126), 0.5)
+
+    def props(self):
+        for id, x, z, yaw, s in self.o.get("props", []):
+            u = (math.cos(yaw), -math.sin(yaw))
+            v = (-u[1], u[0])
+            f = lambda a, b: (x + u[0] * a + v[0] * b, z + u[1] * a + v[1] * b)
+            if id.startswith("p_fence") or id == "p_wattle":
+                a = 1.1 * s
+                self.line([f(-a, 0), f(a, 0)], 0.07, 175, 0.02)
+                for i in range(4):
+                    q = f(-a + (i + .5) * a / 2, 0)
+                    self.line([(q[0], q[1] + .18), (q[0], q[1] - .42)], 0.09, 200, 0.02)
+            elif id == "p_garden":
+                box = [f(-1.9, -1.4), f(1.9, -1.4), f(1.9, 1.4), f(-1.9, 1.4)]
+                self.d.polygon([self.p(*q) for q in box], fill=45)
+                for i in range(6):
+                    self.line([f(-1.6 + i * .64, -1.2), f(-1.6 + i * .64, 1.2)], 0.12, 165, 0.05)
+            elif id == "p_hay":
+                c, r = self.p(x, z), 1.25 * self.k
+                self.d.pieslice([c[0] - r, c[1] - r * 1.3, c[0] + r, c[1] + r * .7], 180, 360, fill=60, outline=225, width=max(2, round(.1 * self.k)))
+                for i in range(5):
+                    self.line([(x, z - 1.1), (x - 1 + i * .5, z - .4)], 0.05, 150, 0.03)
+            elif id == "p_shrine":
+                self.line([(x, z + .4), (x, z - 1.1)], 0.13, 235, 0.01)
+                self.line([(x - .55, z - .75), (x, z - 1.3), (x + .55, z - .75)], 0.13, 235, 0.01)
 
     def _add(self, a):
         self.ink = Image.fromarray(np.maximum(np.asarray(self.ink), a.astype(np.uint8)))
@@ -191,7 +236,11 @@ def village():
     line = Image.new("L", s.size, 0)
     ImageDraw.Draw(line).line([s.p(*q) for q in st], fill=255, width=int(4.4 * s.k), joint="curve")
     s.water(np.asarray(line) > 127)
-    s.path(0.0)
+    if s.o.get("props"):
+        s.road("assets/textures/village_road.png", -60, -32, 116, 74)
+    else:
+        s.path(0.0)
+    s.props()
     f, gaps = s.o["fence"], s.o["gaps"]
     for i in range(len(f)):
         if i in gaps:
@@ -241,7 +290,10 @@ def shore():
     xx = np.linspace(s.org[0], s.org[0] + s.o["rect"][2], w)[None, :]
     s.water((s.high < 0.34) & (zz > 0), (88, 112, 120))
     s.water((s.high < 6.4) & (zz < -52) & (zz > -72))
-    s.path(1.1)
+    if os.path.exists("assets/textures/forest_road.png"):
+        s.road("assets/textures/forest_road.png", -30, -126, 60, 124)
+    else:
+        s.path(1.1)
     # the wreck
     s.line([(-20, 15), (-17, 18.2), (-8, 18.6), (-3.5, 15.5), (-8, 13.4), (-17, 13.2), (-20, 15)], .2, 235, .06)
     for u in range(-17, -5, 2):

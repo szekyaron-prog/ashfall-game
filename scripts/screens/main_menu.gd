@@ -49,7 +49,11 @@ func draw_screen() -> void:
 	# the picture darkens under the words
 	var none := Color(0.01, 0.012, 0.016, 0.0)
 	var dark := Color(0.01, 0.012, 0.016, 0.62)
-	draw_polygon(PackedVector2Array([Vector2(980, 0), Vector2(1500, 0), Vector2(1500, 1080), Vector2(980, 1080)]), PackedColorArray([none, dark, dark, none]))
+	for i in 12:   # in small steps, or bright fog shows where it begins
+		var a := 860.0 + i * 640.0 / 12.0
+		var ca := Color(dark, dark.a * smoothstep(0.0, 1.0, i / 12.0))
+		var cb := Color(dark, dark.a * smoothstep(0.0, 1.0, (i + 1) / 12.0))
+		draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(a + 640.0 / 12.0, 0), Vector2(a + 640.0 / 12.0, 1080), Vector2(a, 1080)]), PackedColorArray([ca, cb, cb, ca]))
 	draw_polygon(PackedVector2Array([Vector2(1500, 0), Vector2(1920, 0), Vector2(1920, 1080), Vector2(1500, 1080)]), PackedColorArray([dark, dark, dark, dark]))
 	draw_polygon(PackedVector2Array([Vector2(0, 760), Vector2(1920, 760), Vector2(1920, 1080), Vector2(0, 1080)]), PackedColorArray([none, none, dark, dark]))
 	# the name of the game
