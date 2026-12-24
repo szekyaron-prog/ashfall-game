@@ -316,6 +316,62 @@
    "done_text": "Button is asleep on the good blanket. Somebody shouted her name in the street, after the bell, and the sky stayed where it was."
   },
   {
+   "id": "stag",
+   "kind": "side",
+   "title": "Somebody's in There",
+   "giver": "marta",
+   "chapter": "Dunmarrow",
+   "when": "stag_asked|hollow_in",
+   "summary": "Two soldiers of the Last Vigil went into the wood above Dunmarrow to kill a stag. Nine days later somebody in there is still calling for help.",
+   "stages": [
+    {
+     "when": "stag_asked",
+     "until": "hollow_in",
+     "text": "One had good plate and one had a scythe, and neither of them came back. Marta says the stag has only talked since then.",
+     "hint": "They went up the hill path. I know it, I came in that way.",
+     "area": [-54, -7, 8]
+    },
+    {
+     "when": "hollow_in",
+     "until": "stag_seen|stag_dead",
+     "text": "The path runs deep between its banks, and the wood closes over it. I'm not the only one on it.",
+     "hint": "Somebody is calling for a man called Ansel. I'd like to know who, and from where.",
+     "area": [299, -36, 16]
+    },
+    {
+     "when": "stag_seen",
+     "until": "stag_dead",
+     "text": "It was standing among the dead trees with its arms down, being one of them. The voice comes out of its mouth, but its mouth isn't what is talking.",
+     "hint": "It went further in. It's slow, it's heavy, and I've seen how it carries its belly.",
+     "area": [300, -62, 14]
+    },
+    {
+     "when": "stag_dead",
+     "until": "belly_open",
+     "text": "It's dead, and Hob isn't in there any more.",
+     "hint": "He brought something out with him. He held on to it for nine days, so it must be good.",
+     "area": [300, -62, 12]
+    },
+    {
+     "when": "stag_dead",
+     "until": "den_soldier",
+     "text": "He was calling for somebody. Two of them went up that path.",
+     "hint": "An animal goes home at night, and it carries things there. I should look for where the ground is worn.",
+     "area": [301, -78, 13]
+    },
+    {
+     "when": "den_soldier",
+     "until": "stag_told",
+     "text": "Ansel followed the voice into the burrow and sat down next to it. Nothing killed him. He just didn't leave.",
+     "hint": "They bought somebody a drink before they went. She pretends not to remember people.",
+     "area": [-9, 4.5, 9]
+    }
+   ],
+   "clues": [],
+   "done": "stag_told",
+   "done_text": "Hob and Ansel are on Marta's cart, on one card. There's no skull over it, and for once she didn't write sorry."
+  },
+  {
    "id": "short_grave",
    "kind": "side",
    "title": "The Short Grave",
