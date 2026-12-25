@@ -8,7 +8,7 @@ const START := Vector2(0, -440)     # where the player plants their feet
 const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
 const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
 const WHO := {"name": "The Damwright", "hp": 14, "difficulty": 12, "thresholds": [8, 15], "attack": 2, "reach": 3.55, "size": 2.0, "pace": 9.0, "face": "res://assets/ui/fight/face_damwright.webp"}
-const MORE := 5                      # Hit Points more for everyone who came along
+const MORE := 7                      # Hit Points more for everyone who came along
 const ZONE_R := 2.4                 # how much ground the great blow covers
 
 var beast: Beast
@@ -43,6 +43,7 @@ func _enemy(who: Dictionary) -> void:
 	it.take_beast(beast)
 	it.hp_max += MORE * Party.active(w.state).size()
 	it.hp = it.hp_max
+	it.o["attack"] = int(it.o["attack"]) + mini(2, Party.active(w.state).size())
 	foes = [it]
 
 
@@ -215,6 +216,15 @@ func _foe_turn(n: Foe) -> void:
 			if fear >= 2 and not over and not t.down and randf() < 0.6:
 				fear -= 2
 				await foe_attack(it, t, _blow_kind())
+		# it does not wait its turn as long as each of a party does
+		var rest := standing().filter(func(x): return x != t)
+		if not over and allies.size() > 1 and not rest.is_empty():
+			var t2: Ally = nearest_of(rest, it.at)
+			await watch(t2)
+			if not it.has("restrained"):
+				await _come(t2)
+			if it.at.distance_to(t2.at) <= it.reach_to(t2) + 0.6:
+				await foe_attack(it, t2, _blow_kind())
 	if not over:
 		beast.play("")
 
