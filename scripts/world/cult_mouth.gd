@@ -21,7 +21,8 @@ static func build(w: WildScreen, at: Vector2, yaw: float) -> Node3D:
 	var dark := StandardMaterial3D.new()
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.albedo_color = Color(0.006, 0.004, 0.003)
-	Kit.ball(g, 1.0, Vector3(0, 0.75, -1.35), dark, Vector3(1.35, 1.45, 1.2))
+	dark.disable_fog = true
+	Kit.ball(g, 1.0, Vector3(0, 0.75, -1.15), dark, Vector3(1.35, 1.45, 0.45))
 	# the rock it is in: big blocks behind and above, broken ones at the sides
 	for r in [[-2.1, 0.5, -0.9, 1.5], [2.15, 0.45, -0.8, 1.55], [-1.5, 1.9, -1.2, 1.25], [1.55, 1.95, -1.15, 1.3], [0.05, 2.75, -1.2, 1.5], [-2.9, 1.5, -2.2, 1.9], [3.0, 1.6, -2.1, 1.9], [0.7, 3.5, -2.3, 1.9], [-1.0, 3.4, -2.4, 1.8],
 			[0.0, 1.9, -3.6, 2.9], [-3.6, 0.2, -0.4, 0.9], [3.5, 0.2, -0.2, 0.95], [-1.7, 0.1, 0.7, 0.5], [1.95, 0.05, 0.8, 0.45]]:
@@ -30,15 +31,18 @@ static func build(w: WildScreen, at: Vector2, yaw: float) -> Node3D:
 		m.rotation = Vector3(r[0], r[1] * 2.0, r[2])
 	for b in [[-1.9, -0.8, 0.9], [1.95, -0.8, 0.9], [0.0, -2.2, 1.6], [-3.0, -1.8, 1.4], [3.0, -1.8, 1.4], [-3.4, -0.4, 0.6], [3.4, -0.3, 0.6]]:
 		land.block(spot.call(b[0], b[1]), b[2])
-	for i in 9:                 # roots down over it
-		var x := (i - 4) * 0.34
-		var top := Vector3(x * 1.1, 2.6 - 0.12 * absf(i - 4), -0.75)
-		var mid := Vector3(x + 0.1 * sin(i * 3.0), 1.9 - 0.1 * absf(i - 4), -0.2)
-		var tip := Vector3(x + 0.16 * sin(i * 5.0), (1.25 + 0.25 * sin(i * 2.0)) if absi(i - 4) < 3 else 0.0, -0.05 + 0.03 * absf(i - 4))
-		var thick := 0.03 + 0.016 * absf(i - 4)
-		Kit.beam(g, top, mid, thick * 1.2, land.bark_m["old"], 7)
-		Kit.ball(g, thick * 1.1, mid, land.bark_m["old"])
-		Kit.beam(g, mid, tip, thick, land.bark_m["old"], 7)
+	for i in 13:                # roots down over it, none of them straight
+		var x := (i - 6) * 0.25
+		var out := absf(i - 6) / 6.0
+		var end := lerpf(1.75, -0.1, smoothstep(0.35, 0.8, out)) + 0.3 * sin(i * 2.3)
+		var was := Vector3(x * 1.1, 2.75 - 0.5 * out, -0.85)
+		var thick := 0.022 + 0.05 * out * (0.7 + 0.5 * absf(sin(i * 1.7)))
+		for k in 6:
+			var f := (k + 1) / 6.0
+			var to := Vector3(x * (1.1 + 0.25 * sin(f * PI) * out) + 0.09 * sin(i * 3.1 + f * 7.0), lerpf(2.75 - 0.5 * out, end, f), -0.85 + 0.8 * sqrt(f) + 0.06 * sin(i * 5.3 + f * 6.0))
+			Kit.beam(g, was, to, thick * (1.1 - 0.55 * f), land.bark_m["dead"], 7)
+			Kit.ball(g, thick * (1.06 - 0.55 * f), to, land.bark_m["dead"])
+			was = to
 	Kit.bake(g)
 	# poles with a rope between them, and heads that all look at whoever is coming
 	for s in [-1.0, 1.0]:
