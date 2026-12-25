@@ -46,6 +46,17 @@ jobs:
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log check.log; then echo "::error::GDScript errors"; exit 1; fi
           grep -q "LAUNCHER READY" check.log || { echo "::error::launcher check failed"; exit 1; }
 
+      - name: Rest test (no drawing while the game runs, awake again after)
+        working-directory: launcher
+        run: |
+          mkdir -p /tmp/lt/versions/v0.1 "$HOME/.local/share/Ashfall Launcher"
+          printf '#!/bin/sh\nsleep 3\n' > /tmp/lt/versions/v0.1/Ashfall.exe && chmod +x /tmp/lt/versions/v0.1/Ashfall.exe
+          echo '{"tag":"v0.1","title":"Test","notes":"","size":0}' > /tmp/lt/versions/v0.1/release.json
+          echo '{"auto_update": false, "close_on_play": false, "selected": "v0.1"}' > "$HOME/.local/share/Ashfall Launcher/launcher.json"
+          timeout 120 ~/godot/godot --headless --path . -- --api=http://127.0.0.1:9/none --data-dir=/tmp/lt --test-rest 2>&1 | tee rest.log || true
+          rm -rf "$HOME/.local/share/Ashfall Launcher"
+          grep -q "LAUNCHER REST TEST OK" rest.log
+
       - name: Screenshot
         working-directory: launcher
         run: |
