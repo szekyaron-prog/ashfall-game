@@ -123,7 +123,7 @@ func run(screen: WildScreen, steps: Array) -> void:
 
 func _tell() -> void:
 	var f := w.fight
-	var line := func(x): return "%s %s" % [x.title, "down" if x.down else ("hp %d" % (x.health() if x is Ally else x.hp))]
+	var line := func(x): return "%s %s" % [x.title, "down" if x.down else ("hp %d+%d" % [x.health(), int(x.state["armor"])] if x is Ally else "hp %d" % x.hp)]
 	print("BOT FIGHT t=%.0f round=%d turn=%s left=%.1f choosing=%s fear=%d | %s | %s" % [w.time, f.rounds, f.cur.title if f.cur else "-", f.left, f.choosing, f.fear, f.allies.map(line), f.foes.map(line)])
 
 

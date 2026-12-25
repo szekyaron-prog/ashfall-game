@@ -8,7 +8,8 @@ const START := Vector2(0, -440)     # where the player plants their feet
 const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
 const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
 const WHO := {"name": "The Damwright", "hp": 14, "difficulty": 12, "thresholds": [8, 15], "attack": 2, "reach": 3.55, "size": 2.0, "pace": 9.0, "face": "res://assets/ui/fight/face_damwright.webp"}
-const MORE := 7                      # Hit Points more for everyone who came along
+const MORE := 5                      # Hit Points more for everyone who came along
+const CHARGE_R := 1.5               # how far from its path one is run down
 const ZONE_R := 2.4                 # how much ground the great blow covers
 
 var beast: Beast
@@ -16,6 +17,10 @@ var it: BeastFoe
 var tail_up := false                # the great blow is coming
 var warned := 0                     # rounds since the last one
 var cover_log: Node3D
+var struck: Ally                    # who had its last blow
+var hurt_by: Ally                   # who wounded it last
+var charged := false                # it ran them down on its last turn
+var more_dmg := 0                   # it strikes harder when there are several of them
 
 
 func setup(screen: WildScreen) -> void:
@@ -43,7 +48,8 @@ func _enemy(who: Dictionary) -> void:
 	it.take_beast(beast)
 	it.hp_max += MORE * Party.active(w.state).size()
 	it.hp = it.hp_max
-	it.o["attack"] = int(it.o["attack"]) + mini(2, Party.active(w.state).size())
+	more_dmg = 2 * Party.active(w.state).size()
+	it.o["attack"] = int(it.o["attack"]) + Party.active(w.state).size()
 	foes = [it]
 
 
@@ -104,6 +110,8 @@ func rounds_go() -> void:
 # ---------------- the beast ----------------
 func wound(n: Foe, k: int, dmg: int) -> void:
 	_drop_cover()
+	if cur is Ally:
+		hurt_by = cur
 	super(n, k, dmg)
 	if it.hp <= it.hp_max / 2 and not beast.rage and it.hp > 0:
 		beast.rage = true
@@ -189,44 +197,150 @@ func _toward(t: Fighter) -> Vector3:
 	return Vector3(d.x, 0, d.y)
 
 
-func _foe_turn(n: Foe) -> void:
+func _foe_turn(_n: Foe) -> void:
 	_drop_cover()
 	await w.wait(0.3)
-	var t := choose_target(it)
-	if t == null:
+	if standing().is_empty():
 		return
-	await watch(t)
 	if it.has("dazed"):
+		await watch(nearest_of(standing(), it.at))
 		w.add_float("Dazed", "loses its turn", it.head() + Vector3(0, 0.4, 0), UI.BONE_DIM, 40)
 		await w.wait(1.2)
 		return
 	warned += 1
+	var blows := 1 + mini(2, allies.size() / 2)      # it does not wait its turn as long as each of a party does
+	for i in allies.size() - 1:      # Fear that a party has let it gather buys more of them
+		if fear >= 2 and randf() < 0.75:
+			fear -= 2
+			blows += 1
 	if tail_up:
 		await _slam()
+		blows -= 1
 	elif warned > 1 and (warned >= 3 or randf() < 0.2) and not it.has("restrained"):
-		await _warn(t)
+		for i in blows - 1:
+			if not over and not standing().is_empty():
+				await _go_for(_next())
+		if not over and not standing().is_empty():
+			var t := _next()
+			await watch(t)
+			await _warn(t)
 		return
-	else:
-		if fear > 0 and randf() < 0.45:
-			await _trick(t)
-		if not it.has("restrained"):
-			await _come(t)
-		if it.at.distance_to(t.at) <= it.reach_to(t) + 0.6:
+	elif fear > 0 and randf() < 0.45:
+		var t := _next(false)
+		await watch(t)
+		await _trick(t)
+	for i in blows:
+		if over or standing().is_empty():
+			break
+		var line := _line() if i == 0 and standing().size() >= 3 and not charged and not it.has("restrained") else {}
+		charged = not line.is_empty()
+		if charged:
+			await _charge(line)
+			continue
+		var t := _next()
+		await _go_for(t)
+		if allies.size() == 1 and fear >= 2 and not over and not t.down and randf() < 0.6:
+			fear -= 2
 			await foe_attack(it, t, _blow_kind())
-			if fear >= 2 and not over and not t.down and randf() < 0.6:
-				fear -= 2
-				await foe_attack(it, t, _blow_kind())
-		# it does not wait its turn as long as each of a party does
-		var rest := standing().filter(func(x): return x != t)
-		if not over and allies.size() > 1 and not rest.is_empty():
-			var t2: Ally = nearest_of(rest, it.at)
-			await watch(t2)
-			if not it.has("restrained"):
-				await _come(t2)
-			if it.at.distance_to(t2.at) <= it.reach_to(t2) + 0.6:
-				await foe_attack(it, t2, _blow_kind())
 	if not over:
 		beast.play("")
+
+
+## Who it goes for: whoever is near, and rather whoever hurt it last, but never the same one twice
+## in a row while there is somebody else. mark: this is a blow, so remember it.
+func _next(mark: bool = true) -> Ally:
+	if it.has("spellbound") and it.bound_to and not it.bound_to.down:
+		return it.bound_to as Ally
+	var all := standing()
+	if all.size() > 1:
+		all.erase(struck)
+	var weight := func(a: Ally) -> float: return (2.5 if a == hurt_by else 1.0) / (1.0 + 0.1 * maxf(0.0, a.at.distance_to(it.at) - float(it.o["reach"])))
+	var sum := 0.0
+	for a in all:
+		sum += weight.call(a)
+	var r := randf() * sum
+	var t: Ally = all[-1]
+	for a in all:
+		r -= weight.call(a)
+		if r <= 0.0:
+			t = a
+			break
+	if mark:
+		struck = t
+	return t
+
+
+## Up to somebody, and at them.
+func _go_for(t: Ally) -> void:
+	await watch(t)
+	if not it.has("restrained"):
+		await _come(t)
+	if it.at.distance_to(t.at) <= it.reach_to(t) + 0.6:
+		await foe_attack(it, t, _blow_kind())
+
+
+# ---------------- through the middle of them ----------------
+## The straight run that takes the most of them with it: {to, who}. Empty when it would not take two.
+func _line() -> Dictionary:
+	var best := {}
+	for i in 32:
+		var dir := Vector2.from_angle(TAU * i / 32.0)
+		var far := 0.0
+		while far < 11.0 and _land.has(cell(it.at + dir * (far + 0.4))):
+			far += 0.4
+		while far > 4.0 and not is_free(it.at + dir * far, it):
+			far -= 0.4
+		if far <= 4.0:
+			continue
+		var to := it.at + dir * far
+		var who := standing().filter(func(a): return a.at.distance_to(Geometry2D.get_closest_point_to_segment(a.at, it.at, to)) < CHARGE_R)
+		if who.size() > (best["who"].size() if best else 1):
+			best = {"to": to, "who": who}
+	return best
+
+
+## It runs them down. Each of them is rolled against on their own.
+func _charge(line: Dictionary) -> void:
+	var from := it.at
+	var to: Vector2 = line["to"]
+	var who: Array = line["who"]
+	who.sort_custom(func(a, b): return a.at.distance_to(from) < b.at.distance_to(from))
+	await watch(who[0])
+	beast.face(to)
+	beast.play("growl", 0.0, 1.0)
+	Sfx.play_at("roar", beast, 0.0, 1.15)
+	await w.wait(0.9)
+	beast.play("")
+	beast.go(to, 8.0)
+	var left_ := who.duplicate()
+	var t := 0.0
+	while beast.goal != null and t < 3.0:
+		await w.tick
+		t += w.get_process_delta_time()
+		it.at = beast.flat()
+		for a: Ally in left_.duplicate():
+			if from.distance_to(it.at) + 1.2 >= from.distance_to(Geometry2D.get_closest_point_to_segment(a.at, from, to)):
+				left_.erase(a)
+				_run_down(a, from, to)
+	beast.stop()
+	it.at = beast.flat()
+	_moved()
+	await w.wait(0.8)
+	if not over and not standing().is_empty():
+		beast.face(nearest_of(standing(), it.at).at)
+
+
+func _run_down(a: Ally, from: Vector2, to: Vector2) -> void:
+	var total := randi_range(1, 20) + int(it.o["attack"]) + path_mod(-1, 1)
+	var hit := total >= a.evasion()
+	w.add_float(str(total), "Hits" if hit else "Misses", it.head() + Vector3(0, 0.45, 0) if a == eyes and not top.on else a.head() + Vector3(0, 0.7, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 44)
+	if hit:
+		hurt(a, maxi(1, dmg_roll("2d6+1") + more_dmg + path_mod(-2, 1)))
+	elif a != eyes or top.on:
+		a.dodge()
+	# out of its way, to the side they stood on
+	if not a.down:
+		a.thrown(Geometry2D.get_closest_point_to_segment(a.at, from, to) - (a.at - from).normalized() * 0.05, 1.8 if hit else 1.2)
 
 
 func _blow_kind() -> String:
@@ -256,7 +370,7 @@ func _warn(t: Ally) -> void:
 
 
 func foe_attack(n: Foe, t: Ally, kind: String) -> void:
-	it.o["damage"] = _dice(kind)
+	it.o["damage"] = "%s%+d" % [_dice(kind).trim_suffix("-1"), more_dmg - 1]
 	await super(n, t, kind)
 
 
