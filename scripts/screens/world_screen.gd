@@ -34,6 +34,7 @@ var picks := []        # answers on offer
 var picked := -1
 var picks_t := 0.0
 var sub_text := ""
+var narr_y := 870.0          # lower edge of the narrator's words
 var sub_t := 0.0
 var sub_len := 0.0
 var sub_wait := false
@@ -388,7 +389,7 @@ func _draw_words() -> void:
 		var a := clampf(minf(narr_t * 3.0, (narr_len - narr_t) * 2.0), 0.0, 1.0)
 		var ls := UI.wrap_text(narr, "fell_i", 28, 900)
 		var h := ls.size() * 36.0
-		var y := (870.0 if sub_text == "" else 760.0) - h
+		var y := (narr_y if sub_text == "" else 760.0) - h
 		var top := y - 48.0   # room for the name
 		var mid := Color(0, 0, 0, 0.62 * a)
 		var off := Color(0, 0, 0, 0)

@@ -229,7 +229,7 @@ def lateral(X, Z, line):
     return best, lat, along
 
 
-def road(name, rect, routes, yards, wild, seed, px=16):
+def road(name, rect, routes, yards, wild, seed, px=16, rut=1.0):
     """routes: [points, half width, cart passes, how deep]. Red: height, green: water, blue: mud."""
     x0, z0, x1, z1 = rect
     w, h = int((x1 - x0) * px), int((z1 - z0) * px)
@@ -256,7 +256,7 @@ def road(name, rect, routes, yards, wild, seed, px=16):
             g = 0.68 if half > 1.0 else 0.0
             for side in ((-1, 1) if g else (0,)):
                 q = lat - off - side * g + 0.02 * n_mid
-                wide = r.uniform(0.07, 0.12) if g else 0.28
+                wide = (r.uniform(0.07, 0.12) if g else 0.28) * rut
                 dep = deep * r.uniform(0.5, 1.0) * ss(-1.2, 0.8, np.sin(al * 0.13 + ph[1] + k) + 0.5 * n_mid)
                 H = np.minimum(H, -dep * np.exp(-(q / wide) ** 4) * inside) + 0.35 * dep * np.exp(-((np.abs(q) - wide * 1.75) / (wide * 0.5)) ** 2) * inside
     for cx, cz, rad in yards:
@@ -287,14 +287,18 @@ def village_road():
         [[(-58, -9), (-42, 1.5), (-24, 3), (4, 1), (24, 3), (38, 8)], 2.3, 5, 0.085],
         [[(-8, 2.2), (4, 1), (14, -10)], 1.7, 3, 0.07],
         [[(-10, 2.4), (4, 1), (12, 14), (29.7, 20), (32, 31), (32, 33)], 1.5, 3, 0.075],
+        [[(31, 29), (36, 31.2), (46, 31.5), (60, 34), (84, 40)], 1.6, 4, 0.08],
+        [[(57, 33), (57, 27)], 1.6, 2, 0.05],
+        [[(24, 3), (22, -6), (33.4, -9.2)], 0.6, 1, 0.03],
+        [[(50, 32.5), (48, 39)], 0.7, 1, 0.03],
         [[(-2, 1), (-2, -26)], 1.2, 2, 0.05],
         [[(-9.5, -17), (-4, -12), (-2, -7)], 0.7, 1, 0.03],
         [[(-14, -8.8), (-12, -3), (-9, 2.4)], 0.7, 1, 0.03],
         [[(-14, 11), (-12, 6), (-10, 2.5)], 0.7, 1, 0.03],
         [[(-24, 7), (-20, 4), (-16, 2.8)], 1.3, 2, 0.05],
     ]
-    yards = [(-1.5, 12.0, 3.4), (-12.9, -8.6, 3.0), (-13.4, 11.6, 3.4), (7.2, -17.0, 3.0), (20.0, 8.3, 2.8), (-9.2, -17.0, 2.8), (-1.5, 0.5, 3.2), (-9, 4.5, 3.0), (22.6, 1, 3.2), (38, 9.5, 3.4), (13.2, -11.4, 3.2), (33, 31, 4.5), (23.4, 29.5, 4.0), (-25.0, 7.6, 3.0)]
-    road("village_road", (-60, -32, 56, 42), routes, yards, 0, 61)
+    yards = [(-1.5, 12.0, 3.4), (-12.9, -8.6, 3.0), (-13.4, 11.6, 3.4), (7.2, -17.0, 3.0), (20.0, 8.3, 2.8), (-9.2, -17.0, 2.8), (-1.5, 0.5, 3.2), (-9, 4.5, 3.0), (22.6, 1, 3.2), (38, 9.5, 3.4), (13.2, -11.4, 3.2), (33, 31, 4.5), (23.4, 29.5, 4.0), (-25.0, 7.6, 3.0), (57, 28.5, 5.5), (47.6, 39.6, 3.0), (34.2, -9.6, 2.4), (68.6, 31, 2.6), (58.5, 42.5, 3.0)]
+    road("village_road", (-60, -32, 84, 60), routes, yards, 0, 61)
 
 
 def forest_road():
@@ -303,7 +307,18 @@ def forest_road():
     road("forest_road", (-30, -126, 30, -2), routes, [(0, -84, 4.0)], 0, 71)
 
 
-JOBS = {"timber": timber, "endgrain": endgrain, "fieldstone": lambda: stones("fieldstone", 110, 51, 0.1, (0.8, 1.15)), "mud": mud, "village_road": village_road, "forest_road": forest_road}
+def harrow_road():
+    """The big forest. The same lines as ROADS in scripts/world/greatwood.gd."""
+    cart = [[(852, 30), (890, 28), (915, 25), (940, 22), (975, 16), (1010, 10), (1040, 7), (1062, 7), (1076, 17), (1092, 26)],
+        [(1010, 10), (1012, 30), (1016, 50), (1023, 63)], [(975, 16), (985, -8), (996, -30), (1008, -50), (1010, -66)]]
+    foot = [[(940, 22), (944, 40), (941, 56), (938, 70), (931, 81)], [(938, 70), (960, 76), (985, 71), (1012, 67)], [(915, 25), (912, 0), (906, -25), (914, -46)],
+        [(914, -46), (945, -58), (975, -56), (1005, -46)], [(996, -30), (1030, -38), (1052, -44), (1066, -54), (1072, -66)]]
+    routes = [[c, 1.5, 3, 0.08] for c in cart] + [[f, 0.55, 1, 0.03] for f in foot]
+    yards = [(940, 22, 4), (1021, 66, 6), (1092, 28, 9), (914, -46, 4), (1010, -68, 4), (1010, -80, 5)]
+    road("harrow_road", (850, -126, 1140, 106), routes, yards, 0, 81, 9, 1.8)
+
+
+JOBS = {"harrow_road": harrow_road, "timber": timber, "endgrain": endgrain, "fieldstone": lambda: stones("fieldstone", 110, 51, 0.1, (0.8, 1.15)), "mud": mud, "village_road": village_road, "forest_road": forest_road}
 for k in JOBS:
     if not ONLY or k in ONLY:
         JOBS[k]()

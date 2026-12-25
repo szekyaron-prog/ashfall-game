@@ -121,7 +121,7 @@ const COVERS := {
 	"Gear/Robe": ["Trunk", "Arm", "Fore", "Leg"], "Gear/Skirt": ["Leg"], "Gear/Tunic": ["Trunk"], "Gear/Mail": ["Trunk"], "Gear/Gloves": ["Hand"], "War/RobeTorn": ["Trunk", "Arm", "Fore"],
 }
 ## What hides hair: a hat wants it flat, a hood or coif wants none.
-const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood", "War/DeepHood", "War/Mask", "War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt"]
+const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood", "War/DeepHood", "War/Mask", "War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt", "Cult/GoatSkull", "Cult/GoatSkullOld", "Cult/RagHood"]
 
 ## An outfit: [garment, look, dye] in the order it is put on. Looks: 1 to 3 for the pack's cloth.
 ## Peasant: 1 pale linen and brown, 2 dark grey, 3 blue and buff. Ranger: 1 green and brown, 2 black, 3 olive and grey.
@@ -146,7 +146,7 @@ const OUTFITS := {
 
 ## A muzzle or horns don't go into a full helm or a mask: these wear a hood instead. A mushroom's cap is its own hat.
 const HOODED := ["drakona", "firbolg", "katari", "infernis", "faun"]
-const TIGHT := ["War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt", "War/Mask"]
+const TIGHT := ["War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt", "War/Mask", "Cult/GoatSkull", "Cult/GoatSkullOld"]
 
 
 ## What this ancestry really puts on when it is handed these garments.

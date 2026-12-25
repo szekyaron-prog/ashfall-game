@@ -449,7 +449,7 @@ func answer(i: int) -> void:
 		c["alignment"] = judge()
 		verdict = String(align["verdict"]).replace("{a}", c["alignment"])
 		said = ""
-		Sfx.speak("The Voice", verdict)
+		Sfx.speak("The Voice", String(align["verdict"]).replace("{a}", String(c["alignment"]).capitalize()))      # recorded with capitals
 
 
 ## The player accepts what The Voice saw, or refuses it and chooses.

@@ -1,0 +1,9 @@
+{
+"_about": "Enemies of the size of a person, for Fight.foe(id, actor). hp, difficulty, thresholds [major, severe], attack: added to its d20, damage, range: melee or far, pace: metres it can walk in a turn and still attack, quick: added to its roll for the turn order, stance: the clip it waits in, cards: spells it may use (damage, does and fx are read from cards.json; it spends 1 Fear on one).",
+"cultist": {"name": "Cultist", "hp": 3, "difficulty": 11, "thresholds": [6, 12], "attack": 0, "damage": "d6+1", "range": "melee", "pace": 6, "quick": 1, "stance": "Sword_Idle"},
+"cult_brute": {"name": "Cult Brute", "hp": 6, "difficulty": 12, "thresholds": [8, 15], "attack": 1, "damage": "d10+3", "range": "melee", "pace": 4.5, "quick": -1, "stance": "Sword_Idle"},
+"cult_priest": {"name": "Cult Priest", "hp": 4, "difficulty": 13, "thresholds": [6, 12], "attack": 1, "damage": "d8+1", "range": "far", "pace": 4, "quick": 2, "stance": "Spell_Idle", "fx": "shadow", "cards": ["scroll_guest", "vicious_entangle"]},
+"cult_host": {"name": "The Host", "hp": 7, "difficulty": 14, "thresholds": [8, 16], "attack": 2, "damage": "d8+2", "range": "melee", "pace": 5, "quick": 1, "stance": "Sword_Idle", "fx": "shadow", "cards": ["scroll_guest"]},
+"bandit": {"name": "Bandit", "hp": 3, "difficulty": 11, "thresholds": [6, 12], "attack": 0, "damage": "d8", "range": "melee", "pace": 6.5, "quick": 2, "stance": "Sword_Idle"},
+"bandit_archer": {"name": "Bandit Archer", "hp": 3, "difficulty": 12, "thresholds": [5, 11], "attack": 1, "damage": "d6+1", "range": "far", "pace": 5, "quick": 3, "stance": "Pose_Ranger", "fx": "arrow"}
+}

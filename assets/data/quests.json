@@ -481,6 +481,84 @@
    ]
   },
   {
+   "id": "table",
+   "kind": "side",
+   "title": "A Place at the Table",
+   "giver": "linnet",
+   "chapter": "Dunmarrow",
+   "when": "linnet_met|cult_in",
+   "summary": "There's a warm cave in the wood, and the people in it never turn anybody away.",
+   "stages": [
+    {
+     "when": "linnet_met",
+     "until": "cult_in|cult_bargain|woman_saved",
+     "text": "I met a woman in the wood, in a grey shift and no shoes. She says she's nineteen, and that sixty people are walking to Dunmarrow behind her. There's nobody behind her.",
+     "hint": "She was checking my head for horns. Whatever she's running from, it leaves tracks, and it must sleep somewhere."
+    },
+    {
+     "when": "cult_in",
+     "until": "cult_bargain|cult_war|cult_cleared|cult_served",
+     "text": "There are people living under the hill. They wear goats' skulls and they ask everybody if they've eaten. I've seen what's in the pot.",
+     "hint": "Somebody is shouting in the passage on the left. The one they all listen to is further in. I'd like to hear both before I decide what I am in here.",
+     "area": [
+      600,
+      -40,
+      34
+     ]
+    },
+    {
+     "when": "cult_bargain",
+     "until": "cult_war|cult_cleared|cult_served",
+     "text": "The one they call the Host wants a woman brought back to his stone. He asked nicely. He told me what I'd get for it.",
+     "hint": "She'd come with me if I asked her. That's what's wrong with it. And there are three people behind a locked door who'd like me to think about something else."
+    },
+    {
+     "when": "cult_war",
+     "until": "cult_cleared",
+     "text": "I've drawn a blade at their table. Nobody shouted. They seemed sad about it.",
+     "hint": "They won't stop on their own. The key to the cells hangs on the tall staff, and the tall staff is in the room with the stone.",
+     "area": [
+      600,
+      -64,
+      12
+     ]
+    },
+    {
+     "when": "cult_cleared",
+     "until": "cult_freed",
+     "text": "The Host's table is empty.",
+     "hint": "He had a key. There were three voices.",
+     "area": [
+      573,
+      -34,
+      12
+     ]
+    },
+    {
+     "when": "cult_freed",
+     "until": "woman_saved",
+     "text": "The cells are open. Everybody who could walk out has walked out.",
+     "hint": "One of them got up off that stone ten days before I came, and she doesn't know what happened to her. Somebody ought to find her and say it."
+    }
+   ],
+   "clues": [],
+   "done": "cult_served|woman_saved",
+   "done_text": [
+    {
+     "when": "cult_served",
+     "text": "I brought her back to them, and she held my sleeve all the way. They were very grateful. I have a place at a table now, whether I sit down at it or not."
+    },
+    {
+     "when": "linnet_truth",
+     "text": "I told Linnet all of it. She's twenty-eight. She's gone to sit with her sister, and to tell her she can stop shouting."
+    },
+    {
+     "when": "linnet_lied",
+     "text": "I told Linnet they were robbers. She didn't believe me, and she was kind about it. She's waiting at the gate for me to try again."
+    }
+   ]
+  },
+  {
    "id": "marta",
    "kind": "companion",
    "title": "Eleven Times Sorry",

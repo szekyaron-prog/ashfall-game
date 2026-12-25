@@ -43,7 +43,8 @@ void fragment() {
 	nm = mix(nm, texture(earth_n, p * 0.4).rgb, g);
 	rough = mix(rough, mix(0.8, 0.22, smoothstep(0.5, 0.72, n + (n2 - 0.5) * 0.35)), g);
 	float m = smoothstep(0.5, 0.7, w.b * 0.75 + n * 0.5 + (n2 - 0.5) * 0.3) * (1.0 - g * 0.8);
-	a = mix(a, texture(moss_a, p * 0.6).rgb * vec3(0.27, 0.3, 0.19), m);
+	vec3 mo = texture(moss_a, p * 0.6).rgb;
+	a = mix(a, mix(vec3(dot(mo, vec3(0.33))), mo, 0.6) * vec3(0.25, 0.26, 0.17), m);
 	rough = mix(rough, 0.95, m);
 	if (wild > 0.0) {
 		float d1 = texture(noise, p * 0.021 + 0.37).r;

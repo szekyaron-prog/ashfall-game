@@ -67,11 +67,13 @@ func run(screen: WildScreen, steps: Array) -> void:
 
 ## Stands somewhere free near the thing and looks at it, from another side if something is in the way.
 func _reach(id: String) -> void:
-	for k in 24:
+	for k in 96:          # the last words of the step before may still be running, so go round a few times
+		if k % 24 == 23:
+			await get_tree().create_timer(1.5).timeout
 		for t in w.things:
 			if t["id"] == id:
 				var at := Vector2(t["at"].x, t["at"].z)
-				w.pos = w.land.settle(at + Vector2(0, 1.0 + 0.5 * (k / 12)).rotated(TAU * k / 12.0))
+				w.pos = w.land.settle(at + Vector2(0, 1.0 + 0.5 * (k / 12 % 2)).rotated(TAU * k / 12.0))
 				w.ground_y = w.land.height(w.pos.x, w.pos.y)
 				for i in 12:
 					var a := WorldScreen.aim_at(w.cam_p, t["at"])
@@ -86,7 +88,7 @@ func _reach(id: String) -> void:
 
 func _free() -> void:
 	var t := 0.0
-	while (w.busy or not w.play) and t < 90.0:
+	while is_instance_valid(w) and (w.busy or not w.play) and t < 90.0:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	if t >= 90.0:

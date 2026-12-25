@@ -1,99 +1,102 @@
 class_name Fight
 extends RefCounted
-## The fight with the Damwright. First person, by turns, but nothing ever freezes: while the player
-## chooses, the beast prowls its den and may try one trick. Every attack is rolled unseen
-## with Daggerheart dice; only the number shows.
+## A fight by turns, with any number on each side. Nobody moves outside their own turn.
+##
+##   fight = Fight.new(); fight.setup(self)
+##   fight.arena = Vector2(x, z); fight.radius = 9.0        # where feet may go; land.settle() counts too
+##   fight.foe("cultist", actor, {"name": "Brother Ash"})    # an entry of assets/data/foes.json, and changes to it
+##   var won: bool = await fight.begin()
+##
+## A turn is TURN seconds long. Walking uses them up, PACE metres to a second, and so does everything
+## else one does: whoever walks far does less. The player's side is Ally (the player and the companions,
+## see party.gd), seen through the eyes of whoever's turn it is, or from above (tactics.gd). Attacks are
+## rolled unseen with Daggerheart dice; only the number shows. What is on the screen is in fight_hud.gd.
 
-const HOME := Vector2(0, -449)      # where it sleeps
-const START := Vector2(0, -440)     # where the player plants their feet
-const DIFF := 12
-const REACH := 3.55                 # from its middle to striking distance: it has a lot of front
-const THR := [8, 15]                # beast's major and severe thresholds
-const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
-const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
+const TURN := 6.0
+const PACE := 2.0            # metres walked in one second of a turn
+const STRIKE := 3.0          # what a blow costs
+const HOPE_TIME := 3.0       # what a success with Hope gives back, once a turn
+const CELL := 0.4
+const MELEE := 1.15          # from the edge of the other to striking distance
+const RANGES := {"melee": 0.0, "very close": 3.2, "close": 9.0, "far": 30.0, "very far": 60.0}
 
-# another fight may set its own (see deer_fight.gd)
-var arena := WildsC
-var diff := DIFF
-var thr := THR
-var reach := REACH
+static var cards := {}
+static var foe_data := {}
+static var by_itself := true   # in tests: turns play themselves
 
 var w: WildScreen
-var beast: Beast
+var arena := Vector2.ZERO
+var radius := 9.0
+var back := []                # x, z, yaw: where the player stands after losing (else where they stood)
+var foes: Array[Foe] = []
+var allies: Array[Ally] = []
+var you: Ally
+var order: Array[Fighter] = []
+var cur: Fighter              # whose turn it is
+var eyes: Ally                # out of whose head the screen looks
+var aim: Foe                  # who the party's fighter is after
 var on := false
-var choosing := false               # it is the player's turn and nothing is playing
 var over := false
-var hp_max := 9
-var hp := 9
-var fear := 1
-var before := {}                    # the player's state when the fight began, for a retry
-var turn := "none"
-var acted := false
-var swift := false
-var chain := 0                      # turns in a row
-var mud := false
-var cover := false
-var splash := false
-var tail_up := false
-var moved := false                  # repositioned since the tail went up
-var trick_done := false
-var turn_t := 0.0
+var won := false
+var choosing := false         # it is the player's to decide and nothing is playing
+var done := false             # the turn has been ended
+var left := 0.0               # seconds of the turn still to use
 var rounds := 0
-var prowl_t := 0.0
-var prowl_at := Vector2.ZERO
-# class powers in effect
-var atk_bonus := 0
-var dmg_bonus := 0
-var eva_bonus := 0
-var diff_mod := 0
-var follow_up := false
-var volatile := false
-var brace := 0        # guardian: hits still softened
-var not_this := false
-var used_power := false
-var picked := ""
-var cover_log: Node3D
-var _look := Vector2.ZERO
+var fear := 0
+var before := {}              # the player's state when the fight began, for another try
+var zones := []               # places that are about to be hit: {at, r, words}
+var party_first := false
+var armed := ""               # a move chosen from above that waits for its target
+var top: Tactics
+var bar: FightHud
+var _land := {}               # cells the ground leaves free
+var _grid := AStarGrid2D.new()
+var _put := []                # cells closed for people
+var _friends := {}            # cells where friends stand: one can pass, but not stop there
+var _ways := {}               # Fighter -> way for the one whose turn it is
+var _stir := 0                # goes up whenever somebody has moved
 
 
 func setup(screen: WildScreen) -> void:
 	w = screen
-	hp_max = {"Wayfarer": 7, "Merciless": 10}.get(w.path_name, 9)
-	hp = hp_max
 
 
-func place() -> void:
-	beast = Beast.new()
-	w.land.add_child(beast)
-	beast.global_position = Vector3(HOME.x, 0.03, HOME.y)
-	beast.facing = 0.5
-	beast.rotation.y = 0.5
-	beast.play("sleep", 0.0, 60.0)
+static func card(id: String) -> Dictionary:
+	if cards.is_empty():
+		cards = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/cards.json"))
+	return cards.get(id, {})
 
 
-## The beast as it fell, for a game loaded after the fight.
-func lay_dead(at: Vector2, yaw: float) -> void:
-	place()
-	beast.global_position = Vector3(at.x, 0.03, at.y)
-	beast.facing = yaw
-	beast.rotation.y = yaw
-	beast.dead = true
-	beast.play("die", 0.0, 7.0)
-	beast.act_t = 5.0
-	w.land.block(at, 1.1)
-	_remains()
+func foe(id: String, actor: Actor, changes: Dictionary = {}) -> Foe:
+	if foe_data.is_empty():
+		foe_data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/foes.json"))
+	var n := Foe.new()
+	n.id = id
+	n.setup(self, (foe_data.get(id, {}) as Dictionary).merged(changes, true))
+	n.take(actor)
+	foes.append(n)
+	return n
 
 
-## What can be taken from it, from whichever side one stands.
-func _remains() -> void:
-	w.lootable("den_beast", beast.flat(), 0.5, func(): return not on, 4.2)
+func alive() -> Array:
+	return foes.filter(func(x): return not x.down)
+
+
+func standing() -> Array:
+	return allies.filter(func(x): return not x.down)
+
+
+func ground(p: Vector2, up: float = 0.0) -> Vector3:
+	return Vector3(p.x, w.land.height(p.x, p.y) + up, p.y)
 
 
 # ---------------- dice, unseen ----------------
 static func dmg_roll(spec: String, crit: bool = false) -> int:
 	var s := spec.get_slice(" ", 0)
-	var plus := int(s.get_slice("+", 1)) if "+" in s else 0
-	var die := s.get_slice("+", 0)
+	var plus := int(s.get_slice("+", 1)) if "+" in s else (-int(s.get_slice("-", 1)) if "-" in s else 0)
+	var die := s.get_slice("+", 0).get_slice("-", 0)
+	if not "d" in die:
+		return int(die) + plus
 	var n := maxi(1, int(die.get_slice("d", 0)))
 	var sides := int(die.get_slice("d", 1))
 	var t := plus
@@ -102,591 +105,946 @@ static func dmg_roll(spec: String, crit: bool = false) -> int:
 	return t + (n * sides if crit else 0)
 
 
-static func marks(dmg: int, thr: Array) -> int:
-	return 0 if dmg <= 0 else (1 if dmg < int(thr[0]) else (2 if dmg < int(thr[1]) else 3))
+static func marks(dmg: int, t: Array) -> int:
+	return 0 if dmg <= 0 else (1 if dmg < int(t[0]) else (2 if dmg < int(t[1]) else 3))
 
 
-func beast_diff() -> int:
-	return diff + (2 if cover else 0) - diff_mod
-
-
-func evasion() -> int:
-	return int(w.stats["evasion"]) + eva_bonus
-
-
-func beast_attack_bonus() -> int:
-	return {"Wayfarer": -1, "Merciless": 2}.get(w.path_name, 1)  # gentle numbers: the hero wears rags
-
-
-func beast_damage(spec: String) -> int:
-	return maxi(1, dmg_roll(spec) + int({"Wayfarer": -5, "Merciless": -1}.get(w.path_name, -3)))
+func path_mod(gentle: int, hard: int, usual: int = 0) -> int:
+	return {"Wayfarer": gentle, "Merciless": hard}.get(w.path_name, usual)
 
 
 # ---------------- beginning ----------------
-func begin() -> void:
+## Plays the whole fight. Returns true once it is won; a lost one loads the state from before it.
+func begin() -> bool:
+	open()
+	await intro()
+	await rounds_go()
+	return won
+
+
+func open() -> void:
 	on = true
 	over = false
 	before = w.state.duplicate(true)
-	before["pos"] = [0.4, -433.5]
+	before["pos"] = [w.pos.x, w.pos.y] if back.is_empty() else [back[0], back[1]]
+	before["yaw"] = w.yaw_t if back.size() < 3 else back[2]
 	before["hp"] = maxi(int(before["hp"]), ceili(float(w.stats["hp"]) * 0.67))  # a retry is never hopeless
 	w.play = false
 	w.vel = Vector2.ZERO
 	w.tutorial = ""
 	w.set_objective("")
-	Sfx.scene({"amb_cave": -14.0, "heartbeat": -14.0}, 1.0)
-	Music.stop(1.0)
-	w.dash(START, 1.5)
-	await w.wait(1.2)
-	Sfx.play_at("growl", beast, -2.0)
-	w.narrate(w.line("beast_wake"), true)
-	beast.play("growl", 0.0, 2.2)
-	await w.wait(2.2)
-	beast.look_at_p = w.camera.global_position
-	beast.face(w.pos)
-	await w.wait(0.8)
-	beast.play("roar", 2.3)
-	Sfx.play_at("roar", beast, 3.0)
-	w.shake = 1.1
-	await w.wait(2.3)
-	Sfx.scene({"amb_cave": -16.0}, 1.5)
+	fear += int(w.state.get("fear", 0))
+	w.state["fear"] = 0
+	you = Ally.new()
+	you.you = true
+	you.id = "you"
+	you.title = w.hero_c.get("name", "") if w.hero_c.get("name", "") != "" else "You"
+	you.c = w.hero_c
+	you.state = w.state
+	you.rec = w.state
+	you.stats = w.stats
+	you.at = w.pos
+	allies = [you]
+	for id in Party.active(w.state):
+		var a := Ally.new()
+		var sheet := Party.sheet(id)
+		a.id = id
+		a.c = (sheet["character"] as Dictionary).merged(Party.look(w.state, id), true)
+		a.title = Party.called(id)
+		a.rec = Party.record(w.state, id)
+		a.state = a.rec
+		a.stats = Party.stats(w.state, id)
+		a.cards = sheet.get("cards", [])
+		var there = w.get("mates")
+		if there is Dictionary and is_instance_valid(there.get(id)):
+			a.doll = there[id]
+			a.at = Vector2(a.doll.global_position.x, a.doll.global_position.z)
+		else:
+			a.at = w.pos + Vector2(-0.9 if allies.size() % 2 == 1 else 0.9, 0.8 * allies.size()).rotated(-w.cam_yaw)
+		if a.health() > 0:
+			allies.append(a)
+	var boons: Dictionary = w.state.get("boons", {})
+	for a in allies:
+		a.f = self
+		a.w = w
+		a.party = true
+		a.quick = Game.trait_mod(a.c, "agility")
+		a.eva_bonus = int(boons.get("evasion", 0))
+		a.atk_bonus = int(boons.get("attack", 0))
+		a.dmg_bonus = int(boons.get("damage", 0))
+		_body(a)
+		a.make_hands()
+		if a.cards.is_empty():
+			var cls = a.stats["cls"]
+			var known: Array = cls["domains"] if cls else []
+			card("")
+			for k in cards:
+				if cards[k] is Dictionary and cards[k].get("domain", "-") in known and (cards[k].get("roll", "") != "spell" or a.stats["sub"] and a.stats["sub"].get("spell")):
+					a.cards.append(k)
+	eyes = you
+	top = Tactics.new(self)
+	bar = FightHud.new(self)
+	w.narr_y = 822.0     # above the bar
+	_survey()
+	for a in allies:
+		if a != you:
+			a.place(nearest(a.at, a))
+
+
+## A figure to look at from outside. The player has none while walking about.
+func _body(a: Ally) -> void:
+	if a.doll == null:
+		var c := a.c
+		a.doll = Actor.create(c.merged({"cls": "ragged"}, true) if a.you else c, [a.state["weapon"]] if a.state["weapon"] != "" else [])
+		w.land.add_child(a.doll)
+		if a.you:
+			a.doll.hero.set_outfit(Items.outfit(w.state))
+		w._dusk(a.doll)
+	elif a.state["weapon"] != "":
+		a.doll.set_weapons([a.state["weapon"]])
+	a.doll.ground = w.land.height
+	a.doll._walk_to = null
+	a.doll.behave("")
+	a.doll.pose("stand", 0.3)
+	a.doll.facing = w.cam_yaw
+	a.doll.rotation.y = w.cam_yaw
+	a.place(a.at)
+	a.doll.anim(a.stance())
+
+
+## Before the first turn. Fights with a story of their own have their own.
+func intro() -> void:
+	Sfx.scene({"heartbeat": -16.0}, 1.0)
+	aim = nearest_of(foes, you.at)
+	for n in foes:
+		n.ready_stance()
+		n.look(you.at)
+	w.shake = 0.3
 	Music.play("music_battle", 0.1)
-	w.narrate(w.line("combat_tut_1"))
-	w.narrate(w.line("combat_tut_2"))
-	_player_turn()
+	w.ready_weapon()
+	line_up(you.at, aim.at)
+	await w.wait(1.3)
 
 
-func _player_turn(again: bool = false) -> void:
-	turn = "player"
-	acted = false
-	if not again:
-		swift = false
-		chain = 0
-		trick_done = false
-		splash = false
+## The companions come up to either side of the player, facing what is there.
+func line_up(p: Vector2, ahead: Vector2) -> void:
+	var side := (ahead - p).normalized().orthogonal()
+	for i in range(1, allies.size()):
+		var q := p + side * (1.5 * (1 if i % 2 == 1 else -1) * ceili(i / 2.0))
+		allies[i].walk(way_from(allies[i], q), 2.6)
+
+
+func rounds_go() -> void:
+	for x: Fighter in allies + foes:
+		x.set_meta("turn", randi_range(1, 20) + x.quick + (100 if party_first and x.party else 0))
+	order.assign(allies + foes)
+	order.sort_custom(func(a, b): return int(a.get_meta("turn")) > int(b.get_meta("turn")))
+	while not over:
 		rounds += 1
-	turn_t = 0.0
-	prowl_t = 0.0
-	picked = ""
+		for x in order.duplicate():
+			if over:
+				break
+			if x.down:
+				continue
+			cur = x
+			_moved()
+			if x.party:
+				await _ally_turn(x)
+			else:
+				await _foe_turn(x)
+			x.tick_conds()
+	# the last blow may still be falling
+	await w.until(func(): return not on)
+
+
+# ---------------- the player's side ----------------
+func _ally_turn(u: Ally) -> void:
+	left = TURN
+	done = false
+	armed = ""
+	u.bonus_had = false
+	u.stride_free = 0.0
+	if u.has("dazed"):
+		w.add_float("Dazed", "loses the turn", u.head() + Vector3(0, 0.5, 0), UI.BONE_DIM, 40)
+		await w.wait(1.2)
+		return
+	if aim == null or aim.down:
+		aim = nearest_of(alive(), u.at)
+	await see_through(u)
 	choosing = true
-	if Game.testing:
-		_auto_pick()
+	if Game.testing and by_itself:
+		_auto_turn(u)
+	await w.until(func(): return done or over)
+	choosing = false
 
 
-## Test runs only: plays the turn by itself.
-func _auto_pick() -> void:
-	await w.wait(3.6)
-	if tail_up and not swift and not splash:
-		act("left")
-	elif int(w.state["hp"]) <= 2 and int(w.state["potions"]) > 0 and not swift:
-		act("drink")
-	await w.wait(0.3)
-	await w.until(func(): return choosing or over)
-	act("power")
-	await w.wait(0.4)
-	act("oil" if int(w.state["oil"]) > 0 else "spell")
-	if not acted:
-		act("strike")
-
-# ---------------- what the player can do ----------------
-func actions() -> Array:
-	var c: Dictionary = w.stats["cls"]
-	var wp: Dictionary = Game.data["WEAPONS"].get(w.state["weapon"], Game.data["WEAPONS"]["dagger"])
-	var sub = w.stats["sub"]
-	var ready := choosing and not acted
-	var quick := choosing and not swift
-	var out := [["strike", "Strike", "%s %s against its Difficulty. Damage %s." % [wp["trait"], UI.fmt(Game.trait_mod(w.hero_c, String(wp["trait"]).to_lower())), String(wp["damage"]).trim_suffix(" phy")], ready, "Action"]]
-	if sub and sub.get("spell"):   # null for those without magic
-		var tr := String(sub["spell"])
-		out.append(["spell", "Cast", "%s %s from where you stand. Damage d8+2, magic. Marks a Stress." % [tr, UI.fmt(Game.trait_mod(w.hero_c, tr.to_lower()))], ready and int(w.state["stress"]) < int(w.stats["stress"]), "Action"])
-	if int(w.state["oil"]) > 0:
-		out.append(["oil", "Throw oil", "The lamp oil bursts over it. Finesse, and it minds fire: 2 Hit Points on a hit, 1 on a miss.", ready, "Action"])
-	out.append(["power", c["hope"][0], c["hope"][1], choosing and not used_power and int(w.state["hope"]) >= 3, "3 Hope"])
-	out.append(["drink", "Drink", "A red draught: clears 1 to 4 Hit Points. %d left." % int(w.state["potions"]), quick and int(w.state["potions"]) > 0 and int(w.state["hp"]) < int(w.stats["hp"]), "Swift"])
-	out.append(["steady", "Steady", "One slow breath. Clears a Stress and the mud from your eyes.", quick and (int(w.state["stress"]) > 0 or mud), "Swift"])
-	out.append(["left", "Slip left", "Move to its flank, out from behind the tail.", quick and not splash, "Swift"])
-	out.append(["right", "Slip right", "Move to its other flank, out from behind the tail.", quick and not splash, "Swift"])
+## Everything the one whose turn it is could do: {id, name, text, meta, time, cost, group, icon, on, range, ready, why}
+func moves() -> Array:
+	var u := cur as Ally
+	if u == null:
+		return []
+	var out := []
+	var wp := u.weapon()
+	var tr := String(wp["trait"])
+	out.append(_move("strike", {"name": "Shoot" if u.far_weapon() else "Strike", "text": "%s with the %s, %s %s." % ["An attack", String(wp["name"]).to_lower(), tr, UI.fmt(Game.trait_mod(u.c, tr.to_lower()) + u.atk_bonus)],
+		"roll": "weapon", "damage": "weapon", "time": STRIKE, "on": "foe", "range": String(wp["range"]).to_lower(), "group": "act", "pic": u.state["weapon"], "icon": "strike"}))
+	var cls = u.stats["cls"]
+	if cls:
+		out.append(_move("power", {"name": cls["hope"][0], "text": POWERS.get(cls["id"], cls["hope"][1]), "time": 0.0, "cost": {"hope": 3}, "on": "self", "group": "act", "icon": "hope", "no": "Already in effect" if u.powered else ""}))
+	out.append(_move("left", {"name": "Slip left", "text": "Round it to the left, facing it all the while.", "time": 0.0, "on": "side", "group": "act", "icon": "left"}))
+	out.append(_move("right", {"name": "Slip right", "text": "Round it to the right, facing it all the while.", "time": 0.0, "on": "side", "group": "act", "icon": "right"}))
+	out.append(_move("steady", {"name": "Steady", "text": "One slow breath. Clears a Stress, and your eyes.", "time": 1.0, "on": "self", "group": "act", "icon": "steady", "no": "" if int(u.state["stress"]) > 0 or u.blind else "You are steady"}))
+	if allies.size() > 1:
+		out.append(_move("raise", {"name": "Help up", "text": "Pulls a fallen friend to their feet, with 1 Hit Point.", "time": 2.0, "on": "fallen", "range": "melee", "group": "act", "icon": "help", "no": "" if allies.any(func(a): return a.down) else "Nobody is down"}))
+	for id in u.cards:
+		if not card(id).is_empty():
+			out.append(_move(id, card(id).merged({"group": "card"})))
+	for h in Items.held(u.state, "supply"):
+		var o := Items.info(h[0])
+		var m := {"name": o["name"], "text": o["text"], "effect": Items.effect(h[0]), "time": 1.0, "on": "self", "group": "item", "pic": h[0], "count": h[1]}
+		if h[0] == "oil":
+			m.merge({"on": "foe", "range": "close", "roll": "finesse", "time": 2.0}, true)
+		elif o.has("card"):
+			m = card(o["card"]).merged({"group": "item", "pic": h[0], "count": h[1]})
+		elif not w.helps(h[0]):
+			m["no"] = "Would do nothing now"
+		out.append(_move("item:" + h[0], m))
 	return out
 
 
-func act(id: String) -> void:
+const POWERS := {
+	"bard": "Spend 3 Hope: everyone finds the enemy 2 easier to hit for the rest of the fight.",
+	"druid": "Spend 3 Hope: +1 to attack rolls and +2 damage for the rest of the fight.",
+	"guardian": "Spend 3 Hope: clears 2 Armor Slots, or softens the next two hits if you wear no armor.",
+	"ranger": "Spend 3 Hope: your next hit marks 1 more Hit Point.",
+	"rogue": "Spend 3 Hope: +2 Evasion until you are hit.",
+	"seraph": "Spend 3 Hope: clears a Hit Point on whoever of you is hurt the most.",
+	"sorcerer": "Spend 3 Hope: roll the damage of your next spell twice and keep the better one.",
+	"warrior": "Spend 3 Hope: +1 to attack rolls for the rest of the fight.",
+	"wizard": "Spend 3 Hope: the next enemy that would hit you has to roll again."}
+
+
+func _move(id: String, o: Dictionary) -> Dictionary:
+	var u := cur as Ally
+	var m := o.duplicate()
+	m["id"] = id
+	var why := ""
+	var cost: Dictionary = o.get("cost", {})
+	if o.get("no", "") != "":
+		why = o["no"]
+	elif float(o.get("time", 0.0)) > left + 0.01:
+		why = "Not enough time left"
+	elif int(cost.get("hope", 0)) > int(u.state["hope"]):
+		why = "Needs %d Hope" % cost["hope"]
+	elif int(u.state["stress"]) + int(cost.get("stress", 0)) > int(u.stats["stress"]):
+		why = "No room for more Stress"
+	elif int(cost.get("hp", 0)) >= u.health() and cost.has("hp"):
+		why = "It would kill you"
+	elif o.has("uses") and int(u.used.get(id, 0)) >= int(o["uses"]):
+		why = "Used up in this fight"
+	elif o["on"] == "side" and (u.has("restrained") or left < 0.5 and u.stride_free < 1.0):
+		why = "You are held fast" if u.has("restrained") else "Not enough time left"
+	elif o["on"] == "around" and not alive().any(func(n): return in_range(u, n, m)):
+		why = "Nobody is that near"
+	elif o["on"] == "foe" and aim:
+		why = why_not(m, aim)
+	m["ready"] = choosing and why == ""
+	m["why"] = why
+	return m
+
+
+## What stands in the way of using a move on somebody; "" when nothing does.
+func why_not(m: Dictionary, t: Fighter) -> String:
+	var u := cur as Ally
+	if in_range(u, t, m):
+		return ""
+	if u.has("restrained"):
+		return "Out of reach, and you are held fast"
+	var way := way_to(t, m)
+	if way.is_empty():
+		return "No way to get there"
+	return "" if walk_time(length(u.at, way)) + float(m["time"]) <= left + 0.01 else "Too far away for what is left of your turn"
+
+
+func in_range(u: Fighter, t: Fighter, m: Dictionary) -> bool:
+	if u == t:
+		return true
+	var far: float = float(m["area"]) if m.has("area") else maxf(MELEE + 0.25, RANGES.get(m.get("range", "melee"), 0.0))
+	return u.at.distance_to(t.at) - t.size - u.size <= far
+
+
+## Seconds a walk costs the one whose turn it is.
+func walk_time(metres: float) -> float:
+	return maxf(0.0, metres - (cur as Ally).stride_free) / PACE
+
+
+func range_left() -> float:
+	var u := cur as Ally
+	return 0.0 if u == null or u.has("restrained") else left * PACE + u.stride_free
+
+
+func _spend_walk(metres: float) -> void:
+	var u := cur as Ally
+	left = maxf(0.0, left - walk_time(metres))
+	u.stride_free = maxf(0.0, u.stride_free - metres)
+
+
+## Does a move. target: for those that need one; else the enemy looked at, or oneself.
+func act(id: String, target: Fighter = null) -> void:
 	if not choosing:
 		return
-	if not actions().any(func(a): return a[0] == id and a[3]):
+	var m := {}
+	for x in moves():
+		if x["id"] == id:
+			m = x
+	if m.is_empty():
 		return
+	var u := cur as Ally
+	if target is Foe and m["on"] == "foe":
+		aim = target
+		m["why"] = _move(id, m)["why"]
+	if m["why"] != "":
+		w.note(m["why"])
+		return
+	if target == null:
+		match m["on"]:
+			"foe": target = aim
+			"fallen":
+				target = nearest_of(allies.filter(func(a): return a.down), u.at)
+			"ally": target = u
+	if target and m["on"] in ["ally", "fallen"] and why_not(m, target) != "":
+		w.note(why_not(m, target))
+		return
+	choosing = false
+	armed = ""
+	for k in m.get("cost", {}):
+		match k:
+			"hope": u.state["hope"] = int(u.state["hope"]) - int(m["cost"][k])
+			"stress": u.state["stress"] = int(u.state["stress"]) + int(m["cost"][k])
+			"hp": u.state["hp"] = int(u.state["hp"]) - int(m["cost"][k])
+	u.used[id] = int(u.used.get(id, 0)) + 1
+	if target and target != u and not in_range(u, target, m):
+		var way := way_to(target, m)
+		_spend_walk(length(u.at, way))
+		await u.walk(way)
+		_moved()
+	left = maxf(0.0, left - float(m["time"]))
+	if target and target != u:
+		u.look(target.at)
 	match id:
-		"strike": _strike()
-		"spell": _spell()
-		"oil": _oil()
-		"power": _power()
-		"drink":
-			swift = true
-			w.drink()
+		"power": _power(u)
+		"left", "right": await _slip(u, id)
 		"steady":
-			swift = true
-			w.state["stress"] = maxi(0, int(w.state["stress"]) - 1)
-			mud = false
+			u.state["stress"] = maxi(0, int(u.state["stress"]) - 1)
+			u.blind = false
 			Sfx.play("gasp", -12.0, 0.8)
 			w.note("Steadier")
-		"left", "right":
-			_slip(id)
+		"raise":
+			await _touch(u)
+			Sfx.play("gasp", -6.0)
+			await (target as Ally).rise()
+		"item:draught":
+			w.drink()
+			await w.wait(0.4)
+		"item:oil": await _oil(u, target)
+		_:
+			if id.begins_with("item:") and not m.has("fx"):
+				w.consume(id.trim_prefix("item:"))
+				await w.wait(0.4)
+			else:
+				if id.begins_with("item:"):
+					Items.gain(u.state, id.trim_prefix("item:"), -1)
+				await _use(u, m, target)
+	if over:
+		return
+	_moved()
+	if aim == null or aim.down:
+		aim = nearest_of(alive(), u.at)
+	choosing = true
+	if int(Game.settings["autoEnd"]) == 1 and left < 0.5 and not moves().any(func(x): return x["ready"]):
+		end_turn()
 
 
-func press(e: InputEventKey) -> void:
-	var n := e.keycode - KEY_1
-	var a := actions()
-	if n >= 0 and n < a.size():
-		act(a[n][0])
-	elif e.keycode == KEY_Q and choosing:
-		act("drink")
-	elif e.keycode == KEY_SPACE and choosing:
-		_end_player()
+func end_turn() -> void:
+	if choosing:
+		choosing = false
+		done = true
 
 
-func _end_player() -> void:
+## Walks to a spot clicked from above.
+func go_there(p: Vector2) -> void:
+	var u := cur as Ally
+	if not choosing or u == null or u.has("restrained"):
+		return
+	var way := reach(u, way_from(u, p), range_left())
+	if way.is_empty():
+		return
 	choosing = false
-	_beast_turn()
+	_spend_walk(length(u.at, way))
+	await u.walk(way)
+	_moved()
+	choosing = not over
 
 
-func _slip(side: String) -> void:
-	choosing = false
-	swift = true
-	moved = true
-	var b := beast.flat()
-	var d := w.pos - b
-	var a := 1.25 if side == "left" else -1.25
-	var goal := _inside(b + d.normalized().rotated(a) * clampf(d.length(), 4.0, 6.0))
+func _slip(u: Ally, side: String) -> void:
+	var d := u.at - aim.at
+	var step := minf(3.4, range_left())
+	var a := (step / maxf(2.0, d.length())) * (1.0 if side == "left" else -1.0)
+	var way := reach(u, way_from(u, aim.at + d.rotated(a)), range_left())
 	Sfx.play("step_stone2", -6.0)
-	await w.dash(goal, 4.4)
-	if not over:
-		choosing = true
+	_spend_walk(length(u.at, way))
+	await u.walk(way, 3.9)
 
 
-func _inside(p: Vector2, r: float = 7.6) -> Vector2:
-	return arena + (p - arena).limit_length(r)
-
-
-const WildsC := Vector2(0, -447)
-
-
-## The player's hidden attack roll. Shows the number over the beast; returns the result.
-func _attack_roll(trait_id: String) -> Dictionary:
-	var adv := -1 if mud else 0
-	mud = false
-	var r := WorldScreen.throw_values(Game.trait_mod(w.hero_c, trait_id) + atk_bonus, beast_diff(), adv)
+## The hidden attack roll of someone in the party. n: against whom.
+func attack_roll(u: Ally, n: Foe, trait_id: String) -> Dictionary:
+	var adv := (1 if n.has("vulnerable") else 0) - (1 if u.blind else 0)
+	u.blind = false
+	var r := WorldScreen.throw_values(Game.trait_mod(u.c, trait_id) + u.atk_bonus, n.difficulty(), adv)
 	if r["crit"]:
-		w.state["stress"] = maxi(0, int(w.state["stress"]) - 1)
+		u.state["stress"] = maxi(0, int(u.state["stress"]) - 1)
 	if r["hope"]:
-		w.state["hope"] = mini(6, int(w.state["hope"]) + 1)
+		u.state["hope"] = mini(6, int(u.state["hope"]) + 1)
 	else:
-		fear = mini(6, fear + 1)
+		fear = mini(12, fear + 1)
 	return r
 
 
-func _show_roll(r: Dictionary, miss_word: String = "Miss") -> void:
+func show_roll(r: Dictionary, n: Foe, miss_word: String = "Miss") -> void:
 	var word := "Critical" if r["crit"] else ("Hit" if r["ok"] else miss_word)
-	w.add_float(str(r["total"]), "%s, with %s" % [word, "Hope" if r["hope"] else "Fear"], beast.head_pos() + Vector3(0, 0.9, 0), UI.GOLD if r["crit"] else (WorldScreen.BOLD_OK if r["ok"] else UI.BONE_DIM))
+	w.add_float(str(r["total"]), "%s, with %s" % [word, "Hope" if r["hope"] else "Fear"], n.head() + Vector3(0, 0.75, 0), UI.GOLD if r["crit"] else (WorldScreen.BOLD_OK if r["ok"] else UI.BONE_DIM), 74 if not top.on else 52)
 
 
-func _wound(n: int, dmg: int) -> void:
-	hp = maxi(0, hp - n)
-	w.add_float("−%d" % n, "%d damage" % dmg if dmg > 0 else "fire", beast.chest_pos() + Vector3(0, 0.2, 0), WorldScreen.FEAR_RED, 52)
-	beast.play("flinch", 0.6, 16.0)
-	beast.bleed(0.45 * (1.0 - float(hp) / hp_max))
-	Sfx.play_at("growl", beast, 0.0, 1.35)
-	if int(Game.settings["goreLevel"]) > 0:
-		var p := Mood.smoke(w.land, beast.chest_pos(), 10 * int(Game.settings["goreLevel"]), 0.22, Vector3(0.15, 0.15, 0.15), Color(0.16, 0.006, 0.004, 0.9), 2.4, 0.7)
-		p.one_shot = true
-		p.explosiveness = 0.95
-	if cover:
-		_drop_cover()
-	if hp <= hp_max / 2 and not beast.rage and hp > 0:
-		beast.rage = true
-		w.narrate(w.line("combat_rage"))
+func _with_hope(u: Ally, r: Dictionary) -> void:
+	if r["ok"] and r["hope"] and not u.bonus_had and not alive().is_empty():
+		u.bonus_had = true
+		left = minf(TURN, left + HOPE_TIME)
+		w.note("Hope holds. You have time for more.")
 
 
-func _drop_cover() -> void:
-	cover = false
-	if cover_log:
-		cover_log.queue_free()
-		cover_log = null
-
-
-func _strike() -> void:
-	choosing = false
-	acted = true
-	var wp: Dictionary = Game.data["WEAPONS"][w.state["weapon"] if w.state["weapon"] != "" else "dagger"]
-	var r := _attack_roll(String(wp["trait"]).to_lower())
-	# up to it, whatever it is doing
-	beast.stop()
-	if not tail_up:
-		beast.play("growl", 0.0)
-	var b := beast.flat()
-	var off := (w.pos - b).normalized()
-	if not tail_up:
-		beast.face(w.pos)
-	picked = "rush"
-	await w.dash(b + off * reach, 4.9)
-	if not r["ok"] and not tail_up:
-		beast.play("dodge", 0.65, 18.0)
-	await w.strike_motion(r["ok"])
-	_show_roll(r)
-	if r["ok"]:
-		var dmg := dmg_roll(wp["damage"], r["crit"]) + dmg_bonus
-		var n := marks(dmg, thr) + (1 if follow_up else 0)
-		follow_up = false
-		Sfx.play("hit_flesh", 0.0)
-		w.shake = 0.55
-		_wound(n, dmg)
+## A strike, a card or a scroll.
+func _use(u: Ally, m: Dictionary, target: Fighter) -> void:
+	var struck: Array = []
+	match m["on"]:
+		"foe": struck = [target]
+		"around": struck = alive().filter(func(n): return in_range(u, n, m))
+		"field": struck = alive()
+	var does: Dictionary = m.get("does", {})
+	if not m.has("roll"):      # nothing to roll: it helps
+		await _gesture(u)
+		_help(u, target if target else u, does, m)
+		await w.wait(0.7)
+		return
+	var trait_id: String = u.spell_trait() if m["roll"] == "spell" else String(u.weapon()["trait"]).to_lower()
+	var weapon_dice: bool = m.get("damage", "") == "weapon"
+	var first: Dictionary = attack_roll(u, struck[0], trait_id)
+	var rolls := []
+	for n: Foe in struck:       # one throw against everybody's own Difficulty
+		var r := first.duplicate()
+		r["ok"] = r["crit"] or int(r["total"]) >= n.difficulty()
+		rolls.append(r)
+	var by_hand: bool = weapon_dice and not u.far_weapon()
+	if by_hand:
+		if not first["ok"]:
+			struck[0].dodge()
+		await _blow(u, first["ok"])
 	else:
-		Sfx.play("hit_wood", -10.0, 0.7)
-		w.shake = 0.2
-	await w.wait(0.7)
-	picked = ""
-	if hp > 0:
-		await w.dash(_inside(beast.flat() + (w.pos - beast.flat()).normalized() * 6.0), 3.6)
-	_after_action(r)
+		var fx: String = "arrow" if weapon_dice and u.state["weapon"] == "shortbow" else m.get("fx", "spark")
+		await _throw(u, struck, rolls, fx, m["on"])
+	for i in struck.size():
+		var n: Foe = struck[i]
+		var r: Dictionary = rolls[i]
+		show_roll(r, n)
+		if not r["ok"]:
+			if not by_hand:
+				n.dodge()
+			if by_hand and i == 0:
+				Sfx.play("hit_wood", -10.0, 0.7)
+				w.shake = 0.2
+			continue
+		if m.has("damage"):
+			var spec: String = String(u.weapon()["damage"]) if weapon_dice else String(m["damage"])
+			var dmg := dmg_roll(spec, r["crit"]) + u.dmg_bonus
+			if u.volatile and not weapon_dice:
+				dmg = maxi(dmg, dmg_roll(spec, r["crit"]) + u.dmg_bonus)
+			var k := marks(dmg, n.thr) + (1 if u.follow_up else 0)
+			if by_hand:
+				Sfx.play("hit_flesh", 0.0)
+				w.shake = 0.55
+			wound(n, k, dmg)
+		if not n.down:
+			_afflict(n, does, u)
+	if rolls.any(func(r): return r["ok"]):
+		u.follow_up = false
+		if not weapon_dice:
+			u.volatile = false
+	await w.wait(0.75)
+	_with_hope(u, first)
 
 
-func _spell() -> void:
-	choosing = false
-	acted = true
-	w.state["stress"] = int(w.state["stress"]) + 1
-	var r := _attack_roll(String(w.stats["sub"]["spell"]).to_lower())
-	w.left_p = Vector3(-0.2, -0.6, -0.25)
-	var orb := Kit.ball(w.land, 0.07, w.camera.global_position, Kit.glow(Color(0.45, 0.75, 1.0), 7.0))
-	var lamp := Kit.lamp(orb, Vector3.ZERO, Color(0.5, 0.78, 1.0), 2.4, 9.0)
-	Sfx.play("vision_voice", -9.0, 1.6)
+func _afflict(n: Foe, does: Dictionary, u: Ally) -> void:
+	var words := {"vulnerable": "Vulnerable", "restrained": "Held fast", "dazed": "Dazed", "spellbound": "Sees only %s" % ("you" if u == you else u.title)}
+	for k in words:
+		if does.has(k):
+			n.conds[k] = int(does[k])
+			if k == "spellbound":
+				n.bound_to = u
+			w.add_float(words[k], "", n.chest() + Vector3(0, -0.2, 0), Color8(186, 110, 206), 34)
+	if does.has("push"):
+		n.thrown(u.at, float(does["push"]))
+
+
+func _help(u: Ally, t: Ally, does: Dictionary, m: Dictionary) -> void:
+	Sfx.play("success", -10.0)
+	if does.has("heal"):
+		var n := mini(dmg_roll(String(does["heal"])), t.health_max() - t.health())
+		t.state["hp"] = t.health() + n
+		w.add_float("+%d" % n, "Hit Points", t.head() + Vector3(0, 0.4, 0), WorldScreen.BOLD_OK, 48) if t != eyes or top.on else w.note("+%d Hit Points" % n)
+	if does.has("calm"):
+		t.state["stress"] = maxi(0, int(t.state["stress"]) - int(does["calm"]))
+	if does.has("hope"):
+		t.state["hope"] = mini(6, int(t.state["hope"]) + int(does["hope"]))
+	if does.has("stride"):
+		u.stride_free += float(does["stride"])
+	if not does.has("heal"):
+		w.note(m["name"])
+
+
+func _power(u: Ally) -> void:
+	Sfx.play("success", -10.0)
+	w.note(u.stats["cls"]["hope"][0])
+	match String(u.stats["cls"]["id"]):
+		"bard":
+			for n in foes:
+				n.diff -= 2
+			u.powered = true
+		"druid":
+			u.atk_bonus += 1
+			u.dmg_bonus += 2
+			u.powered = true
+		"guardian":
+			if int(u.stats["score"]) > 0:
+				u.state["armor"] = mini(int(u.stats["score"]), int(u.state["armor"]) + 2)
+			else:
+				u.brace = 2
+		"ranger": u.follow_up = true
+		"rogue": u.eva_once = 2
+		"seraph":
+			var t: Ally = standing().reduce(func(a, b): return a if a.health_max() - a.health() >= b.health_max() - b.health() else b)
+			_help(u, t, {"heal": "1"}, {"name": ""})
+		"sorcerer": u.volatile = true
+		"warrior":
+			u.atk_bonus += 1
+			u.powered = true
+		"wizard": u.not_this = true
+
+
+# ---------------- how it looks ----------------
+## One blow with what is in the hand, seen from inside or from above. Returns when it lands.
+func _blow(u: Ally, hit: bool) -> void:
+	u.doll.hero.play("Attack")
+	if top.on:
+		await w.wait(0.42)
+		Sfx.play("swing", -5.0, 0.95)
+		await w.wait(0.08)
+	else:
+		await w.strike_motion(hit)
+
+
+func _touch(u: Ally) -> void:
+	u.doll.hero.play("Interact")
+	if top.on:
+		await w.wait(0.7)
+	else:
+		await w._reach_out(true)
+		w.busy = false
+
+
+func _gesture(u: Ally) -> void:
+	u.doll.hero.play("Cast")
+	if top.on:
+		await w.wait(0.6)
+		return
 	var t := 0.0
-	while t < 0.8:
+	while t < 0.6:
 		await w.tick
 		t += w.get_process_delta_time()
 		w.left_w = minf(1.0, t * 3.0)
 		w.left_p = Vector3(-0.2, -0.6, -0.25).lerp(Vector3(-0.1, -0.1, -0.6), smoothstep(0.0, 0.6, t))
-		orb.global_position = w.camera.global_transform * (w.left_p + Vector3(0.03, 0.1, -0.12))
-		orb.scale = Vector3.ONE * (0.12 + t * 0.45)
-	var from := orb.global_position
-	var goal := beast.chest_pos() + (Vector3.ZERO if r["ok"] else Vector3(1.6, 0.9, -1.0))
-	t = 0.0
-	Sfx.play("swing", -6.0, 1.6)
-	while t < 0.32:
-		await w.tick
-		t += w.get_process_delta_time()
-		orb.global_position = from.lerp(goal, t / 0.32)
-	orb.queue_free()
-	_show_roll(r)
 	w.left_w = 0.0
-	if r["ok"]:
-		var dmg := dmg_roll("d8+2", r["crit"]) + dmg_bonus
-		if volatile:
-			dmg = maxi(dmg, dmg_roll("d8+2", r["crit"]) + dmg_bonus)
-			volatile = false
-		Sfx.play_at("thunder", beast, -10.0, 1.6)
-		_wound(marks(dmg, thr), dmg)
-	else:
-		beast.play("dodge", 0.6, 16.0)
-	await w.wait(1.0)
-	_after_action(r)
 
 
-func _oil() -> void:
-	choosing = false
-	acted = true
-	w.state["oil"] = 0
-	var r := _attack_roll("finesse")
-	await w._reach_out()
-	w.busy = false
-	_show_roll(r, "Splash")
-	Sfx.play("crash", -16.0, 1.8)
-	var f := Mood.fire(beast, Vector3(0, 1.5, 0.2), 2.6, 5.0, 14.0)
-	var f2 := Mood.fire(beast, Vector3(0.3, 1.2, -0.7), 2.0, 2.0, 8.0)
-	_wound(2 if r["ok"] else 1, 0)
-	Sfx.play_at("roar", beast, 0.0, 1.2)
-	await w.wait(0.6)
-	beast.play("shake", 1.3)
-	await w.wait(1.3)
-	for l in [f, f2]:
-		l.queue_free()
-	for ch in beast.get_children():
-		if ch is GPUParticles3D:
-			ch.emitting = false
-	_after_action(r)
+const FX := {     # colour, how fast, sound, its pitch
+	"chaos": [Color(0.75, 0.3, 1.0), 0.32, "thunder", 1.6], "spark": [Color(0.45, 0.75, 1.0), 0.32, "thunder", 1.8], "frost": [Color(0.6, 0.9, 1.0), 0.26, "hit_wood", 1.7],
+	"light": [Color(1.0, 0.86, 0.5), 0.28, "success", 1.4], "thorn": [Color(0.4, 0.75, 0.25), 0.4, "rope_cut", 0.7], "shadow": [Color(0.5, 0.15, 0.6), 0.34, "swing", 0.6],
+	"force": [Color(0.7, 0.8, 1.0), 0.2, "crash", 1.4], "charm": [Color(1.0, 0.45, 0.6), 0.45, "vision_voice", 1.6], "fire": [Color(1.0, 0.45, 0.12), 0.4, "crash", 1.2], "arrow": [Color(0.5, 0.4, 0.3), 0.22, "swing", 1.8],
+	"blade": [Color(0.9, 0.9, 0.95), 0.2, "swing", 1.0]}
 
 
-func _power() -> void:
-	w.state["hope"] = int(w.state["hope"]) - 3
-	used_power = true
-	Sfx.play("success", -10.0)
-	var c: Dictionary = w.stats["cls"]
-	w.note(c["hope"][0])
-	match String(c["id"]):
-		"bard": diff_mod = 2
-		"druid":
-			atk_bonus += 1
-			dmg_bonus += 2
-		"guardian": brace = 2  # no armor to mend yet: the next two hits hurt less instead
-		"ranger": follow_up = true
-		"rogue": eva_bonus = 2
-		"seraph": w.state["hp"] = mini(w.stats["hp"], int(w.state["hp"]) + 1)
-		"sorcerer": volatile = true
-		"warrior": atk_bonus += 1
-		"wizard": not_this = true
-	if String(c["id"]) in ["guardian", "seraph", "ranger", "sorcerer", "wizard"]:
-		used_power = false
-
-
-func _after_action(r: Dictionary) -> void:
-	if hp <= 0:
-		_win()
-		return
-	if not tail_up:
-		beast.play("")
-	if r["ok"] and r["hope"] and chain < 1:
-		chain += 1
-		w.note("Hope holds. Act again.")
-		_player_turn(true)
-		return
-	await w.wait(0.35)
-	_beast_turn()
-
-
-# ---------------- the beast ----------------
-## While the player thinks: wander, gnaw, scratch, sniff. Never an attack.
-func _prowl(dt: float) -> void:
-	turn_t += dt
-	prowl_t -= dt
-	if tail_up:
-		return
-	if prowl_t <= 0.0 and beast.goal == null:
-		var k := randf()
-		if k < 0.58:
-			# circle around the player, never through them
-			var d := beast.flat() - w.pos
-			var p := _inside(w.pos + d.normalized().rotated(randf_range(0.5, 1.15) * (1.0 if randf() < 0.5 else -1.0)) * randf_range(5.6, 7.4), 8.6)
-			beast.play("")
-			beast.go(p, randf_range(1.2, 1.9))
-			prowl_t = randf_range(1.5, 3.0)
-		else:
-			var a: String = ["gnaw", "scratch", "sniff", "shake"][randi() % 4]
-			var secs := randf_range(1.6, 2.6) if a != "shake" else 1.2
-			beast.play(a, secs, 5.0)
-			if a in ["gnaw", "scratch"]:
-				Sfx.play_at("hit_wood", beast, -13.0, 0.7)
-			prowl_t = secs + 0.4
-	if not trick_done and turn_t > 2.6:
-		trick_done = true
-		_trick()
-
-
-## One roll each player turn: it may do nothing, or make the turn harder. It cannot hurt anyone.
-func _trick() -> void:
-	var n := randi_range(1, 20)
-	var hit := n >= 11
-	w.add_float(str(n), "" if hit else "It only watches", beast.head_pos() + Vector3(0, 0.6, 0), Color8(186, 110, 206), 40)
-	if not hit:
-		return
-	beast.stop()
-	var opts := ["roar"]
-	if not mud:
-		opts.append("mud")
-	if not cover:
-		opts.append("log")
-	if not splash and not swift:
-		opts.append("splash")
-	match opts.pick_random():
-		"mud":
-			prowl_t = 2.2
-			beast.face(w.pos)
-			beast.play("mud", 1.4)
-			await w.wait(0.5)
-			Mood.smoke(w.land, beast.global_position + Vector3(0, 0.4, 0) + _toward() * 1.2, 26, 0.5, Vector3(0.4, 0.2, 0.4), Color(0.05, 0.036, 0.022, 0.9), 5.0, 0.8).one_shot = true
-			Sfx.play_at("splash", beast, -6.0, 0.7)
-			mud = true
-			w.narrate(w.line("trick_mud"), true)
-		"roar":
-			prowl_t = 2.6
-			beast.face(w.pos)
-			beast.play("roar", 1.9)
-			Sfx.play_at("roar", beast, 1.0)
-			w.shake = 0.8
-			if int(w.state["hope"]) > 0:
-				w.state["hope"] = int(w.state["hope"]) - 1
-				w.note("Lost 1 Hope")
-			else:
-				w.state["stress"] = mini(w.stats["stress"], int(w.state["stress"]) + 1)
-				w.note("Marked a Stress")
-			w.narrate(w.line("trick_roar"), true)
-		"log":
-			prowl_t = 2.6
-			beast.play("drag", 1.9)
-			Sfx.play_at("hit_wood", beast, -4.0, 0.6)
-			cover = true
-			beast.face(w.pos)
-			var at := beast.global_position + _toward() * 1.7
-			cover_log = w.land.plant(w.land, "log", at + Vector3(0, 0.05, 0), beast.facing, 0.75, "cut")
-			w.narrate(w.line("trick_log"), true)
-		"splash":
-			prowl_t = 2.2
-			beast.play("slam", 0.9, 14.0)
-			await w.wait(0.2)
-			Mood.smoke(w.land, beast.tail_pos(), 30, 0.7, Vector3(0.7, 0.1, 0.7), Color(0.4, 0.46, 0.46, 0.5), 5.0, 0.9).one_shot = true
-			Sfx.play_at("splash", beast, 0.0)
-			splash = true
-			w.shake = 0.4
-			w.narrate(w.line("trick_splash"), true)
-
-
-func _toward() -> Vector3:
-	var d := (w.pos - beast.flat()).normalized()
-	return Vector3(d.x, 0, d.y)
-
-
-func _beast_turn() -> void:
-	if over:
-		return
-	turn = "beast"
-	choosing = false
-	_drop_cover()
-	await w.wait(0.5)
-	if tail_up:
-		await _slam()
-	elif rounds % 3 == 0 or (rounds > 1 and randf() < 0.16):
-		# a warning, not an attack: it spends the turn lining up
-		tail_up = true
-		moved = false
-		beast.play("")
-		beast.go(_inside(w.pos + (beast.flat() - w.pos).normalized() * 4.6), 2.6)
-		await _arrive()
-		var away := beast.flat() - w.pos
-		beast.facing = atan2(away.x, away.y)
-		beast.play("tail_hold", 0.0, 4.0)
-		Sfx.play_at("growl", beast, 0.0, 0.8)
-		w.narrate(w.line("combat_tail"), true)
-		await w.wait(1.5)
-	else:
-		await _maul("bite" if beast.rage and randf() < 0.55 else "claw")
-		if fear >= 2 and not over and randf() < 0.6:
-			fear -= 2
-			await _maul("claw" if randf() < 0.5 else "bite")
-		if not over:
-			beast.go(_inside(w.pos + (beast.flat() - w.pos).normalized().rotated(randf_range(-0.7, 0.7)) * 6.4, 8.6), 3.0)
-			var t := 0.0
-			while beast.goal != null and t < 2.2 and beast.flat().distance_to(w.pos) < 5.2:
-				await w.tick
-				t += w.get_process_delta_time()
-	if not over:
-		_player_turn()
-
-
-func _arrive() -> void:
+## Light gathers in the hand and flies to each of them; an arrow is drawn and let go.
+func _throw(u: Ally, at_whom: Array, rolls: Array, fx: String, how: String) -> void:
+	var look: Array = FX.get(fx, FX["spark"])
+	var arrow := fx == "arrow"
+	u.doll.hero.play("Attack" if arrow else "Cast")
+	var held: Node3D = null if arrow else _orb(w.camera.global_position, look[0], 0.07)
+	Sfx.play("rope_cut" if arrow else "vision_voice", -12.0 if arrow else -9.0, 0.5 if arrow else 1.6)
 	var t := 0.0
-	while beast.goal != null and t < 3.5:
+	while t < 0.75:
 		await w.tick
 		t += w.get_process_delta_time()
+		var hand := u.doll.bone_point("LeftHand")
+		if not top.on:
+			w.left_w = minf(1.0, t * 3.0)
+			w.left_p = Vector3(-0.14, -0.12, -0.52).lerp(Vector3(0.08, -0.13, -0.24), smoothstep(0.1, 0.7, t)) if arrow else Vector3(-0.2, -0.6, -0.25).lerp(Vector3(-0.1, -0.1, -0.6), smoothstep(0.0, 0.6, t))
+			hand = w.camera.global_transform * (w.left_p + Vector3(0.03, 0.1, -0.12))
+		if held:
+			held.global_position = hand
+			held.scale = Vector3.ONE * (0.12 + t * 0.45)
+	w.left_w = 0.0
+	var from: Vector3 = held.global_position if held else (u.head() if top.on else w.camera.global_transform * Vector3(-0.1, -0.1, -0.5))
+	if held:
+		held.queue_free()
+	Sfx.play("swing", -6.0, 1.6)
+	var goals := []
+	for i in at_whom.size():
+		goals.append(at_whom[i].chest() + (Vector3.ZERO if rolls[i]["ok"] else Vector3(1.1, 0.7, -0.8)))
+	await fly(from, goals, fx)
+	for i in at_whom.size():
+		if rolls[i]["ok"]:
+			Sfx.play_at(look[2], at_whom[i].node(), -9.0, look[3])
+			_burst(goals[i], fx)
+	if how in ["around", "field"]:
+		w.shake = 0.5
 
 
-func _maul(kind: String) -> void:
-	beast.play("")
-	var off := (beast.flat() - w.pos).normalized()
-	beast.go(w.pos + off * reach, 5.4)
-	await _arrive()
-	beast.stop()
-	beast.face(w.pos)
-	await w.wait(0.15)
-	var n := randi_range(1, 20)
-	var total := n + beast_attack_bonus()
-	if not_this and total >= evasion():
-		not_this = false
-		total = randi_range(1, 20) + beast_attack_bonus()
-		w.note("Not this time")
-	var hit := total >= evasion() or n == 20
-	beast.play(kind, 1.25, 22.0)
-	Sfx.play_at("growl", beast, 2.0, 1.1)
-	await w.wait(0.5 if kind == "claw" else 0.42)
-	Sfx.play("swing", -3.0, 0.7)
-	w.add_float(str(total), "Hits" if hit else "Misses you", beast.head_pos() + Vector3(0, 0.5, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM)
-	if hit:
-		_hurt(beast_damage("2d6+2" if kind == "claw" else "2d8+2"))
-	else:
-		# the head jerks aside
-		w.lean = 0.12 * (1.0 if randf() < 0.5 else -1.0)
-		w.crouch = 0.25
-	await w.wait(0.85)
+## Things that fly from one point to several, and arrive together.
+func fly(from: Vector3, goals: Array, fx: String) -> void:
+	var look: Array = FX.get(fx, FX["spark"])
+	var things := []
+	for g: Vector3 in goals:
+		var n: Node3D
+		if fx == "arrow":
+			n = Node3D.new()
+			w.land.add_child(n)
+			Kit.cyl(n, 0.006, 0.006, 0.75, Vector3.ZERO, Kit.mat(Color(0.3, 0.22, 0.14), 0.8), Vector3(90, 0, 0), 6)
+			Kit.cyl(n, 0.0, 0.016, 0.06, Vector3(0, 0, -0.4), Kit.mat(Color(0.4, 0.4, 0.42), 0.4, 0.8), Vector3(-90, 0, 0), 6)
+			n.global_position = from
+			if from.distance_to(g) > 0.1:
+				n.look_at(g)
+		else:
+			n = _orb(from, look[0], 0.045)
+		things.append(n)
+	var secs: float = look[1]
+	var t := 0.0
+	while t < secs:
+		await w.tick
+		t += w.get_process_delta_time()
+		for i in things.size():
+			things[i].global_position = from.lerp(goals[i], minf(1.0, t / secs)) + Vector3(0, sin(minf(1.0, t / secs) * PI) * 0.25, 0)
+	for n in things:
+		n.queue_free()
 
 
-func _slam() -> void:
-	tail_up = false
-	beast.play("slam", 1.0, 20.0)
-	await w.wait(0.2)
-	Sfx.play_at("tail_slam", beast, 4.0)
-	w.shake = 1.4
-	Mood.smoke(w.land, beast.tail_pos(), 24, 1.2, Vector3(0.9, 0.1, 0.9), Color(0.2, 0.19, 0.17, 0.5), 2.6, 1.2).one_shot = true
-	if moved:
-		w.narrate(w.line("tail_miss"), true)
-	else:
-		_hurt(beast_damage("2d8+5"))
+func _orb(p: Vector3, col: Color, r: float) -> Node3D:
+	var orb := Kit.ball(w.land, r, p, Kit.glow(col, 7.0))
+	orb.global_position = p
+	Kit.lamp(orb, Vector3.ZERO, col, 2.4, 9.0)
+	return orb
+
+
+func _burst(p: Vector3, fx: String) -> void:
+	if fx in ["arrow", "blade"]:
+		return
+	var col: Color = FX[fx][0]
+	var s := Mood.smoke(w.land, p, 14, 0.3, Vector3(0.2, 0.25, 0.2), Color(col.r * 0.6, col.g * 0.6, col.b * 0.6, 0.55), 2.0, 0.7)
+	s.one_shot = true
+	s.explosiveness = 0.95
+	var l := Kit.lamp(w.land, w.land.to_local(p), col, 3.5, 7.0)
+	var tw := w.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+	if fx == "fire":
+		var fire := Mood.fire(w.land, w.land.to_local(p) - Vector3(0, 0.5, 0), 1.2, 3.0, 8.0)
+		w.get_tree().create_timer(1.6).timeout.connect(func():
+			if is_instance_valid(fire):
+				fire.queue_free())
+
+
+func _oil(u: Ally, n: Foe) -> void:
+	Items.gain(u.state, "oil", -1)
+	var r := attack_roll(u, n, "finesse")
+	await _touch(u)
+	show_roll(r, n, "Splash")
+	Sfx.play("crash", -16.0, 1.8)
+	await burn(n)
+	wound(n, 2 if r["ok"] else 1, 0)
 	await w.wait(1.2)
-	beast.play("")
-	beast.face(w.pos)
+	_with_hope(u, r)
 
 
-func _hurt(dmg: int) -> void:
-	eva_bonus = 0
-	var n := marks(dmg, w.stats["thr"] if w.stats["thr"] else [6, 12])
+func burn(n: Foe) -> void:
+	_burst(n.chest(), "fire")
+	await w.wait(0.1)
+
+
+# ---------------- wounds ----------------
+func wound(n: Foe, k: int, dmg: int) -> void:
+	n.hp = maxi(0, n.hp - k)
+	w.add_float("−%d" % k, "%d damage" % dmg if dmg > 0 else "fire", n.chest() + Vector3(0, 0.2, 0), WorldScreen.FEAR_RED, 52)
+	n.cover = false
+	n.bleed()
+	if int(Game.settings["goreLevel"]) > 0:
+		var p := Mood.smoke(w.land, n.chest(), 10 * int(Game.settings["goreLevel"]), 0.22, Vector3(0.15, 0.15, 0.15), Color(0.16, 0.006, 0.004, 0.9), 2.4, 0.7)
+		p.one_shot = true
+		p.explosiveness = 0.95
+	if n.hp > 0:
+		n.flinch()
+		return
+	n.down = true
+	if alive().is_empty():
+		_win()
+	else:
+		n.fall()
+		_moved()
+
+
+## Damage to someone in the party: thresholds, armor, and what it feels like from inside.
+func hurt(t: Ally, dmg: int) -> void:
+	t.eva_once = 0
+	var n := marks(dmg, t.stats["thr"] if t.stats["thr"] else [6, 12])
 	var soak := ""
-	if n > 0 and int(w.state["armor"]) > 0:
-		w.state["armor"] = int(w.state["armor"]) - 1
+	if n > 0 and int(t.state["armor"]) > 0:
+		t.state["armor"] = int(t.state["armor"]) - 1
 		n -= 1
 		soak = ", armor took some"
-	elif n > 0 and brace > 0:
-		brace -= 1
+	elif n > 0 and t.brace > 0:
+		t.brace -= 1
 		n -= 1
 		soak = ", braced"
-	w.state["hp"] = maxi(0, int(w.state["hp"]) - n)
-	w.add_float("−%d" % n if n > 0 else "Blocked", "%d damage%s" % [dmg, soak], w.camera.global_position - w.camera.global_transform.basis.z * 2.0 - w.camera.global_transform.basis.y * 0.4, WorldScreen.FEAR_RED, 60)
+	t.state["hp"] = maxi(0, t.health() - n)
+	var inside := t == eyes and not top.on
+	var where := w.camera.global_position - w.camera.global_transform.basis.z * 2.0 - w.camera.global_transform.basis.y * 0.4 if inside else t.head() + Vector3(0, 0.3, 0)
+	w.add_float("−%d" % n if n > 0 else "Blocked", "%d damage%s" % [dmg, soak], where, WorldScreen.FEAR_RED, 60 if inside else 48)
 	Sfx.play("hit_flesh", 1.0, 0.85)
-	w.shake = 1.5
-	w.blur = 0.85
-	w.crouch = 0.4
-	w.lean = 0.2 * (1.0 if randf() < 0.5 else -1.0)
-	w.ease_blur(0.45 if int(w.state["hp"]) <= 2 else 0.0, 2.0)
-	if int(w.state["hp"]) <= 0:
+	if inside:
+		w.shake = 1.5
+		w.blur = 0.85
+		w.crouch = 0.4
+		w.lean = 0.2 * (1.0 if randf() < 0.5 else -1.0)
+		w.ease_blur(0.45 if t.health() <= 2 else 0.0, 2.0)
+	else:
+		w.shake = 0.35
+	if t.health() > 0:
+		t.flinch()
+		return
+	t.fall()
+	if standing().is_empty():
 		_lose()
+	else:
+		w.note("%s is down" % t.title if t != you else "You are down. The others fight on.")
+		_moved()
+
+
+# ---------------- the other side ----------------
+## One enemy's turn: to the nearest of the party, and at them.
+func _foe_turn(n: Foe) -> void:
+	n.cover = false
+	await w.wait(0.25)
+	if n.has("dazed"):
+		w.add_float("Dazed", "loses its turn", n.head() + Vector3(0, 0.4, 0), UI.BONE_DIM, 40)
+		await w.wait(1.0)
+		return
+	var t := choose_target(n)
+	if t == null:
+		return
+	await watch(t)
+	var spell: Array = n.o.get("cards", [])
+	if not spell.is_empty() and fear > 0 and randf() < 0.5:
+		fear -= 1
+		await _foe_card(n, t, card(spell.pick_random()))
+		return
+	if not n.has("restrained"):
+		await _close_in(n, t)
+	if n.at.distance_to(t.at) <= n.reach_to(t) + 0.15:
+		await foe_attack(n, t, "")
+		if fear >= 2 and not over and not t.down and randf() < 0.25 + 0.15 * int(Game.settings["aiAggro"]):
+			fear -= 2
+			w.add_float("Fear", "strikes again", n.head() + Vector3(0, 0.5, 0), Color8(186, 110, 206), 36)
+			await w.wait(0.5)
+			await foe_attack(n, t, "")
+	n.settle_down()
+	await w.wait(0.3)
+
+
+func choose_target(n: Foe) -> Ally:
+	if n.has("spellbound") and n.bound_to and not n.bound_to.down:
+		return n.bound_to as Ally
+	var all := standing()
+	if all.is_empty():
+		return null
+	if randf() < 0.1 * int(Game.settings["aiAggro"]):      # the bold ones go for whoever is weakest
+		return all.reduce(func(a, b): return a if a.health() <= b.health() else b)
+	return nearest_of(all, n.at) as Ally
+
+
+## Within reach, or as near as this turn allows. Those who throw keep their distance.
+func _close_in(n: Foe, t: Fighter) -> void:
+	var d := n.at.distance_to(t.at)
+	var pace := float(n.o.get("pace", 6.0))
+	if n.is_far():
+		if d < 3.2:
+			var off := (n.at - t.at).normalized()
+			for a in [0.0, 0.7, -0.7, 1.3, -1.3]:
+				var p := t.at + off.rotated(a) * 6.0
+				if is_free(p, n):
+					await n.walk(reach(n, way_from(n, p), pace))
+					break
+			n.look(t.at)
+		return
+	if d <= n.reach_to(t):
+		n.look(t.at)
+		return
+	var way := reach(n, way_round(n, t, n.reach_to(t) - 0.1), pace)
+	await n.walk(way)
+	n.look(t.at)
+	_moved()
+
+
+func foe_attack(n: Foe, t: Ally, kind: String) -> void:
+	n.look(t.at)
+	await w.wait(0.25)
+	var roll := randi_range(1, 20)
+	var other := randi_range(1, 20)
+	if n.has("spellbound"):
+		roll = mini(roll, other)
+	elif t.has("vulnerable"):
+		roll = maxi(roll, other)
+	var plus := int(n.o.get("attack", 0)) + path_mod(-1, 1)
+	var total := roll + plus
+	if t.not_this and total >= t.evasion():
+		t.not_this = false
+		total = randi_range(1, 20) + plus
+		w.note("Not this time")
+	var hit := total >= t.evasion() or roll == 20
+	await n.swing(kind)
+	Sfx.play("swing", -3.0, 0.7)
+	if n.is_far():
+		await fly(n.chest(), [t.chest() + (Vector3.ZERO if hit else Vector3(0.6, 0.5, 0))], n.o.get("fx", "shadow"))
+	w.add_float(str(total), "Hits" if hit else "Misses", n.head() + Vector3(0, 0.45, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 60 if not top.on else 44)
+	if hit:
+		hurt(t, maxi(1, dmg_roll(n.o.get("damage", "d6")) + path_mod(-2, 1)))
+	elif t == eyes and not top.on:     # the head jerks aside
+		w.lean = 0.12 * (1.0 if randf() < 0.5 else -1.0)
+		w.crouch = 0.25
+	else:
+		t.dodge()
+	await w.wait(0.7)
+
+
+func _foe_card(n: Foe, t: Ally, m: Dictionary) -> void:
+	n.look(t.at)
+	w.add_float(m["name"].trim_prefix("Scroll of the ").trim_prefix("Scroll of "), "", n.head() + Vector3(0, 0.45, 0), Color8(186, 110, 206), 40)
+	actor_cast(n)
+	await w.wait(0.7)
+	var all: bool = m["on"] in ["around", "field"]
+	var who: Array = standing() if all else [t]
+	await fly(n.chest(), who.map(func(a): return a.chest()), m.get("fx", "shadow"))
+	for a: Ally in who:
+		var total := randi_range(1, 20) + int(n.o.get("attack", 0)) + 1
+		var hit := total >= a.evasion()
+		w.add_float(str(total), "Hits" if hit else "Misses", a.head() + Vector3(0, 0.45, 0) if a != eyes or top.on else n.chest(), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 48)
+		if not hit:
+			continue
+		_burst(a.chest(), m.get("fx", "shadow"))
+		if m.has("damage"):
+			hurt(a, maxi(1, dmg_roll(m["damage"]) - 2 + path_mod(-2, 1)))
+		for k in ["vulnerable", "restrained", "dazed"]:
+			if m.get("does", {}).has(k) and not a.down:
+				a.conds[k] = 1
+	await w.wait(0.7)
+
+
+func actor_cast(n: Foe) -> void:
+	n.actor.hero.play("Cast")
+
+
+# ---------------- whose eyes ----------------
+## The screen goes to somebody else in the party, in the blink of an eye.
+func see_through(u: Ally) -> void:
+	if eyes == u:
+		_show_dolls()
+		return
+	if not top.on:
+		await w._lids(1.0, 0.14)
+	eyes.leave_eyes()
+	eyes = u
+	u.enter_eyes()
+	var g := look_at_goal()
+	if g != Vector3.ZERO:
+		var a := WorldScreen.aim_at(ground(u.at, u.eye), g)
+		w.yaw_t = a.x
+		w.cam_yaw = a.x
+		w.pitch_t = clampf(a.y, -0.7, 0.6)
+		w.cam_pitch = w.pitch_t
+	w.blur = 0.45 if u.health() <= 2 else 0.0
+	_show_dolls()
+	if not top.on:
+		await w._lids(0.0, 0.22)
+
+
+## On an enemy's turn: out of the eyes of whoever it comes for.
+func watch(t: Ally) -> void:
+	await see_through(t)
+
+
+func _show_dolls() -> void:
+	for a in allies:
+		a.doll.visible = a != eyes or top.k > 0.02
+
+
+func look_at_goal() -> Vector3:
+	var n: Fighter = cur if cur is Foe else aim
+	if n == null or n.down and alive().size() > 0:
+		n = nearest_of(alive(), eyes.at)
+	return Vector3.ZERO if n == null else n.head().lerp(n.chest(), 0.35)
 
 
 # ---------------- endings ----------------
 func _win() -> void:
 	over = true
+	won = true
 	choosing = false
-	turn = "none"
-	_drop_cover()
-	beast.stop()
-	beast.look_at_p = null
-	beast.dead = true
-	Sfx.play_at("roar", beast, 0.0, 0.7)
-	beast.play("die", 0.0, 7.0)
-	await w.wait(1.3)
-	Sfx.play_at("body_fall", beast, 4.0, 0.5)
-	w.shake = 1.0
-	Sfx.scene({"amb_cave": -9.0}, 3.0)
+	w.state.erase("boons")
+	you.state.erase("boons")
+	await ending()
+	close()
+
+
+## After the last enemy falls. Fights with a story of their own have their own.
+func ending() -> void:
+	var n: Foe = foes.back()
+	for x in foes:
+		if x.hp <= 0 and x == aim:
+			n = x
+	n.fall()
+	Sfx.scene({}, 2.0)
 	Music.sting("music_victory")
-	await w.wait(1.6)
-	w.narrate(w.line("win"), true)
-	Sfx.play("stone_grind", -5.0)
-	w.land.break_dam(false)
-	w.shake = 0.8
-	w.mark("won")
-	await w.wait(2.4)
-	Sfx.loop("amb_creek", -14.0, 3.0)
-	Music.play("music_den", 10.0)
-	w.land.block(beast.flat(), 1.1)
-	w.state["beast_at"] = [snappedf(beast.flat().x, 0.01), snappedf(beast.flat().y, 0.01), snappedf(beast.facing, 0.01)]
-	_remains()
+	await w.wait(2.6)
+
+
+func close() -> void:
+	await top.leave()
+	await see_through(you)
+	for x in allies:
+		x.stop_here()
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
 	on = false
+	w.narr_y = 870.0
 	w.play = true
+	Party.after_fight(w)
+	w._sounds()
 	w.refresh_objective()
-	w._auto("The Den")
 
 
 func _lose() -> void:
@@ -694,89 +1052,368 @@ func _lose() -> void:
 		return
 	over = true
 	choosing = false
-	turn = "none"
 	w.shake = 1.6
 	w.blur = 1.0
 	Sfx.scene({"heartbeat": -8.0}, 0.6)
 	Music.sting("music_defeat")
 	await w.fade_wait(1.0, 2.2)
 	w.narrate(w.line("lose"), true)
-	await w.wait(3.2)
+	await w.wait(3.4)
 	w.narrate(w.line("retry"), true)
 	await w.wait(2.6)
-	Game.go("wild", {"character": w.hero_c, "path": w.path_name, "run": w.run_id, "state": before})
+	Game.resume({"character": you.c, "path": w.path_name, "run": w.run_id, "state": before})
+
+
+# ---------------- the ground ----------------
+func spot(c: Vector2i) -> Vector2:
+	return arena + Vector2(c) * CELL
+
+
+func cell(p: Vector2) -> Vector2i:
+	return Vector2i(((p - arena) / CELL).round())
+
+
+func _survey() -> void:
+	var n := ceili(radius / CELL)
+	_grid.region = Rect2i(-n, -n, 2 * n + 1, 2 * n + 1)
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.update()
+	_land.clear()
+	for y in range(-n, n + 1):
+		for x in range(-n, n + 1):
+			var c := Vector2i(x, y)
+			var p := spot(c)
+			var ok: bool = p.distance_to(arena) <= radius and w.land.settle(p, 0.36).distance_to(p) < 0.04
+			_grid.set_point_solid(c, not ok)
+			if ok:
+				_land[c] = true
+
+
+## Somebody has moved: ways are looked for again.
+func _moved() -> void:
+	_ways.clear()
+	_stir += 1
+
+
+## Closes the cells enemies stand on. Friends let each other through.
+func _people(u: Fighter) -> void:
+	for c in _put:
+		_grid.set_point_solid(c, false)
+	_put.clear()
+	_friends.clear()
+	for x: Fighter in allies + foes:
+		if x == u or x.down:
+			continue
+		var r := x.size + u.size - 0.12
+		var n := ceili(r / CELL)
+		var m := cell(x.at)
+		for i in range(-n, n + 1):
+			for j in range(-n, n + 1):
+				var c := m + Vector2i(i, j)
+				if not _land.has(c) or _grid.is_point_solid(c) or spot(c).distance_to(x.at) >= r:
+					continue
+				if x.party == u.party:
+					_friends[c] = true
+				else:
+					_grid.set_point_solid(c, true)
+					_put.append(c)
+
+
+func is_free(p: Vector2, u: Fighter) -> bool:
+	_people(u)
+	var c := cell(p)
+	return _free(c)
+
+
+func _free(c: Vector2i) -> bool:
+	return _land.has(c) and not _grid.is_point_solid(c) and not _friends.has(c)
+
+
+func _open_cell(p: Vector2, far: int = 5) -> Vector2i:
+	var m := cell(p)
+	var best := Vector2i(9999, 0)
+	var bd := 1e9
+	for r in far + 1:
+		for i in range(-r, r + 1):
+			for j in range(-r, r + 1):
+				if maxi(absi(i), absi(j)) != r:
+					continue
+				var c := m + Vector2i(i, j)
+				if _free(c) and spot(c).distance_to(p) < bd:
+					bd = spot(c).distance_to(p)
+					best = c
+		if best.x != 9999:
+			break
+	return best
+
+
+func nearest(p: Vector2, u: Fighter) -> Vector2:
+	_people(u)
+	var c := _open_cell(p, ceili(radius / CELL))
+	return p if c.x == 9999 else spot(c)
+
+
+static func nearest_of(all: Array, p: Vector2) -> Fighter:
+	var best: Fighter = null
+	for x in all:
+		if best == null or x.at.distance_to(p) < best.at.distance_to(p):
+			best = x
+	return best
+
+
+## The points of a way on foot; empty when there is none.
+func way_from(u: Fighter, goal: Vector2) -> PackedVector2Array:
+	_people(u)
+	return _way(u, goal)
+
+
+func _way(u: Fighter, goal: Vector2) -> PackedVector2Array:
+	var a := _open_cell(u.at)
+	var b := _open_cell(goal, 2)
+	var out := PackedVector2Array()
+	if a.x == 9999 or b.x == 9999:
+		return out
+	var cells := _grid.get_id_path(a, b)
+	if cells.is_empty():
+		return out
+	# straight on wherever nothing is in between
+	var from := u.at
+	var i := 0
+	while i < cells.size():
+		var j := cells.size() - 1
+		while j > i and not _clear(from, spot(cells[j])):
+			j -= 1
+		from = spot(cells[j])
+		out.append(from)
+		i = j + 1
+	return out
+
+
+func _clear(a: Vector2, b: Vector2) -> bool:
+	var n := ceili(a.distance_to(b) / 0.2)
+	for i in range(1, n + 1):
+		var c := cell(a.lerp(b, float(i) / n))
+		if not _land.has(c) or _grid.is_point_solid(c):
+			return false
+	return true
+
+
+## The shortest way to a place this far from the middle of somebody.
+func way_round(u: Fighter, t: Fighter, far: float) -> PackedVector2Array:
+	_people(u)
+	var spots := []
+	for i in 16:
+		var p := t.at + (u.at - t.at).normalized().rotated(TAU * i / 16.0) * far
+		var c := cell(p)
+		if _free(c) and spot(c).distance_to(t.at) < far + 0.3:
+			spots.append(p)
+	spots.sort_custom(func(a, b): return a.distance_to(u.at) < b.distance_to(u.at))
+	for p in spots.slice(0, 6):
+		var way := _way(u, p)
+		if not way.is_empty():
+			return way
+	return PackedVector2Array()
+
+
+## The way for the one whose turn it is to where a move reaches somebody. Remembered until someone moves.
+func way_to(t: Fighter, m: Dictionary) -> PackedVector2Array:
+	var far: float = maxf(MELEE, RANGES.get(m.get("range", "melee"), 0.0) - 0.3) + t.size + cur.size
+	var key := [t, far]
+	if not _ways.has(key):
+		_ways[key] = way_round(cur, t, far)
+	return _ways[key]
+
+
+static func length(from: Vector2, way: PackedVector2Array) -> float:
+	var n := 0.0
+	for p in way:
+		n += from.distance_to(p)
+		from = p
+	return n
+
+
+## As much of a way as fits into so many metres.
+static func cut(from: Vector2, way: PackedVector2Array, metres: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in way:
+		var d := from.distance_to(p)
+		if d > metres:
+			if metres > 0.15:
+				out.append(from.lerp(p, metres / d))
+			return out
+		out.append(p)
+		metres -= d
+		from = p
+	return out
+
+
+## How far every spot is on foot for the one whose turn it is, up to a limit: {cell: metres}.
+func reachable(limit: float) -> Dictionary:
+	_people(cur)
+	var from := _open_cell(cur.at)
+	var far := {from: spot(from).distance_to(cur.at)}
+	var todo := [from]
+	var i := 0
+	while i < todo.size():
+		var c: Vector2i = todo[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var q: Vector2i = c + d
+			var n: float = far[c] + d.length() * CELL
+			if n > limit or n >= far.get(q, 1e9) - 0.001 or not _land.has(q) or _grid.is_point_solid(q):
+				continue
+			far[q] = n
+			todo.append(q)
+	for c in _friends:
+		far.erase(c)
+	return far
+
+
+## As much of a way as fits into so many metres, and does not end on top of a friend.
+func reach(u: Fighter, way: PackedVector2Array, metres: float) -> PackedVector2Array:
+	_people(u)
+	var out := cut(u.at, way, metres)
+	var long := length(u.at, out)
+	while long > 0.2 and not out.is_empty() and _friends.has(cell(out[out.size() - 1])):
+		long -= 0.2
+		out = cut(u.at, way, long)
+	return out if long > 0.2 else PackedVector2Array()
 
 
 # ---------------- every frame ----------------
 func update(dt: float) -> void:
-	if beast == null or not on:
+	if not on or you == null:
 		return
-	Music.danger = not over and (beast.rage or int(w.state["hp"]) <= 2)
-	if not over:
-		beast.look_at_p = w.camera.global_position
-		if choosing:
-			_prowl(dt)
-	# the eyes stay on it
-	var at := beast.head_pos().lerp(beast.chest_pos(), 0.35)
+	Music.danger = not over and standing().any(func(a): return a.health() <= 2)
+	for n in foes:
+		if n != cur:
+			n.settle_down()
+	if not over or alive().size() > 0:
+		_keep_looking(dt)
+	w.lean = move_toward(w.lean, 0.0, dt * 0.35)
+	for a in allies:
+		a.stand_easy()
+
+
+func _keep_looking(dt: float) -> void:
+	var at := look_at_goal()
+	if at == Vector3.ZERO:
+		return
 	var g := WorldScreen.aim_at(w.cam_p, at)
 	w.yaw_t = lerp_angle(w.yaw_t, g.x, 1.0 - exp(-dt * 3.4))
 	w.pitch_t = lerpf(w.pitch_t, clampf(g.y, -0.7, 0.6), 1.0 - exp(-dt * 3.0))
-	w.lean = move_toward(w.lean, 0.0, dt * 0.35)
-	# it does not walk through the player
-	if not beast.dead and picked == "" and turn == "player":
-		var d := beast.flat() - w.pos
-		if d.length() < 4.4 and beast.goal != null and (beast.goal - beast.flat()).dot(d) < 0.0:
-			beast.stop()
 
 
-## What the player should know about it, and about themselves.
-func _tags() -> Array:
-	return (["Tail raised"] if tail_up else []) + (["Behind a trunk, +2 Difficulty"] if cover else [])
-
-
-func _woes() -> Array:
-	return (["Mud in your eyes: disadvantage"] if mud else []) + (["Slipping: you cannot reposition"] if splash else [])
+## After the screen has set the camera behind the eyes: up above, if that is wanted.
+func view(dt: float) -> void:
+	if on and top:
+		top.view(dt)
 
 
 func draw() -> void:
-	if over:
+	if on and not over and bar:
+		bar.draw()
+
+
+# ---------------- input ----------------
+func press(e: InputEventKey) -> void:
+	var k := e.keycode
+	if k == KEY_T or k == KEY_V:
+		top.toggle()
+	elif k == KEY_SPACE or k == KEY_ENTER:
+		end_turn()
+	elif k == KEY_TAB:
+		next_target()
+	elif not choosing:
 		return
-	# its health
-	UI.text(w, w.line("beast_name"), "black", 40, UI.BONE, Vector2(960, 36), "tc", 0, true)
-	for i in hp_max:
-		var c := Vector2(960 + (i - (hp_max - 1) / 2.0) * 34, 106)
-		UI.diamond(w, c, 12, Color(0, 0, 0, 0.65))
-		if i < hp:
-			UI.diamond(w, c, 9.5, WorldScreen.FEAR_RED)
-		UI.diamond(w, c, 12, UI.with_a(UI.BONE, 130), true, 1.3)
-	var tags := _tags()
-	if beast.rage:
-		tags.append("Enraged")
-	if fear > 0:
-		tags.append("Fear %d" % fear)
-	UI.text(w, "   ·   ".join(tags), "fell_i", 22, UI.BONE_DIM, Vector2(960, 128), "tc", 0, true)
-	if turn != "player":
+	elif k >= KEY_1 and k <= KEY_9:
+		var a := bar.numbered()
+		if k - KEY_1 < a.size():
+			choose_move(a[k - KEY_1])
+	elif k == KEY_Q and not top.on:
+		act("item:draught")
+
+
+func next_target() -> void:
+	var a := alive()
+	if not a.is_empty():
+		aim = a[(a.find(aim) + 1) % a.size()]
+
+
+## A button or a number was pressed. Helping others, and hitting one of many from above, waits for a click on whom.
+func choose_move(m: Dictionary) -> void:
+	if armed == m["id"]:
+		armed = ""
 		return
-	var mine := _woes()
-	if not mine.is_empty():
-		UI.text(w, "   ·   ".join(mine), "fell_i", 22, Color8(214, 150, 110), Vector2(960, 158), "tc", 0, true)
-	if not choosing:
+	armed = ""
+	if (m["on"] == "ally" and standing().size() > 1) or (m["on"] == "foe" and top.on and alive().size() > 1):
+		if m["ready"] or m["on"] == "foe" and choosing and m["why"].begins_with("Too far"):
+			armed = m["id"]
+			return
+	act(m["id"])
+
+
+## Somebody was clicked on: a portrait, or a figure from above.
+func pick(x: Fighter) -> void:
+	if armed != "":
+		var id := armed
+		for m in moves():
+			if m["id"] == id and (m["on"] == "foe") == (x is Foe):
+				armed = ""
+				act(id, x)
 		return
-	var list := actions()
-	var bw := 158.0
-	var x := 960.0 - (list.size() * (bw + 10) - 10) / 2.0
-	for i in list.size():
-		var a: Array = list[i]
-		var r := Rect2(x + i * (bw + 10), 880, bw, 86)
-		var hov := w.btn(r, act.bind(a[0]), a[3])
-		var on_it: bool = a[3]
-		UI.frame(w, r, hov, Color8(30, 18, 16, 235) if hov else Color8(12, 9, 10, 205), 18)
-		var ink := (UI.GOLD if hov else UI.BONE) if on_it else UI.BONE_FAINT
-		var size := 25
-		while UI.text_width(a[1], "fell", size) > bw - 18 and size > 14:
-			size -= 1
-		UI.text(w, a[1], "fell", size, ink, Vector2(r.get_center().x, r.position.y + 36), "c")
-		UI.text(w, a[4], "serif_i", 16, UI.BONE_DIM if on_it else UI.BONE_FAINT, Vector2(r.get_center().x, r.position.y + 66), "c")
-		UI.text(w, str(i + 1), "serif", 15, UI.BONE_FAINT, r.position + Vector2(12, 8), "tl")
-		w.tip(r, a[1], a[2], "", a[4])
-	UI.text(w, "Space ends your turn", "serif_i", 17, UI.BONE_FAINT, Vector2(1420, 1012), "tl", 0, true)
+	if x is Foe and not x.down:
+		aim = x
+
+
+func escape() -> bool:
+	if armed != "":
+		armed = ""
+		return true
+	return false
+
+
+# ---------------- tests ----------------
+## Plays a turn by itself, sensibly enough.
+func _auto_turn(u: Ally) -> void:
+	await w.wait(0.5)
+	for i in 12:
+		await w.until(func(): return choosing or over or done)
+		if over or done or cur != u:
+			return
+		var all := moves()
+		var can := {}
+		for m in all:
+			if m["ready"]:
+				can[m["id"]] = m
+		if zones.any(func(z): return z["at"].distance_to(u.at) < z["r"] + 0.3) and not u.has("restrained"):
+			var z: Dictionary = zones[0]
+			var best := Vector2.INF
+			var far := reachable(range_left())
+			for c in far:
+				var p := spot(c)
+				if p.distance_to(z["at"]) > float(z["r"]) + 0.7 and (best == Vector2.INF or far[c] < far[cell(best)]):
+					best = p
+			if best != Vector2.INF:
+				await go_there(best)
+				continue
+		if u.health() <= 2 and can.has("item:draught"):
+			await act("item:draught")
+			continue
+		if can.has("power"):
+			await act("power")
+			continue
+		if can.has("raise"):
+			await act("raise")
+			continue
+		var hits := all.filter(func(m): return m["ready"] and m["on"] in ["foe", "around", "field"])
+		if hits.is_empty():
+			break
+		var hurting := hits.filter(func(m): return m.has("damage"))      # mostly what wounds
+		if not hurting.is_empty() and randf() < 0.85:
+			hits = hurting
+		await act(hits.pick_random()["id"])
+	if not over and cur == u:
+		if left > 0.5 and not aim.down:
+			await go_there(aim.at + (u.at - aim.at).normalized() * (aim.size + 1.6))
+		end_turn()

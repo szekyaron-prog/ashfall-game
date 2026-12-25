@@ -12,7 +12,7 @@
   {"name": "The Bone Heap", "at": [1, -428.4], "r": 5, "glyph": "skull"},
   {"name": "Where It Sleeps", "at": [0, -447], "r": 9, "glyph": "cave"},
   {"name": "The Dam", "at": [0, -458], "r": 5, "glyph": "wave"}]},
- "village": {"zone": "village", "name": "Dunmarrow", "tex": "res://assets/ui/map_village.webp", "rect": [-62, -46, 128, 98], "sight": 17, "places": [
+ "village": {"zone": "village", "name": "Dunmarrow", "tex": "res://assets/ui/map_village.webp", "rect": [-62, -46, 146, 106], "sight": 17, "places": [
   {"name": "The Mill", "at": [-25.5, 11.5], "r": 12, "glyph": "mill"},
   {"name": "The Bridge", "at": [-37, 2], "r": 7, "glyph": "wave"},
   {"name": "The Hunter's Fire", "at": [-9, 4.5], "r": 7, "glyph": "fire"},
@@ -21,6 +21,8 @@
   {"name": "The Chapel", "at": [28, 1], "r": 10, "glyph": "cross"},
   {"name": "The Forty-One", "at": [44.5, -0.6], "r": 9, "glyph": "grave"},
   {"name": "The New Grave", "at": [38, 9.5], "r": 8, "glyph": "grave"},
+  {"name": "The Horse Farm", "at": [57, 27], "r": 13, "glyph": "house"},
+  {"name": "The East Road", "at": [72, 37], "r": 7, "glyph": "gate"},
   {"name": "The North Gate", "at": [-2, -28], "r": 9, "glyph": "gate"},
   {"name": "Harl's Barn", "at": [33, 36], "r": 12, "glyph": "house"},
   {"name": "Bett's House", "at": [-1.5, 15.5], "r": 7, "glyph": "house"},
@@ -28,6 +30,16 @@
   {"name": "The Smith", "at": [-14.5, 14.5], "r": 7, "glyph": "house"},
   {"name": "Sibb's House", "at": [6.5, -20], "r": 7, "glyph": "house"},
   {"name": "The Baker", "at": [-9.5, -20], "r": 7, "glyph": "house"}]},
+ "greatwood": {"zone": "greatwood", "name": "The Harrow Wood", "tex": "res://assets/ui/map_greatwood.webp", "rect": [850, -126, 290, 232], "sight": 26, "places": [
+  {"name": "The Road to Dunmarrow", "at": [856, 30], "r": 14, "glyph": "gate"},
+  {"name": "The Crossroads", "at": [940, 22], "r": 11, "glyph": "stone"},
+  {"name": "The Meadow", "at": [940, 74], "r": 22, "glyph": "grave"},
+  {"name": "The Windmill", "at": [1020, 74], "r": 18, "glyph": "mill"},
+  {"name": "The Bridge", "at": [1051, 7], "r": 10, "glyph": "wave"},
+  {"name": "The Toll Camp", "at": [1092, 28], "r": 15, "glyph": "fire"},
+  {"name": "The Hunter's Shack", "at": [912, -52], "r": 14, "glyph": "house"},
+  {"name": "Harrow Keep", "at": [1010, -78], "r": 22, "glyph": "cross"},
+  {"name": "The Goats' Trees", "at": [1086, -80], "r": 12, "glyph": "skull"}]},
  "hollow": {"zone": "hollow", "name": "The Hollow Wood", "tex": "res://assets/ui/map_hollow.webp", "rect": [270, -104, 60, 122], "sight": 12, "places": [
   {"name": "The Hill Path", "at": [300, 9.6], "r": 6, "glyph": "gate"},
   {"name": "The Soldiers' Camp", "at": [313, -34], "r": 7, "glyph": "fire"},
@@ -37,5 +49,16 @@
  "burrow": {"zone": "burrow", "name": "The Stag's Burrow", "tex": "res://assets/ui/map_burrow.webp", "rect": [282, -438, 36, 44], "sight": 6, "places": [
   {"name": "The Way Out", "at": [300, -399.1], "r": 4, "glyph": "gate"},
   {"name": "The Nest", "at": [298.4, -427], "r": 4, "glyph": "cave"},
-  {"name": "Ansel", "at": [303.3, -429.6], "r": 4, "glyph": "grave"}]}
+  {"name": "Ansel", "at": [303.3, -429.6], "r": 4, "glyph": "grave"}]},
+ "cult": {
+  "zone": "cult", "name": "The Table", "tex": "res://assets/ui/map_cult.webp", "rect": [560, -80, 74, 86], "sight": 9,
+  "places": [
+   {"name": "The Way Out", "at": [600, -0.9], "r": 4, "glyph": "gate"},
+   {"name": "The Long Table", "at": [598.8, -29.5], "r": 7, "glyph": "house"},
+   {"name": "The Cells", "at": [573, -31.4], "r": 6, "glyph": "gate"},
+   {"name": "The Larder", "at": [620, -27], "r": 5, "glyph": "skull"},
+   {"name": "The Stone", "at": [600, -64], "r": 7, "glyph": "stone"},
+   {"name": "The Old Room", "at": [621.6, -68.4], "r": 4.5, "glyph": "cave"}
+  ]
+ }
 }

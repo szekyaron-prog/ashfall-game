@@ -89,6 +89,43 @@ const ANSEL := {"body": "male", "hairStyle": "Cropped", "beard": "Short", "hair"
 	"face": {"Cheeks_Hollow": 0.9, "Nose_Long": 0.5, "Brow_Heavy": 0.4}, "build": {"shoulders": 1.05},
 	"outfit": [["Ranger/Arms", 2, "#6a6662"], ["Ranger/Legs", 2, "#6a6662"], ["Ranger/Feet", 2, "#5c5854"], ["Gear/Mail", 1, "#5e5e60"], ["War/Strips", 1, "#2a2624"], ["Gear/Belt", 1, "#4c3a2c"]]}
 
+## The people of the Table, under the hollow hill. Goat skulls, so that nobody has to see who is eating.
+const CULT := {
+	# the one at the door, who asks everybody the same thing
+	"porter": {"body": "male", "hairStyle": "none", "skin": "#b98f70", "complexion": "Weathered", "build": {"h": 1.02, "wide": 0.94, "limb": 0.92},
+		"outfit": [["Ranger/Legs", 2, "#6e675e"], ["Peasant/Feet", 1, "#5c5044"], ["War/RobeTorn", 1, "#6a5a42"], ["War/Strips", 1, "#4e4330"], ["War/Rope", 1, "#7a6a4a"], ["War/Relics", 1, "#4a3a2c"], ["Ranger/Bracer", 1, "#5a4a3c"], ["Cult/RagHood", 1, "#3a3f41"], ["Cult/GoatSkull", 1, "#ffffff"]]},
+	# the biggest of them, who carries what has to be carried
+	"carver": {"body": "male", "hairStyle": "none", "skin": "#a97c5c", "complexion": "Weathered", "build": {"h": 1.10, "wide": 1.12, "deep": 1.12, "shoulders": 1.14, "limb": 1.18, "belly": 1.08},
+		"outfit": [["Ranger/Legs", 2, "#6e675e"], ["Ranger/Feet", 2, "#5c5044"], ["Peasant/Body", 2, "#6a5c4c"], ["Peasant/Arms", 2, "#6a5c4c"], ["War/Strips", 1, "#5a4a34"], ["Gear/Apron", 1, "#3c2219"], ["Gear/FurMantle", 1, "#3a322a"], ["Ranger/Bracer", 2, "#5a4a3c"], ["Gear/Gloves", 1, "#3a241c"], ["War/Relics", 1, "#4a3a2c"], ["Cult/RagHood", 1, "#33302c"], ["Cult/GoatSkullOld", 1, "#ffffff"]]},
+	# a small quick one who carries bowls
+	"server": {"body": "female", "hairStyle": "none", "skin": "#d9a77f", "build": {"h": 0.96, "limb": 0.92},
+		"outfit": [["Ranger/Legs", 2, "#6e675e"], ["Peasant/Feet", 1, "#5c5044"], ["War/RobeTorn", 1, "#5c5240"], ["War/Strips", 1, "#453a2a"], ["War/Rope", 1, "#7a6a4a"], ["Gear/ApronWide", 1, "#6b5a44"], ["Cult/RagHood", 1, "#46433a"], ["Cult/GoatSkull", 1, "#ffffff"]]},
+	"singer": {"body": "female", "hairStyle": "none", "skin": "#7d5136", "build": {"h": 1.02},
+		"outfit": [["Ranger/Legs", 2, "#6e675e"], ["Peasant/Feet", 1, "#5c5044"], ["War/RobeTorn", 1, "#4c4a42"], ["War/Strips", 1, "#6a5a42"], ["War/Rope", 1, "#7a6a4a"], ["War/Relics", 1, "#4a3a2c"], ["Cult/RagHood", 1, "#303638"], ["Cult/GoatSkullOld", 1, "#ffffff"]]},
+	"keeper": {"body": "male", "hairStyle": "none", "skin": "#d9a77f", "build": {"limb": 0.96, "h": 0.98},
+		"outfit": [["Ranger/Legs", 2, "#6e675e"], ["Peasant/Feet", 1, "#5c5044"], ["War/RobeTorn", 1, "#544632"], ["War/Strips", 1, "#5e5038"], ["War/Rope", 1, "#7a6a4a"], ["War/Chains", 1, "#6a665e"], ["Ranger/Bracer", 1, "#5a4a3c"], ["Cult/RagHood", 1, "#3a3f41"], ["Cult/GoatSkull", 1, "#ffffff"]]},
+	# the Host. He was the miller's brother once, and somebody's father.
+	"host": {"body": "male", "hairStyle": "Long", "beard": "Long", "hair": "#8a8478", "skin": "#d9a77f", "eyes": "grey", "complexion": "Old",
+		"face": {"Cheeks_Hollow": 1.0, "Face_Aged": 0.8, "Nose_Long": 0.7, "Eyes_Large": 0.3}, "build": {"h": 1.09, "wide": 0.96, "shoulders": 1.06, "limb": 0.94},
+		"outfit": [["Ranger/Legs", 2, "#6e675e"], ["Ranger/Feet", 1, "#5c5044"], ["War/RobeTorn", 1, "#7a6748"], ["War/Strips", 1, "#8a7550"], ["War/StrapCross", 1, "#4a3526"], ["War/Relics", 1, "#4a3a2c"], ["War/Rope", 1, "#7a6a4a"], ["Gear/FurMantle", 1, "#4c4338"], ["Ranger/Bracer", 1, "#5a4a3c"], ["War/CapeTorn", 1, "#2f3539"], ["Cult/RagHood", 1, "#363d41"], ["Cult/GoatSkull", 1, "#ffffff"]]},
+}
+
+## The woman who walked out of there, and the people who can't.
+const LINNET := {"body": "female", "hairStyle": "Long", "hair": "#5a4636", "skin": "#e6c3a6", "eyes": "grey", "complexion": "Weathered",
+	"face": {"Eyes_Large": 0.8, "Cheeks_Hollow": 0.7, "Cheekbones_High": 0.5, "Nose_Upturned": 0.3, "Lips_Full": -0.2, "Brow_Heavy": -0.4}, "build": {"wide": 0.92, "limb": 0.9, "h": 0.99},
+	"outfit": [["Gear/Robe", 1, "#8d8778"], ["War/Rope", 1, "#6a5a40"], ["Gear/Shawl", 1, "#4d4a42"]]}
+const PRISONERS := {
+	"jory": {"body": "male", "hairStyle": "Swept", "beard": "Goatee", "hair": "#7a4a28", "skin": "#e0b290", "eyes": "green", "complexion": "Weathered",
+		"face": {"Nose_Long": 0.9, "Ears_Large": 0.8, "Mouth_Wide": 0.6, "Cheeks_Hollow": 0.3}, "build": {"h": 0.97, "limb": 0.92, "belly": 1.05},
+		"outfit": [["Peasant/Body", 3, "#7a6454"], ["Peasant/Arms", 1, "#8a7f6c"], ["Peasant/Legs", 2, "#8c8278"], ["Gear/Scarf", 1, "#6a4a24"], ["Gear/Belt", 1, "#4c3a2c"]]},
+	"aldith": {"body": "female", "hairStyle": "Tied Back", "hair": "#2a211a", "skin": "#b07a52", "eyes": "brown", "complexion": "Weathered",
+		"face": {"Jaw_Wide": 0.6, "Nose_Hump": 0.5, "Cheeks_Hollow": 0.5, "Brow_Heavy": 0.3}, "build": {"shoulders": 1.06, "limb": 1.06},
+		"outfit": [["Peasant/Body", 2, "#4c463e"], ["Peasant/Arms", 2, "#4c463e"], ["Peasant/Legs", 2, "#5a544c"], ["Peasant/Feet", 1, "#4c443a"], ["Gear/Apron", 1, "#2e2620"], ["Gear/Kerchief", 1, "#3a2a26"]]},
+	"osbert": {"body": "male", "hairStyle": "Balding", "beard": "Full", "hair": "#b0a898", "skin": "#e0b290", "eyes": "blue", "complexion": "Old",
+		"face": {"Face_Aged": 0.9, "Nose_Wide": 0.6, "Cheeks_Hollow": 0.8, "Ears_Large": 0.6}, "build": {"h": 0.96, "wide": 0.92, "limb": 0.86},
+		"outfit": [["Peasant/Body", 1, "#8a8068"], ["Peasant/Arms", 1, "#8a8068"], ["Peasant/Legs", 1, "#7a6c58"], ["Gear/Shawl", 1, "#4a453c"]]},
+}
+
 const CREW := [
 	{"body": "male", "hairStyle": "Rough", "beard": "Full", "hair": "#3a2418", "skin": "#b07a52", "complexion": "Weathered",
 		"face": {"Nose_Wide": 0.8, "Cheeks_Full": 0.6, "Brow_Heavy": 0.7}, "build": {"wide": 1.06, "limb": 1.08},

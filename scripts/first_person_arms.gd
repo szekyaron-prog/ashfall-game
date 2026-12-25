@@ -15,7 +15,7 @@ signal contact(hit: bool)   ## the blade reaches the target (hit) or passes it (
 signal finished              ## the swing is over and the arms are back at ready
 
 const WEAPON_KIND := {
-	"longsword": "blade", "rapier": "thrust", "dagger": "thrust", "smallDagger": "thrust",
+	"longsword": "blade", "rapier": "thrust", "dagger": "thrust", "smallDagger": "thrust", "grace": "thrust", "crook": "staff",
 	"battleaxe": "heavy", "scythe": "reap", "hallowedAxe": "blade", "shortstaff": "staff", "dualstaff": "staff",
 	"greatstaff": "staff", "shortbow": "bow", "roundShield": "shield",
 }
@@ -70,10 +70,10 @@ func setup(anc: String, sex: String, cls: String, weapons: Array, skin := Color(
 static func _pose_for(weapons: Array) -> String:
 	var w := String(weapons[0]) if not weapons.is_empty() else ""
 	match w:
-		"dagger", "smallDagger": return "rogue"
+		"dagger", "smallDagger", "grace": return "rogue"
 		"rapier": return "bard"
 		"battleaxe", "scythe": return "guardian"
-		"greatstaff": return "wizard"
+		"greatstaff", "crook": return "wizard"
 		"shortbow": return "ranger"
 	return "warrior"
 
@@ -107,8 +107,8 @@ const READY := {
 	"thrust": [Vector3(0.19, -0.165, -0.40), Vector3(-0.04, 0.42, -1.0), Vector3(-1, 0, 0)],
 	"heavy": [Vector3(0.20, -0.25, -0.38), Vector3(0.02, 0.78, -0.6), Vector3(-1, 0, 0)],
 	"reap": [Vector3(0.25, -0.27, -0.42), Vector3(0.22, 0.85, -0.42), Vector3(-1, 0, 0)],
-	"staff": [Vector3(0.25, -0.24, -0.42), Vector3(0.06, 1.0, -0.25), Vector3(-1, 0, 0)],
-	"bow": [Vector3(-0.16, -0.19, -0.45), Vector3(-0.25, 1.0, 0.0), Vector3(1, 0, 0)],
+	"staff": [Vector3(0.33, -0.3, -0.52), Vector3(0.2, 1.0, -0.3), Vector3(-1, 0, 0)],
+	"bow": [Vector3(-0.17, -0.12, -0.5), Vector3(-0.3, 1.0, 0.0), Vector3(1, 0, 0)],
 	"fists": [Vector3(0.16, -0.18, -0.32), Vector3(0, 0.2, -1.0), Vector3(-1, 0, 0)],
 }
 ## Walking about: lower still, the point ahead and out to the side.

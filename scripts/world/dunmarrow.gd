@@ -16,7 +16,14 @@ const GRAVE := Vector2(38, 9.5)
 const WELL := Vector2(-1.5, 0.5)
 const CAMP := Vector2(-9, 4.5)
 const LANES := [[Vector2(-58, -9), Vector2(-42, 1.5), 1.6], [Vector2(-42, 1.5), Vector2(-24, 3), 1.8], [Vector2(-24, 3), Vector2(4, 1), 2.6], [Vector2(4, 1), Vector2(14, -10), 1.8], [Vector2(4, 1), Vector2(24, 3), 1.8],
-	[Vector2(24, 4.5), Vector2(38, 8), 1.6], [Vector2(-2, 0), Vector2(-2, -26), 1.2], [Vector2(4, 1), Vector2(12, 14), 1.4], [Vector2(12, 14), Vector2(29.7, 20), 1.4], [Vector2(29.7, 20), Vector2(32, 31), 1.4]]
+	[Vector2(24, 4.5), Vector2(38, 8), 1.6], [Vector2(-2, 0), Vector2(-2, -26), 1.2], [Vector2(4, 1), Vector2(12, 14), 1.4], [Vector2(12, 14), Vector2(29.7, 20), 1.4], [Vector2(29.7, 20), Vector2(32, 31), 1.4],
+	[Vector2(32, 31), Vector2(46, 31.5), 1.5], [Vector2(46, 31.5), Vector2(60, 34), 1.5], [Vector2(60, 34), Vector2(84, 40), 1.5], [Vector2(24, 3), Vector2(22, -6), 0.5], [Vector2(22, -6), Vector2(33.4, -9.2), 0.5]]
+const RANCH := Rect2(42, 20.5, 32, 34.5)      # the horse farm on the east road, all of it open to walk
+const PADDOCK := Rect2(53, 40.5, 18, 13)
+const STABLE := Vector2(57, 24)
+const EXTRA := [      # houses nobody has a quest in: model, where, facing, width, depth, smoke
+	["v_ranch", Vector2(46.6, 43.5), 2.75, 8.4, 5.0, Vector3(-2.9, 5.4, -0.3)], ["v_widow", Vector2(35.6, -12.6), -0.55, 5.4, 4.4, Vector3(1.5, 4.9, -0.5)], ["v_widow", Vector2(69.5, 28.0), -0.35, 5.4, 4.4, Vector3(1.5, 4.9, -0.5)]]
+const ORCHARD := [Vector2(41.5, -13.2), Vector2(45.2, -13.4), Vector2(48.6, -12.2), Vector2(43.6, 53.2), Vector2(47.4, 53.6), Vector2(51.0, 52.6)]
 ## The door is on the side that yaw faces. yard: how far the front fence stands from the wall.
 const HOUSES := [
 	{"id": "bett", "at": Vector2(-1.5, 15.5), "yaw": PI, "w": 8.0, "d": 5.2, "yard": 3.0, "smoke": Vector3(-2.2, 5.3, -0.6)},
@@ -69,10 +76,17 @@ static func fence_d(p: Vector2) -> float:
 	return -d if inside else d
 
 
+## Distance to the horse farm, negative on it.
+static func ranch_d(p: Vector2) -> float:
+	var k := (p - RANCH.get_center()).abs() - RANCH.size / 2.0
+	return Vector2(maxf(k.x, 0.0), maxf(k.y, 0.0)).length() + minf(maxf(k.x, k.y), 0.0)
+
+
 static func walk_d(p: Vector2) -> float:
 	var d := fence_d(p) + 0.75
-	for i in [0, 1, 9]:   # the path from the hill, the bridge, the wicket
+	for i in [0, 1, 9, 10]:   # the path from the hill, the bridge, the wicket, the east road
 		d = minf(d, seg_d(p, LANES[i][0], LANES[i][1]) - (1.9 if i != 1 else 1.3))
+	d = minf(d, ranch_d(p))
 	return minf(d, p.distance_to(BARN + Vector2(-1, -4)) - 9.5)
 
 
@@ -81,7 +95,7 @@ func height(x: float, z: float) -> float:
 	var h := 0.35 + n1.get_noise_2d(x, z) * 0.55 + n2.get_noise_2d(x, z) * 0.1
 	var o := maxf(0.0, fence_d(p) - 1.0)
 	if o > 0.0:
-		h += minf(14.0, 0.012 * o * o) * smoothstep(6.0, 16.0, p.distance_to(BARN) - 6.0) + n1.get_noise_2d(x * 1.4, z * 1.4) * smoothstep(0.0, 12.0, o) * 1.6
+		h += minf(14.0, 0.012 * o * o) * lerpf(1.0, 0.4, smoothstep(34.0, 50.0, x) * smoothstep(8.0, 24.0, z)) * smoothstep(6.0, 16.0, p.distance_to(BARN) - 6.0) * smoothstep(1.0, 14.0, minf(ranch_d(p), seg_d(p, LANES[12][0], LANES[12][1]) - 3.0)) + n1.get_noise_2d(x * 1.4, z * 1.4) * smoothstep(0.0, 12.0, o) * 1.6
 	var ln := lane_d(p)
 	h -= 0.13 * (1.0 - smoothstep(-0.6, 0.8, ln))
 	var to := (p - LONG).rotated(LONG_YAW)
@@ -159,10 +173,9 @@ static func out_of(at: Vector2, yaw: float, l: Vector2) -> Vector2:
 
 
 # ---------------- building ----------------
-func build(_with_out: bool) -> void:
+func _stuffs() -> void:
 	_materials()
 	ground_m.set_shader_parameter("shore", 0.0)
-	road("village_road", Rect2(-60, -32, 116, 74))
 	out = Node3D.new()
 	add_child(out)
 	wood = Kit.planks(1, Color(0.17, 0.125, 0.085), Color(0.07, 0.052, 0.038), 0.22, 0.25, 0.05)
@@ -192,6 +205,12 @@ func build(_with_out: bool) -> void:
 	thatch_m.normal_texture = straw[1]
 	thatch_m.normal_scale = 1.3
 	thatch_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+
+func build(_with_out: bool) -> void:
+	_stuffs()
+	_more_leaves()
+	road("village_road", Rect2(-60, -32, 144, 92))
 	_land()
 	_water()
 	_palisade()
@@ -203,6 +222,7 @@ func build(_with_out: bool) -> void:
 	_graves()
 	_barn()
 	_mill()
+	_ranch()
 	_green()
 	_trees()
 	built = true
@@ -212,8 +232,8 @@ func _land() -> void:
 	var step := 0.8
 	var x0 := -78.0
 	var z0 := -66.0
-	var nx := 196
-	var nz := 165
+	var nx := 226
+	var nz := 185
 	var hs := PackedFloat32Array()
 	hs.resize(nx * nz)
 	for j in nz:
@@ -236,6 +256,9 @@ func _land() -> void:
 				var mud := 1.0 - smoothstep(-0.4, 3.2, lane_d(p) + n2.get_noise_2d(x, z) * 1.8)
 				for h in HOUSES:
 					mud = maxf(mud, 0.8 * (1.0 - smoothstep(3.4, 5.6, p.distance_to(h["at"]))))
+				for e in EXTRA:
+					mud = maxf(mud, 0.8 * (1.0 - smoothstep(3.4, 5.6, p.distance_to(e[1]))))
+				mud = maxf(mud, 0.9 * (1.0 - smoothstep(4.0, 7.0, p.distance_to(STABLE + Vector2(0, 4.5)))))
 				mud = maxf(mud, 1.0 - smoothstep(2.0, 4.5, absf(x - stream_x(z))))
 				var to := (p - LONG).rotated(LONG_YAW)
 				if absf(to.x) < LONG_W / 2.0 + 0.2 and absf(to.y) < LONG_D / 2.0 + 0.2:
@@ -1056,22 +1079,22 @@ func _trees() -> void:
 		if not sets.has(cell):
 			sets[cell] = []
 		sets[cell].append(Transform3D(Basis.from_euler(Vector3(rng.randfn(0, 0.03), rng.randf() * TAU, rng.randfn(0, 0.03))).scaled(Vector3.ONE * size), Vector3(x, height(x, z) - sink, z)))
-	for i in 430:
-		var p := Vector2(rng.randf_range(-76, 76), rng.randf_range(-64, 64))
+	for i in 620:
+		var p := Vector2(rng.randf_range(-76, 100), rng.randf_range(-64, 80))
 		if fence_d(p) < 5.0 or walk_d(p) < 2.6 or lane_d(p) < 2.0 or absf(p.x - stream_x(p.y)) < 3.6 or p.distance_to(BARN) < 9.0 or p.distance_to(BARN + Vector2(-9.6, -6.5)) < 5.0:
 			continue
 		if p.y < -30.0 and absf(p.x + 2.0) < 9.0:
 			continue   # the road nobody takes
 		put.call(["fir_a", "fir_b", "fir_c", "fir_b", "dead_tree", "gnarl_a"][i % 6], p.x, p.y, rng.randf_range(0.75, 1.25), 0.3)
-	for i in 4200:
-		var p := Vector2(rng.randf_range(-62, 62), rng.randf_range(-40, 48))
+	for i in 6600:
+		var p := Vector2(rng.randf_range(-62, 88), rng.randf_range(-40, 60))
 		var ld := lane_d(p)
 		if ld < 0.25 or absf(p.x - stream_x(p.y)) < 2.2 or (p - LONG).length() < 7.8 or p.distance_to(BARN) < 5.6 or p.distance_to(GRAVE) < 2.4 or p.distance_to(CAMP) < 1.8:
 			continue
 		var near := false
 		for h in HOUSES:
 			near = near or p.distance_to(h["at"]) < 4.6
-		if near or p.distance_to(MILL) < 5.0 or p.distance_to(CHAPEL + Vector2(1.6, 0)) < 5.4:
+		if _in_rect(p, 0.35) or near or p.distance_to(MILL) < 5.0 or p.distance_to(CHAPEL + Vector2(1.6, 0)) < 5.4:
 			continue
 		# inside the pales feet and sheep keep it low; weeds stand along the fence
 		var fd := fence_d(p)
@@ -1083,8 +1106,13 @@ func _trees() -> void:
 			put.call(id, p.x, p.y, rng.randf_range(0.28, 0.6), 0.02)
 		elif absf(fd) <= 1.3:
 			put.call("nettle" if k < 0.5 else ("bramble" if k < 0.6 and fd > 0.6 else "tallgrass"), p.x, p.y, rng.randf_range(0.5, 0.95), 0.03)
+		elif ranch_d(p) < 0.0:      # grazed, except along the rails
+			if PADDOCK.has_point(p) and k < 0.4:
+				continue
+			put.call("tallgrass" if k < 0.75 else ("oxeye" if k < 0.93 else "dock"), p.x, p.y, rng.randf_range(0.3, 0.7), 0.02)
 		else:
 			put.call("bracken" if k < 0.3 else ("tallgrass" if k < 0.72 else ("nettle" if k < 0.84 else ("hazel" if k < 0.9 and ld > 2.0 else "fern"))), p.x, p.y, rng.randf_range(0.5, 1.05), 0.03)
+	_blooms(put)
 	for cell in sets:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1096,8 +1124,9 @@ func _trees() -> void:
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.add_child(mi)
-		if SMALL.has(cell.split("|")[0]):
-			mi.visibility_range_end = SMALL[cell.split("|")[0]] * (0.7 if Mood.plain() else 1.0)
+		var most: float = SMALL.get(cell.split("|")[0], FAR.get(cell.split("|")[0], 0.0))
+		if most > 0.0:
+			mi.visibility_range_end = most * (0.7 if Mood.plain() else 1.0)
 			mi.visibility_range_end_margin = 4.0
 			continue
 		var sm := MultiMesh.new()
@@ -1110,6 +1139,122 @@ func _trees() -> void:
 		si.multimesh = sm
 		si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		out.add_child(si)
+
+
+## What people grow by their doors, and what grows there without asking.
+func _blooms(put: Callable) -> void:
+	for h in HOUSES.map(func(q): return [q["at"], q["yaw"], q["w"], q["d"]]) + EXTRA.map(func(q): return [q[1], q[2], q[3], q[4]]):
+		for i in 46:      # a bed along the front wall on either side of the door, and the corners of the yard
+			var x := rng.randf_range(1.0, h[2] / 2.0 + 0.9) * (1.0 if i % 2 else -1.0)
+			var z: float = h[3] / 2.0 + rng.randf_range(0.35, 0.95) if i < 30 else rng.randf_range(-h[3] / 2.0, h[3] / 2.0 + 1.0)
+			if i >= 30:
+				x = (h[2] / 2.0 + rng.randf_range(0.75, 1.5)) * signf(x)
+			var p := out_of(h[0], h[1], Vector2(x, z))
+			if lane_d(p) < 0.3 or _in_rect(p, 0.1):
+				continue
+			put.call(["lupin", "oxeye", "poppy", "oxeye", "lupin", "tallgrass"][(i / 3 + int(absf(h[0].x))) % 6], p.x, p.y, rng.randf_range(0.6, 1.0), 0.02)
+	for i in 1500:      # drifts of them in the grass, away from feet
+		var p := Vector2(rng.randf_range(-34, 84), rng.randf_range(-28, 58))
+		var q := n1.get_noise_2d(p.x * 2.2 + 400.0, p.y * 2.2)
+		if q < 0.12 or lane_d(p) < 0.9 or minf(fence_d(p), ranch_d(p)) > 3.0 or _in_rect(p, 0.4) or (p - LONG).length() < 7.8 or absf(p.x - stream_x(p.y)) < 2.4 or p.distance_to(GRAVE) < 2.6:
+			continue
+		put.call("oxeye" if q < 0.22 else ("poppy" if q < 0.29 else "lupin"), p.x, p.y, rng.randf_range(0.55, 0.95), 0.02)
+	for i in 70:      # reeds along the stream
+		var z := rng.randf_range(-40, 40)
+		if absf(z - 2.0) > 4.0 and absf(z - MILL.y) > 4.0:
+			var x := stream_x(z) + rng.randf_range(1.9, 2.6) * (1.0 if i % 2 else -1.0)
+			put.call("reed", x, z, rng.randf_range(0.7, 1.1), 0.05)
+
+
+func _in_rect(p: Vector2, more: float) -> bool:
+	for q in rects:
+		var l: Vector2 = (p - q[0]).rotated(q[2])
+		if absf(l.x) < q[1].x + more and absf(l.y) < q[1].y + more:
+			return true
+	return false
+
+
+## The horse farm on the east road, two more cottages and an orchard.
+func _ranch() -> void:
+	for e in EXTRA:
+		var h := put(out, e[0], at3(e[1], -0.05), e[2])
+		wall(e[1], Vector2(e[3] / 2.0 + 0.15, e[4] / 2.0 + 0.15), e[2])
+		Mood.smoke(h, e[5], 14, 1.2, Vector3(0.12, 0.1, 0.12), Color(0.24, 0.25, 0.265, 0.2), 0.9, 7.0).preprocess = 7.0
+	# the stable: a back and two sides are walls, the front is open
+	put(out, "v_stable", at3(STABLE, -0.03), 0.0)
+	wall(STABLE + Vector2(0, -2.2), Vector2(5.4, 0.2), 0.0)
+	for x in [-5.25, 5.25]:
+		wall(STABLE + Vector2(x, 0), Vector2(0.2, 2.2), 0.0)
+	for i in range(-1, 3):
+		wall(STABLE + Vector2(-1.05 + i * 2.1 - 1.05 + 1.05, -0.4), Vector2(0.1, 1.7), 0.0)
+	for q in [[Vector2(-4.2, -0.6), 0.1], [Vector2(2.1, -0.5), -0.15]]:
+		_horse(STABLE + q[0], q[1])
+	spots["stable"] = STABLE + Vector2(0, 3.4)
+	lantern(STABLE + Vector2(-5.3, 2.5), 2.05)
+	# the paddock
+	var a := PADDOCK.position
+	var b := PADDOCK.end
+	for side in [[a, Vector2(b.x, a.y)], [Vector2(b.x, a.y), b], [b, Vector2(a.x, b.y)], [Vector2(a.x, b.y), a]]:
+		var n := roundi((side[0] as Vector2).distance_to(side[1]) / 2.55)
+		var dir := ((side[1] - side[0]) as Vector2).normalized()
+		for k in n:
+			var p: Vector2 = (side[0] as Vector2).lerp(side[1], (k + 0.5) / n)
+			put(out, "p_rail", at3(p), -dir.angle())
+		wall((side[0] + side[1]) / 2.0, Vector2((side[0] as Vector2).distance_to(side[1]) / 2.0, 0.12), -dir.angle())
+	for q in [[Vector2(58.0, 42.6), 3.3], [Vector2(62.5, 47.0), 1.9], [Vector2(67.2, 43.4), -2.7], [Vector2(64.6, 51.0), 0.5]]:
+		_horse(q[0], q[1])
+	spots["horse"] = Vector2(58.0, 41.4)
+	stand("p_trough", Vector2(61.5, 41.6), 0.0)
+	stand("p_hay", Vector2(56.0, 49.5), 1.1)
+	# the gate on the road, with a wheel over it, and what lies about in the yard
+	put(out, "v_gatepost", at3(Vector2(44.2, 31.4)), PI / 2.0 - 0.05)
+	for z in [-1.9, 1.9]:
+		block(Vector2(44.2, 31.4 + z), 0.17)
+	for q in [["p_hay", Vector2(64.6, 24.6), 0.4, 1.3], ["p_hay", Vector2(66.0, 26.6), 1.8, 0.0], ["p_cart", Vector2(50.2, 36.4), 0.5, 1.0], ["p_trough", Vector2(53.4, 28.4), 0.05, 0.7], ["p_wheel", Vector2(50.6, 25.8), 0.4, 0.3],
+			["p_pile_a", Vector2(51.8, 45.4), PI / 2.0 + 0.2, 0.9], ["p_chop", Vector2(52.0, 42.2), 0.6, 0.35], ["p_garden", Vector2(44.6, 50.0), 0.1, 0.0], ["p_garden", Vector2(48.4, 50.4), 0.2, 0.0], ["p_rack", Vector2(45.0, 38.0), 2.8, 1.0],
+			["p_goods", Vector2(61.6, 28.0), 0.4, 0.8], ["p_garden", Vector2(71.0, 23.5), 0.1, 0.0], ["p_garden", Vector2(39.6, -8.2), 0.3, 0.0], ["p_goods_b", Vector2(32.0, -11.2), 1.0, 0.6], ["p_crow", Vector2(46.4, 47.9), 2.4, 0.2]]:
+		stand(q[0], q[1], q[2], q[3])
+	for q in [Vector2(48.6, 34.4), Vector2(64.6, 38.0), Vector2(31.0, -7.4)]:
+		put(out, "p_post", at3(q), 0.0)
+		lantern(q + Vector2(0.43, 0), 2.09)
+		block(q, 0.1)
+	# rails along the road out
+	for i in 8:
+		var p: Vector2 = LANES[12][0].lerp(LANES[12][1], 0.3 + i * 0.1)
+		var dv: Vector2 = (LANES[12][1] - LANES[12][0]).normalized()
+		if i != 4:
+			put(out, "p_rail", at3(p + dv.orthogonal() * (2.4 if i % 2 else -2.4)), -dv.angle())
+	spots["east_road"] = Vector2(72.4, 37.1)
+	var fruit := []
+	for p in ORCHARD:
+		var size := rng.randf_range(0.62, 0.8)
+		fruit.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size), at3(p, -0.08)))
+		block(p, 0.2)
+	Nature.scatter(out, {"maple3": fruit.slice(0, 3), "maple4": fruit.slice(3)})
+
+
+func _horse(p: Vector2, yaw: float) -> void:
+	Livestock.add(out, "horse", at3(p), yaw)
+	for d in [-0.55, 0.0, 0.55]:
+		block(p + Vector2(sin(yaw), cos(yaw)) * d, 0.36)
+
+
+func _more_leaves() -> void:
+	for spec in [["ivy", Color(0.42, 0.5, 0.36), Color(0.5, 0.36, 0.24), 0.012, 0.25, 0.25], ["lupin", Color(0.4, 0.4, 0.46), Color(0.36, 0.31, 0.34), 0.05, 0.18, 0.6], ["bluebell", Color(0.4, 0.42, 0.52), Color(0.34, 0.34, 0.44), 0.04, 0.18, 0.7],
+			["oxeye", Color(0.42, 0.42, 0.38), Color(0.38, 0.33, 0.26), 0.06, 0.18, 0.7], ["poppy", Color(0.46, 0.36, 0.3), Color(0.38, 0.29, 0.23), 0.06, 0.18, 0.7], ["wheat", Color(0.42, 0.37, 0.29), Color(0.35, 0.28, 0.21), 0.07, 0.2, 0.7], ["reed", Color(0.4, 0.41, 0.32), Color(0.38, 0.31, 0.22), 0.06, 0.2, 0.5]]:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/foliage.gdshader")
+		m.set_shader_parameter("card", _tex(spec[0]))
+		m.set_shader_parameter("tint", spec[1])
+		m.set_shader_parameter("dry", spec[2])
+		m.set_shader_parameter("dryness", 0.7)
+		m.set_shader_parameter("sway", spec[3])
+		m.set_shader_parameter("glow", spec[4])
+		m.set_shader_parameter("up", spec[5])
+		fol_m[spec[0]] = m
+
+
+const FAR := {"lupin": 44.0, "bluebell": 38.0, "oxeye": 44.0, "poppy": 40.0, "wheat": 60.0, "reed": 48.0}
 
 
 ## After the bell: lanterns lit, loaves out, windows bright.

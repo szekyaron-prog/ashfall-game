@@ -37,6 +37,21 @@ PLANS["stag"] = {
     "walk": .7, "walk_hall": 5.1, "seed": 12, "faces": 60000, "voxel": .125}
 
 
+# the Table: a way in, a room to eat in, cells to the left of it, a larder to the right, the stone at the end and an older room behind
+PLANS["cult"] = {
+    "tunnels": [([(0, 3.4)] + bend([(0, 1.5), (0, 0), (-2, -7), (1, -14), (0, -22)]), 1.75, 2.9), ([(-7, -29), (-13, -31), (-20, -31), (-36, -31)], 1.75, 2.9), ([(7, -29), (13, -27), (19, -26)], 1.6, 2.8),
+                ([(0, -36), (-2, -42), (1, -48), (0, -55)], 1.75, 3.1), ([(8, -67), (15, -69), (19, -68)], 1.4, 2.6)] + [([(x, -31), (x, -36)], 1.35, 2.6) for x in (-20, -27, -34)],
+    "halls": [((0, -29), 9., 5.2), ((22, -26), 4.7, 4.0), ((0, -64), 10.6, 8.2), ((22, -68), 4.3, 3.6)] + [((x, -36.6), 2.6, 3.4) for x in (-20, -27, -34)],
+    "hall_walk": [7.9, 3.8, 9.3, 3.4, 1.9, 1.9, 1.9],
+    "holes": [(-1.5, -66.0, .9, 15.0), (3.2, -26.5, .4, 10.0)],
+    "walk": .85, "seed": 21, "faces": 170000, "voxel": .15}
+
+
+def reach(q):
+    """Every hall with how far from its middle feet can go."""
+    return [(c, w) for (c, _, _), w in zip(q["halls"], q.get("hall_walk") or [q["walk_hall"]] * len(q["halls"]))]
+
+
 def new(name, bm):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -107,8 +122,8 @@ def shell(name):
     for pts, _, _ in q["tunnels"]:
         for a, b in zip(pts, pts[1:]):
             walk = np.minimum(walk, seg_d(p, np.array(a, float), np.array(b, float)) - q["walk"])
-    for c, R, h in q["halls"]:
-        walk = np.minimum(walk, np.linalg.norm(p - np.array(c), axis=1) - q["walk_hall"])
+    for c, w in reach(q):
+        walk = np.minimum(walk, np.linalg.norm(p - np.array(c), axis=1) - w)
     for i, v in enumerate(bm.verts):
         x, y, z = v.co
         out = V(no[i])                     # points into the rock
@@ -142,8 +157,8 @@ def shell(name):
     for pts, _, _ in q["tunnels"]:
         for a, b in zip(pts, pts[1:]):
             w = np.minimum(w, seg_d(p, np.array(a, float), np.array(b, float)) - q["walk"])
-    for k, R, h in q["halls"]:
-        w = np.minimum(w, np.linalg.norm(p - np.array(k), axis=1) - q["walk_hall"])
+    for k, far in reach(q):
+        w = np.minimum(w, np.linalg.norm(p - np.array(k), axis=1) - far)
     bad = (w < .2) & (c[:, 2] > .16) & (c[:, 2] < 2.15)
     print("## shell", name, len(o.data.polygons), "in the way:", int(bad.sum()), "highest", round(c[:, 2].max(), 1), "floor", round(c[w < 0][c[w < 0][:, 2] < 1][:, 2].min(), 2), round(c[w < 0][c[w < 0][:, 2] < 1][:, 2].max(), 2))
     for i in np.where(bad)[0][:5]:

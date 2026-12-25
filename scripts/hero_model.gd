@@ -365,7 +365,7 @@ func set_outfit(what: Variant) -> void:
 		pieces[p].visible = not p in covered
 	hatted = hat
 	covered_head = false
-	for n in ["Coif", "Kerchief", "DeepHood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute", "HelmGilt"]:
+	for n in ["Coif", "Kerchief", "DeepHood", "RagHood", "Mask", "GoatSkull", "GoatSkullOld", "HelmHorned", "HelmCrown", "HelmBarbute", "HelmGilt"]:
 		covered_head = covered_head or outfit_node.find_child(n, false, false) != null
 	_flatten_hair()
 	if "Foot" in covered:   # bare shins go into the boots
@@ -393,7 +393,7 @@ static func garment(what: Variant, sex: String = "male") -> Node3D:
 
 
 ## Hats and hoods are made on the plain head and follow the skull like hair does.
-const ON_SKULL := ["HatKettle", "HatBrim", "HatStraw", "HatFelt", "Kerchief", "Coif", "Bandage", "Eyepatch", "Hood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute", "HelmGilt"]
+const ON_SKULL := ["HatKettle", "HatBrim", "HatStraw", "HatFelt", "Kerchief", "Coif", "Bandage", "Eyepatch", "Hood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute", "HelmGilt", "GoatSkull", "GoatSkullOld"]
 
 ## Nothing on at all.
 func hide_outfit() -> void:
@@ -410,7 +410,7 @@ func hide_outfit() -> void:
 ## Under a hat hair lies close: it is drawn in to the skull, and only what hangs below still shows.
 func _flatten_hair() -> void:
 	if hair_node:
-		hair_node.visible = not outfit_node or outfit_node.find_child("DeepHood", false, false) == null and (not hatted or hair_name in ["Long", "Braid", "Tied Back", "Short", "Shaved"] or not covered_head)
+		hair_node.visible = not outfit_node or outfit_node.find_child("DeepHood", false, false) == null and outfit_node.find_child("RagHood", false, false) == null and (not hatted or hair_name in ["Long", "Braid", "Tied Back", "Short", "Shaved"] or not covered_head)
 		for m in hair_mats:
 			if m.resource_name == "Strands":
 				m.grow = hatted
@@ -455,9 +455,9 @@ static func _local_to_root(n: Node3D, root: Node3D) -> Transform3D:
 
 ## The weapons were made for other hands: how far each has to move, in the hand's own space, to lie in this fist.
 const GRIP := {
-	"male": {"longsword": Vector3(-0.036, 0.018, 0.014), "battleaxe": Vector3(-0.040, 0.010, 0.019), "scythe": Vector3(-0.040, 0.010, 0.019), "dagger": Vector3(-0.036, 0.022, 0.014), "greatstaff": Vector3(-0.031, 0.030, 0.010),
+	"male": {"longsword": Vector3(-0.036, 0.018, 0.014), "battleaxe": Vector3(-0.040, 0.010, 0.019), "scythe": Vector3(-0.040, 0.010, 0.019), "crook": Vector3(-0.040, 0.010, 0.019), "dagger": Vector3(-0.036, 0.022, 0.014), "grace": Vector3(-0.036, 0.022, 0.014), "greatstaff": Vector3(-0.031, 0.030, 0.010),
 		"rapier": Vector3(-0.037, 0.016, 0.016), "shortstaff": Vector3(-0.054, 0.009, 0.026), "hallowedAxe": Vector3(-0.037, 0.017, 0.015), "dualstaff": Vector3(-0.031, 0.023, 0.012), "shortbow": Vector3(0.031, 0.025, 0.017)},
-	"female": {"longsword": Vector3(-0.034, 0.0, 0.017), "battleaxe": Vector3(-0.034, -0.030, 0.023), "scythe": Vector3(-0.034, -0.030, 0.023), "dagger": Vector3(-0.038, 0.005, 0.018), "greatstaff": Vector3(-0.031, 0.008, 0.014),
+	"female": {"longsword": Vector3(-0.034, 0.0, 0.017), "battleaxe": Vector3(-0.034, -0.030, 0.023), "scythe": Vector3(-0.034, -0.030, 0.023), "crook": Vector3(-0.034, -0.030, 0.023), "dagger": Vector3(-0.038, 0.005, 0.018), "grace": Vector3(-0.038, 0.005, 0.018), "greatstaff": Vector3(-0.031, 0.008, 0.014),
 		"rapier": Vector3(-0.039, -0.004, 0.020), "shortstaff": Vector3(-0.054, -0.018, 0.030), "hallowedAxe": Vector3(-0.038, -0.005, 0.020), "dualstaff": Vector3(-0.035, 0.006, 0.016), "shortbow": Vector3(0.030, 0.015, 0.020)},
 }
 
@@ -472,6 +472,9 @@ func _fit_weapon(m: MeshInstance3D, path: String) -> void:
 			s.set_bind_name(i, People.P + "Hips")
 		s.set_bind_pose(i, Transform3D(Basis.from_scale(Vector3.ONE * k), into if String(s.get_bind_name(i)).ends_with("Hand") else Vector3.ZERO) * s.get_bind_pose(i))
 	m.skin = s
+	for i in m.mesh.get_surface_count():      # the ones painted point by point, without a picture
+		if m.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR and m.mesh.surface_get_material(i) is BaseMaterial3D:
+			(m.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_use_as_albedo = true
 
 
 ## Bounds big enough for any pose of any build.

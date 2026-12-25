@@ -1,0 +1,312 @@
+{
+ "_about": "The six companions, read by scripts/party.gd (who they are) and scripts/world/company.gd (what they say). character: the dictionary character creation makes; cast: their entry in scripts/cast.gd, for those who live in the village. weapon, offhand, cards (left out: those of their class), class_armor: they wear the armor of their class. village, meet.topics and topics are things to ask: id (never change it, saves know it), ask, lines, need, unless, again, sets, choose, roll, gain, hope, stress, join as in dunmarrow.json; place camp: only by the fire; rests: only after that many long rests spent travelling together. meet: where they are before they join (zone, a name from land.spots, pose, the flag that says they are gone). remarks: said once each while walking (zone, need). stay and back: when sent to the camp and called along again. leaves: what makes them go for good. camp: how they sit there. nights: the evenings by the fire, each told once; the first open one is told. Lines: [who, text], who \"\" is the narrator.",
+ "marta": {
+  "character": {
+   "name": "Marta Skarn",
+   "ancestry": "orc",
+   "community": "wildborne",
+   "body": "female",
+   "cls": "ranger",
+   "subclass": "wayfinder",
+   "traits": {"agility": 2, "strength": 1, "finesse": 0, "instinct": 1, "presence": -1, "knowledge": 0},
+   "experiences": ["Wolf Hunter", "I Keep the Names"]
+  },
+  "cast": "VILLAGE/marta",
+  "weapon": "shortbow",
+  "class_armor": true,
+  "title": "The wolf hunter",
+  "about": "Kills wolves for money and says sorry to people. She was too late eleven times, and she wrote every one of them down.",
+  "village": [
+   {"id": "join", "ask": "Come with me.", "lines": [["marta", "You promised me a man in a barn, and you want me to go for a walk."], ["", "She looks at the dark behind the fence for a while. Then she starts packing, fast, as if she had decided it days ago."], ["marta", "Fine. He's nailed in till morning, and if I sit here I'll only sharpen things. But if you stop at an inn because it's raining, I'm leaving you there."]], "need": ["v_bell", "marta_told|marta_kept"], "unless": "joined_marta", "join": "marta"}
+  ],
+  "again": ["What? I'm listening. I always look like this.", "Talk while you walk. It keeps the bears bored.", "If it's about the smell, it's the pelts."],
+  "topics": [
+   {"id": "wood", "ask": "What do you make of this wood?", "lines": [["marta", "It's too quiet, and it's proud of it. A wood should have birds complaining all day long."], ["marta", "Something scared off everything that eats and everything that gets eaten. When both of those leave, I usually leave as well."], ["", "She doesn't leave."]], "unless": "hollow_in"},
+   {"id": "stag", "ask": "You knew those two soldiers.", "lines": [["marta", "For one evening. Ansel did card tricks. Hob laughed at every one, and I could see him looking at the wrong hand."], ["marta", "I told them the stag was old and slow. I'd heard that at a market. I said it like I knew."], ["", "She checks a bowstring that doesn't need checking."], ["marta", "So that's why I went up there alone the second night. Now you know. Don't be nice about it."]], "need": "stag_dead"},
+   {"id": "orcs", "ask": "Do people hire an orc gladly?", "lines": [["marta", "They hire me the way you call a barber for a bad tooth. Nobody's glad. Everybody's grateful, for about an hour."], ["marta", "The reeve held the money out at arm's length. I've got longer arms than he has. We nearly shook hands by accident."]]},
+   {"id": "twelve", "ask": "Tell me about the first name on the string.", "lines": [["marta", "Agnes. She was nine. She'd made me a drawing of a wolf, so I'd know what to look for. It had six legs."], ["marta", "I found the wolf in two days. I'd have found it in one, but I stopped to laugh at the drawing."], ["", "Outside the light of the fire something small runs away through the leaves. Marta listens to it until it's gone."], ["marta", "It isn't really about the rain and the inn. I just like having a reason that's about weather."]], "place": "camp", "rests": 1, "sets": "marta_agnes"},
+   {"id": "string", "ask": "What happens when the string is full?", "lines": [["marta", "I've thought about that. I used to think I'd stop."], ["marta", "Then I thought, if I stop, somebody else goes, and they won't write anything down."], ["", "She takes the empty twelfth card off its hook and holds it over the fire. She doesn't let go."], ["marta", "You say. You've seen most of my mistakes by now."]], "place": "camp", "rests": 2, "need": "marta_agnes", "sets": "marta_card", "choose": [{"say": "\"Burn it. Nobody has to be on it.\"", "lines": [["", "The card goes brown, and then it goes. She watches the whole of it, to be sure."], ["marta", "Eleven, then. Eleven's enough to carry. Here, take this, I kept it for whoever talked me into it."]], "sets": "marta_burnt", "gain": "wolf_tooth", "hope": 1}, {"say": "\"Keep it. Write down somebody you were in time for.\"", "lines": [["", "She laughs, once, like a cough. Then she thinks about it for much longer than she wanted to."], ["marta", "In time for. Huh. I'd have to ask their names. They're usually so busy hugging each other."], ["", "She writes something small on the card and hangs it back. You read it later, when she's asleep. It's your name."]], "sets": "marta_kept_card", "gain": "wolf_tooth", "hope": 1}]},
+   {"id": "served", "ask": "About the woman we gave them.", "lines": [["marta", "No. I don't want to talk about the woman."], ["marta", "Linnet. That was her name. Somebody ought to say it, and you didn't look like you were going to."], ["", "There's a new card on her string. It has no date on it yet, because she keeps starting to write it and stopping."]], "need": "cult_served", "stress": 1},
+   {"id": "freed", "ask": "They all got out.", "lines": [["marta", "They did. I counted them at the cave mouth, and then I counted them again."], ["marta", "I'm not used to it. I kept waiting for one of them to be missing. Do people just go home, after? Is that what happens?"]], "need": "cult_freed", "hope": 1}
+  ],
+  "stay": [["marta", "Suits me. I'll have the pot on. Shout if you get eaten."]],
+  "back": [["marta", "About time. I was starting to talk to the priest."]],
+  "remarks": [
+   {"line": "Wind's behind us. Everything in here knows what we had for supper.", "zone": "hollow"},
+   {"line": "Don't touch the heads. I'd like to know who ties a knot that well.", "zone": "hollow|greatwood"},
+   {"line": "Good clean shot, that stag. Well. Not clean.", "need": "stag_dead"},
+   {"line": "See that track? Boots. Heavy ones, and one of them limps.", "zone": "greatwood"},
+   {"line": "I'm not going in first. I can do it. I'm just saying it's your turn.", "zone": "burrow|cult"}
+  ],
+  "camp": {"pose": "sit", "seat": "log"}
+ },
+ "oswin": {
+  "character": {
+   "name": "Brother Oswin",
+   "ancestry": "faun",
+   "community": "orderborne",
+   "body": "male",
+   "cls": "seraph",
+   "subclass": "sentinel",
+   "traits": {"agility": 0, "strength": 2, "finesse": -1, "instinct": 1, "presence": 1, "knowledge": 0},
+   "experiences": ["Gravesides", "Hiding a Bottle"]
+  },
+  "cast": "VILLAGE/oswin",
+  "weapon": "hallowedAxe",
+  "offhand": "roundShield",
+  "class_armor": true,
+  "title": "The priest who buries people",
+  "about": "He taught a shepherd to eat other people's sins, and he's been drinking about it for nine years. When he prays, wounds close. Nobody is more surprised than he is.",
+  "village": [
+   {"id": "join", "ask": "I'm going into the woods. Come with me.", "lines": [["oswin", "Now? In the dark? With my hoof?"], ["", "He looks up at the chapel. The candle in the window has burnt down, and nobody has come to light another one."], ["oswin", "I said you'd have to carry me some of the way. I'll bring the axe from over the altar. It's only for show. It's really quite sharp, for show."]], "need": ["v_bell", "oswin_told"], "unless": "joined_oswin", "join": "oswin"}
+  ],
+  "again": ["I'm upright! I want that noted.", "Yes, my child? Sorry. Habit. You're not even my religion.", "I was praying. My eyes close when I pray. And I snore."],
+  "topics": [
+   {"id": "heal", "ask": "How does the healing work?", "lines": [["oswin", "I put my hand on it, I say the words, and I think very hard about something else. If I pay attention, it stops."], ["oswin", "I believe He does it while I'm not looking, so that I can't get proud. Or it's the brandy. I've never dared to try it sober."]]},
+   {"id": "drink", "ask": "How much have you had today?", "lines": [["oswin", "Today? What time is it?"], ["", "He counts on his fingers, reaches the black thumb, and stops there."], ["oswin", "Less than yesterday. I can walk in front of you in a straight line, if somebody draws me the line."]]},
+   {"id": "bread", "ask": "Can you teach me the bread?", "lines": [["oswin", "No."], ["", "It's the first time you've heard him say a word without a joke tied to it."], ["oswin", "Wystan asked me that. The very same way, kindly, over a cup of something. No."]], "need": "clue_eater"},
+   {"id": "vigil", "ask": "Who were you, before Dunmarrow?", "lines": [["oswin", "A soldier's chaplain. At the Last Vigil. I had a white coat and very good knees."], ["oswin", "They sent me south with the bread, to try it out on a small village. That's how they said it. Try it out. I wrote them a letter every month for nine years, and I asked them how to stop it."], ["", "He holds his cup out over the fire and looks into it."], ["oswin", "They always wrote back. Very quickly. They wanted to know how much he could still eat."]], "place": "camp", "rests": 1, "sets": "oswin_letters"},
+   {"id": "last", "ask": "You haven't opened that bottle.", "lines": [["oswin", "I have not. I've been looking at it since supper. We're getting to know each other."], ["oswin", "It's the last one. I took it for the night when I'd need it most, and every night I think, well, this is probably it."], ["", "His hands are shaking so badly that the cork is knocking against the glass."]], "place": "camp", "rests": 2, "need": "oswin_letters", "sets": "oswin_bottle", "choose": [{"say": "\"Give it to me.\"", "lines": [["", "He does. It takes him three tries to let go of it."], ["oswin", "Hide it somewhere stupid. I'm very clever when I'm thirsty."], ["", "In the morning he's grey and sweating, and he prays with his eyes open. It works anyway. He looks at his own hand for a long time."]], "sets": "oswin_dry", "gain": "brandy", "hope": 1}, {"say": "\"Then let's share it.\"", "lines": [["", "You drink it slowly. He tells you about every person he ever buried in Dunmarrow, one swallow each, and there's exactly enough."], ["oswin", "There. Now they've all had one. That was a better service than I ever gave them awake."]], "sets": "oswin_wake", "stress": -2, "hope": 1}]},
+   {"id": "served", "ask": "You haven't said a word since the cave.", "lines": [["oswin", "I held a cup for them once. The Vigil. I held it and I said, well, somebody has to, and it's only one man."], ["oswin", "That's what I'd have said to you, if you'd asked me. That it's only one woman. So I'm glad you didn't ask me."]], "need": "cult_served", "stress": 1},
+   {"id": "freed", "ask": "How are the prisoners?", "lines": [["oswin", "Alive! All of them! I blessed one twice by accident. He said it felt extra."], ["oswin", "I've buried people for nine years, my friend. Today I sent some home. I don't even know the words for that. I just said, mind the step."]], "need": "cult_freed", "hope": 1}
+  ],
+  "stay": [["oswin", "Oh, thank heaven. I mean, how sad. I'll be sitting down over there."]],
+  "back": [["oswin", "Coming! Don't walk too fast. Don't walk too slowly either, I fall over."]],
+  "remarks": [
+   {"line": "Is it always this dark? I usually stop looking about now.", "zone": "hollow"},
+   {"line": "I'll say a word for the horse. What? It had a kind face.", "zone": "greatwood"},
+   {"line": "Whoever carved that was praying. I can tell. I wish I couldn't.", "zone": "cult"},
+   {"line": "Hob and Ansel. I'll do them properly, when we're back. With candles.", "need": "den_soldier"},
+   {"line": "If I fall behind, please assume it's theology."}
+  ],
+  "camp": {"pose": "drink", "seat": "stand"}
+ },
+ "ismay": {
+  "character": {
+   "name": "Ismay Harl",
+   "ancestry": "human",
+   "community": "ridgeborne",
+   "body": "female",
+   "cls": "guardian",
+   "subclass": "stalwart",
+   "traits": {"agility": 0, "strength": 2, "finesse": 1, "instinct": 1, "presence": 0, "knowledge": -1},
+   "experiences": ["Nails and Timber", "Holding a Door"]
+  },
+  "cast": "VILLAGE/ismay",
+  "weapon": "battleaxe",
+  "class_armor": true,
+  "armor_look": [["Gear/Cuirass", 1, "#6f6a62"], ["Gear/Vambraces", 1, "#6f6a62"]],
+  "title": "The shepherd's wife",
+  "about": "She's held one door shut every night for nine years, against somebody she loves. Not much gets past her. She apologises to the things she hits.",
+  "village": [
+   {"id": "join", "ask": "Come with me and look for somebody who can put him right.", "lines": [["ismay", "Now? But it's night. I can't go at night, who'd sleep against the door?"], ["", "Somebody coughs, slowly. The gravedigger has been standing by the fold for quite a while."], ["", "\"I will sit there,\" says Mosk. \"I have sat with dead people for forty years. A live one will make a change.\""], ["", "She gives him the hammer. Then she takes it back, shows him how to hold it, and gives it to him again."], ["ismay", "I'll take the big axe, then. And his good mail, he can't get into it any more. Oh, I've never been anywhere! Is it far? Should I bring turnips?"]], "need": ["v_bell", "pie_told"], "unless": "joined_ismay", "join": "ismay"}
+  ],
+  "again": ["Are you warm enough? You don't look warm enough.", "I'm not tired! I only sat down to see what it was like.", "Did you hear humming? No. No, me neither."],
+  "topics": [
+   {"id": "axe", "ask": "You've done this before.", "lines": [["ismay", "The axe? It's only splitting wood. You look at the place behind the log, and you hit that."], ["ismay", "I say sorry first. It's a silly thing. I said it to the door every night, and now I can't hit anything without it."]]},
+   {"id": "sheep", "ask": "Do you miss the sheep?", "lines": [["ismay", "Six of them! Dumpling, Lady, the Bishop, Second Dumpling, Wet Foot, and one that bites."], ["ismay", "We never named the one that bites. Wystan said you shouldn't reward it."]]},
+   {"id": "met", "ask": "How did you meet Wystan?", "lines": [["ismay", "He fell off our roof. He'd come to fix it. My father was so angry about the hole that he made him stay until it was mended."], ["ismay", "It took him eleven weeks. It was a very small hole."], ["", "She smiles at the fire, and then she looks round quickly, as if somebody might have caught her at it."]], "place": "camp", "rests": 1, "sets": "ismay_roof"},
+   {"id": "cure", "ask": "What if nobody can put him right?", "lines": [["", "She goes on hammering at a tent peg that was already in."], ["ismay", "I've thought about it. I'm not stupid. Everybody's so gentle with me that I know they think I haven't thought about it."], ["ismay", "If there's nobody, then I have to be the one. Not the hunter. Not a stranger. He'd be so frightened of a stranger."], ["ismay", "But I don't know if I could swing it. I look at the place behind the log, and it's still him."]], "place": "camp", "rests": 2, "need": "ismay_roof", "sets": "ismay_promise", "choose": [{"say": "\"If it comes to that, I'll stand next to you.\"", "lines": [["", "She takes your hand and holds it very hard. She has a grip like a gate."], ["ismay", "You needn't do anything. Just stand there and be somebody. That's all I ever wanted on that hill."]], "sets": "ismay_beside", "gain": "barn_nail", "hope": 1}, {"say": "\"It won't come to that. We'll find a way.\"", "lines": [["ismay", "Say it again? No, don't. I want to keep it the way you said it."], ["", "She drives the peg in with one hit, straight, and this time she doesn't say sorry."]], "sets": "ismay_hope", "gain": "barn_nail", "hope": 1}]},
+   {"id": "served", "ask": "You've moved your blanket.", "lines": [["ismay", "I have. I'm sorry. It's nothing you did. No. It is something you did."], ["ismay", "There was a woman who couldn't remember who she was, and you took her back to the people who'd done it. And I thought, that's my Wystan. That's what they'd say about him. It's only one."]], "need": "cult_served", "stress": 1},
+   {"id": "freed", "ask": "You broke the lock with one hit.", "lines": [["ismay", "Did I? I was looking at the place behind it."], ["", "She holds up both her hands and turns them over."], ["ismay", "I've been keeping a door shut for nine years. I'd forgotten they go the other way too."]], "need": "cult_freed", "hope": 1}
+  ],
+  "stay": [["ismay", "Of course! I'll do the washing up. Is there any washing up? I'll find some."]],
+  "back": [["ismay", "Oh, good. I'd run out of things to mend."]],
+  "remarks": [
+   {"line": "Mind that root. And that one. And, oh. Are you all right?"},
+   {"line": "He'd love it out here. He'd sing. We'd all have to be very brave about it.", "zone": "greatwood"},
+   {"line": "That poor man. Nine days in the dark, calling, and everyone thought it was a trick.", "need": "stag_dead"},
+   {"line": "Those bars are set badly. Whoever put them in was in a hurry. Or sorry.", "zone": "cult"},
+   {"line": "If something jumps out, get behind me. I'm good at staying where I am.", "zone": "hollow|burrow|cult"}
+  ],
+  "camp": {"pose": "warm_hands", "seat": "stand"}
+ },
+ "nettle": {
+  "character": {
+   "name": "Nettle",
+   "ancestry": "goblin",
+   "community": "slyborne",
+   "body": "female",
+   "cls": "rogue",
+   "subclass": "syndicate",
+   "traits": {"agility": 1, "strength": -1, "finesse": 2, "instinct": 0, "presence": 1, "knowledge": 0},
+   "experiences": ["Locks", "Being Underestimated"],
+   "hairStyle": "Topknot",
+   "hair": "#7a2f1a",
+   "skin": "#8aa05a",
+   "eyes": "amber",
+   "face": {"Eyes_Large": 0.7, "Nose_Long": 0.6, "Mouth_Wide": 0.9, "Ears_Large": 0.8, "Chin_Prominent": 0.3},
+   "build": {"limb": 0.92},
+   "outfit": [["Ranger/Body", 2, "#9a8f84"], ["Peasant/Arms", 3, "#8a6a52"], ["Ranger/Bracer", 1, "#7c6a5a"], ["Ranger/Legs", 2, "#94908c"], ["Peasant/Feet", 1, "#6c6054"], ["Gear/Belt", 1, "#5a4433"], ["Gear/Sash", 1, "#6a3a1c"], ["Gear/Scarf", 1, "#7a5a1e"]]
+  },
+  "weapon": "dagger",
+  "offhand": "smallDagger",
+  "class_armor": true,
+  "title": "The best lockpick in three counties",
+  "about": "She lies first and corrects it after. She can open anything except one small box, and she'd rather you didn't mention the box.",
+  "meet": {
+   "zone": "greatwood",
+   "spot": "bandit_post",
+   "pose": "kneel_bound",
+   "label": "Talk to the prisoner",
+   "name": "The goblin on the post",
+   "gone": "nettle_left",
+   "hello": [["nettle", "I'm not a prisoner. This is a game we play. All right, I'm a prisoner."], ["", "A goblin is tied to the post with far more rope than there is goblin."], ["nettle", "They caught me with their strongbox. Holding it. Near it. It was open, and I was in it."]],
+   "again": ["Still here! It's a really good knot. I've started to respect it.", "No rush. I can't feel my arms, so they're not bothering me."],
+   "topics": [
+    {"id": "why", "ask": "Why did you rob bandits?", "lines": [["nettle", "Because they'd already done the hard part! They'd gone round and collected it for me."], ["nettle", "And there were nine of them and they're all asleep by midnight. Eight of them. It was the ninth one that was the trouble."]]},
+    {"id": "rope", "ask": "A lockpick who can't get out of a rope?", "lines": [["nettle", "It's a rope! There's no lock in it! I'm a specialist!"], ["", "She pulls at it crossly. The post creaks. The rope doesn't."]]},
+    {"id": "free", "ask": "Hold still. I'll cut you loose.", "lines": [["", "She holds so still that she stops breathing. The rope drops, and she looks at her own hands as if they had come back from a long journey."], ["nettle", "Right. I owe you. I hate that. Normally I'd run now, and in a week you'd notice that your spoons were gone."], ["nettle", "But you've got somewhere to go, and I've got nine people who know my face. So I could come along. I open things. I'm small. I eat a normal amount. I eat a lot."]], "sets": "nettle_free", "choose": [{"say": "\"You're in. My spoons stay where they are.\"", "lines": [["nettle", "Which spoons? I'm joking. Here's your spoon."]], "join": "nettle"}, {"say": "\"Go. You don't owe me anything.\"", "lines": [["", "She gets as far as the first tree. Then she comes back, holding your purse, and gives it to you."], ["nettle", "I took that while you were cutting. I can't take it if you're going to be like that. If you change your mind, I'm over here, being invisible."]], "sets": "nettle_waits"}], "unless": "nettle_free"},
+    {"id": "late", "ask": "Do you still want to come along?", "lines": [["nettle", "I was just about to not ask you that. Yes. Let's go, before the ninth one wakes up."]], "need": "nettle_waits", "join": "nettle"}
+   ]
+  },
+  "again": ["I didn't touch it. What are we talking about?", "Your bootlace is undone. It wasn't me. It was me, I was practising.", "I've had a brilliant idea. No, wait. It's gone. It was about cheese."],
+  "topics": [
+   {"id": "locks", "ask": "How did you learn to open locks?", "lines": [["nettle", "My mum locked the pantry. So, hunger, mostly."], ["nettle", "By the time I was six she had four locks on it. By the time I was eight she was charging other people's children to come and try. She was so proud. She never said it. She bought better locks."]]},
+   {"id": "lie", "ask": "Is anything you say true?", "lines": [["nettle", "Yes. No. About half, but I always fix it afterwards. It's like tidying up."], ["nettle", "If I say the wrong thing first, I've had a look at your face by the time I get to the right one. It's just good sense."]]},
+   {"id": "box", "ask": "What's in the box you keep looking at?", "lines": [["nettle", "What box? This box? It isn't mine. It was my mum's."], ["", "It's an ugly little iron box, about as big as a loaf. The keyhole is worn shiny with trying."], ["nettle", "She said it was the most valuable thing she had, and that I could have it when I could open it. She's been dead for six years. I've opened a bank. I've opened a bishop's door while he was leaning on it. I can't open this."]], "place": "camp", "rests": 1, "sets": "nettle_box"},
+   {"id": "open", "ask": "Let me try the box.", "lines": [["nettle", "You? You've got hands like feet."], ["", "She gives it to you anyway, and pretends to look at the stars."]], "place": "camp", "rests": 2, "need": "nettle_box", "sets": "nettle_tried", "choose": [{"say": "Hold it to your ear and turn it over.", "lines": [["", "Something small slides from one end to the other and goes clink. Nettle hears it. Her ears go straight up."], ["nettle", "Do that again. No. No! That's a key. That's the key! She locked the key in it!"], ["", "She laughs until she has to lie down, and at some point in there it stops being laughing."], ["nettle", "Eleven years. Eleven years she let me try, and she couldn't open it either. She was too embarrassed to say so. It's empty. It's just her being stubborn, in a box. That is the most valuable thing she had."]], "sets": "nettle_knows", "gain": "iron_box", "hope": 1}, {"say": "Give it back. \"She wanted you to do it.\"", "lines": [["", "She takes it back very fast, and then she holds it for a while without trying anything."], ["nettle", "She did, didn't she. She could have just told me what's in it."], ["", "She sleeps with it under her head. In the morning she gives you one of her good picks, and she won't say why."]], "sets": "nettle_keeps", "gain": "good_pick", "hope": 1}]},
+   {"id": "served", "ask": "You've counted your things.", "lines": [["nettle", "I always count my things. All right, I counted them because of you."], ["nettle", "I steal from people. I've done it all my life. I've never once stolen a person. I didn't know I had a rule about it until yesterday."]], "need": "cult_served", "stress": 1},
+   {"id": "freed", "ask": "Quick work on those cells.", "lines": [["nettle", "Cells? Those were cupboards! I was insulted. I did the last one with a chicken bone."], ["", "She grins, and then she doesn't."], ["nettle", "There was one with nobody in it. I opened it anyway. It just seemed rude to leave it locked."]], "need": "cult_freed", "hope": 1}
+  ],
+  "stay": [["nettle", "Good! I'll guard the food. I'll guard some of the food."]],
+  "back": [["nettle", "I'm ready. I was ready before you came. I heard you thinking about it."]],
+  "remarks": [
+   {"line": "Eleven things to steal in this whole village, and eight of them are bowls.", "zone": "village"},
+   {"line": "I'm not scared. I'm just walking where you can see me.", "zone": "hollow|cult"},
+   {"line": "If we see the ninth one, I was never here.", "zone": "greatwood"},
+   {"line": "Shh. No, sorry. I thought I heard money."}
+  ],
+  "camp": {"pose": "sit", "seat": "crate"}
+ },
+ "nine": {
+  "character": {
+   "name": "Nine",
+   "ancestry": "clank",
+   "community": "loreborne",
+   "body": "male",
+   "cls": "wizard",
+   "subclass": "knowledge",
+   "traits": {"agility": 0, "strength": 0, "finesse": 1, "instinct": 1, "presence": -1, "knowledge": 2},
+   "experiences": ["The Castle Library", "Waiting"],
+   "hairStyle": "none",
+   "skin": "#6b5d48",
+   "eyes": "amber",
+   "build": {"h": 1.05, "limb": 0.9, "wide": 0.94},
+   "outfit": [["Peasant/Legs", 2, "#5a544c"], ["Peasant/Feet", 2, "#6c6054"], ["Gear/Robe", 1, "#2b2f2c"], ["Gear/Shawl", 1, "#4a4334"], ["Gear/Belt", 1, "#4c3a2c"], ["Gear/Collar", 1, "#3a3224"]]
+  },
+  "weapon": "greatstaff",
+  "class_armor": true,
+  "title": "The one who rings the ninth bell",
+  "about": "A clank built to ring one bell at one hour. The castle fell down around him while he waited, and he read every book in it, twice.",
+  "meet": {
+   "zone": "greatwood",
+   "spot": "ruin_hall",
+   "pose": "proud",
+   "label": "Talk to the figure",
+   "name": "The bell ringer",
+   "gone": "nine_gone",
+   "hello": [["", "What you took for a statue lifts its head. Moss falls off its shoulders in one piece, like a shawl."], ["nine", "Good evening. It is five minutes past eight. The castle is closed to visitors after dusk. I regret the condition of the roof."]],
+   "again": ["Good evening. It is five minutes past eight.", "You have come back. It is still five minutes past eight. I do not wish to alarm you."],
+   "topics": [
+    {"id": "what", "ask": "What are you?", "lines": [["nine", "I ring the ninth bell. There are eight others, for the other hours. We were a set."], ["nine", "The builders called me it. The cook called me he. I preferred the cook."]]},
+    {"id": "where", "ask": "The castle has fallen down.", "lines": [["nine", "Yes. The north tower in the first winter, the hall in the fourth. I made notes."], ["nine", "No one told me to stop. I supposed that they were busy."]]},
+    {"id": "how", "ask": "How long have you been waiting?", "lines": [["nine", "The great clock stopped at five minutes past eight. By my own count that was two hundred and six years ago. But I am not a clock, and it is not my place to correct one."], ["", "There's a pile of books beside him, wrapped in his own cloak against the rain. They're the only dry thing in the hall."]]},
+    {"id": "nine", "ask": "It's nine o'clock.", "lines": [["", "Something inside him that has been wound tight for two hundred and six years goes click."], ["nine", "Is it? Are you certain? I ask only because it is important."]], "roll": {"title": "Nine o'Clock", "why": "He wants to believe you. He has very good ears.", "trait": "presence", "diff": 11, "ok": {"lines": [["", "He walks to where the bell should be. There's only a beam, and some sky. He lifts his hand, and he strikes nine times at nothing at all, perfectly in time."], ["nine", "Thank you. That was overdue."], ["", "He stands there for a moment, with nothing to do. He looks taller, and quite lost."], ["nine", "I find that I am free this evening. May I come with you? I have read about outside."]], "sets": "nine_free", "join": "nine"}, "fail": {"lines": [["nine", "You are being kind. Your voice goes up when you are being kind."], ["", "He folds his hands again. But he's looking at the door now, not at the clock."], ["nine", "If someone with the authority to do so were to relieve me of my post, it would not matter what time it was. I mention it in case it is useful."]], "sets": "nine_hint"}}, "unless": "nine_free|nine_hint"},
+    {"id": "relieve", "ask": "You're relieved. I'll take the watch from here.", "lines": [["", "He looks at you for a long time. You stand up straight. It seems to be called for."], ["nine", "On whose authority?"]], "need": "nine_hint", "unless": "nine_free", "choose": [{"say": "\"The cook's.\"", "lines": [["", "The little lamps behind his eyes go very bright."], ["nine", "She did always say that I should get out more. Very well. The watch is yours. Nothing has happened. I hope that it continues."], ["", "He takes three steps after you, stops, goes back for the books, and catches up."]], "sets": "nine_free", "join": "nine"}, {"say": "\"My own.\"", "lines": [["nine", "You have none. But you are the first one who has offered in two hundred and six years, and I believe that counts for something."], ["nine", "The watch is yours. Nothing has happened. May I come with you? I have read about outside."]], "sets": "nine_free", "join": "nine"}]}
+   ]
+  },
+  "again": ["Good evening. I have been counting your steps. You favour the left foot.", "I am enjoying this. I say so because my face does not.", "I have a question about mud, but it can wait."],
+  "topics": [
+   {"id": "magic", "ask": "Where did you learn magic?", "lines": [["nine", "In the castle library. There were four hundred and twelve books. I read them in order, and then I read them again, in case they had changed."], ["nine", "The ones on magic were in the kitchen. The cook used them to level a table. I believe that is why no one else ever found them."]]},
+   {"id": "mud", "ask": "What did you want to know about mud?", "lines": [["nine", "How deep it goes. No book mentions it. They all say that there was mud, and then they go on to talk about kings."]]},
+   {"id": "sleep", "ask": "Do you sleep?", "lines": [["nine", "No. At night I count the people who are breathing. It is a pleasant number to have."], ["nine", "In the castle there were ninety-one of them. It went down slowly, over eleven days, and I did not understand it, because nobody had told me that people could stop."]], "place": "camp", "rests": 1, "sets": "nine_count"},
+   {"id": "what_happened", "ask": "What happened at the castle?", "lines": [["nine", "The gate was shut from the inside. That was the order. Nobody in, because of the fever, and nobody out."], ["nine", "The cook brought me my oil each morning. On the ninth morning she sat down beside me instead. She asked if I would ring the bell for her, a little early. I said that it was not yet nine."], ["", "The fire settles. He's turned his face away from it, and there's nothing written on it, because there never is."], ["nine", "I have thought about it for two hundred and six years. It would have been so easy to ring it."]], "place": "camp", "rests": 2, "need": "nine_count", "sets": "nine_cook", "choose": [{"say": "\"Ring it now.\"", "lines": [["nine", "But there is no bell."], ["", "You pick up the pot and the ladle, and you hold them out to him. He takes them with great care."], ["", "He rings it once. It's a terrible noise. Somewhere in the dark somebody shouts at him to stop it, and he stands there, listening, until the very last of it is gone."], ["nine", "Her name was Odile. She would have laughed at the pot."]], "sets": "nine_rung", "gain": "bell_tongue", "hope": 1}, {"say": "\"She didn't need a bell. She wanted somebody to sit with.\"", "lines": [["", "He's quiet for so long that you wonder if something has stopped."], ["nine", "Then I did do it. I sat there until the evening. I did not know that it was the thing she had asked for."], ["nine", "Thank you. I will have to go back and correct my notes."]], "sets": "nine_sat", "gain": "bell_tongue", "hope": 1}]},
+   {"id": "served", "ask": "You're counting under your breath.", "lines": [["nine", "I am. It comes out one short. I have checked it, and it goes on coming out one short."], ["nine", "I kept a gate shut once, because I had been told to. You were not told to. I am trying to understand the difference, and I do not like the answer."]], "need": "cult_served", "stress": 1},
+   {"id": "freed", "ask": "How many got out?", "lines": [["nine", "All of them. I counted at the bars, at the stairs and in the open air. Three times the same number."], ["nine", "I should like to say that I am happy. I am not certain that is what it is. It is like the moment after the bell."]], "need": "cult_freed", "hope": 1}
+  ],
+  "stay": [["nine", "Understood. I will wait here. I have some experience of it."]],
+  "back": [["nine", "With pleasure. I have already waited four minutes, and I found it long."]],
+  "remarks": [
+   {"line": "This door has been painted shut from both sides. I did not know that was possible.", "zone": "village"},
+   {"line": "There are forty-one bowls and nobody is eating from them. Is that usual?", "zone": "village", "need": "v_bowls"},
+   {"line": "I count four of us breathing. I do not include myself. Something ahead makes five.", "zone": "hollow|cult"},
+   {"line": "It is some time past nine. I find I do not mind.", "zone": "greatwood"},
+   {"line": "So that is a stag. The illustrations were very optimistic.", "need": "stag_seen", "zone": "hollow"}
+  ],
+  "camp": {"pose": "proud", "seat": "watch"}
+ },
+ "cael": {
+  "character": {
+   "name": "Cael",
+   "ancestry": "infernis",
+   "community": "underborne",
+   "body": "male",
+   "cls": "sorcerer",
+   "subclass": "primal",
+   "traits": {"agility": 1, "strength": 0, "finesse": 0, "instinct": 2, "presence": 1, "knowledge": -1},
+   "experiences": ["Kept the Keys", "Going Unnoticed"],
+   "hairStyle": "Rough",
+   "hair": "#1a1412",
+   "skin": "#7a3a34",
+   "eyes": "amber",
+   "face": {"Cheeks_Hollow": 0.9, "Cheekbones_High": 0.8, "Eyes_Large": 0.5, "Jaw_Wide": -0.4},
+   "build": {"h": 0.98, "wide": 0.9, "limb": 0.86},
+   "outfit": [["Peasant/Body", 2, "#6e665c"], ["Peasant/Arms", 2, "#6e665c"], ["Peasant/Legs", 2, "#6c665e"], ["Peasant/Feet", 2, "#6c6054"], ["Gear/HalfCloak", 1, "#3a2622"], ["Gear/Belt", 1, "#3a2e26"], ["Gear/Bandage", 1, "#7a6f5c"]]
+  },
+  "weapon": "dualstaff",
+  "class_armor": true,
+  "title": "The one who had the keys",
+  "about": "He carried the keys for people who eat people. He ran, and he left the doors locked behind him. He hasn't touched meat since, and he won't say why until you know why.",
+  "meet": {
+   "zone": "greatwood",
+   "spot": "shack_in",
+   "yaw": 1.3,
+   "pose": "kneel",
+   "label": "Talk to the boy",
+   "name": "The boy in the shack",
+   "gone": "cult_served",
+   "hello": [["cael", "Don't come any closer! I've got, it's a spoon. I've got a spoon. Did they send you? Say something. They never say anything with the skulls on."], ["", "He's wedged himself between the stove and the wall. There's a ring of big iron keys on the floor, as far away from him as the room allows."]],
+   "again": ["Shut the door. Please. Did anybody see you?", "I'm still here. I know. I had a plan, and it ended at this wall."],
+   "topics": [
+    {"id": "who", "ask": "Who are you hiding from?", "lines": [["cael", "The Table. That's what they call themselves. They live in a cave, and they wear goat skulls at supper, so nobody has to see who's eating."], ["cael", "I grew up there. You think it's normal. You think everybody's family says grace that long."]]},
+    {"id": "keys", "ask": "What do those keys open?", "lines": [["cael", "Cells. Nine of them. I took the water round, and I took the bucket away, and I didn't talk to them, because you're not supposed to talk to them."], ["cael", "Then one of them asked me my name. And I ran. I ran, and I had the keys in my hand the whole time, and I didn't open one door."]], "sets": "cael_keys"},
+    {"id": "magic", "ask": "There are burn marks on that wall.", "lines": [["cael", "That happens when I'm frightened. It's in the blood, I think. They were very pleased about it. I burnt somebody's curtain when I was four, and they gave me a cake."], ["", "He looks at the wall. There are a lot of marks."]]},
+    {"id": "come", "ask": "Come back with me. Let's open those doors.", "lines": [["", "He starts laughing, and then he sees that you mean it."], ["cael", "There's a lot of them. And there's the Host. You don't know him. He's so kind. That's the worst part, he's so kind to you."], ["", "He looks at the keys for a long time. Then he crawls over and picks them up, and holds them so that they can't make a noise."], ["cael", "All right. All right! I'll come. But I walk behind somebody. And if I start saying grace, hit me."]], "need": "cael_keys", "sets": "cael_in", "join": "cael"}
+   ]
+  },
+  "again": ["Sorry. I was somewhere else. I was there, mostly.", "I'm fine. Is somebody behind us? I'm fine.", "You don't have to be nice to me. It makes me look for the trick."],
+  "topics": [
+   {"id": "fire", "ask": "Can you control the fire?", "lines": [["cael", "I can start it. The stopping is a different thing, and I'm learning that one now."], ["cael", "If my eyes go bright, stand to the left. I don't know why. It never goes left."]]},
+   {"id": "eat", "ask": "You never eat with us.", "lines": [["cael", "I eat. I eat when you're asleep. Bread. Turnips, she keeps giving me turnips."], ["cael", "It's the bit before. Everybody sits down and goes quiet and looks at the food. I know that quiet. I know what comes after it."]]},
+   {"id": "host", "ask": "Tell me about the Host.", "lines": [["cael", "He taught me to read. He cut my hair. He'd put the best piece on my plate, and he'd wait until I'd finished it."], ["", "He turns one of the keys over and over between his fingers."], ["cael", "He had a daughter. She never came to supper. They said the Guest was using her, and we had to be quiet outside her door. I used to hear her through it. It talked all night. Then once, right at the end, it stopped, and it was only a woman, crying, and asking what year it was."], ["cael", "Ten days ago. I think that's what woke me up as well."]], "place": "camp", "rests": 1, "need": "joined_cael", "unless": "cult_served", "sets": "cael_host"},
+   {"id": "grace", "ask": "I heard you talking in your sleep.", "lines": [["cael", "What did I say? Was it the grace? It was the grace."], ["", "He pulls his blanket round himself. The fire leans towards him, a little, like a dog."], ["cael", "There was a man in the fourth cell. The one who asked my name. He asked it because it was his son's name too. Cael. I'd taken him water for a month."], ["cael", "Then it was a feast day, and they gave me my plate, and I'd eaten half of it before I thought, the fourth cell was empty this morning."]], "place": "camp", "rests": 2, "need": "cael_host", "sets": "cael_fourth", "choose": [{"say": "\"You were a child, and they lied to you.\"", "lines": [["cael", "I was nineteen."], ["", "He says it very quietly. But a bit later he moves his blanket. It's closer to the others than it was."], ["cael", "Thanks, though. Nobody's ever argued for me before. You're not very good at it."]], "sets": "cael_kind", "gain": "fourth_key", "hope": 1}, {"say": "\"Then you owe him. Open the rest.\"", "lines": [["cael", "Yes. Yes. That's it. That's what I've been trying to say, everyone keeps telling me it's all right."], ["", "He takes the key to the fourth cell off the ring, and he puts it in your hand."], ["cael", "You keep that one. If I run again, throw it at me."]], "sets": "cael_owes", "gain": "fourth_key", "hope": 1}]},
+   {"id": "freed", "ask": "You opened them yourself.", "lines": [["cael", "All nine. My hands were shaking so much that I dropped the ring, and one of them picked it up and gave it back to me. Through the bars! Why would you give it back?"], ["cael", "One of them asked me my name. I told him this time."]], "need": "cult_freed", "hope": 1}
+  ],
+  "stay": [["cael", "I'll stay where the fire is. It stays where I am, anyway."]],
+  "back": [["cael", "Yes. Good. I don't like it when it's quiet and I'm the one in it."]],
+  "remarks": [
+   {"line": "They hang those so you know whose table it is. We're close.", "zone": "greatwood"},
+   {"line": "Don't talk. Don't knock. They leave the door open on purpose.", "zone": "cult"},
+   {"line": "Is anyone else hot? No. Of course not. Sorry.", "zone": "hollow|burrow"},
+   {"line": "People just leave bread on the windowsill here? And nobody thinks that's frightening?", "zone": "village"}
+  ],
+  "leaves": {
+   "when": "cult_served",
+   "lines": [["", "Cael's blanket is folded. The ring of keys is lying on top of it, all nine of them."], ["", "Next to it, in ash, on a flat stone, he's written something. \"You had her by the hand. I only ever took them water.\""], ["", "Nobody saw him go. The fire on that side has burnt right down."]]
+  },
+  "camp": {"pose": "kneel", "seat": "edge"}
+ },
+ "nights": [
+  {"id": "first", "need": [], "who": [], "lines": [["", "You make a fire, and you put things round it, and after a while it looks as if somebody lives here."]]},
+  {"id": "leaves", "leaves": "cael"},
+  {"id": "soup", "need": ["joined_marta", "joined_ismay"], "who": ["ismay", "marta"], "lines": [["ismay", "It's turnip. With turnip. I cut half of them into squares, so it feels like two things."], ["marta", "It tastes like hot water that's heard of a turnip."], ["ismay", "Oh. Is that bad?"], ["", "Marta holds her bowl out for more. She doesn't look at anybody while she does it."]]},
+  {"id": "snore", "need": ["joined_oswin", "joined_marta"], "who": ["oswin", "marta"], "lines": [["marta", "Priest. If you snore tonight, I'm going to put you in a tree."], ["oswin", "I've been told it's very soothing. By a man who was deaf."], ["marta", "Which tree would you like?"]]},
+  {"id": "bell", "need": ["joined_nine", "joined_oswin"], "who": ["nine", "oswin"], "lines": [["nine", "May I ask who rings the bell in your village?"], ["oswin", "Me. At dusk. More or less at dusk. When I remember. Why?"], ["nine", "How many strokes?"], ["oswin", "Until somebody shouts at me to stop."], ["", "Nine needs a moment. It's the worst thing anybody has ever told him."]]},
+  {"id": "lock", "need": ["joined_nettle", "joined_ismay"], "who": ["nettle", "ismay"], "lines": [["nettle", "So you nailed him in. With nails. Why not a lock?"], ["ismay", "A lock's for keeping people out, love. Nails are for when you mean it."], ["", "Nettle thinks about that. She looks almost hurt, on behalf of locks."]]},
+  {"id": "count", "need": ["joined_nine", "joined_nettle"], "who": ["nine", "nettle"], "lines": [["nine", "There were eleven biscuits. There are now seven."], ["nettle", "Mice."], ["nine", "I did not hear any mice. I heard you."], ["nettle", "Doing an impression of mice!"]]},
+  {"id": "grace", "need": ["joined_cael", "joined_ismay"], "unless": "cult_served", "who": ["cael", "ismay"], "lines": [["", "Everybody has a bowl. For a moment it goes quiet, and Cael puts his down."], ["ismay", "Dumpling, Lady, the Bishop, Second Dumpling, Wet Foot, and the one that bites."], ["cael", "What? What's that?"], ["ismay", "Sheep, love. I thought somebody ought to say something, so I said the sheep."], ["", "He picks the bowl up again. He eats all of it, sitting there, with everyone."]]},
+  {"id": "skull", "need": ["joined_cael", "joined_marta"], "unless": "cult_served", "who": ["marta", "cael"], "lines": [["marta", "You're the one who burnt a hole in my good pelt."], ["cael", "I'm sorry. I'm really sorry. I had a dream."], ["marta", "Was it a good one?"], ["cael", "No."], ["", "She throws him the pelt. \"Then you'd better have it. It's ruined anyway. You can't make it worse.\""]]},
+  {"id": "cat", "need": ["joined_oswin", "joined_cael"], "unless": "cult_served", "who": ["oswin", "cael"], "lines": [["cael", "Do you think there's something you can do that's too bad? For your god, I mean."], ["oswin", "Oh, my boy. I hope not. I'm relying on it."]]}
+ ]
+}

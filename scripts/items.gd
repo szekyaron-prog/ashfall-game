@@ -6,7 +6,7 @@ class_name Items
 const RANKS := [Color8(112, 104, 94), Color8(150, 142, 128), Color8(92, 138, 96), Color8(196, 152, 66), Color8(178, 74, 52)]   # worn, plain, fine, rare, storied
 const SLOTS := [["weapon", "Weapon"], ["offhand", "Off hand"], ["charm", "Charm"], ["head", "Head"], ["shoulders", "Shoulders"], ["cloak", "Cloak"], ["body", "Body"], ["hands", "Hands"], ["legs", "Legs"], ["feet", "Feet"]]
 const DRAUGHTS_MAX := 9
-const WEAPON_WORTH := {"dagger": 18, "longsword": 60, "battleaxe": 70, "scythe": 110, "rapier": 55, "shortbow": 48, "roundShield": 26}
+const WEAPON_WORTH := {"dagger": 18, "longsword": 60, "battleaxe": 70, "scythe": 110, "crook": 130, "grace": 120, "rapier": 55, "shortbow": 48, "roundShield": 26}
 const KINDS := [["", "Everything"], ["weapon", "Weapons"], ["apparel", "Apparel"], ["supply", "Supplies"], ["paper", "Papers"], ["misc", "Odds and Ends"]]
 
 static var _all := {}

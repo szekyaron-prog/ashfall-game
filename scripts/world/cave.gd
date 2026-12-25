@@ -173,9 +173,9 @@ static func many(parent: Node3D, id: String, ts: Array, pale: float = 1.0) -> Mu
 	return mi
 
 
-static func column(parent: Node3D, pos: Vector3, height: float, thick: float = 1.0) -> void:
+static func column(parent: Node3D, pos: Vector3, height: float, thick: float = 1.0, pale: float = 1.0) -> void:
 	var w := height * 0.42 * thick
-	many(parent, "column%d" % (1 + absi(int(pos.x * 7.0)) % 2), [Transform3D(Basis(Vector3.UP, pos.x * 3.0).scaled(Vector3(w, height, w)), pos)])
+	many(parent, "column%d" % (1 + absi(int(pos.x * 7.0)) % 2), [Transform3D(Basis(Vector3.UP, pos.x * 3.0).scaled(Vector3(w, height, w)), pos)], pale)
 
 
 ## Height of the roof over a spot, from the shell's own points.

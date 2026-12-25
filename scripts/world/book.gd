@@ -48,6 +48,7 @@ var figure: HeroModel
 var _cam: Camera3D
 var _dressed := ""
 var turn := 0.35
+var who := "you"                        # whose pack and character pages these are: "you" or a companion
 
 
 func _init(screen: WildScreen, pictures: ItemArt) -> void:
@@ -64,6 +65,7 @@ func on() -> bool:
 func open(id: String) -> void:
 	if not on():
 		shown = 0.0
+		who = "you"
 		Sfx.play("step_leaf1", -9.0, 0.8)
 		if quest == "" or Quests.status(Quests.by_id(quest), w.state["flags"]) == "":
 			quest = Quests.tracked(w.state).get("id", "")
@@ -82,6 +84,7 @@ func open(id: String) -> void:
 
 func close() -> void:
 	tab = ""
+	w.company.redress()
 	w.viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	if view:
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -191,10 +194,13 @@ func wheel(dy: float) -> void:
 
 # ---------------- using things ----------------
 func use(id: String) -> void:
-	if id == "" or not Items.has(w.state, id):
+	if id == "" or not (Items.has(w.state, id) or _theirs(id)):
 		return
 	var o := Items.info(id)
-	if id == "draught":
+	if who != "you":
+		Party.give(w, who, id)
+		_dress_figure()
+	elif id == "draught":
 		w.drink()
 	elif o.has("use"):
 		w.consume(id)
@@ -206,11 +212,76 @@ func use(id: String) -> void:
 ## What pressing Enter on a thing does, as a word; "" when nothing.
 func verb(id: String) -> String:
 	var o := Items.info(id)
+	if who != "you":
+		if o.has("use") or id == "draught":
+			return "Give to %s" % Party.called(who)
+		if o.has("slot") and not o.get("fixed", false) and not id in ["cloak", "rags"]:
+			return ("" if o["slot"] == "weapon" else "Take back") if _theirs(id) else "Give to %s" % Party.called(who)
+		return ""
 	if o.has("use"):
-		return {"drink": "Drink", "eat": "Eat", "mend": "Mend"}[o["use"]] if w.helps(id) else ""
+		return {"drink": "Drink", "eat": "Eat", "mend": "Mend", "read": "Read"}[o["use"]] if w.helps(id) else ""
 	if o.has("slot") and not o.get("fixed", false):
 		return "Put away" if Items.is_worn(w.state, id) else ("Take in hand" if o["kind"] == "weapon" else "Wear")
 	return ""
+
+
+## Does the companion on the page have this on or in hand?
+func _theirs(id: String) -> bool:
+	return who != "you" and Items.info(id).has("slot") and Party.worn(w.state, who, Items.info(id)["slot"]) == id
+
+
+## What whoever is on the page has in a slot.
+func _worn(slot: String) -> String:
+	return Items.worn(w.state, slot) if who == "you" else Party.worn(w.state, who, slot)
+
+
+## Whose page this is: [character, numbers, how they are, name].
+func _whose() -> Array:
+	if who != "you" and not Party.has(w.state, who):
+		who = "you"
+	if who == "you":
+		return [w.hero_c, w.stats, w.state, w.hero_c.get("name", "")]
+	return [Party.character(who), Party.stats(w.state, who), Party.record(w.state, who), Party.character(who)["name"]]
+
+
+func _turn_to(id: String) -> void:
+	if who != id:
+		who = id
+		Sfx.play("step_leaf3", -14.0, 1.1)
+		_dress_figure()
+
+
+## A face in a round frame, with its middle at c.
+func portrait(id: String, c: Vector2, size: float, lit: bool = true) -> void:
+	w.draw_texture_rect(Hud.MEDAL, Rect2(c - Vector2.ONE * size / 2.0, Vector2.ONE * size), false)
+	var pic := w.faces.of(w, id)
+	if pic == null:
+		return
+	var rad := size * 0.385
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in 32:
+		var d := Vector2.from_angle(TAU * i / 32.0)
+		pts.append(c + d * rad)
+		uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+	w.draw_polygon(pts, PackedColorArray([Color.WHITE if lit else Color(0.55, 0.5, 0.46)]), uvs, pic)
+
+
+## You and everyone who has joined, to choose whose page to look at.
+func _draw_company(y: float) -> void:
+	var all := ["you"] + Party.joined(w.state)
+	if all.size() < 2:
+		return
+	var gap := minf(92.0, 640.0 / all.size())
+	for i in all.size():
+		var c := Vector2(HERO_AT.get_center().x + (i - (all.size() - 1) / 2.0) * gap, y)
+		var r := Rect2(c - Vector2(42, 42), Vector2(84, 84))
+		var hov := w.btn(r, _turn_to.bind(all[i]))
+		portrait(all[i], c, 86.0 if who == all[i] or hov else 78.0, who == all[i] or hov)
+		if who == all[i]:
+			UI.diamond(w, c + Vector2(0, 47), 5, UI.GOLD)
+		if all[i] != "you":
+			w.tip(r, Party.character(all[i])["name"], Party.sheet(all[i])["about"], "Walks with you" if all[i] in Party.active(w.state) else "At the camp", Party.sheet(all[i])["title"])
 
 
 func follow(id: String) -> void:
@@ -311,14 +382,14 @@ func _draw_pack() -> void:
 			w.draw_rect(Rect2(c.x - 26, c.y + 32, 52, 2), UI.GOLD)
 	UI.text(w, Items.KINDS[kind][1], "fell", 28, UI.BONE, Vector2(756, 184), "mr")
 	var cells := _cells()
-	if pick == "" or not Items.has(w.state, pick):
+	if pick == "" or not (Items.has(w.state, pick) or _theirs(pick)):
 		pick = cells[0][1] if not cells.is_empty() else ""
 	for n in COLS * ROWS:
 		var r := Rect2(90 + (n % COLS) * 96, 246 + (n / COLS) * 96, 92, 92)
 		if n < cells.size():
 			var id: String = cells[n][1]
 			cell(r, id, cells[n][2], w.btn(r, _choose.bind(id)))
-			if Items.is_worn(w.state, id):
+			if who == "you" and Items.is_worn(w.state, id):
 				UI.diamond(w, r.position + Vector2(15, 15), 7, UI.GOLD)
 		else:
 			cell(r, "", 0, false)
@@ -328,7 +399,7 @@ func _draw_pack() -> void:
 	for i in Items.SLOTS.size():
 		var s: Array = Items.SLOTS[i]
 		var r := Rect2(862 + (i % 3) * 134, 214 + (i / 3) * 142, 104, 104)
-		var id := Items.worn(w.state, s[0])
+		var id := _worn(s[0])
 		var hov := w.btn(r, _choose.bind(id), id != "")
 		cell(r, id, 1, hov)
 		if id == "":
@@ -344,9 +415,9 @@ func _draw_pack() -> void:
 		UI.text(w, ["Draught", "Lamp oil", "Purse"][i], "fell_i", 19, UI.BONE_DIM if n > 0 else UI.BONE_FAINT, Vector2(r.get_center().x, r.end.y + 4), "tc")
 	_draw_figure()
 	# the numbers that matter, under the figure
-	var s := w.stats
-	var wp := Items.info(w.state["weapon"]) if w.state["weapon"] != "" else {}
-	var rows := [["Hit Points", "%d / %d" % [int(w.state["hp"]), int(s["hp"])], "hp"], ["Evasion", str(int(s["evasion"])), "evasion"], ["Thresholds", "%d / %d" % [s["thr"][0], s["thr"][1]] if s["thr"] else "none", "thresholds"], ["Damage", String(wp.get("effect", "none")).trim_suffix(" damage"), "proficiency"]]
+	var s: Dictionary = _whose()[1]
+	var wp := Items.info(_worn("weapon")) if _worn("weapon") != "" else {}
+	var rows := [["Hit Points", "%d / %d" % [int(_whose()[2]["hp"]), int(s["hp"])], "hp"], ["Evasion", str(int(s["evasion"])), "evasion"], ["Thresholds", "%d / %d" % [s["thr"][0], s["thr"][1]] if s["thr"] else "none", "thresholds"], ["Damage", String(wp.get("effect", "none")).trim_suffix(" damage"), "proficiency"]]
 	for i in 4:
 		var x := 1340 + (i % 2) * 250
 		var y := 872 + (i / 2) * 50
@@ -398,7 +469,7 @@ func about(id: String) -> Array:
 		out.append("%s: %d of %d worn. All of it: %s" % [armor["name"], Items.pieces_on(w.state, armor), armor["pieces"].size(), armor["effect"]])
 	var o := Items.info(id)
 	if o.has("slot") and not Items.is_worn(w.state, id):
-		var now := Items.worn(w.state, o["slot"])
+		var now := _worn(o["slot"])
 		if now != "":
 			out.append("%s now: %s%s" % ["In hand" if o["slot"] == "weapon" else "Worn", Items.info(now)["name"], "" if Items.effect(now) == "" else " (%s)" % Items.effect(now)])
 	return out
@@ -454,12 +525,14 @@ func _dress_figure() -> void:
 			view.add_child(o)
 		figure = HeroModel.new()
 		view.add_child(figure)
-	var c := w.hero_c
-	var look := JSON.stringify([c.get("ancestry"), c.get("body"), w.state["weapon"], Items.worn(w.state, "offhand"), Items.outfit(w.state)])
+	var c: Dictionary = w.hero_c if who == "you" else Party.look(w.state, who)
+	var on: Array = Items.outfit(w.state) if who == "you" else c["outfit"]
+	var held := [_worn("weapon"), _worn("offhand") if who == "you" or not Party.sheet(who).has("offhand") or _worn("offhand") != "" else String(Party.sheet(who)["offhand"])].filter(func(i): return i != "")
+	var look := JSON.stringify([who, c.get("ancestry"), c.get("body"), held, on])
 	if look == _dressed:
 		return
 	_dressed = look
-	figure.dress_as(c, [w.state["weapon"], Items.worn(w.state, "offhand")].filter(func(i): return i != ""), Items.outfit(w.state))
+	figure.dress_as({"cls": "", "hairStyle": "", "face": {}}.merged(c, true), held, on)
 	figure.play("Idle")
 	var h := figure.height
 	_cam.look_at_from_position(Vector3(0, h * 0.62, h * 2.55), Vector3(0, h * 0.49, 0))
@@ -476,13 +549,18 @@ func _draw_figure() -> void:
 		w.draw_circle(Vector2.ZERO, 210.0 - i * 26.0, Color(0.55, 0.42, 0.28, 0.035))
 	w.draw_set_transform(Vector2.ZERO)
 	w.draw_texture_rect(view.get_texture(), HERO_AT, false)
-	UI.text(w, w.hero_c.get("name", ""), "black", 40, UI.BONE, Vector2(HERO_AT.get_center().x, HERO_AT.end.y - 14), "tc", 0, true)
+	var them := Party.joined(w.state).size() > 0
+	UI.text(w, _whose()[3], "black", 34 if them else 40, UI.BONE, Vector2(HERO_AT.get_center().x, HERO_AT.end.y - (44 if them and tab == "pack" else 14)), "tc", 0, true)
+	if them:
+		_draw_company(HERO_AT.end.y + (86 if tab == "hero" else -HERO_AT.size.y + 44))
 
 
 # ---------------- character ----------------
 func _draw_hero() -> void:
-	var c := w.hero_c
-	var s := w.stats
+	var q0 := _whose()
+	var c: Dictionary = q0[0]
+	var s: Dictionary = q0[1]
+	var st: Dictionary = q0[2]
 	var d: Dictionary = Game.data
 	var anc = Game.by_id(d["ANCESTRIES"], c.get("ancestry"))
 	var com = Game.by_id(d["COMMUNITIES"], c.get("community"))
@@ -499,8 +577,8 @@ func _draw_hero() -> void:
 		UI.text(w, t["name"], "fell", 24, UI.BONE, p + Vector2(0, 56), "tc")
 		w.tip(Rect2(p - Vector2(70, 56), Vector2(140, 146)), t["name"], t["desc"], t["verbs"], "Trait")
 	_head("Standing", 90, 476, 480)
-	var rows := [["Hit Points", "%d / %d" % [int(w.state["hp"]), int(s["hp"])], "hp"], ["Stress", "%d / %d" % [int(w.state["stress"]), int(s["stress"])], "stress"], ["Hope", "%d / 6" % int(w.state["hope"]), "hope"],
-		["Evasion", str(int(s["evasion"])), "evasion"], ["Thresholds", "%d / %d" % [s["thr"][0], s["thr"][1]] if s["thr"] else "none", "thresholds"], ["Armor Slots", "%d / %d" % [int(w.state["armor"]), w.armor_max()], "armor"]]
+	var rows := [["Hit Points", "%d / %d" % [int(st["hp"]), int(s["hp"])], "hp"], ["Stress", "%d / %d" % [int(st["stress"]), int(s["stress"])], "stress"], ["Hope", "%d / 6" % int(st["hope"]), "hope"],
+		["Evasion", str(int(s["evasion"])), "evasion"], ["Thresholds", "%d / %d" % [s["thr"][0], s["thr"][1]] if s["thr"] else "none", "thresholds"], ["Armor Slots", "%d / %d" % [int(st["armor"]), int(s["score"])], "armor"]]
 	for i in rows.size():
 		var y := 520 + i * 48
 		UI.text(w, rows[i][0], "serif", 25, UI.BONE_DIM, Vector2(90, y))
@@ -700,6 +778,14 @@ func _rect(id: String) -> Rect2:
 
 func _look_here() -> void:
 	sheet = _here()
+	if w.zone == "camp":   # the sheet of the country it was made in
+		for id in maps:
+			if maps[id]["zone"] == w.state["camp"]["zone"]:
+				sheet = id
+				ppm = _least()
+				at = _rect(id).get_center()
+				_keep_on_sheet()
+		return
 	if sheet != "":
 		ppm = maxf(_least(), 11.0)
 		at = w.pos
@@ -776,8 +862,11 @@ func _uncover() -> void:
 
 ## The areas of a quest's live leads that lie on a sheet.
 func _areas(q: Dictionary, id: String = "") -> Array:
-	var r := _rect(id if id != "" else (_here() if _here() != "" else sheet))
+	id = id if id != "" else (_here() if _here() != "" else sheet)
 	var out := []
+	if id == "":
+		return out
+	var r := _rect(id)
 	for s in Quests.leads(q, w.state["flags"]):
 		if s.has("area") and s["area"] != null and r.has_point(Vector2(s["area"][0], s["area"][1])):
 			out.append({"at": Vector2(s["area"][0], s["area"][1]), "r": float(s["area"][2])})

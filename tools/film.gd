@@ -1,6 +1,7 @@
 extends Node
 ## Test camera: plays a screen by itself and saves a picture every few seconds.
 ## godot -- --test --film=DIR --open=intro --params='{"stage":"after"}' --every=1.5 --count=40 [--call=name]
+## --walk: only the "bot" steps, to their end, without any pictures (works with --headless).
 ## --cuts: a picture at every line and camera cut instead, after the first --from=N. params "talk": "marta" starts that conversation.
 
 func run(main: Node, dir: String) -> void:
@@ -42,7 +43,7 @@ func run(main: Node, dir: String) -> void:
 		p["character"] = cr.c.duplicate(true)
 		cr.free()
 	randomize()
-	if "--cuts" in OS.get_cmdline_user_args():
+	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures":
 		RenderingServer.render_loop_enabled = false
 	main.go(o["open"], p)
 	var tree := main.get_tree()
@@ -51,11 +52,27 @@ func run(main: Node, dir: String) -> void:
 	if p.has("bot"):
 		var bot = load("res://tools/bot.gd").new()
 		add_child(bot)
+		if "--walk" in OS.get_cmdline_user_args():      # no pictures: only the walk, to its end
+			await bot.run(main.current, p["bot"])
+			tree.quit()
+			return
 		bot.run(main.current, p["bot"])
 	if p.has("quests"):
 		var tour = load("res://tools/quest_tour.gd").new()
 		add_child(tour)
 		tour.run(main.current, [int(p["quests"])])
+	if p.has("harrow"):
+		var tour = load("res://tools/harrow_tour.gd").new()
+		add_child(tour)
+		tour.tour(main.current, p["harrow"])
+	if p.has("opening"):
+		var tour = load("res://tools/opening_tour.gd").new()
+		add_child(tour)
+		tour.tour(main)
+	if p.has("company"):
+		var tour = load("res://tools/company_tour.gd").new()
+		add_child(tour)
+		tour.tour(main.current, p["company"])
 	if p.has("answers"):
 		_answer(main, p["answers"])
 	if o["call"] != "":
