@@ -15,6 +15,9 @@ uniform float shore = 1.0;
 uniform sampler2D road_t : repeat_disable, filter_linear_mipmap_anisotropic;   // r height, g standing water, b mud
 uniform vec4 road_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float road_on = 0.0;
+uniform sampler2D floor_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;   // bare black earth under the old trees
+uniform sampler2D floor_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float wild = 0.0;
 uniform vec3 sky_c = vec3(0.0);     // what lies in the puddles: the grey above, and the low sun
 uniform vec3 glow_c = vec3(0.0);
 uniform vec3 glow_dir = vec3(0.0, 1.0, 0.0);
@@ -42,6 +45,17 @@ void fragment() {
 	float m = smoothstep(0.5, 0.7, w.b * 0.75 + n * 0.5 + (n2 - 0.5) * 0.3) * (1.0 - g * 0.8);
 	a = mix(a, texture(moss_a, p * 0.6).rgb * vec3(0.27, 0.3, 0.19), m);
 	rough = mix(rough, 0.95, m);
+	if (wild > 0.0) {
+		float d1 = texture(noise, p * 0.021 + 0.37).r;
+		float bare = smoothstep(0.5, 0.62, d1 * 0.62 + n2 * 0.38 - m * 0.12) * wild;
+		vec3 fl = texture(floor_a, p * 0.55).rgb;
+		float crack = 1.0 - smoothstep(0.16, 0.4, fl.g);
+		a = mix(a, fl * vec3(0.27, 0.225, 0.185) * mix(1.0, 0.45, crack), bare);
+		nm = mix(nm, texture(floor_n, p * 0.55).rgb, bare);
+		rough = mix(rough, mix(0.34, 0.8, n), bare);
+		a *= mix(1.0, mix(0.8, 1.3, d1), wild);          // rot and shade
+		a = mix(a, vec3(dot(a, vec3(0.33))), 0.25 * wild);
+	}
 	vec2 slope = vec2(0.0);
 	float water = 0.0;
 	if (road_on > 0.5) {
@@ -80,7 +94,7 @@ void fragment() {
 	if (cave > 0.5) { a *= vec3(0.75, 0.68, 0.6); }
 	ALBEDO = a * mix(0.72, 1.12, n);
 	ROUGHNESS = rough;
-	SPECULAR = mix(0.42, 0.6, water);
+	SPECULAR = mix(0.42, mix(0.6, 0.22, wild), water);
 	if (water > 0.0) {
 		vec3 vw = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 		float fr = 0.05 + 0.95 * pow(1.0 - clamp(vw.y, 0.0, 1.0), 3.5);

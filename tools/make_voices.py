@@ -1,4 +1,4 @@
-"""Voices of the game: every spoken line of opening.json, alignment.json and dunmarrow.json, spoken by
+"""Voices of the game: every spoken line of opening.json, alignment.json, dunmarrow.json and hollow.json, spoken by
 Chatterbox Turbo (Resemble AI, MIT, https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX).
 The voices in tools/voices are invented: blends of Kokoro's computer voices (Apache 2.0), made deeper
 or higher. Nobody's recording is used. No rasp, breath or other noise is added: Chatterbox copies it.
@@ -16,7 +16,7 @@ R = 24000
 START, STOP, QUIET = 6561, 6562, 4299
 CAST = {"": "narrator", "Captain Hasp": "captain", "First Sailor": "pike", "Second Sailor": "wick", "Crew": "sailor", "Boatswain Tolly": "tolly",
         "The Voice": "voice", "The Asker": "demon", "door_weaver": "folk_f", "door_smith": "folk_m", "door_carter": "sailor", "door_old": "folk_f",
-        "door_baker": "folk_m", "door_bett": "folk_f"}
+        "door_baker": "folk_m", "door_bett": "folk_f", "A man's voice": "hob"}
 CROWD = ["sailor", "pike", "folk_m", "wick"]
 # how a line is played: start of the line -> [cue the model knows, loudness]
 ACT = [("Up! Come on", "[angry]", 1.25), ("Don't look it in the eye", "[whispering]", .8), ("That's what Tam said", "[fear]", 1.15), ("Because it's a murderer", "[angry]", 1.35),
@@ -24,9 +24,9 @@ ACT = [("Up! Come on", "[angry]", 1.25), ("Don't look it in the eye", "[whisperi
        ("Well. That makes my", "[chuckle]", 1), ("Go on, Tolly!", "[angry]", 1.4), ("Captain? There's someone", "[fear]", .9), ("My name is Aldric", "[fear]", 1.05),
        ("Everyone who could steer", "[fear]", 1.1), ("It's getting warmer", "[whispering]", .8), ("It's awake.", "[whispering]", .85), ("It's turned its back", "[surprised]", 1.25),
        ("A log swings", "[surprised]", 1.2), ("There's no room. I'm", "[fear]", .8), ("Please don't tell them", "[fear]", .9), ("You gave me a fright", "[laugh]", 1.05),
-       ("Please. Please come in", "[fear]", .95), ("Your cheek is on", "", .85), ("Everything goes dark", "", .8)]
+       ("Please. Please come in", "[fear]", .95), ("Ansel? Ansel, I'm in here", "[fear]", 1.0), ("Your cheek is on", "", .85), ("Everything goes dark", "", .8)]
 # spelled for the ear
-SAY = {"OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR.": "Osh veloon tah. Osh tah-mar enn. Ear-em sool ah-shar.", "draughts": "drafts", "draught": "draft", "draughty": "drafty", "Wystan": "Wistan"}
+SAY = {"OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR.": "Osh veloon tah. Osh tah-mar enn. Ear-em sool ah-shar.", "draughts": "drafts", "draught": "draft", "draughty": "drafty", "Wystan": "Wistan", "ANSEL IM IN HERE.": "Ansel, I'm in here.", "I'M HERE TOO, HOB.": "I'm here too, Hob."}
 SILENT = ("_about", "start_objective", "beast_name", "end_title")
 
 
@@ -83,6 +83,13 @@ def village():
     for k, t in d["narration"].items():
         if k != "v_end_title":
             yield "", t
+    for k, t in load("hollow")["narration"].items():     # the wood above the village, and the stag in it
+        if k not in SILENT:
+            yield "A man's voice" if k in ("h_voice", "h_voice_1") else "", t
+    for who, p in load("traders").items():             # what they say over the goods; the player's "ask" stays silent
+        if isinstance(p, dict):
+            for k in ("hello", "deal", "none", "broke", "haggle", "offended"):
+                yield who, p[k]
 
 
 def key(who, t):

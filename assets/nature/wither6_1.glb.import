@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bjs888wav14n0"
-path="res://.godot/imported/cave.glb-ec733741ba1eca67b2702bd1afb1bb64.scn"
+uid="uid://iaw8wvrgp14i"
+path="res://.godot/imported/wither6_1.glb-1aac99f59427909069d4a4bf5da88a23.scn"
 
 [deps]
 
-source_file="res://assets/props/cave.glb"
-dest_files=["res://.godot/imported/cave.glb-ec733741ba1eca67b2702bd1afb1bb64.scn"]
+source_file="res://assets/nature/wither6_1.glb"
+dest_files=["res://.godot/imported/wither6_1.glb-1aac99f59427909069d4a4bf5da88a23.scn"]
 
 [params]
 

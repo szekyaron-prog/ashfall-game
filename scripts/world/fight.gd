@@ -12,6 +12,12 @@ const THR := [8, 15]                # beast's major and severe thresholds
 const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
 const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
 
+# another fight may set its own (see deer_fight.gd)
+var arena := WildsC
+var diff := DIFF
+var thr := THR
+var reach := REACH
+
 var w: WildScreen
 var beast: Beast
 var on := false
@@ -65,6 +71,24 @@ func place() -> void:
 	beast.play("sleep", 0.0, 60.0)
 
 
+## The beast as it fell, for a game loaded after the fight.
+func lay_dead(at: Vector2, yaw: float) -> void:
+	place()
+	beast.global_position = Vector3(at.x, 0.03, at.y)
+	beast.facing = yaw
+	beast.rotation.y = yaw
+	beast.dead = true
+	beast.play("die", 0.0, 7.0)
+	beast.act_t = 5.0
+	w.land.block(at, 1.1)
+	_remains()
+
+
+## What can be taken from it, from whichever side one stands.
+func _remains() -> void:
+	w.lootable("den_beast", beast.flat(), 0.5, func(): return not on, 4.2)
+
+
 # ---------------- dice, unseen ----------------
 static func dmg_roll(spec: String, crit: bool = false) -> int:
 	var s := spec.get_slice(" ", 0)
@@ -83,7 +107,7 @@ static func marks(dmg: int, thr: Array) -> int:
 
 
 func beast_diff() -> int:
-	return DIFF + (2 if cover else 0) - diff_mod
+	return diff + (2 if cover else 0) - diff_mod
 
 
 func evasion() -> int:
@@ -237,9 +261,8 @@ func _slip(side: String) -> void:
 		choosing = true
 
 
-static func _inside(p: Vector2, r: float = 7.6) -> Vector2:
-	var d := p - WildsC
-	return WildsC + d.limit_length(r)
+func _inside(p: Vector2, r: float = 7.6) -> Vector2:
+	return arena + (p - arena).limit_length(r)
 
 
 const WildsC := Vector2(0, -447)
@@ -302,14 +325,14 @@ func _strike() -> void:
 	if not tail_up:
 		beast.face(w.pos)
 	picked = "rush"
-	await w.dash(b + off * REACH, 4.9)
+	await w.dash(b + off * reach, 4.9)
 	if not r["ok"] and not tail_up:
 		beast.play("dodge", 0.65, 18.0)
 	await w.strike_motion(r["ok"])
 	_show_roll(r)
 	if r["ok"]:
 		var dmg := dmg_roll(wp["damage"], r["crit"]) + dmg_bonus
-		var n := marks(dmg, THR) + (1 if follow_up else 0)
+		var n := marks(dmg, thr) + (1 if follow_up else 0)
 		follow_up = false
 		Sfx.play("hit_flesh", 0.0)
 		w.shake = 0.55
@@ -358,7 +381,7 @@ func _spell() -> void:
 			dmg = maxi(dmg, dmg_roll("d8+2", r["crit"]) + dmg_bonus)
 			volatile = false
 		Sfx.play_at("thunder", beast, -10.0, 1.6)
-		_wound(marks(dmg, THR), dmg)
+		_wound(marks(dmg, thr), dmg)
 	else:
 		beast.play("dodge", 0.6, 16.0)
 	await w.wait(1.0)
@@ -564,7 +587,7 @@ func _arrive() -> void:
 func _maul(kind: String) -> void:
 	beast.play("")
 	var off := (beast.flat() - w.pos).normalized()
-	beast.go(w.pos + off * REACH, 5.4)
+	beast.go(w.pos + off * reach, 5.4)
 	await _arrive()
 	beast.stop()
 	beast.face(w.pos)
@@ -656,6 +679,8 @@ func _win() -> void:
 	Sfx.loop("amb_creek", -14.0, 3.0)
 	Music.play("music_den", 10.0)
 	w.land.block(beast.flat(), 1.1)
+	w.state["beast_at"] = [snappedf(beast.flat().x, 0.01), snappedf(beast.flat().y, 0.01), snappedf(beast.facing, 0.01)]
+	_remains()
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
 	on = false
@@ -704,6 +729,15 @@ func update(dt: float) -> void:
 			beast.stop()
 
 
+## What the player should know about it, and about themselves.
+func _tags() -> Array:
+	return (["Tail raised"] if tail_up else []) + (["Behind a trunk, +2 Difficulty"] if cover else [])
+
+
+func _woes() -> Array:
+	return (["Mud in your eyes: disadvantage"] if mud else []) + (["Slipping: you cannot reposition"] if splash else [])
+
+
 func draw() -> void:
 	if over:
 		return
@@ -715,11 +749,7 @@ func draw() -> void:
 		if i < hp:
 			UI.diamond(w, c, 9.5, WorldScreen.FEAR_RED)
 		UI.diamond(w, c, 12, UI.with_a(UI.BONE, 130), true, 1.3)
-	var tags := []
-	if tail_up:
-		tags.append("Tail raised")
-	if cover:
-		tags.append("Behind a trunk, +2 Difficulty")
+	var tags := _tags()
 	if beast.rage:
 		tags.append("Enraged")
 	if fear > 0:
@@ -727,11 +757,7 @@ func draw() -> void:
 	UI.text(w, "   ·   ".join(tags), "fell_i", 22, UI.BONE_DIM, Vector2(960, 128), "tc", 0, true)
 	if turn != "player":
 		return
-	var mine := []
-	if mud:
-		mine.append("Mud in your eyes: disadvantage")
-	if splash:
-		mine.append("Slipping: you cannot reposition")
+	var mine := _woes()
 	if not mine.is_empty():
 		UI.text(w, "   ·   ".join(mine), "fell_i", 22, Color8(214, 150, 110), Vector2(960, 158), "tc", 0, true)
 	if not choosing:

@@ -81,6 +81,14 @@ const SHIP := {
 		"outfit": [["Peasant/Body", 2, "#8c8272"], ["Peasant/Arms", 2, "#8c8272"], ["Peasant/Legs", 1, "#7a6c58"], ["Peasant/Feet", 1, "#6c6054"], ["Gear/Belt", 1, "#4c3a2c"], ["Gear/Mantle", 1, "#3a342c"]]},
 }
 
+## Two soldiers of the Last Vigil who went into the Hollow Wood: the one it swallowed, and his friend.
+const HOB := {"body": "male", "hairStyle": "Rough", "hair": "#6b4a2a", "skin": "#d9a77f", "complexion": "Weathered",
+	"face": {"Cheeks_Hollow": 1.0, "Cheekbones_High": 0.8, "Ears_Large": 0.7}, "build": {"limb": 0.88, "wide": 0.92},
+	"outfit": [["Peasant/Body", 2, "#8a7c68"], ["Peasant/Arms", 2, "#8a7c68"], ["Ranger/Legs", 2, "#8c8478"]]}
+const ANSEL := {"body": "male", "hairStyle": "Cropped", "beard": "Short", "hair": "#5a5048", "skin": "#8d8474", "complexion": "Old",
+	"face": {"Cheeks_Hollow": 0.9, "Nose_Long": 0.5, "Brow_Heavy": 0.4}, "build": {"shoulders": 1.05},
+	"outfit": [["Ranger/Arms", 2, "#6a6662"], ["Ranger/Legs", 2, "#6a6662"], ["Ranger/Feet", 2, "#5c5854"], ["Gear/Mail", 1, "#5e5e60"], ["War/Strips", 1, "#2a2624"], ["Gear/Belt", 1, "#4c3a2c"]]}
+
 const CREW := [
 	{"body": "male", "hairStyle": "Rough", "beard": "Full", "hair": "#3a2418", "skin": "#b07a52", "complexion": "Weathered",
 		"face": {"Nose_Wide": 0.8, "Cheeks_Full": 0.6, "Brow_Heavy": 0.7}, "build": {"wide": 1.06, "limb": 1.08},

@@ -13,6 +13,7 @@ const ARENA := Vector2(0, -447)
 const ARENA_R := 10.5
 const STRAW := [Vector2(-1.9, -104.9), Vector2(1.8, -105.8), Vector2(-1.5, -106.9), Vector2(2.0, -107.8), Vector2(-2.0, -108.8), Vector2(1.5, -109.7), Vector2(-1.4, -110.6)]
 const RHYME := Vector2(-3.1, -99.6)
+const WITCH := [Vector3(-10.8, -35.5, 0.95), Vector3(3.6, -50.5, 1.1), Vector3(-5.2, -71.5, 1.0), Vector3(12.8, -76.8, 1.15), Vector3(-13.2, -80.5, 1.05), Vector3(9.6, -99.0, 1.0)]   # x, z, size
 const FAINT := 0.5            # glow of an unlit rune
 const WATER := 6.35          # creek level
 
@@ -30,6 +31,7 @@ var dam: Node3D
 var stones := {}             # id -> {node, glyph, light}
 var hung: Array[Node3D] = []   # the straw figures, swaying
 var flood: Node3D
+var eyes := []               # what looks back out of the dark: {node, away}
 var bark_m := {}
 var fol_m := {}
 var rock_m: StandardMaterial3D
@@ -220,14 +222,14 @@ func _ground(cave: float) -> ShaderMaterial:
 
 
 ## The puddles mirror this air (the same settings that Mood.make gets).
-func mirror(o: Dictionary) -> void:
+func mirror(o: Dictionary, bright: float = 0.17) -> void:
 	var f: Color = o.get("fog", Color(0.1, 0.12, 0.13))
 	var g: Color = o.get("glow", Color.BLACK)
 	var k: float = o.get("glow_power", 0.2)
 	var s: Color = o.get("sun", Color(0.6, 0.7, 0.85))
 	f = f.lerp(Color(s.r, s.g, s.b) * f.get_luminance() * 1.2, 0.45)   # the sun warms the haze
-	ground_m.set_shader_parameter("sky_c", Vector3(f.r, f.g, f.b) * 0.17)
-	ground_m.set_shader_parameter("glow_c", Vector3(g.r, g.g, g.b) * k * 0.7)
+	ground_m.set_shader_parameter("sky_c", Vector3(f.r, f.g, f.b) * bright)
+	ground_m.set_shader_parameter("glow_c", Vector3(g.r, g.g, g.b) * k * 0.7 * bright / 0.17)
 	ground_m.set_shader_parameter("glow_dir", o.get("sun_dir", Vector3.UP))
 
 
@@ -241,6 +243,9 @@ func road(id: String, rect: Rect2) -> void:
 func build(with_out: bool) -> void:
 	_materials()
 	road("forest_road", Rect2(-30, -126, 60, 124))
+	ground_m.set_shader_parameter("floor_a", load("res://assets/nature/wood_floor.png"))
+	ground_m.set_shader_parameter("floor_n", load("res://assets/nature/wood_floor_n.png"))
+	ground_m.set_shader_parameter("wild", 1.0)
 	if with_out:
 		out = Node3D.new()
 		add_child(out)
@@ -350,43 +355,97 @@ func _forest() -> void:
 			sets[cell] = []
 		var b := Basis.from_euler(Vector3(rng.randfn(0, lean), rng.randf() * TAU, rng.randfn(0, lean))).scaled(Vector3(size, size * rng.randf_range(0.92, 1.1), size))
 		sets[cell].append(Transform3D(b, Vector3(x, height(x, z) - sink, z)))
-	# trees, thickest along the edge of the open ground
-	var x := -46.0
-	while x < 46.0:
+	var wood := {}   # what Nature plants: kind -> [Transform3D]
+	var grow := func(id: String, x: float, z: float, size: float, sink: float, lean: float) -> void:
+		if not wood.has(id):
+			wood[id] = []
+		var b := Basis.from_euler(Vector3(rng.randfn(0, lean), rng.randf() * TAU, rng.randfn(0, lean))).scaled(Vector3(size, size * rng.randf_range(0.92, 1.12), size))
+		wood[id].append(Transform3D(b, Vector3(x, height(x, z) - sink, z)))
+	for w: Vector3 in WITCH:
+		grow.call("witchtree", w.x, w.y, w.z, 0.25, 0.03)
+		block(Vector2(w.x, w.y), Nature.trunk("witchtree", w.z))
+	# trees: bare trunks where one walks, then a wall of boughs down to the ground
+	var x := -44.0
+	while x < 44.0:
 		var z := -128.0
 		while z < -6.0:
-			var px := x + rng.randf_range(-1.7, 1.7)
-			var pz := z + rng.randf_range(-1.7, 1.7)
+			var px := x + rng.randf_range(-1.6, 1.6)
+			var pz := z + rng.randf_range(-1.6, 1.6)
 			var p := Vector2(px, pz)
 			var o := open_d(p)
 			var pd := path_d(p)
-			z += 4.3
+			z += 3.7
 			if pz > -11.0 and rng.randf() < 0.45:
 				continue
-			if absf(pz - _creek_z(px)) < 2.4 or p.distance_to(Vector2(0, -119)) < 8.0 and absf(px) < 3.5:
+			if absf(pz - _creek_z(px)) < 2.2 or p.distance_to(Vector2(0, -119)) < 8.0 and absf(px) < 3.5:
 				continue
 			if p.distance_to(CLEARING) < 11.0 or pd < 2.9:
 				continue
-			var inside := o < 0.4
-			if inside and (rng.randf() < 0.45 or _near_mark(p)):
+			if WITCH.any(func(w): return p.distance_to(Vector2(w.x, w.y)) < 4.6 * w.z):
 				continue
-			if o > 26.0 and rng.randf() < 0.4:
+			var inside := o < 0.4
+			if inside and (rng.randf() < 0.55 or _near_mark(p)):
+				continue
+			if o > 16.0 and rng.randf() < 0.35 or o > 30.0:
 				continue
 			var k := rng.randf()
 			var near_shore: bool = pz > -20.0
-			if near_shore and k < 0.45 or not near_shore and k < 0.16:
+			if near_shore and k < 0.4 or not near_shore and k < 0.05:
 				put.call(["gnarl_a", "gnarl_b"][rng.randi() % 2], "old", px, pz, rng.randf_range(0.95, 1.6), 0.1, 0.09)
 				if o < 3.0:
 					block(p, 0.55)
-			elif k < 0.22:
-				put.call("dead_tree", "dead", px, pz, rng.randf_range(0.9, 1.4), 0.1, 0.1)
-				if o < 3.0:
-					block(p, 0.42)
-			else:
-				put.call(["fir_a", "fir_b", "fir_c"][rng.randi() % 3], "bark", px, pz, rng.randf_range(0.8, 1.15), 0.12, 0.025)
-				if o < 3.0:
+			elif o < 2.4:
+				# standing by the way: dead wood and high-boughed firs
+				if k < 0.42:
+					var id: String = ["wither1", "wither2", "wither3", "wither4", "wither7", "wither3"][rng.randi() % 6]
+					var s := rng.randf_range(0.6, 0.85) if id in ["wither1", "wither2"] else rng.randf_range(0.85, 1.25)
+					grow.call(id, px, pz, s, 0.12, 0.07)
+					block(p, Nature.trunk(id, s))
+				elif k < 0.7:
+					put.call(["fir_a", "fir_b", "fir_c"][rng.randi() % 3], "bark", px, pz, rng.randf_range(0.8, 1.15), 0.12, 0.025)
 					block(p, 0.6)
-		x += 4.3
+				else:
+					var s := rng.randf_range(1.5, 2.1)
+					grow.call("fir2", px, pz, s, 0.1, 0.03)
+					block(p, Nature.trunk("fir2", s))
+			elif k < 0.2:
+				var id: String = ["wither1", "wither2", "wither5", "wither6", "wither3", "wither4"][rng.randi() % 6]
+				grow.call(id, px, pz, rng.randf_range(0.5, 0.75) if id in ["wither5", "wither6"] else rng.randf_range(0.7, 1.15), 0.15, 0.08)
+			elif k < 0.29:
+				grow.call(["maple1", "maple2", "maple3", "maple4"][rng.randi() % 4], px, pz, rng.randf_range(0.9, 1.3), 0.1, 0.05)
+			elif k < 0.42:
+				grow.call(["fir4", "fir5"][rng.randi() % 2], px, pz, rng.randf_range(1.2, 2.0), 0.15, 0.05)
+			else:
+				grow.call(["fir1", "fir2", "fir3", "fir6"][rng.randi() % 4], px, pz, rng.randf_range(1.45, 2.25), 0.2, 0.035)
+		x += 3.7
+	# thicket: young firs and maples that close the gaps between the trunks
+	for i in 1500:
+		var p := Vector2(rng.randf_range(-32, 32), rng.randf_range(-124, -10))
+		var o := open_d(p)
+		if o < 0.5 or o > 11.0 or path_d(p) < 2.4 or _near_mark(p) or height(p.x, p.y) < WATER + 0.2:
+			continue
+		if n1.get_noise_2d(p.x * 3.0 - 90.0, p.y * 3.0) < -0.12 or rng.randf() < 0.35:
+			continue
+		if rng.randf() < 0.62:
+			grow.call(["fir7", "fir8", "fir9"][rng.randi() % 3], p.x, p.y, rng.randf_range(0.7, 1.4 + minf(o, 4.0) * 0.28), 0.05, 0.08)
+		else:
+			grow.call(["sapling1", "sapling2", "sapling3"][rng.randi() % 3], p.x, p.y, rng.randf_range(0.5, 1.15), 0.03, 0.12)
+	# pale flowers in rings under the old trees and round the clearing
+	for w: Vector3 in WITCH:
+		for i in 26:
+			var a := TAU * i / 26.0 + rng.randf_range(-0.07, 0.07)
+			var q := Vector2(w.x, w.y) + Vector2(cos(a), sin(a)) * (4.9 + rng.randf_range(-0.25, 0.25)) * w.z
+			if height(q.x, q.y) < WATER + 0.2:
+				continue
+			if i % 3 == 0:
+				grow.call(["daisy1", "daisy2", "daisy3"][rng.randi() % 3], q.x, q.y, rng.randf_range(0.5, 0.85), 0.03, 0.15)
+			else:
+				put.call("toadstool", "bark", q.x, q.y, rng.randf_range(1.0, 2.0), 0.0, 0.08)
+	for i in 60:
+		var a := rng.randf() * TAU
+		var q := CLEARING + Vector2(cos(a), sin(a)) * rng.randf_range(6.5, 10.5)
+		if path_d(q) > 1.8:
+			grow.call(["daisy1", "daisy2", "daisy3"][rng.randi() % 3], q.x, q.y, rng.randf_range(0.45, 0.85), 0.03, 0.15)
 	# undergrowth: seas of bracken, nettles in the wet, dry grass where light falls, thorns along the edges
 	for i in 9800:
 		var px := rng.randf_range(-36, 36)
@@ -434,7 +493,7 @@ func _forest() -> void:
 		if rng.randf() < 0.6:
 			put.call("log", "old", px, pz, rng.randf_range(0.6, 1.1), 0.12, 0.06)
 		else:
-			put.call("stump", "old", px, pz, rng.randf_range(0.8, 1.4), 0.05, 0.04)
+			grow.call("witchstump", px, pz, rng.randf_range(0.7, 1.25), 0.08, 0.06)
 	for key in sets:
 		var id: String = key.get_slice("|", 0)
 		var mm := MultiMesh.new()
@@ -451,7 +510,7 @@ func _forest() -> void:
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.add_child(mi)
-		if id in ["fir_a", "fir_b", "fir_c", "gnarl_a", "gnarl_b", "dead_tree", "fir_young"]:
+		if id in ["fir_a", "fir_b", "fir_c", "gnarl_a", "gnarl_b", "fir_young"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var sm := MultiMesh.new()
 			sm.transform_format = MultiMesh.TRANSFORM_3D
@@ -463,6 +522,9 @@ func _forest() -> void:
 			si.multimesh = sm
 			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			out.add_child(si)
+	Nature.scatter(out, wood)
+	_charms()
+	_eyes()
 	# creek
 	var w := Kit.sea(out, Vector2(110, 16), Vector3(0, WATER, -62), 2.0)
 	var wm := w.material_override as ShaderMaterial
@@ -474,10 +536,78 @@ func _forest() -> void:
 	for i in 26:
 		var px := rng.randf_range(-20, 20)
 		_rock(out, Vector3(px, WATER - 0.35, _creek_z(px) + rng.randf_range(-3.0, 3.0)), rng.randf_range(0.18, 0.55), absf(px + 2) > 2.5)
-	# low mist
-	if not Mood.plain():
-		for q in [Vector3(-2, 8.6, -46), Vector3(0, 7.6, -63), Vector3(0, 8.9, -84), Vector3(0, 9.2, -102)]:
-			Mood.smoke(out, q, 14, 9.0, Vector3(13, 0.6, 9), Color(0.55, 0.62, 0.62, 0.055), 0.25, 14.0).preprocess = 14.0
+	Nature.mist(out, Rect2(-46, -130, 92, 124), height, 0.085, 1.5)
+
+
+## Three crossed sticks and a twist of hair, hung where the old trees reach over the way.
+func _charms() -> void:
+	var stick := Kit.mat(Color(0.13, 0.1, 0.075), 0.95, 0.0, "grain_n", 4.0)
+	var cord := Kit.mat(Color(0.2, 0.17, 0.12), 1.0)
+	var bone := Kit.mat(Color(0.4, 0.36, 0.28), 0.7)
+	var n := 0
+	for w: Vector3 in WITCH:
+		for i in 4:
+			var a := rng.randf() * TAU
+			var q := Vector2(w.x, w.y) + Vector2(cos(a), sin(a)) * rng.randf_range(2.2, 3.6) * w.z
+			var f := Node3D.new()
+			out.add_child(f)
+			f.position = Vector3(q.x, height(q.x, q.y) + rng.randf_range(3.4, 4.4), q.y)
+			f.rotation.y = rng.randf() * TAU
+			var y := -rng.randf_range(0.7, 1.5)
+			var r := rng.randf_range(0.16, 0.3)
+			Kit.beam(f, Vector3(0, 0.9, 0), Vector3(0, y, 0), 0.006, cord, 4)
+			var c := Vector3(0, y - r, 0)
+			var pts := []
+			for k in 3:
+				pts.append(c + Vector3(sin(TAU * k / 3.0), cos(TAU * k / 3.0), 0) * r)
+			for k in 3:
+				var d: Vector3 = (pts[(k + 1) % 3] - pts[k]) * 0.16
+				Kit.beam(f, pts[k] - d, pts[(k + 1) % 3] + d, 0.011, stick, 5)
+				Kit.ball(f, 0.02, pts[k], cord)
+			if n % 2 == 0:   # some wear a little figure: a body, two arms, two legs
+				Kit.beam(f, c + Vector3(0, r * 1.5, 0.01), c - Vector3(0, r * 0.35, -0.01), 0.009, stick, 5)
+				Kit.beam(f, c + Vector3(-r * 0.6, r * 0.7, 0.01), c + Vector3(r * 0.6, r * 0.25, 0.01), 0.008, stick, 5)
+				for s in [-1, 1]:
+					Kit.beam(f, c - Vector3(0, r * 0.3, -0.01), c + Vector3(s * r * 0.45, -r * 1.25, 0.01), 0.008, stick, 5)
+			else:
+				for k in 3:
+					Kit.beam(f, pts[1 + k % 2] + Vector3(0.03 * k, 0, 0), pts[1 + k % 2] + Vector3(0.03 * k, -0.18 - 0.05 * k, 0), 0.003, cord, 3)
+					Kit.beam(f, pts[1 + k % 2] + Vector3(0.03 * k, -0.18 - 0.05 * k, 0), pts[1 + k % 2] + Vector3(0.03 * k, -0.27 - 0.05 * k, 0.01), 0.009, bone, 5)
+			Kit.bake(f)
+			hung.append(f)
+			n += 1
+
+
+## Pairs of eyes back among the trees. They go out before one can come near.
+func _eyes() -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.75, 0.8, 0.6) * 1.6
+	for q: Vector3 in [Vector3(-15.5, 1.9, -42), Vector3(11.5, 2.5, -57), Vector3(-15, 1.2, -62), Vector3(16, 2.3, -83), Vector3(-10.5, 2.7, -100), Vector3(11.5, 1.6, -106), Vector3(-9.5, 2.2, -28), Vector3(13, 2.6, -29)]:
+		var e := Node3D.new()
+		out.add_child(e)
+		e.position = Vector3(q.x, height(q.x, q.z) + q.y, q.z)
+		for s in [-1, 1]:
+			Kit.ball(e, 0.021, Vector3(s * 0.062, 0.012 * s, 0), m, Vector3(1.0, 0.75, 1.0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		e.visible = false
+		eyes.append({"node": e, "away": rng.randf_range(0.0, 12.0)})
+
+
+func _look_back(dt: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	for i in eyes.size():
+		var e: Dictionary = eyes[i]
+		var n: Node3D = e["node"]
+		var d := cam.global_position.distance_to(n.global_position)
+		e["away"] -= dt
+		if d < 11.0:
+			e["away"] = 25.0   # gone, and in no hurry to come back
+		n.visible = e["away"] <= 0.0 and d < 34.0 and fposmod(t + i * 1.9, 5.3) > 0.16 and fposmod(t * 0.05 + i * 0.37, 1.0) > 0.4
+		if n.visible:
+			n.look_at(cam.global_position, Vector3.UP)
 
 
 ## A few dozen big triangles in the shape of a tree: enough for dappled shade, almost free to draw.
@@ -802,7 +932,7 @@ func _straw() -> void:
 		# the rope goes up into the dark of the boughs
 		if i % 2 == 0:
 			var tx: float = side * 4.4
-			plant(out, "dead_tree", Vector3(tx, height(tx, q.y) - 0.3, q.y), i * 1.3, 1.0, "dead")
+			Nature.one(out, "wither3", Vector3(tx, height(tx, q.y) - 0.3, q.y), i * 1.3, 1.0)
 		var f := Node3D.new()
 		out.add_child(f)
 		f.position = top
@@ -870,7 +1000,8 @@ func _straw() -> void:
 	Kit.bake(cut)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_look_back(dt)
 	var t := Time.get_ticks_msec() * 0.001
 	for i in hung.size():
 		hung[i].rotation.x = 0.05 * sin(t * 0.9 + i * 1.7)
@@ -896,11 +1027,11 @@ func open_gate(at_once: bool) -> void:
 
 # ---------------- the den ----------------
 func _den() -> void:
-	var sc: Node3D = (load("res://assets/props/cave.glb") as PackedScene).instantiate()
-	den.add_child(sc)
-	var cm := _ground(1.0)
-	for mi in HeroModel._all(sc, "MeshInstance3D"):
-		(mi as MeshInstance3D).material_override = cm
+	var rock := Cave.shell(den, "den")
+	var tips := Cave.fill(den, rock, func(p: Vector2) -> float: return open_d(p + Vector2(LAIR.x, LAIR.z)), {"hang": 330, "grow": 95, "blocks": 130, "long": 3.0, "seed": 21})
+	for q in [Vector2(-10.9, -42.2), Vector2(9.6, -40.2), Vector2(11.2, -51.5), Vector2(-9.2, -54.4), Vector2(-11.6, -48.6)]:
+		Cave.column(den, Vector3(q.x, -0.05, q.y), Cave.roof(rock, q) + 0.3, 0.9 + 0.12 * (int(absf(q.x) * 10.0) % 4))
+	Cave.drips(den, tips)
 	# pale day at the far end, faint grey at the mouth
 	var white := StandardMaterial3D.new()
 	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -925,7 +1056,7 @@ func _den() -> void:
 		sp.light_volumetric_fog_energy = 4.0
 		sp.shadow_enabled = spec[1] > 5.0
 		den.add_child(sp)
-	for spec in [[Vector3(7, 4.5, -41), 3.0], [Vector3(-8, 4.5, -44), 2.6], [Vector3(5, 5, -55), 2.6], [Vector3(-3, 5.5, -51), 2.0], [Vector3(0.5, 2.6, -28), 0.9], [Vector3(-2, 2.4, -10), 0.8], [Vector3(1.5, 2.4, -19), 0.6]]:
+	for spec in [[Vector3(7, 3.6, -41), 4.2], [Vector3(-8, 3.6, -44), 3.8], [Vector3(5, 3.8, -55), 3.8], [Vector3(-3, 4.2, -51), 3.0], [Vector3(0.5, 2.6, -28), 0.9], [Vector3(-2, 2.0, -10), 1.5], [Vector3(-0.8, 2.0, -5), 1.0], [Vector3(1.5, 2.0, -19), 1.2], [Vector3(0.5, 2.0, -36), 0.9], [Vector3(0, 2.6, -55), 1.6]]:
 		Kit.lamp(den, spec[0], Color(0.45, 0.6, 0.66), spec[1], 13.0)
 	# lanterns of people who came before, still burning
 	for q in [Vector3(-4.6, 0.0, -40.6), Vector3(5.2, 0.0, -49.5), Vector3(-6.5, 0.0, -51.0), Vector3(1.3, 0.0, -14.0)]:
@@ -955,7 +1086,7 @@ func _den() -> void:
 		plant(den, "stump", Vector3(q.x, -0.1, q.y), a, rng.randf_range(0.35, 0.7), "cut")
 		block(q + Vector2(0, -400), 0.35)
 	for spec in [[Vector3(-3.5, 6.2, -39), 0.0], [Vector3(5, 5.6, -44), 1.2], [Vector3(-6, 4.6, -48), 2.4]]:
-		plant(den, "roots_hang", spec[0] - Vector3(0, 2.2, 0), spec[1], 1.1, "wetroot")
+		plant(den, "roots_hang", Vector3(spec[0].x, Cave.roof(rock, Vector2(spec[0].x, spec[0].z)) - 1.9, spec[0].z), spec[1], 0.9, "wetroot")
 	# bones
 	var bone := Kit.mat(Color(0.42, 0.37, 0.28), 0.7, 0.0, "grain_n", 4.0)
 	for i in 95:

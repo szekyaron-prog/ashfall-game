@@ -1,7 +1,7 @@
 extends "res://tools/bot.gd"
 ## Plays every quest of Dunmarrow to its end, set down next to each thing in turn, and prints the journal's lead after each step.
 ## godot --headless -- --test --speed=8 --film=/tmp/f --open=village --params='{"quests":1,"state":{"zone":"village",...}}'
-## "quests":2 plays the other endings. A step is [thing id, what to answer...]. A step that cannot be done prints QUEST FAIL.
+## "quests":2 plays the other endings, 3 and 4 the talks about the stag. A step is [thing id, what to answer...]. A step that cannot be done prints QUEST FAIL.
 
 const STEPS := [
 	["p_marta", "Why isn't it a wolf?", "Who do you think it is?", "Why are you looking at my mouth?"], ["skulls"],
@@ -31,6 +31,9 @@ const OTHER := [
 	["door_carter", "Hum, and wait."], ["q_cat"], ["q_cat2", "Sit in the mud with your back to her."], ["door_carter", "\"There's no cat here.\""],
 	["p_oswin", "Why was there bread on the body?", "Who eats it?"],
 ]
+## The stag's side of the village: before it is met, and after both men are found (needs stag_dead and den_soldier).
+const STAG := [["p_marta", "Is there anything else out there?", "The stag talks?"]]
+const STAG_AFTER := [["p_marta", "I found them both."]]
 var want := []
 var quests: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/quests.json"))["quests"]
 var told := {}
@@ -41,7 +44,7 @@ func run(screen: WildScreen, steps: Array) -> void:
 	while not w.play:
 		await get_tree().process_frame
 	_journal()
-	for s in OTHER if steps else STEPS:
+	for s in [STEPS, OTHER, STAG, STAG_AFTER][int(steps[0]) - 1]:
 		if s[0] == "reload":
 			await _reload()
 			continue

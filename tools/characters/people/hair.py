@@ -100,7 +100,7 @@ def comb(H, P, N, field, L, steps, clear, stiff=.5, lift=.2, hug=.5):
     for k in range(1, steps):
         s = k / (steps - 1)
         d = norm(d * (1 - stiff) + norm(field(p, s, N)) * stiff)
-        q = p + d * h * r[k - 1]; q = H.push(q, clear + .034 * sm(H.c[1] - .105 - q[:, 1], 0, .05) * (L > .06), hug * (1 - .97 * sm(H.c[1] - .045 - q[:, 1], 0, .05)[:, None] * (h > .19)))      # over the clothes
+        q = p + d * h * r[k - 1]; q = H.push(q, clear + .034 * sm(H.c[1] - .105 - q[:, 1], 0, .05) * (L > .06), hug * (1 - .97 * sm(H.c[1] - .045 - q[:, 1], 0, .05)[:, None] * (h > (.11 if H.loose else .19))))      # over the clothes
         d = norm(q - p); p = q; out[:, k] = p
     return out
 
@@ -184,6 +184,7 @@ def field(kind, H, rng, mess):
             d = -Z * (1.3 * top + .6 * front + .35) + Y * front * .7 * (1 - s) - Y * (1 - top) * (.9 + .5 * s)
         elif kind == "fall":     # parted in the middle, hanging
             d = X * side * (1.3 * top + 1.2 * front) * (1 - s * .7) ** 2 - Z * (.35 + .3 * (r[:, 2:3] < 0)) * (1 - .5 * front) - Y * (.25 + 1.7 * s)
+            d = d + X * np.clip(r[:, 0:1] / .06, -1, 1) * .55 * s * (r[:, 2:3] < .02)        # it hangs from where it grows, not all down one line at the nape
         elif kind == "side":     # parted on one side, over the brow
             d = X * (1.5 * top + .5 * front) * (1 - .6 * s) * np.where(r[:, 0:1] < -.030, -1, 1) - Y * (.2 + 1.3 * s) + Z * (.25 * front) - Z * .4 * (1 - front)
         elif kind == "crop":     # short and forward
@@ -191,13 +192,15 @@ def field(kind, H, rng, mess):
         elif kind == "wild":     # stands off in all directions
             d = nr * (.9 - .7 * s) + X * side * .5 - Z * .3 - Y * (.1 + .9 * s)
         elif kind == "tied":     # drawn to a knot at the back
-            k = np.array([0, H.c[1] + .012, H.c[2] - .112]) if H.tie == "low" else np.array([0, H.c[1] + .085, H.c[2] - .078])
+            k = np.array([0, H.c[1] + KNOT[H.tie][0], H.c[2] + KNOT[H.tie][1]])
             d = norm(k - p) + (Y * .25 * top + X * side * .12) * (1 - s)
+        elif kind == "bangs":    # curtains that part over the brow and sweep to the temples
+            d = X * side * (.75 - .25 * s) - Y * (.35 + 1.1 * s) + Z * (.55 - 1.0 * s)
         elif kind == "moustache":
             d = X * side * (.8 + .5 * s) - Y * (.9 - .1 * s) + Z * .1
         elif kind == "beard":
             d = -Y * 1.0 + Z * (.28 - .30 * s) - X * side * .30 * s * (np.abs(r[:, 0:1]) > .012)
-        if kind in ("fall", "side", "back", "wild"):       # below the skull "off the head" is sideways, hair hangs
+        if kind in ("fall", "side", "back", "wild", "bangs"):       # below the skull "off the head" is sideways, hair hangs
             nr = norm(r * np.stack([np.ones(n), 1 - sm(-r[:, 1], .02, .07), np.ones(n)], 1))
         d = d - nr * (d * nr).sum(1, keepdims=True) * (.9 if kind not in ("wild", "beard") else .35)
         return norm(d + rng.normal(0, mess, d.shape) * (s > .25))
@@ -209,24 +212,42 @@ HAIR = {
         "Rough": dict(f="back", L=.095, n=1500, mess=.10), "Cropped": dict(f="crop", L=.030, n=4200, mess=.10, w=.0062), "Long": dict(f="fall", L=.25, n=1200, mess=.08),
         "Swept": dict(f="side", L=.115, n=1500, mess=.08), "Wild": dict(f="wild", L=.12, n=1500, mess=.22), "Tied_Back": dict(f="tied", L=.16, n=1500, mess=.03, tie="low", tail=.13),
         "Topknot": dict(f="tied", L=.14, n=1500, mess=.03, tie="high", bun=.021), "Shaved": dict(shave=True), "Balding": dict(f="back", L=.055, n=1100, mess=.12, bald=True),
+        "Half_Up": dict(parts=[dict(f="fall", L=.20, n=620, mess=.08, where="under"), dict(f="tied", L=.14, n=850, mess=.03, tie="back", bun=.018, where="crown")]),
     },
     "Female": {
         "Long": dict(f="fall", L=.42, n=1300, mess=.06), "Short": dict(f="fall", L=.135, n=1500, mess=.08), "Swept": dict(f="side", L=.17, n=1500, mess=.08),
         "Rough": dict(f="back", L=.10, n=1500, mess=.11), "Wild": dict(f="wild", L=.20, n=1500, mess=.20), "Tied_Back": dict(f="tied", L=.16, n=1600, mess=.03, tie="low", tail=.26),
         "Bun": dict(f="tied", L=.14, n=1600, mess=.03, tie="high", bun=.027), "Braid": dict(f="tied", L=.16, n=1600, mess=.03, tie="low", braid=.30), "Shaved": dict(shave=True),
+        "Half_Up": dict(parts=[dict(f="fall", L=.27, n=700, mess=.07, where="under"), dict(f="tied", L=.14, n=850, mess=.03, tie="back", bun=.022, where="crown"), dict(f="bangs", L=.135, n=750, mess=.07, where="brow", w=.0085)]),
+        "Curtain": dict(parts=[dict(f="fall", L=.34, n=850, mess=.06), dict(f="bangs", L=.125, n=750, mess=.07, where="brow", w=.0085)]),
+        "Loose_Bun": dict(parts=[dict(f="tied", L=.16, n=1000, mess=.05, tie="low", bun=.030), dict(f="bangs", L=.15, n=600, mess=.10, where="brow", w=.0085)]),
     },
 }
+KNOT = {"low": (.012, -.112), "high": (.085, -.078), "back": (.052, -.108), None: (.085, -.078)}
+
+
+def where(H, name):
+    """Parts of the scalp, positive inside, for styles made of more than one kind of hair."""
+    c = H.c; line = lambda p: c[1] + .012 + .35 * (p[:, 2] - c[2])         # from the temples back over the ears
+    return {"under": lambda p: line(p) + .012 - p[:, 1], "crown": lambda p: p[:, 1] - line(p) + .006,
+            "brow": lambda p: np.minimum(.030 - H.inside(p, "scalp"), np.minimum(p[:, 2] - c[2] - .030, p[:, 1] - H.eye[1] - .030))}[name]
 BEARD = {"Full": dict(L=.036, n=2000), "Long": dict(L=.105, n=2000), "Short": dict(L=.012, n=3600, w=.0044), "Moustache": dict(L=.03, w=.009, n=800, only="lip"),
          "Goatee": dict(L=.045, n=700, only="chin"), "Braided": dict(L=.075, n=1300, braid=.10)}
 
 
-def groom(H, S, rng):
-    C = Cards(); H.tie = S.get("tie")
+def groom(H, S, rng, C=None):
+    if "parts" in S:
+        C = Cards()
+        for part in S["parts"]: ms = groom(H, part, rng, C)
+        return ms
+    H.loose = C is not None and S["f"] == "fall"; share = .45 if C is not None else 1; C = C or Cards(); H.tie = S.get("tie")
     f = S["f"]; tied = f == "tied"
-    knot = np.array([0, H.c[1] + .012, H.c[2] - .112]) if H.tie == "low" else np.array([0, H.c[1] + .085, H.c[2] - .078])
+    knot = np.array([0, H.c[1] + KNOT[H.tie][0], H.c[2] + KNOT[H.tie][1]])
     ins = lambda p: H.inside(p, "scalp") if not S.get("bald") else np.minimum(H.inside(p, "scalp"), (H.c[1] + .040 - .55 * np.clip(p[:, 2] - H.c[2], 0, 1) - p[:, 1]))
     line = ins; low = H.eye[1] - .008
     ins = lambda p: np.where(p[:, 2] > H.c[2] + .016, np.minimum(line(p), (p[:, 1] - low) * .6), line(p)) + .0030 * fbm(p, 95, 3, 5) + .0016 * fbm(p, 420, 2, 6)      # no straight edge
+    if S.get("where"):
+        whole, zone = ins, where(H, S["where"]); ins = lambda p: np.where(zone(p) > 0, whole(p), -1)
     w = S.get("w", .0115)
     for li, (clr, frac) in enumerate(((.0015, .62), (.0045, .75), (.0085, .55))):
         if tied and li == 2:
@@ -259,16 +280,17 @@ def groom(H, S, rng):
     if f != "wild":      # none that stands off by itself
         G = G[(H.tree.query(G.reshape(-1, 3))[0].reshape(G.shape[:2]).max(1) < .040)]
     C.strips(G, .0045, .003, 0, H.c, rng, .3)
-    P, N, e = sample(H.h, lambda p: np.where(ins(p) < .016, ins(p), -1), 2400, rng, -.0022)     # fine hairs soften the hairline
+    P, N, e = sample(H.h, lambda p: np.where(ins(p) < .016, ins(p), -1), int(2400 * share), rng, -.0022)     # fine hairs soften the hairline
     G = comb(H, P, N, field(f, H, rng, S["mess"] + .10), np.minimum(S["L"], .045) * rng.uniform(.3, 1.0, len(P)) * (.40 + 40 * np.clip(e, 0, .015)), 6, rng.uniform(.0006, .0016, len(P)), .5, .12, .6)
     C.strips(G, .0034, .0018, rng.integers(0, 3, len(P)), H.c, rng, .10, v0=.0, shade=(.50, .80))
     if tied:
-        k = knot
+        k = knot.copy(); q = H.h["v"]; q = q[(np.abs(q[:, 0]) < .02) & (np.abs(q[:, 1] - k[1]) < .012) & (q[:, 2] < H.c[2])]
+        if H.tie != "high" and len(q): k[2] = q[:, 2].min() - .010         # on the skull, wherever that is
         C.rope([k + [0, 0, .012], k, k + [0, -.002, -.008]], [.012, .015, .011], 40, rng, .012, .2)
         if S.get("bun"):
             b = S["bun"]; a = np.linspace(0, 2 * np.pi * 1.9, 26); up = norm(np.array([0, .75, -.65]) if H.tie == "high" else np.array([0, 0, -1.0]))
             e1 = np.array([1.0, 0, 0]); e2 = np.cross(up, e1)
-            pth = [k + up * (b * .55 + .010 * i / 25) + (e1 * np.cos(x) + e2 * np.sin(x)) * b * (.85 - .45 * i / 25) for i, x in enumerate(a)]
+            pth = [k + up * (b * (.55 if H.tie == "high" else .30) + .010 * i / 25) + (e1 * np.cos(x) + e2 * np.sin(x)) * b * (.85 - .45 * i / 25) for i, x in enumerate(a)]
             C.rope(pth, [b * .5, b * .55, b * .5, b * .4], 110, rng, .011, 1.0, 1, .002, 26)
         tail = S.get("tail") or S.get("braid")
         if tail:

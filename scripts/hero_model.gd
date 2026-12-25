@@ -353,7 +353,8 @@ func set_outfit(what: Variant) -> void:
 	skeleton.add_child(outfit_node)
 	var covered := []
 	var hat := false
-	for g in (People.OUTFITS[what] if what is String or what is StringName else what):
+	var worn: Array = People.fitted(what if what is Array else People.OUTFITS[nm], ancestry)
+	for g in worn:
 		var at: PackedStringArray = String(g[0]).split("/")
 		hat = hat or g[0] in People.HATS
 		var dye := Color.html(g[2]) if g.size() > 2 else Color.WHITE
@@ -363,7 +364,9 @@ func set_outfit(what: Variant) -> void:
 	for p in pieces:
 		pieces[p].visible = not p in covered
 	hatted = hat
-	covered_head = outfit_node.find_child("Coif", false, false) != null or outfit_node.find_child("Kerchief", false, false) != null
+	covered_head = false
+	for n in ["Coif", "Kerchief", "DeepHood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute", "HelmGilt"]:
+		covered_head = covered_head or outfit_node.find_child(n, false, false) != null
 	_flatten_hair()
 	if "Foot" in covered:   # bare shins go into the boots
 		for mi in _all(outfit_node, "MeshInstance3D"):
@@ -372,23 +375,25 @@ func set_outfit(what: Variant) -> void:
 
 
 ## An outfit with nobody in it, for pictures of things.
-static func garment(what: String, sex: String = "male") -> Node3D:
+static func garment(what: Variant, sex: String = "male") -> Node3D:
 	var n := Node3D.new()
-	for g in People.OUTFITS[what]:
+	for g in (People.OUTFITS[what] if what is String else what):
 		var at: PackedStringArray = String(g[0]).split("/")
 		var scene: Node3D = (load("%s/Wear_%s_%s.glb" % [DIR, at[0], sex.capitalize()]) as PackedScene).instantiate()
 		for mi in _all(scene, "MeshInstance3D"):
 			if String(mi.name) == at[1]:
 				var m := MeshInstance3D.new()
 				m.mesh = mi.mesh
-				m.material_override = _cloth(at[0], int(g[1]), Color.html(g[2]))
+				for s in m.mesh.get_surface_count():
+					var of := m.mesh.surface_get_material(s)
+					m.set_surface_override_material(s, _cloth(of.resource_name if of else at[0], int(g[1]), Color.html(g[2])))
 				n.add_child(m)
 		scene.free()
 	return n
 
 
 ## Hats and hoods are made on the plain head and follow the skull like hair does.
-const ON_SKULL := ["HatKettle", "HatBrim", "HatStraw", "HatFelt", "Kerchief", "Coif", "Bandage", "Eyepatch", "Hood"]
+const ON_SKULL := ["HatKettle", "HatBrim", "HatStraw", "HatFelt", "Kerchief", "Coif", "Bandage", "Eyepatch", "Hood", "Mask", "HelmHorned", "HelmCrown", "HelmBarbute", "HelmGilt"]
 
 ## Nothing on at all.
 func hide_outfit() -> void:
@@ -405,7 +410,7 @@ func hide_outfit() -> void:
 ## Under a hat hair lies close: it is drawn in to the skull, and only what hangs below still shows.
 func _flatten_hair() -> void:
 	if hair_node:
-		hair_node.visible = not hatted or hair_name in ["Long", "Braid", "Tied Back", "Short", "Shaved"] or not covered_head
+		hair_node.visible = not outfit_node or outfit_node.find_child("DeepHood", false, false) == null and (not hatted or hair_name in ["Long", "Braid", "Tied Back", "Short", "Shaved"] or not covered_head)
 		for m in hair_mats:
 			if m.resource_name == "Strands":
 				m.grow = hatted
@@ -450,9 +455,9 @@ static func _local_to_root(n: Node3D, root: Node3D) -> Transform3D:
 
 ## The weapons were made for other hands: how far each has to move, in the hand's own space, to lie in this fist.
 const GRIP := {
-	"male": {"longsword": Vector3(-0.036, 0.018, 0.014), "battleaxe": Vector3(-0.040, 0.010, 0.019), "dagger": Vector3(-0.036, 0.022, 0.014), "greatstaff": Vector3(-0.031, 0.030, 0.010),
+	"male": {"longsword": Vector3(-0.036, 0.018, 0.014), "battleaxe": Vector3(-0.040, 0.010, 0.019), "scythe": Vector3(-0.040, 0.010, 0.019), "dagger": Vector3(-0.036, 0.022, 0.014), "greatstaff": Vector3(-0.031, 0.030, 0.010),
 		"rapier": Vector3(-0.037, 0.016, 0.016), "shortstaff": Vector3(-0.054, 0.009, 0.026), "hallowedAxe": Vector3(-0.037, 0.017, 0.015), "dualstaff": Vector3(-0.031, 0.023, 0.012), "shortbow": Vector3(0.031, 0.025, 0.017)},
-	"female": {"longsword": Vector3(-0.034, 0.0, 0.017), "battleaxe": Vector3(-0.034, -0.030, 0.023), "dagger": Vector3(-0.038, 0.005, 0.018), "greatstaff": Vector3(-0.031, 0.008, 0.014),
+	"female": {"longsword": Vector3(-0.034, 0.0, 0.017), "battleaxe": Vector3(-0.034, -0.030, 0.023), "scythe": Vector3(-0.034, -0.030, 0.023), "dagger": Vector3(-0.038, 0.005, 0.018), "greatstaff": Vector3(-0.031, 0.008, 0.014),
 		"rapier": Vector3(-0.039, -0.004, 0.020), "shortstaff": Vector3(-0.054, -0.018, 0.030), "hallowedAxe": Vector3(-0.038, -0.005, 0.020), "dualstaff": Vector3(-0.035, 0.006, 0.016), "shortbow": Vector3(0.030, 0.015, 0.020)},
 }
 

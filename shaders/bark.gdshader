@@ -27,7 +27,10 @@ void fragment() {
 	float low = 1.0 - smoothstep(0.3, 5.5, wp.y - MODEL_MATRIX[3].y);
 	float m = clamp(wn.y * 0.9 + 0.12 + low * 0.5 + wn.z * 0.15, 0.0, 1.0) * moss;
 	m = smoothstep(0.42, 0.62, m * 0.8 + n * 0.55);
-	vec3 mo = texture(moss_t, wp.xz * 0.8 + wp.y * 0.6).rgb * vec3(0.36, 0.42, 0.24);
+	vec3 an = abs(wn);
+	vec2 mu = an.y > max(an.x, an.z) ? wp.xz : (an.x > an.z ? wp.zy : wp.xy);
+	vec3 mo = texture(moss_t, mu * 0.8).rgb;
+	mo = mix(vec3(dot(mo, vec3(0.33))), mo, 0.7) * vec3(0.4, 0.42, 0.27);
 	ALBEDO = mix(a, mo, m) * mix(0.55, 1.0, orm.r);
 	NORMAL_MAP = texture(normal_t, uv).rgb;
 	NORMAL_MAP_DEPTH = mix(1.7, 0.6, m);

@@ -20,6 +20,7 @@ func run(screen: WildScreen, steps: Array) -> void:
 			"go": await _go(Vector2(s[1], s[2]))
 			"use": await _use(s[1])
 			"wait": await get_tree().create_timer(s[1]).timeout
+			"book": w.book.close() if s[1] == "" else w._open_book(s[1])      # ["book", "map"], ["book", ""]
 			"weapon": w.arm(s[1])
 			"reload": await _reload()
 			"look":
@@ -64,10 +65,11 @@ func run(screen: WildScreen, steps: Array) -> void:
 				e.pressed = true
 				w.key(e)
 			"passage": _passage(int(s[1]))
+			"weak": w.fight.hp = int(s[1])      # an enemy near its end
 			"fight":
 				var round_ := -1
 				var since := 0   # frames: a round that never ends is a fault
-				while is_instance_valid(w) and not w.flag("won"):
+				while is_instance_valid(w) and not w.flag("stag_dead" if w.zone == "hollow" else "won"):
 					if w.fight.rounds != round_:
 						round_ = w.fight.rounds
 						since = Engine.get_process_frames()
@@ -89,6 +91,7 @@ func _passage(n: int) -> void:
 		var at: Vector2 = w.fight._inside(Vector2(0, -448) + Vector2(cos(a), sin(a)) * randf() * 9.0)
 		var from: Vector2 = w.fight._inside(at + Vector2(0, 3.0).rotated(randf_range(-1.2, 1.2)))
 		w.land.block(at, 1.1)
+		from = w.land.settle(from)
 		var seen := {Vector2i.ZERO: true}
 		var todo := [Vector2i.ZERO]
 		var ok := false
@@ -149,7 +152,7 @@ func _reload() -> void:
 	await get_tree().create_timer(1.2).timeout
 	print("BOT LOAD LIST ", main.current.saves.slice(0, 2).map(func(s): return [s["name"], s["kind"], s["progress"]]))
 	main.current.load_slot(0)
-	while not main.current_name in ["wild", "village"]:
+	while not main.current_name in ["wild", "village", "hollow"]:
 		await get_tree().process_frame
 	w = main.current
 	while not w.play:
@@ -214,7 +217,7 @@ func _clear() -> void:
 				continue
 			seen[q] = false
 			var p := org + Vector2(q) * 0.3
-			if absf(p.x) < 60 and absf(p.y) < 130 and w.land.settle(p).distance_to(p) < 0.04:
+			if absf(p.x - org.x) < 60 and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
 				seen[q] = true
 				todo.append(q)
 	var free := []

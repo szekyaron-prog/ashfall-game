@@ -189,6 +189,29 @@ func choosing() -> void:
 	held = true
 
 
+## The two of them trade: the other face straight on, high in the picture, with room for the trays below.
+func front() -> void:
+	_next = {}
+	_front_from()
+	held = true
+
+
+## Straight at the face if there is room; otherwise the nearest free place round it.
+func _front_from() -> void:
+	for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]:
+		for back in [1.0, 0.8]:
+			var o := _plan("front", partner, me, side, back)
+			var h: Vector3 = o["aim"]
+			o["pos"] = h + ((o["pos"] as Vector3) - h).rotated(Vector3.UP, turn)
+			if _clear(o, "front", partner, me):
+				_show("front", o, partner)
+				_lamp.light_energy *= 1.6
+				return
+	_cut("close", partner, me)
+	_shot.merge({"aim": face(partner), "high": 0.4, "off": 0.0, "push": 0.0}, true)
+	_lamp.light_energy *= 2.0
+
+
 # ---------------- the shots ----------------
 func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dictionary:
 	var h := face(who)
@@ -208,6 +231,10 @@ func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dic
 			var p := h + (-u * 0.92 + r * 0.42) * 1.25 * back
 			p.y = h.y - 0.02
 			return {"pos": p, "aim": h, "fov": _fit(p, h, 0.62, 20.0, 34.0), "high": 0.12, "off": 0.0, "push": 0.05}
+		"front":
+			var p := h - u * 1.5 * back
+			p.y = h.y
+			return {"pos": p, "aim": h, "fov": _fit(p, h, 1.15, 26.0, 46.0), "high": 0.46, "off": 0.0, "push": 0.0}
 		"two":
 			var m := (h + l) / 2.0
 			var gap := Vector2(h.x - l.x, h.z - l.z).length()
@@ -295,6 +322,11 @@ func view(dt: float) -> void:
 		_next = {}
 		_cut(n["kind"], n["who"], n["to"])
 	var p: Vector3 = _shot["pos"]
+	if kind == "front":   # they shift about while they wait, and stay in the middle
+		var to := (face(partner) - (_shot["aim"] as Vector3)) * minf(1.0, dt * 3.0)
+		_shot["aim"] += to
+		_shot["pos"] += to
+		p = _shot["pos"]
 	var at: Vector3 = _shot["aim"]
 	p += (at - p).normalized() * minf(_t, 9.0) * float(_shot["push"])
 	var g := WorldScreen.aim_at(p, at)

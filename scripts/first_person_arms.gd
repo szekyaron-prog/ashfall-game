@@ -16,7 +16,7 @@ signal finished              ## the swing is over and the arms are back at ready
 
 const WEAPON_KIND := {
 	"longsword": "blade", "rapier": "thrust", "dagger": "thrust", "smallDagger": "thrust",
-	"battleaxe": "heavy", "hallowedAxe": "blade", "shortstaff": "staff", "dualstaff": "staff",
+	"battleaxe": "heavy", "scythe": "reap", "hallowedAxe": "blade", "shortstaff": "staff", "dualstaff": "staff",
 	"greatstaff": "staff", "shortbow": "bow", "roundShield": "shield",
 }
 
@@ -72,7 +72,7 @@ static func _pose_for(weapons: Array) -> String:
 	match w:
 		"dagger", "smallDagger": return "rogue"
 		"rapier": return "bard"
-		"battleaxe": return "guardian"
+		"battleaxe", "scythe": return "guardian"
 		"greatstaff": return "wizard"
 		"shortbow": return "ranger"
 	return "warrior"
@@ -106,6 +106,7 @@ const READY := {
 	"blade": [Vector3(0.225, -0.185, -0.44), Vector3(0.10, 0.62, -0.78), Vector3(-1, 0, 0)],
 	"thrust": [Vector3(0.19, -0.165, -0.40), Vector3(-0.04, 0.42, -1.0), Vector3(-1, 0, 0)],
 	"heavy": [Vector3(0.20, -0.25, -0.38), Vector3(0.02, 0.78, -0.6), Vector3(-1, 0, 0)],
+	"reap": [Vector3(0.25, -0.27, -0.42), Vector3(0.22, 0.85, -0.42), Vector3(-1, 0, 0)],
 	"staff": [Vector3(0.25, -0.24, -0.42), Vector3(0.06, 1.0, -0.25), Vector3(-1, 0, 0)],
 	"bow": [Vector3(-0.16, -0.19, -0.45), Vector3(-0.25, 1.0, 0.0), Vector3(1, 0, 0)],
 	"fists": [Vector3(0.16, -0.18, -0.32), Vector3(0, 0.2, -1.0), Vector3(-1, 0, 0)],
@@ -115,6 +116,7 @@ const CARRY := {
 	"blade": [Vector3(0.245, -0.21, -0.45), Vector3(0.20, 0.13, -1.0)],
 	"thrust": [Vector3(0.215, -0.195, -0.42), Vector3(0.10, 0.12, -1.0)],
 	"heavy": [Vector3(0.21, -0.29, -0.40), Vector3(-0.35, 0.42, -0.9)],
+	"reap": [Vector3(0.24, -0.31, -0.42), Vector3(0.05, 0.62, -0.75)],
 	"staff": [Vector3(0.27, -0.28, -0.42), Vector3(0.12, 1.0, -0.35)],
 	"bow": [Vector3(-0.20, -0.26, -0.44), Vector3(-0.7, 0.75, -0.2)],
 	"fists": [Vector3(0.18, -0.26, -0.34), Vector3(0, 0.1, -1.0)],
@@ -143,7 +145,7 @@ func _update_targets(_dt: float) -> void:
 	var lp := Vector3(-0.17, -0.21, -0.34) + Vector3(-sway.x, sway.y, 0)
 	var lw := Vector3(0.1, 0.3, -1.0).normalized()
 	var ls := Vector3(1, 0, 0)
-	if kind == "heavy":
+	if kind in ["heavy", "reap"]:
 		lp = pos + wdir * 0.22
 		lw = wdir
 		ls = side
@@ -302,7 +304,7 @@ class _ArmIK extends SkeletonModifier3D:
 				s.set_bone_pose_rotation(b[k], s.get_bone_rest(b[k]).basis.get_rotation_quaternion())
 		if b["Hips"] >= 0:
 			s.set_bone_pose_position(b["Hips"], s.get_bone_rest(b["Hips"]).origin)
-		if arms.kind == "heavy":
+		if arms.kind in ["heavy", "reap"]:
 			for pair in fingers:
 				var q := s.get_bone_pose_rotation(pair[0])
 				s.set_bone_pose_rotation(pair[1], Quaternion(q.x, -q.y, -q.z, q.w))

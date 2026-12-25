@@ -118,10 +118,10 @@ const BODY := ["Chest", "Arm", "Fore", "Hand", "Trunk", "Leg", "Foot"]
 const COVERS := {
 	"Peasant/Body": ["Trunk", "Chest"], "Peasant/Arms": ["Arm", "Fore"], "Peasant/Legs": ["Leg"], "Peasant/Feet": ["Foot"],
 	"Ranger/Body": ["Trunk", "Chest"], "Ranger/Arms": ["Arm", "Fore"], "Ranger/Legs": ["Leg"], "Ranger/Feet": ["Foot"],
-	"Gear/Robe": ["Trunk", "Arm", "Fore", "Leg"], "Gear/Skirt": ["Leg"], "Gear/Tunic": ["Trunk"], "Gear/Mail": ["Trunk"], "Gear/Gloves": ["Hand"],
+	"Gear/Robe": ["Trunk", "Arm", "Fore", "Leg"], "Gear/Skirt": ["Leg"], "Gear/Tunic": ["Trunk"], "Gear/Mail": ["Trunk"], "Gear/Gloves": ["Hand"], "War/RobeTorn": ["Trunk", "Arm", "Fore"],
 }
 ## What hides hair: a hat wants it flat, a hood or coif wants none.
-const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood"]
+const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood", "War/DeepHood", "War/Mask", "War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt"]
 
 ## An outfit: [garment, look, dye] in the order it is put on. Looks: 1 to 3 for the pack's cloth.
 ## Peasant: 1 pale linen and brown, 2 dark grey, 3 blue and buff. Ranger: 1 green and brown, 2 black, 3 olive and grey.
@@ -142,3 +142,16 @@ const OUTFITS := {
 	"wizard": [["Peasant/Feet", 1, "#80705e"], ["Gear/Robe", 1, "#2a3140"], ["Gear/Belt", 1, "#5a4431"], ["Gear/Scarf", 1, "#3b3a34"], ["Gear/Shawl", 1, "#262a33"]],
 	"ragged": [["Peasant/Body", 1, "#8a7c68"], ["Peasant/Arms", 1, "#8a7c68"], ["Peasant/Legs", 1, "#c0b098"]],
 }
+
+
+## A muzzle or horns don't go into a full helm or a mask: these wear a hood instead. A mushroom's cap is its own hat.
+const HOODED := ["drakona", "firbolg", "katari", "infernis", "faun"]
+const TIGHT := ["War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt", "War/Mask"]
+
+
+## What this ancestry really puts on when it is handed these garments.
+static func fitted(worn: Array, anc: String) -> Array:
+	if not anc in HOODED and anc != "fungril":
+		return worn
+	var hood := [["War/DeepHood", 1, "#2a2624"]] if anc in HOODED else []
+	return worn.reduce(func(on, g): return on + (hood if g[0] in TIGHT else [g]), [])

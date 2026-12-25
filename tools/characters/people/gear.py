@@ -230,14 +230,14 @@ class Tailor:
     def on_head(self, prof, mat, y, z, seg=48, **k):
         d = lathe([0, y, z], prof, mat, seg, .10, **k); d["j"], d["w"] = self.w(len(d["v"]), ("Head", 1.0)); return d
 
-    def save(self):
+    def save(self, name="Gear"):
         o = self.rig.start(); ibm = self.rig.binds()
         for piece, ds in self.out.items():
             by = {}
             for d in ds:
                 by.setdefault(d["mat"], []).append(d)
             o.mesh(piece, [M.join([dict(e) for e in v]) | {"c": np.concatenate([e["c"] for e in v]), "keys": {}} for v in by.values()], ibm)
-        o.save(OUT + "/Wear_Gear_%s.glb" % self.sex)
+        o.save(OUT + "/Wear_%s_%s.glb" % (name, self.sex))
         print(self.sex, {k: sum(len(e["f"]) for e in v) for k, v in self.out.items()})
 
 
@@ -279,7 +279,7 @@ def make(sex):
     T.add("Cuisses", T.shell(lambda c: (c[:, 1] > knee + .055) & (c[:, 1] < hip - .10) & ((c[:, 2] > J["calf_l"][2] - .02) | (ax(c) > J["thigh_l"][0] + .03)), .026, "Plate", 14, .0048, scale=.35))
     T.add("Gloves", T.shell(lambda c: armside(c) & (ax(c) > wrist - .055), .0034, "Leather", 1, .0, scale=.10))
     T.add("Gloves", T.shell(lambda c: armside(c) & (ax(c) > wrist - .100) & (ax(c) < wrist - .004), .011, "Leather", 8, .0035, scale=.10))
-    mail = lambda c: ((ax(c) < sx + .14) & (c[:, 1] > waist - .02) & collar(c))
+    mail = lambda c: ((ax(c) < sx + .20) & (c[:, 1] > waist - .02) & collar(c))
     T.add("Mail", T.shell(mail, .013, "Mail", 10, .0035, scale=.085, wrinkle=.002, drape=True)); T.add("Mail", T.skirt(waist + .01, hip - .20, "Mail", .035, 9, .05, grow=.016, scale=.085))
     # ---- cloth
     T.add("Tunic", T.shell(lambda c: (ax(c) < sx + .175) & (c[:, 1] > waist - .02) & collar(c), .013, "Wool", 12, .004, wrinkle=.004, drape=True)); T.add("Tunic", T.skirt(waist + .02, hip - .17, "Wool", .05, 11, .09, grow=.017, slit=.02, ragged=.02))

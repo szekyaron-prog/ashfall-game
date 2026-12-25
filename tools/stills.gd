@@ -5,6 +5,8 @@ extends Node
 
 const SIZE := Vector2i(2208, 1242)       # 15 % larger than the screen, room for the menu's slow drift; --quick is half of it
 const Dunmarrow := preload("res://scripts/world/dunmarrow.gd")
+const Hollow := preload("res://scripts/world/hollow.gd")
+const HollowScreen := preload("res://scripts/screens/hollow.gd")
 const DEPTH := "shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled;
 uniform sampler2D d : hint_depth_texture, filter_nearest;
@@ -39,7 +41,7 @@ func _ready() -> void:
 		elif a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(out)
-	for id in ["village", "night", "beach", "wood", "den", "ship"]:
+	for id in ["village", "night", "beach", "wood", "den", "ship", "hollow", "burrow"]:
 		if only == "" or id in only.split(","):
 			await _shoot(id)
 	print("STILLS DONE")
@@ -83,6 +85,17 @@ func _shoot(id: String) -> void:
 			else:
 				air = WildScreen.air("lair").merged({"exposure": 2.2, "volumetric": 0.006}, true)
 				_aim(Vector3(1.0, 1.9, -436.0), Vector3(-1.0, 1.7, -452.0), 66.0)
+				far = 34.0
+		"hollow", "burrow":
+			var land := Hollow.new()
+			view.add_child(land)
+			land.build(id == "hollow")
+			air = HollowScreen.night(id)
+			if id == "hollow":
+				_aim(land.at3(Vector2(299.6, -42.6), 1.7), land.at3(Vector2(299.4, -50.0), 2.7), 62.0)
+			else:
+				air = air.merged({"exposure": 2.3}, true)
+				_aim(Vector3(302.9, 1.25, -421.9), Vector3(299.2, 1.35, -430.0), 66.0)
 				far = 34.0
 		"ship":
 			air = {"high": Color(0.02, 0.028, 0.04), "low": Color(0.09, 0.11, 0.135), "cloud": Color(0.012, 0.016, 0.022), "cover": 0.55, "speed": 1.0, "glow": Color(0.45, 0.55, 0.7), "glow_power": 0.5,
