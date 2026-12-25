@@ -25,6 +25,8 @@ const AWAY := [["b_note_who|b_note_better", Vector2(971, 19.6), 80.0, "b_night_p
 const SEEN := [["b_saw_fall", "b_fall_seen", Vector2(1044, -192), 21.0], ["b_saw_fall", "b_fall_seen", Vector2(924, -179), 16.0], ["b_saw_hole", "b_hole_seen", Vector2(1200, -118), 15.0]]
 ## Where the crow sits down, from Gunn's elbow to its nest.
 const PERCHES := [Vector2(1003, 3), Vector2(1013, -8), Vector2(1012, -21), Vector2(1023, -27), Vector2(1032.5, -26.0)]
+const TREELESS := 4.2        # so far no branch hangs before them
+const BARE := 1.5
 const SHY := 6.0
 const CART := Vector2(980.2, -10.6)
 
@@ -61,6 +63,29 @@ static func settle_up(screen: WildScreen) -> Byways:
 	b.village = true
 	screen.land.add_child(b)
 	return b
+
+
+## Takes away what would hide the dead, the mare and the crow. Called while the forest is planted, once everything has its
+## place, so that nothing else moves. woods: trees by kind; low: plants by "kind|cell".
+static func clear(land: Wilds, woods: Dictionary, low: Dictionary) -> void:
+	var spots := [Vector2(952, -33.5)] + PERCHES
+	for g in data()["graves"]:
+		spots.append(Vector2(g["at"][0], g["at"][1]))
+	for set: Dictionary in [woods, low]:
+		var r := TREELESS if set == woods else BARE
+		for id in set:
+			if id == "witchtree":
+				continue
+			set[id] = set[id].filter(func(t: Transform3D):
+				var p := Vector2(t.origin.x, t.origin.z)
+				if not spots.any(func(s): return p.distance_to(s) < r):
+					return true
+				if set == woods:
+					land.unblock(p)
+				return false)
+	for id in low.keys():
+		if low[id].is_empty():
+			low.erase(id)
 
 
 static func place(screen: WildScreen) -> Byways:
