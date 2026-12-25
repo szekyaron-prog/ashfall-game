@@ -15,7 +15,7 @@ var quick := 0               # added to the roll for the turn order
 var conds := {}              # vulnerable, restrained, dazed, spellbound: turns left
 var bound_to: Fighter        # who a spellbound one sees
 var down := false            # dead, or out of the fight
-var face_pic: Texture2D
+var face_pic: Texture2D      # their portrait, once it is ready
 
 
 func health() -> int:

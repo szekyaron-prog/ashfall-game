@@ -8,7 +8,7 @@ const Hollow = preload("res://scripts/world/hollow.gd")
 const FROM := Vector2(Hollow.X - 3.0, -70.5)      # where it steps out of the trees
 const MEET := Vector2(Hollow.X + 0.5, -62.4)
 const STAND := Vector2(Hollow.X, -55.6)           # where the player plants their feet
-const STAG := {"name": "The Hollow Stag", "hp": 14, "difficulty": 13, "thresholds": [9, 17], "attack": 1, "reach": 2.9, "size": 1.3, "pace": 9.0}
+const STAG := {"name": "The Hollow Stag", "hp": 14, "difficulty": 13, "thresholds": [9, 17], "attack": 1, "reach": 2.9, "size": 1.3, "pace": 9.0, "face": "res://assets/ui/fight/face_stag.webp"}
 
 var stag: Stag
 
@@ -24,6 +24,11 @@ func place() -> void:
 	stag = w.get("stag")
 	beast = stag
 	_enemy(STAG)
+
+
+func open() -> void:
+	place()
+	super()
 
 
 func intro() -> void:
@@ -102,7 +107,7 @@ func _blow_kind() -> String:
 func _warn(t: Ally) -> void:
 	tail_up = true
 	warned = 0
-	await it.walk(cut(it.at, way_round(it, t, 3.1), 9.0), 2.6)
+	await it.walk(reach(it, way_round(it, t, 3.1), 9.0), 2.6)
 	stag.face(t.at)
 	stag.play("rear", 0.0, 3.6)
 	Sfx.play_at("growl", stag, 1.0, 0.6)

@@ -7,7 +7,8 @@ const HOME := Vector2(0, -449)      # where it sleeps
 const START := Vector2(0, -440)     # where the player plants their feet
 const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
 const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
-const WHO := {"name": "The Damwright", "hp": 12, "difficulty": 12, "thresholds": [8, 15], "attack": 1, "reach": 3.55, "size": 2.0, "pace": 9.0}
+const WHO := {"name": "The Damwright", "hp": 12, "difficulty": 12, "thresholds": [8, 15], "attack": 1, "reach": 3.55, "size": 2.0, "pace": 9.0, "face": "res://assets/ui/fight/face_damwright.webp"}
+const MORE := 5                      # Hit Points more for everyone who came along
 const ZONE_R := 2.4                 # how much ground the great blow covers
 
 var beast: Beast
@@ -40,6 +41,8 @@ func _enemy(who: Dictionary) -> void:
 	it.id = "beast"
 	it.setup(self, who.merged({"name": w.line("beast_name")}, true))
 	it.take_beast(beast)
+	it.hp_max += MORE * Party.active(w.state).size()
+	it.hp = it.hp_max
 	foes = [it]
 
 
@@ -88,10 +91,7 @@ func intro() -> void:
 ## The player steps to a spot, the companions to either side of it.
 func _follow_in(to: Vector2, speed: float) -> void:
 	w.dash(to, speed)
-	var side := (it.at - to).normalized().orthogonal()
-	for i in range(1, allies.size()):
-		var p := to + side * (1.5 * (1 if i % 2 == 1 else -1) * ceili(i / 2.0))
-		allies[i].walk(way_from(allies[i], p), 2.2)
+	line_up(to, it.at)
 
 
 func rounds_go() -> void:
@@ -225,7 +225,7 @@ func _blow_kind() -> String:
 
 func _come(t: Ally) -> void:
 	if it.at.distance_to(t.at) > it.reach_to(t):
-		await it.walk(cut(it.at, way_round(it, t, it.reach_to(t) - 0.15), float(it.o["pace"])), 5.0)
+		await it.walk(reach(it, way_round(it, t, it.reach_to(t) - 0.15), float(it.o["pace"])), 5.0)
 	beast.face(t.at)
 	_moved()
 
@@ -234,7 +234,7 @@ func _come(t: Ally) -> void:
 func _warn(t: Ally) -> void:
 	tail_up = true
 	warned = 0
-	await it.walk(cut(it.at, way_round(it, t, 4.6), 9.0), 2.8)
+	await it.walk(reach(it, way_round(it, t, 4.6), 9.0), 2.8)
 	var away := beast.flat() - t.at
 	beast.facing = atan2(away.x, away.y)
 	beast.play("tail_hold", 0.0, 4.0)

@@ -4,7 +4,7 @@ extends RefCounted
 ## length and what it costs are shown first. Click an enemy to go for it. Wheel: nearer and further,
 ## W A S D: along the ground, Q and E or the middle button: round.
 
-const PITCH := deg_to_rad(63.0)
+const PITCH := deg_to_rad(68.0)
 const FOV := 40.0
 const GOLDEN := Color(0.93, 0.76, 0.42)
 const PALE := Color(0.88, 0.84, 0.76)
@@ -48,6 +48,10 @@ func toggle() -> void:
 		yaw = w.cam_yaw
 		yaw_t = yaw
 		focus = f.cur.at if f.cur else w.pos
+		var wide := 4.0
+		for x: Fighter in f.alive() + f.standing():
+			wide = maxf(wide, x.at.distance_to(focus))
+		dist_t = clampf(8.0 + wide * 1.3, 13.0, 22.0)
 
 
 ## Down again, for good.
@@ -66,6 +70,8 @@ func view(dt: float) -> void:
 	w.body.visible = not up and f.eyes == f.you and not w.cutscene
 	var cam := w.camera
 	if not up:
+		if cam.environment:
+			cam.environment = null
 		if cam.fov != _fov:
 			cam.fov = _fov
 			cam.near = _near
@@ -78,16 +84,36 @@ func view(dt: float) -> void:
 	var goal := (f.cur.at if f.cur else w.pos) + pan
 	if f.cur is Foe and not f.standing().is_empty():
 		goal = f.cur.at.lerp(Fight.nearest_of(f.standing(), f.cur.at).at, 0.5)
+	else:   # whoever is acting, with as much of the rest as fits
+		var all := f.alive() + f.standing()
+		var mid := Vector2.ZERO
+		for x: Fighter in all:
+			mid += x.at / all.size()
+		goal = goal.lerp(mid, 0.5) if pan == Vector2.ZERO else goal
 	focus = focus.lerp(goal, 1.0 - exp(-dt * 4.0))
 	yaw = lerp_angle(yaw, yaw_t, 1.0 - exp(-dt * 8.0))
 	dist = lerpf(dist, dist_t, 1.0 - exp(-dt * 7.0))
 	var b := Basis.from_euler(Vector3(-PITCH, yaw + PI, 0), EULER_ORDER_YXZ)
-	var above := Transform3D(b, f.ground(focus, 0.6) + b.z * dist + w.cam_shake() * 0.6)
+	var low := Vector2(sin(yaw), cos(yaw)) * dist * 0.05    # the bar covers the lower edge
+	var above := Transform3D(b, f.ground(focus - low, 0.6) + b.z * dist + w.cam_shake() * 0.6)
 	var e := smoothstep(0.0, 1.0, k)
 	cam.global_transform = cam.global_transform.interpolate_with(above, e) if e < 1.0 else above
 	cam.fov = lerpf(_fov, FOV, e)
+	_clear_air(e)
 	# whatever hangs over the ground, a roof or a crown, is cut away
-	cam.near = lerpf(_near, maxf(0.5, dist * 0.838 - 2.4), pow(e, 3.0))
+	cam.near = lerpf(_near, maxf(0.5, dist * 0.88 - 2.3), pow(e, 3.0))
+
+
+## From up here the fog of the place would hide everything, and there is no eye to get used to the dark.
+func _clear_air(e: float) -> void:
+	var here: Environment = w.mood["env"]
+	if w.camera.environment == null:
+		w.camera.environment = here.duplicate()
+	var air := w.camera.environment
+	air.fog_density = here.fog_density * lerpf(1.0, 0.12, e)
+	air.volumetric_fog_density = here.volumetric_fog_density * (1.0 - e)
+	air.ambient_light_energy = here.ambient_light_energy * lerpf(1.0, 1.9, e)
+	air.tonemap_exposure = here.tonemap_exposure * lerpf(1.0, 1.5, e)
 
 
 func _steer(dt: float) -> void:
@@ -233,7 +259,7 @@ func _path() -> void:
 			_label(w.mouse + Vector2(0, -34), "Held fast", "You cannot walk this turn", RED)
 		return
 	var total := Fight.length(u.at, way)
-	var can := Fight.cut(u.at, way, f.range_left())
+	var can := f.reach(u, way, f.range_left())
 	_dots(u.at, way, f.range_left())
 	if not can.is_empty():
 		_ring(can[can.size() - 1], u.size, Color(GOLDEN, 0.95), 2.6)

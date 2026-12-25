@@ -28,8 +28,18 @@ func _init(fight: Fight) -> void:
 	w = fight.w
 
 
-func take_pictures() -> void:
-	await Portraits.take(w, f.allies + f.foes)
+## The portrait of someone, null until it is ready. Foes can bring a picture of their own: "face" in their entry.
+func _portrait(n: Fighter) -> Texture2D:
+	if n.face_pic == null:
+		if n is Ally:
+			var a := n as Ally
+			n.face_pic = w.faces.look(a.id, a.c, Items.outfit(f.you.state) if a.you else a.c["outfit"])
+		elif (n as Foe).o.has("face"):
+			n.face_pic = load((n as Foe).o["face"])
+		elif (n as Foe).actor:
+			var c: Dictionary = (n as Foe).actor._c
+			n.face_pic = w.faces.look(n.id, c, c["outfit"] if c.get("outfit") is Array else [])
+	return n.face_pic
 
 
 ## Is the mouse over any of it?
@@ -104,12 +114,13 @@ static func _state(n: Fighter) -> String:
 func _face(r: Rect2, n: Fighter, lit: bool, small: bool = false) -> void:
 	var edge := WorldScreen.FEAR_RED if n is Foe else (UI.GOLD if lit else UI.BONE_DIM)
 	w.draw_rect(r.grow(3), Color(0.03, 0.02, 0.02, 0.95))
-	if n.face_pic:
+	var pic := _portrait(n)
+	if pic:
 		var want := r.size.x / r.size.y
-		var sz := n.face_pic.get_size()
+		var sz := pic.get_size()
 		var src := Rect2(0, 0, sz.x, sz.x / want) if sz.x / want <= sz.y else Rect2((sz.x - sz.y * want) / 2, 0, sz.y * want, sz.y)
 		src.position.y = (sz.y - src.size.y) / 2
-		w.draw_texture_rect_region(n.face_pic, r, src, Color(0.35, 0.3, 0.3) if n.down else (Color.WHITE if lit or small else Color(0.82, 0.8, 0.8)))
+		w.draw_texture_rect_region(pic, r, src, Color(0.35, 0.3, 0.3) if n.down else (Color.WHITE if lit or small else Color(0.82, 0.8, 0.8)))
 	else:
 		UI.text(w, n.title.trim_prefix("The ").left(1), "black", int(r.size.y * 0.5), UI.BONE_DIM, r.get_center(), "c")
 	w.draw_polygon(PackedVector2Array([Vector2(r.position.x, r.end.y - 34), Vector2(r.end.x, r.end.y - 34), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.9), Color(0, 0, 0, 0.9)]))
@@ -230,7 +241,6 @@ func _bar(u: Ally) -> void:
 	_glass(face)
 	_time(panel)
 	_woes(u)
-	UI.text(w, "T: %s" % ("back behind your eyes" if f.top.on else "look from above"), "serif_i", 20, UI.BONE_DIM, Vector2(panel.end.x - 4, TOP - 24), "br", 0, true)
 	if f.armed != "":
 		UI.text(w, "Choose whom. Right click: never mind", "fell_i", 26, UI.GOLD, Vector2(960, 756), "bc", 0, true)
 	var eye := Rect2(panel.end.x + 16, TOP + 30, 72, 72)
@@ -238,6 +248,7 @@ func _bar(u: Ally) -> void:
 	w.hud.medal(eye.get_center(), icon({"icon": "above"}), false, 84)
 	if w.btn(eye, f.top.toggle):
 		w.draw_arc(eye.get_center(), 40, 0, TAU, 40, UI.GOLD, 2.0, true)
+	UI.text(w, "T: %s" % ("back down" if f.top.on else "from above"), "serif_i", 20, UI.BONE_DIM, Vector2(eye.get_center().x, eye.end.y + 12), "tc", 0, true)
 	w.tip(eye, "Look from above", "See the whole fight, click the ground to walk, click an enemy to attack it.", "", "Press T")
 
 
@@ -331,14 +342,14 @@ func _stones(u: Ally, face: Rect2, panel: Rect2) -> void:
 	var x := panel.position.x + 20
 	UI.text(w, "Hope", "fell_i", 21, Hud.HOPE_STONE, Vector2(x, y), "ml", 0, true)
 	for i in 6:
-		w.hud.stone(Vector2(x + 64 + i * 24, y), i < int(u.state["hope"]), Hud.HOPE_STONE, "hope%d" % i, 0.92)
-	w.gloss(Rect2(x, y - 12, 210, 24), "hope", "Rule")
+		w.hud.stone(Vector2(x + 58 + i * 20, y), i < int(u.state["hope"]), Hud.HOPE_STONE, "hope%d" % i, 0.92)
+	w.gloss(Rect2(x, y - 12, 172, 24), "hope", "Rule")
 	var n := int(u.stats["stress"])
-	x += 236
+	x += 190
 	UI.text(w, "Stress", "fell_i", 21, Hud.STRESS_STONE.lightened(0.2), Vector2(x, y), "ml", 0, true)
 	for i in n:
-		w.hud.stone(Vector2(x + 74 + i * 24, y), i < int(u.state["stress"]), Hud.STRESS_STONE, "stress%d" % i, 0.92)
-	w.gloss(Rect2(x, y - 12, 80 + n * 24, 24), "stress", "Rule")
+		w.hud.stone(Vector2(x + 64 + i * 20, y), i < int(u.state["stress"]), Hud.STRESS_STONE, "stress%d" % i, 0.92)
+	w.gloss(Rect2(x, y - 12, 70 + n * 20, 24), "stress", "Rule")
 	var am := int(u.stats["score"])
 	for i in am:
 		w.hud.stone(Vector2(face.get_center().x + (i - (am - 1) / 2.0) * 20, face.end.y + 2), i < int(u.state["armor"]), Hud.STEEL, "armor%d" % i, 0.72)

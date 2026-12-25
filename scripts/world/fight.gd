@@ -22,6 +22,7 @@ const RANGES := {"melee": 0.0, "very close": 3.2, "close": 9.0, "far": 30.0, "ve
 
 static var cards := {}
 static var foe_data := {}
+static var by_itself := true   # in tests: turns play themselves
 
 var w: WildScreen
 var arena := Vector2.ZERO
@@ -51,6 +52,7 @@ var bar: FightHud
 var _land := {}               # cells the ground leaves free
 var _grid := AStarGrid2D.new()
 var _put := []                # cells closed for people
+var _friends := {}            # cells where friends stand: one can pass, but not stop there
 var _ways := {}               # Fighter -> way for the one whose turn it is
 var _stir := 0                # goes up whenever somebody has moved
 
@@ -147,8 +149,8 @@ func open() -> void:
 		var a := Ally.new()
 		var sheet := Party.sheet(id)
 		a.id = id
-		a.c = sheet["character"]
-		a.title = a.c.get("name", id.capitalize())
+		a.c = (sheet["character"] as Dictionary).merged(Party.look(w.state, id), true)
+		a.title = Party.called(id)
 		a.rec = Party.record(w.state, id)
 		a.state = a.rec
 		a.stats = Party.stats(w.state, id)
@@ -186,7 +188,6 @@ func open() -> void:
 	for a in allies:
 		if a != you:
 			a.place(nearest(a.at, a))
-	bar.take_pictures()
 
 
 ## A figure to look at from outside. The player has none while walking about.
@@ -220,7 +221,16 @@ func intro() -> void:
 	w.shake = 0.3
 	Music.play("music_battle", 0.1)
 	w.ready_weapon()
-	await w.wait(1.1)
+	line_up(you.at, aim.at)
+	await w.wait(1.3)
+
+
+## The companions come up to either side of the player, facing what is there.
+func line_up(p: Vector2, ahead: Vector2) -> void:
+	var side := (ahead - p).normalized().orthogonal()
+	for i in range(1, allies.size()):
+		var q := p + side * (1.5 * (1 if i % 2 == 1 else -1) * ceili(i / 2.0))
+		allies[i].walk(way_from(allies[i], q), 2.6)
 
 
 func rounds_go() -> void:
@@ -261,7 +271,7 @@ func _ally_turn(u: Ally) -> void:
 		aim = nearest_of(alive(), u.at)
 	await see_through(u)
 	choosing = true
-	if Game.testing:
+	if Game.testing and by_itself:
 		_auto_turn(u)
 	await w.until(func(): return done or over)
 	choosing = false
@@ -465,7 +475,7 @@ func go_there(p: Vector2) -> void:
 	var u := cur as Ally
 	if not choosing or u == null or u.has("restrained"):
 		return
-	var way := cut(u.at, way_from(u, p), range_left())
+	var way := reach(u, way_from(u, p), range_left())
 	if way.is_empty():
 		return
 	choosing = false
@@ -479,7 +489,7 @@ func _slip(u: Ally, side: String) -> void:
 	var d := u.at - aim.at
 	var step := minf(3.4, range_left())
 	var a := (step / maxf(2.0, d.length())) * (1.0 if side == "left" else -1.0)
-	var way := cut(u.at, way_from(u, aim.at + d.rotated(a)), range_left())
+	var way := reach(u, way_from(u, aim.at + d.rotated(a)), range_left())
 	Sfx.play("step_stone2", -6.0)
 	_spend_walk(length(u.at, way))
 	await u.walk(way, 3.9)
@@ -886,14 +896,14 @@ func _close_in(n: Foe, t: Fighter) -> void:
 			for a in [0.0, 0.7, -0.7, 1.3, -1.3]:
 				var p := t.at + off.rotated(a) * 6.0
 				if is_free(p, n):
-					await n.walk(cut(n.at, way_from(n, p), pace))
+					await n.walk(reach(n, way_from(n, p), pace))
 					break
 			n.look(t.at)
 		return
 	if d <= n.reach_to(t):
 		n.look(t.at)
 		return
-	var way := cut(n.at, way_round(n, t, n.reach_to(t) - 0.1), pace)
+	var way := reach(n, way_round(n, t, n.reach_to(t) - 0.1), pace)
 	await n.walk(way)
 	n.look(t.at)
 	_moved()
@@ -1083,11 +1093,12 @@ func _moved() -> void:
 	_stir += 1
 
 
-## Closes the cells other people stand on.
+## Closes the cells enemies stand on. Friends let each other through.
 func _people(u: Fighter) -> void:
 	for c in _put:
 		_grid.set_point_solid(c, false)
 	_put.clear()
+	_friends.clear()
 	for x: Fighter in allies + foes:
 		if x == u or x.down:
 			continue
@@ -1097,7 +1108,11 @@ func _people(u: Fighter) -> void:
 		for i in range(-n, n + 1):
 			for j in range(-n, n + 1):
 				var c := m + Vector2i(i, j)
-				if _land.has(c) and not _grid.is_point_solid(c) and spot(c).distance_to(x.at) < r:
+				if not _land.has(c) or _grid.is_point_solid(c) or spot(c).distance_to(x.at) >= r:
+					continue
+				if x.party == u.party:
+					_friends[c] = true
+				else:
 					_grid.set_point_solid(c, true)
 					_put.append(c)
 
@@ -1105,7 +1120,11 @@ func _people(u: Fighter) -> void:
 func is_free(p: Vector2, u: Fighter) -> bool:
 	_people(u)
 	var c := cell(p)
-	return _land.has(c) and not _grid.is_point_solid(c)
+	return _free(c)
+
+
+func _free(c: Vector2i) -> bool:
+	return _land.has(c) and not _grid.is_point_solid(c) and not _friends.has(c)
 
 
 func _open_cell(p: Vector2, far: int = 5) -> Vector2i:
@@ -1118,7 +1137,7 @@ func _open_cell(p: Vector2, far: int = 5) -> Vector2i:
 				if maxi(absi(i), absi(j)) != r:
 					continue
 				var c := m + Vector2i(i, j)
-				if _land.has(c) and not _grid.is_point_solid(c) and spot(c).distance_to(p) < bd:
+				if _free(c) and spot(c).distance_to(p) < bd:
 					bd = spot(c).distance_to(p)
 					best = c
 		if best.x != 9999:
@@ -1184,7 +1203,7 @@ func way_round(u: Fighter, t: Fighter, far: float) -> PackedVector2Array:
 	for i in 16:
 		var p := t.at + (u.at - t.at).normalized().rotated(TAU * i / 16.0) * far
 		var c := cell(p)
-		if _land.has(c) and not _grid.is_point_solid(c) and spot(c).distance_to(t.at) < far + 0.3:
+		if _free(c) and spot(c).distance_to(t.at) < far + 0.3:
 			spots.append(p)
 	spots.sort_custom(func(a, b): return a.distance_to(u.at) < b.distance_to(u.at))
 	for p in spots.slice(0, 6):
@@ -1243,7 +1262,20 @@ func reachable(limit: float) -> Dictionary:
 				continue
 			far[q] = n
 			todo.append(q)
+	for c in _friends:
+		far.erase(c)
 	return far
+
+
+## As much of a way as fits into so many metres, and does not end on top of a friend.
+func reach(u: Fighter, way: PackedVector2Array, metres: float) -> PackedVector2Array:
+	_people(u)
+	var out := cut(u.at, way, metres)
+	var long := length(u.at, out)
+	while long > 0.2 and not out.is_empty() and _friends.has(cell(out[out.size() - 1])):
+		long -= 0.2
+		out = cut(u.at, way, long)
+	return out if long > 0.2 else PackedVector2Array()
 
 
 # ---------------- every frame ----------------
