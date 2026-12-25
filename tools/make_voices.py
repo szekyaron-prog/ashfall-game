@@ -1,5 +1,5 @@
 """Voices of the game: every spoken line of opening.json, alignment.json, dunmarrow.json, hollow.json,
-traders.json, companions.json, cult.json,
+traders.json, companions.json, cult.json, byways.json,
 greatwood.json and loot.json, spoken by
 Chatterbox Turbo (Resemble AI, MIT, https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX).
 The voices in tools/voices are invented: blends of Kokoro's computer voices (Apache 2.0), made deeper
@@ -18,7 +18,8 @@ R = 24000
 START, STOP, QUIET = 6561, 6562, 4299
 CAST = {"": "narrator", "Captain Hasp": "captain", "First Sailor": "pike", "Second Sailor": "wick", "Crew": "sailor", "Boatswain Tolly": "tolly",
         "The Voice": "voice", "The Asker": "demon", "door_weaver": "folk_f", "door_smith": "folk_m", "door_carter": "sailor", "door_old": "folk_f",
-        "door_baker": "folk_m", "door_bett": "folk_f", "A man's voice": "hob", "Corrin": "sailor"}
+        "door_baker": "folk_m", "door_bett": "folk_f", "A man's voice": "hob", "Corrin": "sailor",
+        "tobin": "osbert", "gunn": "aldith", "osk": "folk_m", "pim": "hob", "dunstan": "pike", "washer": "singer", "una": "folk_f", "ebba": "server"}
 CROWD = ["sailor", "pike", "folk_m", "wick"]
 # how a line is played: start of the line -> [cue the model knows, loudness]
 ACT = [("Up! Come on", "[angry]", 1.25), ("Don't look it in the eye", "[whispering]", .8), ("That's what Tam said", "[fear]", 1.15), ("Because it's a murderer", "[angry]", 1.35),
@@ -150,6 +151,19 @@ def asides():
                 yield "", o[k]
 
 
+def byways():
+    """The people, finds and graves of byways.json."""
+    d = load("byways")
+    for who, p in [*d["people"].items(), *((k, {"topics": v}) for k, v in d["village"].items())]:
+        yield from told(p, who)
+    for o in d["things"]:
+        yield from told(o, "")
+    for g in d["graves"]:
+        yield from ((w, t) for w, t in g["lines"] + g["after"])
+    for t in d["narration"].values():
+        yield "", t
+
+
 def key(who, t):
     return hashlib.md5((who + "|" + t).encode()).hexdigest()[:12]
 
@@ -238,7 +252,7 @@ PACE = {"host": 12.0, "osbert": 12.5, "carver": 13.0, "singer": 12.5, "nine": 13
 if __name__ == "__main__":
     model, work = sys.argv[1:3]; part, parts = (int(x) for x in sys.argv[3:5]) if len(sys.argv) > 4 else (0, 1)
     only = sys.argv[5] if len(sys.argv) > 5 else ""
-    os.makedirs(work, exist_ok=True); first = list(dict.fromkeys(opening())); rest = [x for x in dict.fromkeys([*village(), *company(), *asides()]) if x not in first]
+    os.makedirs(work, exist_ok=True); first = list(dict.fromkeys(opening())); rest = [x for x in dict.fromkeys([*village(), *company(), *byways(), *asides()]) if x not in first]
     if part == 0:
         json.dump({key(*x): x for x in first + rest}, open(os.path.join(work, "lines0.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     todo = [x for x in first + rest if not only or only in x[0] or only in x[1]][part::parts]

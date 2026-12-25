@@ -3,7 +3,7 @@ class_name Quests
 ## Conditions ("when", "until", "done", "failed") are flags in state.flags: "a" is one flag, "a|b" either,
 ## ["a", "b|c"] a and one of the others. A stage is a lead while it is open and its "until" is not met.
 
-const FILES := ["res://assets/data/quests_prologue.json", "res://assets/data/quests.json"]
+const FILES := ["res://assets/data/quests_prologue.json", "res://assets/data/quests.json", "res://assets/data/quests_byways.json"]
 const KINDS := [["main", "Main Quests"], ["side", "Side Quests"], ["companion", "Companion Quests"]]
 const COLOURS := {"main": Color8(224, 178, 88), "side": Color8(168, 186, 196), "companion": Color8(196, 116, 92)}
 ## The flag that says a chapter has begun. A quest never shows before its chapter.

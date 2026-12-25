@@ -1,0 +1,1640 @@
+{
+ "_about": "People, small finds and quests along the ways of the Harrow Wood, and what they add to Dunmarrow. Played by scripts/world/byways.gd. people: talks for scripts/world/tale.gd. village: topics added to dunmarrow.json, by speaker; key names the flag asked_SPEAKER_KEY. things: something to use at a place, with need, unless and what follows as in WildScreen._follow; has: only with this in the pack. pay: what the player gets, or gives up, once a flag is set.",
+ "narration": {
+  "b_buried_one": "You cut a cross out of two branches. There's no room for more than the name.",
+  "b_mare_home": "You let go of the strap, and she sets off by herself. She knows where the cart is. The bell goes away through the trees.",
+  "b_crow_near": "The crow looks at you, and at the thing in its beak, and at you.",
+  "b_crow_nest": "A nest as big as a washtub, in the crook of a dead tree. It glitters.",
+  "b_fall_seen": "You hear it before you see it. The whole hillside is coming down in one long white breath.",
+  "b_hole_seen": "The ground stops. A rope bridge goes on without it."
+ },
+ "people": {
+  "tobin": {
+   "hello": [
+    [
+     "*",
+     "Left heel. You walk on your left heel. You'll be through that boot by spring."
+    ],
+    [
+     "",
+     "He's talking to your feet. He hasn't looked any higher yet."
+    ],
+    [
+     "*",
+     "Tobin. I make shoes. I put them down here, and nobody comes for them."
+    ]
+   ],
+   "again": [
+    "Still on that left heel, I see.",
+    "Sit down if you like. Mind the small ones."
+   ],
+   "topics": [
+    {
+     "ask": "\"Whose shoes are these?\"",
+     "lines": [
+      [
+       "*",
+       "Seven children's. They came past my shop nine winters ago, with a lot of other people and no money. It was snowing, and the little one had rags on her feet."
+      ],
+      [
+       "*",
+       "I said, come back when you can pay. I thought they would. People always come back, when it's shoes."
+      ],
+      [
+       "",
+       "Seven pairs. They're very good shoes."
+      ]
+     ],
+     "sets": "b_shoes"
+    },
+    {
+     "ask": "\"Where did the children go?\"",
+     "need": "b_shoes",
+     "lines": [
+      [
+       "*",
+       "They slept under this tree for two nights. Then they went on to the village, and I've never met anybody who saw them after that."
+      ],
+      [
+       "",
+       "He gives you a scrap of boot leather. A child has scratched a map on it, with five crosses."
+      ],
+      [
+       "*",
+       "They hid things. Treasure, for when they came back this way. My knees won't go looking for it. Yours would."
+      ]
+     ],
+     "sets": "b_map"
+    },
+    {
+     "ask": "\"What does the map say again?\"",
+     "need": "b_map",
+     "unless": [
+      "b_dot",
+      "b_lise",
+      "b_bigkit",
+      "b_smallkit",
+      "b_wren"
+     ],
+     "again": true,
+     "lines": [
+      [
+       "*",
+       "Dot's is by the bridge, because trolls don't steal. Lise's says, ask the toads. That's all it says."
+      ],
+      [
+       "*",
+       "Big Kit's is behind the castle, where the wall bit him. Small Kit's is by the house that waves."
+      ],
+      [
+       "*",
+       "And the last one's got no name. It's only a bird, next to a big old tree, out on the left where there's nothing else."
+      ]
+     ]
+    },
+    {
+     "ask": "\"I found all five.\"",
+     "need": [
+      "b_dot",
+      "b_lise",
+      "b_bigkit",
+      "b_smallkit",
+      "b_wren"
+     ],
+     "lines": [
+      [
+       "",
+       "You tell him what was under each cross. The pennies for the troll. The toad. The sock. The stone. He doesn't interrupt."
+      ],
+      [
+       "*",
+       "Dot. Lise. The two Kits. And a bird. I never asked what they were called. I only asked if they could pay."
+      ],
+      [
+       "*",
+       "Give me your foot. No, the left one. I had these cut for a grown man, and he can wait."
+      ],
+      [
+       "",
+       "They fit as if he'd been measuring you the whole time. He probably had."
+      ]
+     ],
+     "sets": "b_treasure"
+    },
+    {
+     "ask": "\"There are forty-one graves behind the chapel in Dunmarrow.\"",
+     "need": [
+      "b_treasure",
+      "v_graves"
+     ],
+     "lines": [
+      [
+       "*",
+       "How small is the smallest?"
+      ],
+      [
+       "",
+       "You show him, with your hands."
+      ],
+      [
+       "*",
+       "That's the one with the rags."
+      ],
+      [
+       "*",
+       "I'll make seven more and take them there. It's a stupid thing to do. But they'll be the right size."
+      ]
+     ],
+     "sets": "b_shoes_go",
+     "hope": 1
+    }
+   ]
+  },
+  "gunn": {
+   "hello": [
+    [
+     "*",
+     "There! Up there! Did you see it? It looked right at me, the feathered swine!"
+    ],
+    [
+     "",
+     "One of her eyes is looking at you. Where the other one should be, there's a hole."
+    ],
+    [
+     "*",
+     "It's got my eye! I took it out to give it a wipe. One wipe! Forty years I've had that eye."
+    ]
+   ],
+   "again": [
+    "Well? Have you got it? Speak up, I'm on my bad side.",
+    "If you hear laughing up there, that's the crow."
+   ],
+   "topics": [
+    {
+     "ask": "\"A crow stole your eye?\"",
+     "lines": [
+      [
+       "*",
+       "It's glass. It's blue. It doesn't match, I know it doesn't match. It was the one they had."
+      ],
+      [
+       "*",
+       "It's sitting just over there, showing it to its friends. I'd go myself, but I can only see half of where I'm going."
+      ],
+      [
+       "*",
+       "Follow it, will you? It never flies far. It wants you to look."
+      ]
+     ],
+     "sets": "b_crow"
+    },
+    {
+     "ask": "\"Can't you get another one?\"",
+     "lines": [
+      [
+       "*",
+       "It isn't for seeing. It's for manners. You try talking to people with a hole in your face."
+      ],
+      [
+       "*",
+       "They tell the hole everything, and they tell you nothing."
+      ]
+     ]
+    },
+    {
+     "ask": "\"About your eye.\"",
+     "need": "b_eye",
+     "unless": "b_eye_back|b_eye_sold|b_eye_kept",
+     "again": true,
+     "lines": [
+      [
+       "*",
+       "You've got it. You've got it, haven't you? You're standing like somebody who's got it."
+      ]
+     ],
+     "choose": [
+      {
+       "say": "\"Here. I'd wash it first.\"",
+       "lines": [
+        [
+         "*",
+         "Oh, you beauty. Look at that. Not a scratch on you."
+        ],
+        [
+         "",
+         "She spits on it and puts it in. It looks slightly to the left of you."
+        ],
+        [
+         "*",
+         "Take these gloves. They were my husband's. He had hands like yours, and less sense."
+        ]
+       ],
+       "sets": "b_eye_back",
+       "hope": 1
+      },
+      {
+       "say": "\"What will you pay for it?\"",
+       "lines": [
+        [
+         "*",
+         "Pay? For my own eye? Out of my own head?"
+        ],
+        [
+         "*",
+         "Fourteen pennies. And I hope you lose a nose."
+        ]
+       ],
+       "sets": "b_eye_sold"
+      },
+      {
+       "say": "\"The crow got away.\"",
+       "lines": [
+        [
+         "*",
+         "Did it."
+        ],
+        [
+         "",
+         "She looks at you for a while. It only takes the one eye."
+        ],
+        [
+         "*",
+         "You're a bad liar, or I'm blind. And I'm only half blind."
+        ]
+       ],
+       "sets": "b_eye_kept"
+      },
+      {
+       "say": "\"Not yet.\"",
+       "lines": [
+        [
+         "*",
+         "Then what are you standing here for?"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "osk": {
+   "hello": [
+    [
+     "*",
+     "Mind the clover, please. Thank you. She'd have had words with both of us."
+    ],
+    [
+     "*",
+     "I'm Osk. This is Wenna, my wife. Well, it's her stone."
+    ]
+   ],
+   "again": [
+    "Hello again. It's holding off, isn't it? The rain.",
+    "I was just telling her about you."
+   ],
+   "topics": [
+    {
+     "ask": "\"What happened to her?\"",
+     "lines": [
+      [
+       "*",
+       "She went to pick some flowers. That was thirty-one years ago. I'd said the table looked bare."
+      ],
+      [
+       "*",
+       "I looked for her for a month. Then I put the stone up. I wanted somewhere to sit and be angry with her."
+      ],
+      [
+       "*",
+       "After a while it was just somewhere to sit."
+      ]
+     ],
+     "sets": "b_wenna"
+    },
+    {
+     "ask": "\"Is there anything I can do?\"",
+     "need": "b_wenna",
+     "lines": [
+      [
+       "*",
+       "There were three she went for, every spring. I can only manage the meadow ones now, and she thought those were common."
+      ],
+      [
+       "*",
+       "There's a blue one that grows behind the castle, on the side that never gets the sun. And a white one that likes being rained on, up where the water comes down in steps."
+      ],
+      [
+       "*",
+       "And a red one, by the old post that nobody gave a mouth to. I never did know what she wanted up there."
+      ]
+     ],
+     "sets": "b_flowers"
+    },
+    {
+     "ask": "\"I've got all three.\"",
+     "need": [
+      "b_blue",
+      "b_white",
+      "b_red"
+     ],
+     "unless": "b_osk_true|b_osk_quiet",
+     "again": true,
+     "lines": [
+      [
+       "*",
+       "Blue, white, red. Look at that. She was right, you know. The meadow ones are common."
+      ],
+      [
+       "",
+       "Her ribbon is still in your pocket."
+      ]
+     ],
+     "choose": [
+      {
+       "say": "Give him the ribbon.",
+       "lines": [
+        [
+         "",
+         "He reads it. Then he reads it again, with his thumb moving under the words."
+        ],
+        [
+         "*",
+         "The sea. She was always on about the sea. I used to say, what do you want with it? It's only a wet field."
+        ],
+        [
+         "*",
+         "So she got there. She wasn't lying in a ditch with nobody coming. Thirty-one years, and I've been sorry about the wrong thing."
+        ],
+        [
+         "*",
+         "Here, you have the ring. It's no use to me now. I'm not a widower."
+        ]
+       ],
+       "sets": "b_osk_true",
+       "hope": 1
+      },
+      {
+       "say": "Keep the ribbon to yourself.",
+       "lines": [
+        [
+         "",
+         "He lays the flowers down one at a time, in the order she would have picked them."
+        ],
+        [
+         "*",
+         "Same again next spring, if I'm spared. It's good to have something to do."
+        ],
+        [
+         "*",
+         "Take my lunch. She always said I packed too much."
+        ]
+       ],
+       "sets": "b_osk_quiet"
+      },
+      {
+       "say": "\"Give me a moment.\"",
+       "lines": [
+        [
+         "*",
+         "Take your time. I've got till dark."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "pim": {
+   "hello": [
+    [
+     "*",
+     "Nine hundred and ninety-eight. Nine hundred and ninety-nine. Oh. Hello. You're not him."
+    ],
+    [
+     "*",
+     "I'm Pim. This is the cart. I'm guarding it. It's already been robbed, so it's going quite well."
+    ]
+   ],
+   "again": [
+    "Four hundred and six. Hello. Four hundred and seven.",
+    "You can talk. I can count and listen. I've had a lot of practice."
+   ],
+   "topics": [
+    {
+     "ask": "\"Who are you waiting for?\"",
+     "lines": [
+      [
+       "*",
+       "Jory. He sells soap, and I carry it. We lost the horse, so he went to ask for help. There was a light."
+      ],
+      [
+       "*",
+       "He said, count to a thousand and I'll be back. I've done it eleven times. I think I'm counting too fast."
+      ]
+     ],
+     "sets": "b_pim"
+    },
+    {
+     "ask": "\"What happened to the horse?\"",
+     "lines": [
+      [
+       "*",
+       "Something in the trees said good evening to her. I didn't like it either, but I've only got two legs."
+      ],
+      [
+       "*",
+       "She's called Duchess. She's got a bell on. You can hear it sometimes, over that way."
+      ],
+      [
+       "",
+       "He points west and a little north, where there isn't any path."
+      ],
+      [
+       "*",
+       "If you follow the bell, you'll find her. Just don't shout. She can't stand shouting."
+      ]
+     ],
+     "sets": "b_bell"
+    },
+    {
+     "ask": "\"Tell me about the light.\"",
+     "need": "b_pim",
+     "lines": [
+      [
+       "*",
+       "It was past the brook, to the north. It was yellow, and it didn't swing about like a lantern does."
+      ],
+      [
+       "*",
+       "And it was too low down. It was like a window, but in the ground."
+      ],
+      [
+       "*",
+       "There was singing, too. It was nice, until you noticed it didn't have any words."
+      ]
+     ],
+     "sets": "b_light"
+    },
+    {
+     "ask": "\"Duchess is back.\"",
+     "need": "b_mare",
+     "lines": [
+      [
+       "*",
+       "She is! She's got all her legs! He'll be so pleased. He'll say it was his idea."
+      ],
+      [
+       "*",
+       "You can have the mending roll. It's the only thing the robbers didn't get, because I was sitting on it."
+      ]
+     ],
+     "sets": "b_mare_told"
+    },
+    {
+     "ask": "\"I found Jory. He's alive.\"",
+     "need": "freed_jory",
+     "lines": [
+      [
+       "*",
+       "I knew it. I didn't know it. How did he look?"
+      ]
+     ],
+     "choose": [
+      {
+       "say": "\"Thin. But he never stopped talking.\"",
+       "lines": [
+        [
+         "*",
+         "Then it's really him."
+        ]
+       ]
+      },
+      {
+       "say": "\"He said he needs a wash.\"",
+       "lines": [
+        [
+         "*",
+         "He sells soap! Oh, he'll hate that. Then it's really him."
+        ]
+       ]
+      }
+     ],
+     "sets": "b_jory_told"
+    },
+    {
+     "ask": "\"What will you do now?\"",
+     "need": "b_jory_told",
+     "lines": [
+      [
+       "*",
+       "Stop counting. I'd got past nine thousand, and I was starting to make numbers up."
+      ],
+      [
+       "*",
+       "Here. It's his lucky button. He said I should only give it to somebody I'd trust with the cart."
+      ]
+     ],
+     "sets": "b_button"
+    },
+    {
+     "ask": "\"Jory isn't coming back.\"",
+     "need": "cult_served",
+     "unless": "freed_jory",
+     "lines": [
+      [
+       "*",
+       "Did he say that? Or do you just think it?"
+      ],
+      [
+       "",
+       "You don't answer. He's quick, for his age."
+      ],
+      [
+       "*",
+       "All right. I'll do one more thousand. He might only be slow."
+      ]
+     ],
+     "sets": "b_pim_waits",
+     "stress": 1
+    }
+   ]
+  },
+  "dunstan": {
+   "hello": [
+    [
+     "*",
+     "Shh! Don't look round. Are they behind you? Don't look round!"
+    ],
+    [
+     "*",
+     "I'm Dunstan. I'm not stuck. I just live on this rock now."
+    ]
+   ],
+   "again": [
+    "Did you bring a ladder? No, not for getting down. For getting higher.",
+    "I heard a twig. Was that your twig?"
+   ],
+   "topics": [
+    {
+     "ask": "\"What are you hiding from?\"",
+     "lines": [
+      [
+       "*",
+       "Wolves. I counted eleven ears. So that's five wolves, and one more that's been in a fight."
+      ],
+      [
+       "*",
+       "I've been up here since yesterday. I've eaten my belt."
+      ]
+     ],
+     "sets": "b_dun"
+    },
+    {
+     "ask": "\"Can you get down?\"",
+     "lines": [
+      [
+       "*",
+       "Of course I can get down. It's being down that I don't like."
+      ]
+     ]
+    },
+    {
+     "ask": "\"The wolves are dead.\"",
+     "need": "b_wolves",
+     "lines": [
+      [
+       "*",
+       "All of them? The one with the funny ear?"
+      ],
+      [
+       "",
+       "You nod. He comes down very fast, for a man who lives there."
+      ],
+      [
+       "*",
+       "Here. I was saving it for my last meal, and now I'm not having one. I'm going home. I'm going to stand on the floor."
+      ]
+     ],
+     "sets": "b_dun_down",
+     "hope": 1
+    }
+   ]
+  },
+  "washer": {
+   "hello": [
+    [
+     "",
+     "A woman is kneeling by the water, washing a shirt. There's a whole pile of them. She doesn't look up."
+    ],
+    [
+     "*",
+     "Don't help me. People always want to help, and then they see whose it is."
+    ]
+   ],
+   "again": [
+    "I'm not finished. I'm never finished.",
+    "Stand out of the light, please."
+   ],
+   "topics": [
+    {
+     "ask": "\"Whose shirts are they?\"",
+     "lines": [
+      [
+       "*",
+       "Whoever needs one next."
+      ],
+      [
+       "*",
+       "This was a carter's. This one's for a shepherd, he was such a big man. And this one's quite small."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Is one of them mine?\"",
+     "lines": [
+      [
+       "",
+       "She holds one up to the light. You know that tear in the sleeve."
+      ]
+     ],
+     "sets": "b_washed",
+     "roll": {
+      "title": "The Shirt",
+      "why": "You could ask her to put it back. You'd have to ask nicely.",
+      "trait": "presence",
+      "diff": 12,
+      "win": {
+       "lines": [
+        [
+         "*",
+         "It won't come clean. That's good. When they come clean, I fold them."
+        ]
+       ],
+       "hope": 1
+      },
+      "lose": {
+       "lines": [
+        [
+         "*",
+         "Nearly."
+        ],
+        [
+         "",
+         "She wrings it out. Your chest goes cold, and then it passes."
+        ]
+       ],
+       "stress": 1
+      }
+     }
+    }
+   ]
+  },
+  "una": {
+   "hello": [
+    [
+     "",
+     "Two women are standing by the road with a door between them. It isn't attached to anything."
+    ],
+    [
+     "una",
+     "You. You've got eyes. Which side of this is the front?"
+    ],
+    [
+     "ebba",
+     "The side with the handle."
+    ],
+    [
+     "una",
+     "It's got a handle on both sides, Ebba. That's how doors work."
+    ]
+   ],
+   "again": [
+    "We're resting. It's oak.",
+    "Ebba wants to put it down. If we put it down, we'll never pick it up."
+   ],
+   "topics": [
+    {
+     "ask": "\"Why are you carrying a door?\"",
+     "lines": [
+      [
+       "ebba",
+       "The house burned down. The door was open at the time, so it's fine."
+      ],
+      [
+       "una",
+       "It's a good door. We only need something to put behind it."
+      ]
+     ]
+    },
+    {
+     "ask": "\"Where are you going?\"",
+     "lines": [
+      [
+       "ebba",
+       "Dunmarrow. We heard they've got a gate there that's nailed shut."
+      ],
+      [
+       "una",
+       "And I said, well, there's people who could use a door."
+      ]
+     ]
+    },
+    {
+     "ask": "\"The front is...\"",
+     "lines": [],
+     "sets": "b_door",
+     "choose": [
+      {
+       "say": "\"The side that gets rained on.\"",
+       "lines": [
+        [
+         "una",
+         "That's sense. That's actual sense."
+        ],
+        [
+         "ebba",
+         "That's my side."
+        ],
+        [
+         "una",
+         "Give them some bread, Ebba. You're the front."
+        ]
+       ]
+      },
+      {
+       "say": "\"Whichever side she isn't on.\"",
+       "lines": [
+        [
+         "",
+         "There's a silence. Then both of them laugh, and the door shakes."
+        ],
+        [
+         "ebba",
+         "Oh, this one's got sisters. Give them some bread, Una."
+        ]
+       ],
+       "hope": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "village": {
+  "tibb": [
+   {
+    "key": "b_list",
+    "ask": "Do you ever go outside the fence?",
+    "need": "v_bell",
+    "lines": [
+     [
+      "tibb",
+      "I'm not allowed. Grandad says there's nothing out there. But he said it with his counting face."
+     ],
+     [
+      "tibb",
+      "I've got a list. It's things people said were in the wood when they thought I was asleep. A castle with nobody in it. A mill that goes round by itself."
+     ],
+     [
+      "tibb",
+      "A place where toads have meetings. A hill that leaks. And a bridge with no river under it."
+     ],
+     [
+      "tibb",
+      "You're allowed out. Go and see which ones are lies. And you have to tell me properly, with bits in."
+     ]
+    ],
+    "sets": "b_list"
+   },
+   {
+    "key": "b_castle",
+    "ask": "There really is a castle.",
+    "need": [
+     "b_list",
+     "g_ruin_seen"
+    ],
+    "lines": [
+     [
+      "tibb",
+      "Has it got a king?"
+     ]
+    ],
+    "sets": "b_t_castle",
+    "choose": [
+     {
+      "say": "\"No king. No roof either. It rains on the throne.\"",
+      "lines": [
+       [
+        "tibb",
+        "I knew it! That's better than a king."
+       ]
+      ]
+     },
+     {
+      "say": "\"Yes. He asked how you were.\"",
+      "lines": [
+       [
+        "tibb",
+        "No, he didn't. You did a face. Tell me the real one."
+       ],
+       [
+        "",
+        "You tell the real one. The rain on the throne goes down best."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "b_mill",
+    "ask": "I saw the mill that goes round by itself.",
+    "need": [
+     "b_list",
+     "g_mill_seen"
+    ],
+    "lines": [
+     [
+      "tibb",
+      "What's it making?"
+     ],
+     [
+      "",
+      "\"Nothing,\" you say. \"It just goes round.\""
+     ],
+     [
+      "tibb",
+      "Grandad does that."
+     ]
+    ],
+    "sets": "b_t_mill"
+   },
+   {
+    "key": "b_toads",
+    "ask": "I found where the toads have meetings.",
+    "need": [
+     "b_list",
+     "g_ring_seen"
+    ],
+    "lines": [
+     [
+      "tibb",
+      "What do they talk about?"
+     ],
+     [
+      "",
+      "You say that it went quiet when you came near."
+     ],
+     [
+      "tibb",
+      "Then they were talking about you."
+     ]
+    ],
+    "sets": "b_t_toads"
+   },
+   {
+    "key": "b_leak",
+    "ask": "The hill does leak. It's a waterfall.",
+    "need": [
+     "b_list",
+     "b_saw_fall"
+    ],
+    "lines": [
+     [
+      "tibb",
+      "A whole hill? What does it sound like?"
+     ]
+    ],
+    "sets": "b_t_leak",
+    "choose": [
+     {
+      "say": "\"Like a lot of people being pleased at once.\"",
+      "lines": [
+       [
+        "tibb",
+        "I'd like to hear that. I never have."
+       ]
+      ]
+     },
+     {
+      "say": "\"Like somebody saying shh, and never stopping.\"",
+      "lines": [
+       [
+        "tibb",
+        "Oh. We've got that here."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "b_bridge",
+    "ask": "There's a bridge with no river under it.",
+    "need": [
+     "b_list",
+     "b_saw_hole"
+    ],
+    "lines": [
+     [
+      "tibb",
+      "So what's under it?"
+     ],
+     [
+      "",
+      "\"A hole,\" you say. \"I couldn't see the bottom.\""
+     ],
+     [
+      "tibb",
+      "If you dropped a stone in, it might still be falling. It might be falling right now, while we're talking."
+     ],
+     [
+      "",
+      "You'd both rather nobody had thought of that."
+     ]
+    ],
+    "sets": "b_t_bridge"
+   },
+   {
+    "key": "b_whole",
+    "ask": "That's your whole list.",
+    "need": [
+     "b_t_castle",
+     "b_t_mill",
+     "b_t_toads",
+     "b_t_leak",
+     "b_t_bridge"
+    ],
+    "lines": [
+     [
+      "tibb",
+      "So none of them were lies. Not one."
+     ],
+     [
+      "tibb",
+      "And Grandad said there was nothing. He's got very good at nothing."
+     ],
+     [
+      "tibb",
+      "You can have my best stone. It's got a hole in it, and if you look through, you can only see one thing at a time. It helps."
+     ]
+    ],
+    "sets": "b_list_done",
+    "hope": 1
+   }
+  ],
+  "mosk": [
+   {
+    "key": "b_three",
+    "ask": "Does anybody else need a grave?",
+    "need": "v_graves",
+    "lines": [
+     [
+      "mosk",
+      "Yes. Nobody has asked me that before."
+     ],
+     [
+      "mosk",
+      "The wood does not bury people. It only puts leaves on them. The hunters say there are three."
+     ],
+     [
+      "mosk",
+      "One sat down under the oldest tree in the south-west. One went east, past the men who want money. One lies on the path from the hunter's house to the water that comes down in steps."
+     ],
+     [
+      "mosk",
+      "I am slow. It would take me until spring. Take the small spade. And do not tell me how they died. Tell me who."
+     ]
+    ],
+    "sets": "b_spade"
+   },
+   {
+    "key": "b_dug",
+    "ask": "I buried all three.",
+    "need": [
+     "b_alder",
+     "b_maud",
+     "b_edmund"
+    ],
+    "lines": [
+     [
+      "mosk",
+      "Good. Who?"
+     ],
+     [
+      "",
+      "You tell him. He says each name back to you, slowly, until he has it right."
+     ],
+     [
+      "mosk",
+      "Alder. Maud. Edmund. I will put up three more bowls."
+     ],
+     [
+      "mosk",
+      "You dig well. You complain with your shoulders, but you dig well. Keep the gloves."
+     ]
+    ],
+    "sets": "b_buried",
+    "hope": 1
+   }
+  ]
+ },
+ "things": [
+  {
+   "id": "b_dot",
+   "label": "Reach behind the loose stone",
+   "at": [
+    1046.5,
+    3.0
+   ],
+   "up": 0.4,
+   "low": true,
+   "need": "b_map",
+   "lines": [
+    [
+     "",
+     "Three pennies in a twist of cloth, and a note. \"Dear troll. This is for you. Please let everybody over, even the slow ones. Dot.\""
+    ]
+   ],
+   "sets": "b_dot"
+  },
+  {
+   "id": "b_lise",
+   "label": "Look at the odd toad",
+   "at": [
+    1008.6,
+    -20.2
+   ],
+   "up": 0.25,
+   "low": true,
+   "need": "b_map",
+   "lines": [
+    [
+     "",
+     "One of the toads is made of wood. It's sitting among the others as if it belongs there. Somebody has given it a very serious face."
+    ],
+    [
+     "",
+     "On the bottom it says: \"Lise made this. It's their king.\" You put it back."
+    ]
+   ],
+   "sets": "b_lise",
+   "hope": 1
+  },
+  {
+   "id": "b_bigkit",
+   "label": "Pull at the sock in the wall",
+   "at": [
+    991.6,
+    -79.0
+   ],
+   "up": 0.5,
+   "low": true,
+   "need": "b_map",
+   "lines": [
+    [
+     "",
+     "There's a gap between two stones with teeth like a mouth. Inside is half a knife, some good rivets, and a sock."
+    ],
+    [
+     "",
+     "\"Big Kit's. It's dangerous. Small Kit isn't allowed.\""
+    ]
+   ],
+   "sets": "b_bigkit"
+  },
+  {
+   "id": "b_smallkit",
+   "label": "Dig by the flat stone",
+   "at": [
+    1012.0,
+    82.0
+   ],
+   "up": 0.25,
+   "low": true,
+   "need": "b_map",
+   "lines": [
+    [
+     "",
+     "A stone. It's only a stone. The note says: \"It gets warm if you hold it.\""
+    ],
+    [
+     "",
+     "You hold it. It takes a while. But it does."
+    ]
+   ],
+   "sets": "b_smallkit",
+   "stress": -1
+  },
+  {
+   "id": "b_wren",
+   "label": "Look inside the old tree",
+   "at": [
+    901.6,
+    -6.6
+   ],
+   "up": 0.7,
+   "low": true,
+   "need": "b_map",
+   "lines": [
+    [
+     "",
+     "A small bird, scratched into the wood, low down, where only a small person would do it."
+    ],
+    [
+     "",
+     "There's nothing buried here. Only a hand, pressed into the clay when it was wet. Nine summers have baked it hard. Yours would cover it twice."
+    ]
+   ],
+   "sets": "b_wren"
+  },
+  {
+   "id": "b_blue",
+   "label": "Pick the blue flower",
+   "at": [
+    1003.0,
+    -94.2
+   ],
+   "up": 0.3,
+   "low": true,
+   "need": "b_flowers",
+   "flower": "bluebell",
+   "lines": [
+    [
+     "",
+     "It grows where the wall keeps the sun off it. It's the only blue thing for a long way round."
+    ]
+   ],
+   "sets": "b_blue"
+  },
+  {
+   "id": "b_white",
+   "label": "Pick the white flower",
+   "at": [
+    930.5,
+    -170.5
+   ],
+   "up": 0.3,
+   "low": true,
+   "need": "b_flowers",
+   "flower": "oxeye",
+   "lines": [
+    [
+     "",
+     "It's soaking wet, and it looks delighted about it."
+    ]
+   ],
+   "sets": "b_white"
+  },
+  {
+   "id": "b_red",
+   "label": "Pick the red flower",
+   "at": [
+    961.8,
+    -138.6
+   ],
+   "up": 0.3,
+   "low": true,
+   "need": "b_flowers",
+   "flower": "poppy",
+   "lines": [
+    [
+     "",
+     "People have tied ribbons to the post. One of them is so old that it's more knot than ribbon. There are words stitched into it, and one of them is Osk."
+    ],
+    [
+     "",
+     "\"Let Osk think I got lost. It's kinder than what I'd say to him. I'm going to see the sea. W.\""
+    ]
+   ],
+   "sets": "b_red"
+  },
+  {
+   "id": "b_notes",
+   "label": "Read the notes on the board",
+   "at": [
+    971.0,
+    19.6
+   ],
+   "up": 1.35,
+   "unless": "b_notes",
+   "lines": [
+    [
+     "",
+     "People leave each other notes here. \"To whoever took my boots. I hope they fit. They didn't fit me either.\""
+    ],
+    [
+     "",
+     "\"There's something up by the stepped water that looks like a calf. Don't feed it.\""
+    ],
+    [
+     "",
+     "\"Old Fergus says a child scratched a bird in the big tree out west. Old Fergus also says he's a duke.\""
+    ],
+    [
+     "",
+     "There's a bit of charcoal on a string."
+    ]
+   ],
+   "sets": "b_notes",
+   "choose": [
+    {
+     "say": "Write: \"Who are you all?\"",
+     "lines": [
+      [
+       "",
+       "You write it small, and feel silly, and leave it there."
+      ]
+     ],
+     "sets": "b_note_who"
+    },
+    {
+     "say": "Write: \"It gets better.\"",
+     "lines": [
+      [
+       "",
+       "You look at it for a while. Then you leave it, because somebody else might believe it."
+      ]
+     ],
+     "sets": "b_note_better"
+    },
+    {
+     "say": "Don't write anything.",
+     "lines": [
+      [
+       "",
+       "You put the charcoal back."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b_who2",
+   "label": "See if anybody answered",
+   "at": [
+    971.0,
+    19.6
+   ],
+   "up": 1.35,
+   "need": [
+    "b_note_who",
+    "b_night_passed"
+   ],
+   "unless": "b_who2",
+   "lines": [
+    [
+     "",
+     "Under your note it says: \"Nobody much. Who's asking?\""
+    ],
+    [
+     "",
+     "And under that, in another hand: \"Don't tell it your name.\""
+    ]
+   ],
+   "sets": "b_who2"
+  },
+  {
+   "id": "b_better2",
+   "label": "See if anybody answered",
+   "at": [
+    971.0,
+    19.6
+   ],
+   "up": 1.35,
+   "need": [
+    "b_note_better",
+    "b_night_passed"
+   ],
+   "unless": "b_better2",
+   "lines": [
+    [
+     "",
+     "Under your note it says: \"When?\""
+    ],
+    [
+     "",
+     "And under that, in another hand: \"Thursday.\""
+    ]
+   ],
+   "sets": "b_better2",
+   "hope": 1
+  },
+  {
+   "id": "b_candle",
+   "label": "Leave a candle",
+   "at": [
+    965.6,
+    20.4
+   ],
+   "up": 1.0,
+   "has": "candle",
+   "unless": "b_candle",
+   "lines": [
+    [
+     "",
+     "You light it and leave it there. It isn't much of a light. But now there's a candle."
+    ]
+   ],
+   "sets": "b_candle",
+   "hope": 1
+  },
+  {
+   "id": "b_swap",
+   "label": "Look at what somebody left",
+   "at": [
+    965.6,
+    20.4
+   ],
+   "up": 1.0,
+   "need": [
+    "b_candle",
+    "b_candle_gone"
+   ],
+   "lines": [
+    [
+     "",
+     "Your candle's gone. There's a small red bottle in its place, and a note. \"I needed it. Thank you. I got home.\""
+    ]
+   ],
+   "sets": "b_swap"
+  },
+  {
+   "id": "b_shirt",
+   "label": "Look at the folded shirt",
+   "at": "washer",
+   "up": 0.3,
+   "low": true,
+   "need": "washer_gone",
+   "lines": [
+    [
+     "",
+     "The woman's gone, and so is the washing. She's left one shirt on a stone, clean and folded. It's a big man's shirt. It smells of sheep."
+    ]
+   ],
+   "sets": "b_shirt"
+  },
+  {
+   "id": "b_mare",
+   "label": "Go up to the horse",
+   "at": [
+    952.0,
+    -34.0
+   ],
+   "up": 1.3,
+   "need": "b_bell",
+   "r": 3.2,
+   "lines": [
+    [
+     "",
+     "A brown mare with a brass bell and half a harness. She's got a cut on her nose, and no reason to like you."
+    ]
+   ],
+   "roll": {
+    "title": "Duchess",
+    "why": "You could hold out your hand and wait. You could also lose it.",
+    "trait": "instinct",
+    "diff": 11,
+    "ok": {
+     "lines": [
+      [
+       "",
+       "She thinks about it. Then she puts her whole face against your chest and breathes out."
+      ]
+     ],
+     "hope": 1
+    },
+    "fail": {
+     "lines": [
+      [
+       "",
+       "She bites you, once, to make a point. After that she's happy to come along."
+      ]
+     ],
+     "stress": 1
+    }
+   },
+   "then": "mare",
+   "sets": "b_mare"
+  }
+ ],
+ "graves": [
+  {
+   "id": "b_alder",
+   "label": "Bury the man",
+   "at": [
+    888.0,
+    59.3
+   ],
+   "pose": "dead_sit",
+   "yaw": 2.2,
+   "look": "alder",
+   "lines": [
+    [
+     "",
+     "He sat down against the tree with his axe across his knees. There's a name burned into the handle. ALDER."
+    ]
+   ],
+   "after": [
+    [
+     "",
+     "The roots are in the way, so you dig round them. It isn't deep. But he's been waiting a long time, and he doesn't seem to mind."
+    ]
+   ]
+  },
+  {
+   "id": "b_maud",
+   "label": "Bury the woman",
+   "at": [
+    1141.5,
+    2.5
+   ],
+   "pose": "dead_side",
+   "yaw": 0.6,
+   "look": "maud",
+   "lines": [
+    [
+     "",
+     "She was walking the other way, toward Dunmarrow. There's a letter in her coat, and it's been opened."
+    ],
+    [
+     "",
+     "\"Dear Maud. Whatever you do, don't come by the wood road.\""
+    ]
+   ],
+   "after": [
+    [
+     "",
+     "You put the letter in with her. Somebody was right, and it didn't help."
+    ]
+   ]
+  },
+  {
+   "id": "b_edmund",
+   "label": "Bury the soldier",
+   "at": [
+    928.4,
+    -103.0
+   ],
+   "pose": "dead_side",
+   "yaw": -1.9,
+   "look": "edmund",
+   "lines": [
+    [
+     "",
+     "There's no purse, no badge and no letter. Somebody got here before you."
+    ],
+    [
+     "",
+     "But there's a word stitched inside his collar, very neatly, the way a mother does it. EDMUND."
+    ]
+   ],
+   "after": [
+    [
+     "",
+     "You turn the collar down again before you cover him. It looks as if it might be cold."
+    ]
+   ]
+  }
+ ],
+ "pay": {
+  "b_map": [
+   [
+    "child_map",
+    1
+   ]
+  ],
+  "b_dot": [
+   [
+    "coin",
+    3
+   ]
+  ],
+  "b_bigkit": [
+   [
+    "rivets",
+    1
+   ]
+  ],
+  "b_treasure": [
+   [
+    "tobin_shoes",
+    1
+   ]
+  ],
+  "b_eye": [
+   [
+    "glass_eye",
+    1
+   ]
+  ],
+  "b_eye_back": [
+   [
+    "glass_eye",
+    -1
+   ],
+   [
+    "drover_gloves",
+    1
+   ]
+  ],
+  "b_eye_sold": [
+   [
+    "glass_eye",
+    -1
+   ],
+   [
+    "coin",
+    14
+   ]
+  ],
+  "b_red": [
+   [
+    "wenna_ribbon",
+    1
+   ]
+  ],
+  "b_osk_true": [
+   [
+    "wenna_ribbon",
+    -1
+   ],
+   [
+    "wenna_ring",
+    1
+   ]
+  ],
+  "b_osk_quiet": [
+   [
+    "barley_bread",
+    2
+   ],
+   [
+    "draught",
+    1
+   ]
+  ],
+  "b_mare_told": [
+   [
+    "rivets",
+    2
+   ]
+  ],
+  "b_button": [
+   [
+    "lucky_button",
+    1
+   ]
+  ],
+  "b_dun_down": [
+   [
+    "draught",
+    1
+   ],
+   [
+    "dark_ale",
+    1
+   ]
+  ],
+  "b_door": [
+   [
+    "barley_bread",
+    1
+   ]
+  ],
+  "b_swap": [
+   [
+    "draught",
+    1
+   ]
+  ],
+  "b_candle": [
+   [
+    "candle",
+    -1
+   ]
+  ],
+  "b_list": [
+   [
+    "tibb_list",
+    1
+   ]
+  ],
+  "b_list_done": [
+   [
+    "tibb_stone",
+    1
+   ]
+  ],
+  "b_spade": [
+   [
+    "spade",
+    1
+   ]
+  ],
+  "b_buried": [
+   [
+    "digger_gloves",
+    1
+   ]
+  ]
+ }
+}
