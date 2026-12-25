@@ -93,6 +93,14 @@ func _sounds() -> void:
 	Music.play("music_den", 5.0)
 
 
+func why_no_rest() -> String:
+	if holds("cult_war") and not (flag("cult_hall") and flag("cult_cleared")):
+		return "Not while they are looking for you"
+	if flag("linnet_follows"):
+		return "She won't lie down in here"
+	return super()
+
+
 func is_night() -> bool:
 	return true
 

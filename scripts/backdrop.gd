@@ -2,7 +2,7 @@ extends Node2D
 ## Menu backdrop: the place the newest save stands in, seen through moving fog, with ash in the air.
 
 const FOG := {"ship": [0.55, Color(0.27, 0.34, 0.42)], "beach": [0.8, Color(0.33, 0.35, 0.36)], "wood": [1.0, Color(0.45, 0.52, 0.48)],
-	"den": [0.5, Color(0.2, 0.26, 0.28)], "burrow": [0.5, Color(0.2, 0.26, 0.28)], "hollow": [0.8, Color(0.2, 0.28, 0.32)], "village": [1.0, Color(0.4, 0.49, 0.58)], "night": [0.95, Color(0.15, 0.21, 0.36)]}
+	"den": [0.5, Color(0.2, 0.26, 0.28)], "burrow": [0.5, Color(0.2, 0.26, 0.28)], "cult": [0.35, Color(0.2, 0.15, 0.11)], "hollow": [0.8, Color(0.2, 0.28, 0.32)], "village": [1.0, Color(0.4, 0.49, 0.58)], "night": [0.95, Color(0.15, 0.21, 0.36)]}
 
 var scene: ColorRect
 var film: VideoStreamPlayer
