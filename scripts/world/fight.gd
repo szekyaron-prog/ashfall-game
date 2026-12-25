@@ -1409,6 +1409,9 @@ func _auto_turn(u: Ally) -> void:
 		var hits := all.filter(func(m): return m["ready"] and m["on"] in ["foe", "around", "field"])
 		if hits.is_empty():
 			break
+		var hurting := hits.filter(func(m): return m.has("damage"))      # mostly what wounds
+		if not hurting.is_empty() and randf() < 0.85:
+			hits = hurting
 		await act(hits.pick_random()["id"])
 	if not over and cur == u:
 		if left > 0.5 and not aim.down:
