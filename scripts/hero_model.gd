@@ -225,6 +225,8 @@ func _fit(m: MeshInstance3D, file: String, on: String = "") -> void:
 	m.custom_aabb = BOUNDS
 	if m.skin == null:
 		return
+	if body_type == "female" and People.FULLER.has(ancestry):
+		m.mesh = Figure.of(m.mesh, People.FULLER[ancestry], file.begins_with("Parts"))
 	var key := "%s|%s|%s|%s" % [file, body_type, m.name, on + _build_key]
 	if not _skins.has(key):
 		var s := m.skin.duplicate() as Skin

@@ -33,6 +33,9 @@ const BUILD := {
 	"tidekin": {"h": 1.01, "wide": 0.98, "limb": 0.98, "neck": 1.06},
 }
 
+## Ancestries whose women have a fuller figure than the plain body: how far it is pushed out, in metres (Figure).
+const FULLER := {"infernis": {"chest": 0.036, "seat": 0.032, "hips": 0.012}}
+
 ## skin: which painted skin; eyes: iris; brows, hair: false where none grow.
 const KIND := {
 	"clank": {"skin": "Clank", "eyes": "amber", "brows": false, "hair": false}, "drakona": {"skin": "Scales", "eyes": "lizard", "brows": false, "hair": false},
