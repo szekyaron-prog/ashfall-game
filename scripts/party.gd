@@ -6,7 +6,7 @@ class_name Party
 
 const IDS := ["marta", "oswin", "ismay", "nettle", "nine", "cael"]
 const WALKING := 3           # besides the player
-const FEAR_MAX := 12
+const FEAR_MAX := 6          # rests hand the enemy no more than this for the next fight
 const SHORT_RESTS := 3       # between two long ones
 
 static var _all := {}

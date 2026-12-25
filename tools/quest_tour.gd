@@ -86,7 +86,7 @@ func _reach(id: String) -> void:
 
 func _free() -> void:
 	var t := 0.0
-	while (w.busy or not w.play) and t < 90.0:
+	while is_instance_valid(w) and (w.busy or not w.play) and t < 90.0:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	if t >= 90.0:

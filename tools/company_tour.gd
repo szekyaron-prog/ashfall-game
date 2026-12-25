@@ -110,7 +110,7 @@ func camp() -> void:
 	await arrive("camp")
 	print("      theme ", w.state["camp"]["theme"])
 	see(w.people.size() == Party.joined(w.state).size(), "at the camp: %s" % [w.people.keys()])
-	await go_to(Vector2(600, 2.6), false, 12.0)
+	await go_to(Vector2(600, 1.4), false, 12.0)
 	await get_tree().create_timer(0.3).timeout
 	await _free()
 	see(w.told, "the evening's talk")
