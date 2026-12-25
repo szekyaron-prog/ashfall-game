@@ -262,7 +262,7 @@ func offers(id: String) -> Array:
 	if mine:
 		if id in Party.active(w.state):
 			out = out.slice(0, 4) + [["Wait for me at the camp.", o["stay"], {"stay": id}, ""]]
-		elif not Party.full(w.state):
+		else:
 			out = [["Come with me.", o["back"], {"back": id}, ""]] + out.slice(0, 4)
 	return out
 
@@ -280,6 +280,13 @@ func follow_up(t: Dictionary) -> void:
 		Party.stay(w.state, t["stay"])
 		w.note("%s waits at the camp" % Party.called(t["stay"]))
 	if t.has("back"):
+		if Party.full(w.state):
+			var all := Party.active(w.state).duplicate()
+			var n: int = await w.choose(all.map(func(id): return "%s stays behind." % Party.called(id)) + ["On second thought, wait here."])
+			if n >= all.size():
+				return
+			Party.stay(w.state, all[n])
+			w.note("%s waits at the camp" % Party.called(all[n]))
 		Party.walk(w.state, t["back"])
 		w.note("%s comes along" % Party.called(t["back"]))
 
