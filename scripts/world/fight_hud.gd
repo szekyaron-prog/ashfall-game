@@ -160,7 +160,12 @@ func _enemy() -> void:
 	if n == null or n.down or f.top.on:
 		return
 	UI.text(w, n.title, "black", 38, UI.BONE, Vector2(960, 26), "tc", 0, true)
-	for i in n.hp_max:
+	if n.hp_max > 16:
+		var r := Rect2(720, 86, 480, 12)
+		w.draw_rect(r.grow(2), Color(0, 0, 0, 0.8))
+		w.draw_rect(Rect2(r.position, Vector2(r.size.x * n.hp / n.hp_max, r.size.y)), WorldScreen.FEAR_RED)
+		UI.rect(w, UI.with_a(UI.BONE, 130), r.grow(1), true, 1.3)
+	for i in (n.hp_max if n.hp_max <= 16 else 0):
 		var c := Vector2(960 + (i - (n.hp_max - 1) / 2.0) * 30, 92)
 		UI.diamond(w, c, 11, Color(0, 0, 0, 0.65))
 		if i < n.hp:
@@ -191,7 +196,7 @@ func _woes(u: Ally) -> void:
 	if u.stride_free > 0.1:
 		mine.append("%.1f m for free" % u.stride_free)
 	if not mine.is_empty():
-		UI.text(w, "   ·   ".join(mine), "fell_i", 24, Color8(224, 150, 104), Vector2(960, 792), "bc", 0, true)
+		UI.text(w, "   ·   ".join(mine), "fell_i", 24, Color8(224, 150, 104), Vector2(960, 792 if w.narr == "" else 690), "bc", 0, true)
 
 
 func _waiting() -> void:
@@ -241,6 +246,8 @@ func _bar(u: Ally) -> void:
 	_glass(face)
 	_time(panel)
 	_woes(u)
+	if not f.top.tried and f.rounds <= 2 and w.narr == "" and f.armed == "":
+		UI.text(w, "Press T to look from above, and click the ground to walk there", "fell_i", 24, UI.BONE_DIM, Vector2(960, 756), "bc", 0, true)
 	if f.armed != "":
 		UI.text(w, "Choose whom. Right click: never mind", "fell_i", 26, UI.GOLD, Vector2(960, 756), "bc", 0, true)
 	var eye := Rect2(panel.end.x + 16, TOP + 30, 72, 72)

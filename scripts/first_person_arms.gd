@@ -108,7 +108,7 @@ const READY := {
 	"heavy": [Vector3(0.20, -0.25, -0.38), Vector3(0.02, 0.78, -0.6), Vector3(-1, 0, 0)],
 	"reap": [Vector3(0.25, -0.27, -0.42), Vector3(0.22, 0.85, -0.42), Vector3(-1, 0, 0)],
 	"staff": [Vector3(0.33, -0.3, -0.52), Vector3(0.2, 1.0, -0.3), Vector3(-1, 0, 0)],
-	"bow": [Vector3(-0.16, -0.19, -0.45), Vector3(-0.25, 1.0, 0.0), Vector3(1, 0, 0)],
+	"bow": [Vector3(-0.17, -0.12, -0.5), Vector3(-0.3, 1.0, 0.0), Vector3(1, 0, 0)],
 	"fists": [Vector3(0.16, -0.18, -0.32), Vector3(0, 0.2, -1.0), Vector3(-1, 0, 0)],
 }
 ## Walking about: lower still, the point ahead and out to the side.

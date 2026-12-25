@@ -89,6 +89,11 @@ func run(screen: WildScreen, steps: Array) -> void:
 			"act": await w.fight.act(s[1])
 			"walk": await w.fight.go_there(Vector2(s[1], s[2]))
 			"tell": _tell()
+			"where":
+				print("BOT WHERE ", w.fight.allies.map(func(a): return [a.title, a.at, a.doll.position, a.doll.visible]), " body ", w.body.visible, w.body.position)
+			"point":      # the mouse over a spot on the ground, seen from above
+				get_viewport().warp_mouse(w.get_global_transform_with_canvas() * w.camera.unproject_position(w.fight.ground(Vector2(s[1], s[2]))))
+			"begin": w.fight.begin()
 			"quit": get_tree().quit()
 			"shot":      # ["shot", "/tmp/a.jpg"]
 				await RenderingServer.frame_post_draw

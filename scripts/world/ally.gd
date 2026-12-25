@@ -208,7 +208,7 @@ func enter_eyes() -> void:
 
 ## Gives back what is the company's, and keeps their own.
 func leave_eyes() -> void:
-	at = w.pos
+	place(w.pos)
 	hands.visible = false
 	hands.process_mode = Node.PROCESS_MODE_DISABLED
 	if you:
