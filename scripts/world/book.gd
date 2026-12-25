@@ -109,6 +109,9 @@ func key(e: InputEventKey) -> void:
 			return
 	match k:
 		KEY_TAB: close()
+		KEY_L:
+			close()
+			w.level_up()
 		KEY_Q, KEY_E:
 			var i := TABS.map(func(t): return t[0]).find(tab)
 			open(TABS[posmod(i + (1 if k == KEY_E else -1), TABS.size())][0])
@@ -241,7 +244,7 @@ func _whose() -> Array:
 		who = "you"
 	if who == "you":
 		return [w.hero_c, w.stats, w.state, w.hero_c.get("name", "")]
-	return [Party.character(who), Party.stats(w.state, who), Party.record(w.state, who), Party.character(who)["name"]]
+	return [Party.grown(w.state, who), Party.stats(w.state, who), Party.record(w.state, who), Party.character(who)["name"]]
 
 
 func _turn_to(id: String) -> void:
@@ -568,6 +571,16 @@ func _draw_hero() -> void:
 	UI.text(w, c.get("name", "") if c.get("name", "") != "" else "Nobody", "black", 60, UI.BONE, Vector2(90, 146))
 	var who := [anc["name"] if anc else "", com["name"] if com else "", ("%s, %s" % [cls["name"], s["sub"]["name"]]) if cls and s["sub"] else (cls["name"] if cls else ""), c.get("alignment") if c.get("alignment") else ""].filter(func(q): return q != "")
 	UI.text(w, "  ·  ".join(who), "fell_i", 25, UI.GOLD, Vector2(92, 218))
+	var lv := Levels.of(c)
+	UI.text(w, "Level %d" % lv, "black", 44, UI.BONE, Vector2(1250, 150), "tr")
+	var xp := int(w.state.get("xp", 0))
+	var bar := Rect2(990, 214, 260, 8)
+	var from := Levels.needed(lv)
+	var to := Levels.needed(lv + 1)
+	w.draw_rect(bar.grow(2), Color(0, 0, 0, 0.7))
+	w.draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 if to <= from else clampf(float(xp - from) / (to - from), 0.0, 1.0)), bar.size.y)), UI.GOLD)
+	UI.text(w, "%d XP, as far as this chapter goes" % xp if lv >= Levels.top() else ("%d XP. Press L to rise" % xp if Levels.waiting(w.hero_c, w.state) else "%d / %d XP" % [xp, to]), "fell_i", 21, UI.GOLD, Vector2(1250, 228), "tr")
+	w.tip(Rect2(990, 146, 260, 108), "Level %d" % lv, "Fights and finished quests give XP to the whole company, and the companions rise with you. Every level raises your thresholds by 1 and lets you choose two advancements and a card. Level 2 adds a die to all your damage.", "Damage dice: %d" % Levels.proficiency(c), "Rule")
 	_head("Traits", 90, 272, 1250)
 	for i in d["TRAITS"].size():
 		var t: Dictionary = d["TRAITS"][i]
@@ -593,6 +606,8 @@ func _draw_hero() -> void:
 		w.gloss(Rect2(90, 860, 380, 40 * ex.size()), "experience", "Rule")
 	_head("What you can do", 540, 476, 1250)
 	var f := []
+	for k in Levels.cards(c):
+		f.append([Fight.card(k)["name"], Fight.card(k)["text"], "Card, level %d" % int(Fight.card(k)["level"])])
 	if cls:
 		f.append([cls["hope"][0], cls["hope"][1], "Hope"])
 		for q in cls["features"]:

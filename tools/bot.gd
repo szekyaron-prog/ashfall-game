@@ -107,6 +107,18 @@ func run(screen: WildScreen, steps: Array) -> void:
 			"turn":      # until someone of the party is to choose
 				while not w.fight.choosing:
 					await get_tree().process_frame
+			"meet":      # ["meet", "wolves", level, metres ahead]: an encounter, here and now
+				var how: String = await w.start_encounter(s[1], w.pos + Vector2(sin(w.cam_yaw), cos(w.cam_yaw)) * float(s[3] if s.size() > 3 else 6.0), int(s[2]) if s.size() > 2 else 0)
+				print("BOT MET ", s[1], " ", how, " rounds=", w.fight.rounds if is_instance_valid(w) else -1, " hp=", w.state["hp"] if is_instance_valid(w) else -1, " xp=", w.state["xp"] if is_instance_valid(w) else -1)
+			"level":     # up to a level, with the first choices there are
+				while Levels.of(w.hero_c) < int(s[1]):
+					w.state["xp"] = Levels.needed(Levels.of(w.hero_c) + 1)
+					w.level_up()
+					var m: LevelMenu = w.panel
+					m.picks = ["traits", "hp"] if m.level == 2 else ["evasion", "hp"]
+					m.traits = m._free_traits().slice(0, 2) if m.level == 2 else []
+					m.cards = m.offer.slice(0, 1)
+					m.take()
 			"brawl": await _brawl(s[1], s[2] if s.size() > 2 else 0.0)      # ["brawl", ["cultist", "bandit"], stop after s]
 			"fight":
 				var round_ := -1

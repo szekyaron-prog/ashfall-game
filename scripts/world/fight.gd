@@ -5,6 +5,7 @@ extends RefCounted
 ##   fight = Fight.new(); fight.setup(self)
 ##   fight.arena = Vector2(x, z); fight.radius = 9.0        # where feet may go; land.settle() counts too
 ##   fight.foe("cultist", actor, {"name": "Brother Ash"})    # an entry of assets/data/foes.json, and changes to it
+##                                                           # set arena first: its area decides the level ("level" in the changes overrules it)
 ##   var won: bool = await fight.begin()
 ##
 ## A turn is TURN seconds long. Walking uses them up, PACE metres to a second, and so does everything
@@ -72,8 +73,22 @@ func foe(id: String, actor: Actor, changes: Dictionary = {}) -> Foe:
 		foe_data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/foes.json"))
 	var n := Foe.new()
 	n.id = id
-	n.setup(self, (foe_data.get(id, {}) as Dictionary).merged(changes, true))
+	var level := int(changes.get("level", w.area_level(arena)))
+	var entry: Dictionary = (foe_data.get(id, {}) as Dictionary).duplicate()
+	n.setup(self, Levels.foe(entry, level).merged(changes, true))
 	n.take(actor)
+	foes.append(n)
+	return n
+
+
+## The same for a beast that comes with others.
+func pack(id: String, b: Beast, changes: Dictionary = {}) -> BeastFoe:
+	if foe_data.is_empty():
+		foe_data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/foes.json"))
+	var n := BeastFoe.new()
+	n.id = id
+	n.setup(self, Levels.foe(foe_data[id], int(changes.get("level", w.area_level(arena)))).merged(changes, true))
+	n.take_beast(b)
 	foes.append(n)
 	return n
 
@@ -149,12 +164,12 @@ func open() -> void:
 		var a := Ally.new()
 		var sheet := Party.sheet(id)
 		a.id = id
-		a.c = (sheet["character"] as Dictionary).merged(Party.look(w.state, id), true)
+		a.c = Party.grown(w.state, id).merged(Party.look(w.state, id), true)
 		a.title = Party.called(id)
 		a.rec = Party.record(w.state, id)
 		a.state = a.rec
 		a.stats = Party.stats(w.state, id)
-		a.cards = sheet.get("cards", [])
+		a.cards = sheet.get("cards", []).duplicate()
 		var there = w.get("mates")
 		if there is Dictionary and is_instance_valid(there.get(id)):
 			a.doll = there[id]
@@ -179,8 +194,9 @@ func open() -> void:
 			var known: Array = cls["domains"] if cls else []
 			card("")
 			for k in cards:
-				if cards[k] is Dictionary and cards[k].get("domain", "-") in known and (cards[k].get("roll", "") != "spell" or a.stats["sub"] and a.stats["sub"].get("spell")):
+				if cards[k] is Dictionary and int(cards[k].get("level", 1)) == 1 and cards[k].get("domain", "-") in known and (cards[k].get("roll", "") != "spell" or a.stats["sub"] and a.stats["sub"].get("spell")):
 					a.cards.append(k)
+		a.cards.append_array(Levels.cards(a.c))
 	eyes = you
 	top = Tactics.new(self)
 	bar = FightHud.new(self)
@@ -497,8 +513,8 @@ func _slip(u: Ally, side: String) -> void:
 
 
 ## The hidden attack roll of someone in the party. n: against whom.
-func attack_roll(u: Ally, n: Foe, trait_id: String) -> Dictionary:
-	var adv := (1 if n.has("vulnerable") else 0) - (1 if u.blind else 0)
+func attack_roll(u: Ally, n: Foe, trait_id: String, more: int = 0) -> Dictionary:
+	var adv := more + (1 if n.has("vulnerable") else 0) - (1 if u.blind else 0)
 	u.blind = false
 	var r := WorldScreen.throw_values(Game.trait_mod(u.c, trait_id) + u.atk_bonus, n.difficulty(), adv)
 	if r["crit"]:
@@ -537,7 +553,7 @@ func _use(u: Ally, m: Dictionary, target: Fighter) -> void:
 		return
 	var trait_id: String = u.spell_trait() if m["roll"] == "spell" else String(u.weapon()["trait"]).to_lower()
 	var weapon_dice: bool = m.get("damage", "") == "weapon"
-	var first: Dictionary = attack_roll(u, struck[0], trait_id)
+	var first: Dictionary = attack_roll(u, struck[0], trait_id, int(m.get("adv", 0)))
 	var rolls := []
 	for n: Foe in struck:       # one throw against everybody's own Difficulty
 		var r := first.duplicate()
@@ -563,7 +579,7 @@ func _use(u: Ally, m: Dictionary, target: Fighter) -> void:
 				w.shake = 0.2
 			continue
 		if m.has("damage"):
-			var spec: String = String(u.weapon()["damage"]) if weapon_dice else String(m["damage"])
+			var spec := damage_of(u, m)
 			var dmg := dmg_roll(spec, r["crit"]) + u.dmg_bonus
 			if u.volatile and not weapon_dice:
 				dmg = maxi(dmg, dmg_roll(spec, r["crit"]) + u.dmg_bonus)
@@ -580,6 +596,16 @@ func _use(u: Ally, m: Dictionary, target: Fighter) -> void:
 			u.volatile = false
 	await w.wait(0.75)
 	_with_hope(u, first)
+
+
+## The dice of a move with everything in them. Proficiency adds dice to weapons and cards, not to scrolls.
+func damage_of(u: Ally, m: Dictionary) -> String:
+	var by_weapon: bool = m["damage"] == "weapon"
+	var s := String(u.weapon()["damage"] if by_weapon else m["damage"]).get_slice(" ", 0)
+	if by_weapon or m.has("domain"):
+		s = Levels.dice(s, u.c)
+	var plus := int(m.get("plus", 0)) + (int(s.get_slice("+", 1)) if "+" in s else 0)
+	return s.get_slice("+", 0) + ("+%d" % plus if plus > 0 else "")
 
 
 func _afflict(n: Foe, does: Dictionary, u: Ally) -> void:
@@ -604,6 +630,10 @@ func _help(u: Ally, t: Ally, does: Dictionary, m: Dictionary) -> void:
 		t.state["stress"] = maxi(0, int(t.state["stress"]) - int(does["calm"]))
 	if does.has("hope"):
 		t.state["hope"] = mini(6, int(t.state["hope"]) + int(does["hope"]))
+	if does.has("evasion"):
+		t.eva_once += int(does["evasion"])
+	if does.has("brace"):
+		t.brace += int(does["brace"])
 	if does.has("stride"):
 		u.stride_free += float(does["stride"])
 	if not does.has("heal"):
@@ -801,6 +831,8 @@ func wound(n: Foe, k: int, dmg: int) -> void:
 		n.flinch()
 		return
 	n.down = true
+	if int(n.o.get("xp", 0)) > 0 and int(w.state.get("xp", 0)) < Levels.needed(Levels.top()):
+		w.note("+%d XP" % int(n.o["xp"]))
 	if alive().is_empty():
 		_win()
 	else:
@@ -813,14 +845,14 @@ func hurt(t: Ally, dmg: int) -> void:
 	t.eva_once = 0
 	var n := marks(dmg, t.stats["thr"] if t.stats["thr"] else [6, 12])
 	var soak := ""
-	if n > 0 and int(t.state["armor"]) > 0:
-		t.state["armor"] = int(t.state["armor"]) - 1
-		n -= 1
-		soak = ", armor took some"
-	elif n > 0 and t.brace > 0:
+	if n > 0 and t.brace > 0:
 		t.brace -= 1
 		n -= 1
 		soak = ", braced"
+	elif n > 0 and int(t.state["armor"]) > 0:
+		t.state["armor"] = int(t.state["armor"]) - 1
+		n -= 1
+		soak = ", armor took some"
 	t.state["hp"] = maxi(0, t.health() - n)
 	var inside := t == eyes and not top.on
 	var where := w.camera.global_position - w.camera.global_transform.basis.z * 2.0 - w.camera.global_transform.basis.y * 0.4 if inside else t.head() + Vector3(0, 0.3, 0)
@@ -917,7 +949,7 @@ func foe_attack(n: Foe, t: Ally, kind: String) -> void:
 	var other := randi_range(1, 20)
 	if n.has("spellbound"):
 		roll = mini(roll, other)
-	elif t.has("vulnerable"):
+	elif t.has("vulnerable") or _hemmed_in(n, t):
 		roll = maxi(roll, other)
 	var plus := int(n.o.get("attack", 0)) + path_mod(-1, 1)
 	var total := roll + plus
@@ -932,13 +964,18 @@ func foe_attack(n: Foe, t: Ally, kind: String) -> void:
 		await fly(n.chest(), [t.chest() + (Vector3.ZERO if hit else Vector3(0.6, 0.5, 0))], n.o.get("fx", "shadow"))
 	w.add_float(str(total), "Hits" if hit else "Misses", n.head() + Vector3(0, 0.45, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 60 if not top.on else 44)
 	if hit:
-		hurt(t, maxi(1, dmg_roll(n.o.get("damage", "d6")) + path_mod(-2, 1)))
+		hurt(t, maxi(1, dmg_roll(n.o.get("damage", "d6")) + int(n.o.get("more_damage", 0)) + path_mod(-2, 1)))
 	elif t == eyes and not top.on:     # the head jerks aside
 		w.lean = 0.12 * (1.0 if randf() < 0.5 else -1.0)
 		w.crouch = 0.25
 	else:
 		t.dodge()
 	await w.wait(0.7)
+
+
+## Has another of its pack got them by the leg?
+func _hemmed_in(n: Foe, t: Ally) -> bool:
+	return n.o.get("pack", false) and foes.any(func(x): return x != n and not x.down and x.o.get("pack", false) and x.at.distance_to(t.at) < x.reach_to(t) + 0.4)
 
 
 func _foe_card(n: Foe, t: Ally, m: Dictionary) -> void:
@@ -957,7 +994,7 @@ func _foe_card(n: Foe, t: Ally, m: Dictionary) -> void:
 			continue
 		_burst(a.chest(), m.get("fx", "shadow"))
 		if m.has("damage"):
-			hurt(a, maxi(1, dmg_roll(m["damage"]) - 2 + path_mod(-2, 1)))
+			hurt(a, maxi(1, dmg_roll(m["damage"]) - 2 + int(n.o.get("more_damage", 0)) + path_mod(-2, 1)))
 		for k in ["vulnerable", "restrained", "dazed"]:
 			if m.get("does", {}).has(k) and not a.down:
 				a.conds[k] = 1
@@ -1045,6 +1082,7 @@ func close() -> void:
 	Party.after_fight(w)
 	w._sounds()
 	w.refresh_objective()
+	w.give_xp(foes.reduce(func(sum, n): return sum + int(n.o.get("xp", 0)), 0), "")
 
 
 func _lose() -> void:

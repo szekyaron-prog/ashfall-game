@@ -4,7 +4,7 @@ extends Node
 
 func _ready() -> void:
 	await get_tree().process_frame
-	for o in [["damwright", Beast, Vector3(0.75, 0.1, 1.0), 2.6, 0.0], ["stag", Stag, Vector3(0.7, 0.05, 1.0), 1.9, 0.14]]:
+	for o in [["damwright", Beast, Vector3(0.75, 0.1, 1.0), 2.6, 0.0], ["stag", Stag, Vector3(0.7, 0.05, 1.0), 1.9, 0.14], ["wolf", Wolf, Vector3(0.8, 0.12, 1.0), 1.25, 0.0], ["yearling", Stag, Vector3(-0.6, 0.1, 1.0), 1.4, 0.1]]:
 		var view := SubViewport.new()
 		view.size = Vector2i(384, 384)
 		view.own_world_3d = true
@@ -15,7 +15,11 @@ func _ready() -> void:
 		var wall := Kit.box(view, Vector3(30, 30, 0.1), Vector3(0, 0, -4), Kit.mat(Color(0.006, 0.004, 0.004)))
 		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var b: Beast = o[1].new()
+		if o[0] == "yearling":
+			b.set("size", YearlingFight.SIZE)
 		view.add_child(b)
+		if o[0] == "yearling":
+			YearlingFight.pale(b as Stag)
 		b.play("", 0.0, 60.0)
 		for i in 20:
 			await get_tree().process_frame
