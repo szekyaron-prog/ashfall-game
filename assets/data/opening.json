@@ -180,6 +180,8 @@
  "start_objective": "Search the shore for a weapon and a way inland.",
  "tut_move": "Move with W A S D and look with the mouse. Hold Shift to run.",
  "tut_holster": "Press R to put your weapon away. Press it again to draw it.",
+ "tut_rest": "Press T to rest. A short rest mends a little. Making camp mends everything.",
+ "tut_camp": "Everyone who has joined you is at the camp. Talk to them, sit by the fire, then lie down to sleep.",
  "tut_interact": "Walk up to something that catches the light and press E.",
  "tut_menu": "Tab opens your pack, M the map, J the journal. F5 saves your game. Esc pauses.",
  "knight": "He's still holding his sword. You have to open his fingers one at a time.",
