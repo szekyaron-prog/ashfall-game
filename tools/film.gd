@@ -65,6 +65,10 @@ func run(main: Node, dir: String) -> void:
 		var tour = load("res://tools/harrow_tour.gd").new()
 		add_child(tour)
 		tour.tour(main.current, p["harrow"])
+	if p.has("opening"):
+		var tour = load("res://tools/opening_tour.gd").new()
+		add_child(tour)
+		tour.tour(main)
 	if p.has("company"):
 		var tour = load("res://tools/company_tour.gd").new()
 		add_child(tour)
