@@ -4,7 +4,7 @@
   {
    "id": "list",
    "kind": "side",
-   "xp": 60,
+   "xp": 30,
    "title": "Tibb's List",
    "giver": "tibb",
    "chapter": "Dunmarrow",
@@ -63,7 +63,7 @@
   {
    "id": "three_graves",
    "kind": "side",
-   "xp": 60,
+   "xp": 30,
    "title": "Tell Me Who",
    "giver": "mosk",
    "chapter": "Dunmarrow",
@@ -105,7 +105,7 @@
   {
    "id": "five_crosses",
    "kind": "side",
-   "xp": 60,
+   "xp": 30,
    "title": "Seven Pairs of Shoes",
    "giver": "tobin",
    "chapter": "Dunmarrow",
@@ -169,7 +169,7 @@
   {
    "id": "crow",
    "kind": "side",
-   "xp": 20,
+   "xp": 10,
    "title": "Forty Years I've Had That Eye",
    "giver": "gunn",
    "chapter": "Dunmarrow",
@@ -207,7 +207,7 @@
   {
    "id": "flowers",
    "kind": "side",
-   "xp": 60,
+   "xp": 30,
    "title": "She Only Went to Pick Some",
    "giver": "osk",
    "chapter": "Dunmarrow",
@@ -253,7 +253,7 @@
   {
    "id": "thousand",
    "kind": "side",
-   "xp": 40,
+   "xp": 20,
    "title": "Count to a Thousand",
    "giver": "pim",
    "chapter": "Dunmarrow",
