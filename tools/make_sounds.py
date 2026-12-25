@@ -407,6 +407,22 @@ def growl():
 
 
 @sound
+def howl():
+    """Three wolves, one after the other, a long way off."""
+    out = np.zeros(int(6.4 * SR))
+    for at, f, d, g, seed in ((0.0, 392, 3.6, 1.0, 91), (1.3, 330, 3.4, .55, 92), (2.5, 466, 3.0, .4, 93)):
+        t = t_(d)
+        rise = 0.62 + 0.38 * np.clip(t / 0.55, 0, 1) ** 0.6
+        fall = 1 - 0.3 * np.clip((t - d * .55) / (d * .45), 0, 1) ** 2
+        f0 = f * rise * fall * (1 + 0.008 * np.sin(2 * np.pi * 4.6 * t) * np.clip(t - .8, 0, 1)) * (1 + 0.01 * slow(d, seed, 3, -1, 1)[:len(t)])
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        x = np.sin(ph) + .34 * np.sin(2 * ph + .4) + .13 * np.sin(3 * ph) + .05 * np.sin(4 * ph)
+        x += .05 * band(noise(d, seed + 9), 500, 2200)[:len(t)]
+        add(out, x * env(d, .35, 1.3) [:len(t)] * g, at)
+    return reverb(out, 2.6, .6, 94, 2600), 0.7
+
+
+@sound
 def tail_slam():
     d = 1.6
     t = t_(d)

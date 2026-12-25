@@ -4,6 +4,7 @@
   {
    "id": "washed_up",
    "kind": "main",
+   "xp": 10,
    "chapter": "Prologue",
    "title": "What the Sea Gave Back",
    "giver": "",
@@ -93,6 +94,7 @@
   {
    "id": "gaolers_key",
    "kind": "side",
+   "xp": 5,
    "chapter": "Prologue",
    "title": "A Key Too Small",
    "giver": "",

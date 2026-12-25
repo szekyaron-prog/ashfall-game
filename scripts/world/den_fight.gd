@@ -7,7 +7,7 @@ const HOME := Vector2(0, -449)      # where it sleeps
 const START := Vector2(0, -440)     # where the player plants their feet
 const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
 const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
-const WHO := {"name": "The Damwright", "hp": 13, "difficulty": 12, "thresholds": [8, 15], "attack": 1, "reach": 3.55, "size": 2.0, "pace": 9.0, "face": "res://assets/ui/fight/face_damwright.webp"}
+const WHO := {"name": "The Damwright", "hp": 13, "difficulty": 12, "thresholds": [8, 15], "attack": 1, "reach": 3.55, "size": 2.0, "pace": 9.0, "xp": 20, "face": "res://assets/ui/fight/face_damwright.webp"}
 const MORE := 5                      # Hit Points more for everyone who came along
 const CHARGE_R := 1.5               # how far from its path one is run down
 const ZONE_R := 2.4                 # how much ground the great blow covers
@@ -44,13 +44,22 @@ func place() -> void:
 func _enemy(who: Dictionary) -> void:
 	it = BeastFoe.new()
 	it.id = "beast"
-	it.setup(self, who.merged({"name": w.line("beast_name")}, true))
+	it.setup(self, Levels.foe(who.merged({"name": w.line("beast_name")}, true), level()))
 	it.take_beast(beast)
-	it.hp_max += MORE * Party.active(w.state).size()
+	it.hp_max += more_hp() * Party.active(w.state).size()
 	it.hp = it.hp_max
 	more_dmg = 2 * Party.active(w.state).size()
 	it.o["attack"] = int(it.o["attack"]) + Party.active(w.state).size()
 	foes = [it]
+
+
+func more_hp() -> int:
+	return MORE
+
+
+## What level it is of.
+func level() -> int:
+	return 1
 
 
 ## The beast as it fell, for a game loaded after the fight.
@@ -335,7 +344,7 @@ func _run_down(a: Ally, from: Vector2, to: Vector2) -> void:
 	var hit := total >= a.evasion()
 	w.add_float(str(total), "Hits" if hit else "Misses", it.head() + Vector3(0, 0.45, 0) if a == eyes and not top.on else a.head() + Vector3(0, 0.7, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 44)
 	if hit:
-		hurt(a, maxi(1, dmg_roll("2d6+1") + more_dmg + path_mod(-2, 1)))
+		hurt(a, maxi(1, dmg_roll("2d6+1") + more_dmg + int(it.o.get("more_damage", 0)) + path_mod(-2, 1)))
 	elif a != eyes or top.on:
 		a.dodge()
 	# out of its way, to the side they stood on
@@ -399,7 +408,7 @@ func _crush() -> void:
 	if under.is_empty():
 		w.narrate(w.line("tail_miss"), true)
 	for a in under:
-		hurt(a, maxi(1, dmg_roll("2d8+2") + path_mod(-2, 2)))
+		hurt(a, maxi(1, dmg_roll("2d8+2") + int(it.o.get("more_damage", 0)) + path_mod(-2, 2)))
 
 
 # ---------------- the end ----------------
@@ -431,6 +440,11 @@ func ending() -> void:
 
 func close() -> void:
 	await super()
+	after()
+
+
+## Back in the world, whatever comes next in this place.
+func after() -> void:
 	Music.play("music_den", 10.0)
 	w._auto("The Den")
 

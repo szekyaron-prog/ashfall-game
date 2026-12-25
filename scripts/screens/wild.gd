@@ -83,12 +83,14 @@ static func air(zone_name: String) -> Dictionary:
 
 
 func enter(p: Dictionary) -> void:
-	hero_c = p.get("character", {})
+	hero_c = (p.get("character", {}) as Dictionary).duplicate(true)      # older saves in the list keep theirs
 	path_name = p.get("path", "Strenuous")
 	run_id = p.get("run", "")
 	stats = Game.derive(hero_c, true)
 	state = {"pack": {}, "worn": {}, "zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "coin": 0, "loot": {}, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
 	state.merge(p.get("state", {}), true)
+	state["level"] = Levels.of(hero_c)
+	var grew := Levels.catch_up(state)
 	stats = Items.dress(stats, state)
 	state["armor"] = mini(int(state["armor"]), armor_max())
 	if state["zone"] == "ship":
@@ -108,12 +110,16 @@ func enter(p: Dictionary) -> void:
 	hands = Hands.new()
 	camera.add_child(hands)
 	load_zone(state["zone"])
+	Encounters.lay_out(self)
 	if zone == "beach" and not flag("awake"):
 		_wake()
 	else:
 		fade_to(0.0, 1.6)
 		play = true
 		refresh_objective()
+	if grew:
+		hud.tell([["Experience", {"title": "%d XP for what you have done so far" % int(state["xp"]), "kind": "main"}]])
+	_level_word()
 
 
 func leave() -> void:
@@ -341,6 +347,83 @@ func consume(id: String) -> bool:
 		note("Armor mended")
 	Sfx.play("hit_wood" if o.has("mend") else "pickup", -12.0, 1.6 if o.has("mend") else 0.8)
 	return true
+
+
+# ---------------- levels ----------------
+## How strong the enemies are where someone stands: 1 to 3. A land can say it with an area_level(p) of its own.
+func area_level(p: Vector2) -> int:
+	if land and land.has_method("area_level"):
+		return int(land.call("area_level", p))
+	return {"cult": 3}.get(zone, 1)
+
+
+## XP for the whole company. why: what for, shown with it; "" shows only the sum. Quests pay by
+## themselves ("xp" in quests.json), and so do fights.
+func give_xp(amount: int, why: String = "") -> void:
+	var n := Levels.add(state, amount)
+	if n <= 0:
+		return
+	if why != "":
+		hud.tell([["+%d XP" % n, {"title": why, "kind": "side"}]])
+	_level_word()
+
+
+var _told_level := 1
+
+## Says it when a level is waiting, once for each.
+func _level_word() -> void:
+	var to := Levels.reached(int(state["xp"]))
+	if not Levels.waiting(hero_c, state) or to <= _told_level:
+		return
+	_told_level = to
+	hud.tell([["Level %d" % to, {"title": "You have grown stronger", "kind": "main"}]])
+	var words := "Press L to choose what you have learned."
+	tutorial = words
+	await wait(12.0)
+	if tutorial == words:
+		tutorial = ""
+
+
+## L: takes the level that is waiting, or says how far it is.
+func level_up() -> void:
+	if not play or busy or modal() or talking:
+		return
+	if not Levels.waiting(hero_c, state):
+		note("Level %d is as far as this chapter goes" % Levels.top() if Levels.of(hero_c) >= Levels.top() else "%d XP until level %d" % [Levels.needed(Levels.of(hero_c) + 1) - int(state["xp"]), Levels.of(hero_c) + 1])
+		return
+	vel = Vector2.ZERO
+	tutorial = ""
+	panel = LevelMenu.new(self)
+
+
+## The chosen level comes into force, for the player and the companions. New slots come empty of harm.
+func take_level(choice: Dictionary) -> void:
+	var was := {}
+	var ids: Array = state.get("companions", {}).keys()
+	for id in ids:
+		was[id] = Party.stats(state, id)
+	var mine := stats
+	hero_c = Levels.grown(hero_c, choice)
+	state["level"] = Levels.of(hero_c)
+	stats = Items.dress(Game.derive(hero_c, true), state)
+	state["hp"] = int(state["hp"]) + int(stats["hp"]) - int(mine["hp"])
+	for id in ids:
+		var r: Dictionary = state["companions"][id]
+		if r.has("hp"):
+			r["hp"] = int(r["hp"]) + int(Party.stats(state, id)["hp"]) - int(was[id]["hp"])
+	Sfx.play("success", -6.0)
+
+
+# ---------------- things on the road ----------------
+## Something attacks (assets/data/encounters.json: wolves, bandits_road_1, bandits_road_2, small_wendigo).
+## at: the middle of the fight, 4 to 8 m from the player. level: 0 for that of the place. Returns "won"; a lost
+## fight loads the state from before it, so whatever remembers that it happened has to be set afterwards.
+func start_encounter(id: String, at: Vector2, level: int = 0) -> String:
+	return await Encounters.start(self, id, at, level)
+
+
+func encounter_done(id: String) -> bool:
+	return Encounters.done(state, id)
 
 
 # ---------------- rest ----------------
@@ -1202,7 +1285,17 @@ func _follow_quests() -> void:
 		return
 	_flags_were = h
 	var now := Quests.snapshot(state)
-	hud.tell(Quests.news(_known, now))
+	var news := Quests.news(_known, now)
+	var got := 0
+	for o in Levels.owed(state):
+		var n := Levels.add(state, o[0])
+		got += n
+		for x in news:
+			if n > 0 and x[1]["title"] == o[1]:
+				x[0] += "  ·  +%d XP" % n
+	hud.tell(news)
+	if got > 0:
+		_level_word()
 	_known = now
 	refresh_objective()
 
@@ -1582,6 +1675,8 @@ func press(e: InputEventKey) -> void:
 			holster()
 		KEY_T:
 			rest()
+		KEY_L:
+			level_up()
 
 
 func _open_book(tab: String) -> void:
