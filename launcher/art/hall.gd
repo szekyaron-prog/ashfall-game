@@ -64,5 +64,12 @@ static func _dot() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+func set_resting(r: bool) -> void:
+	embers.emitting = not r
+	embers.speed_scale = 0.0 if r else 1.0
+	set_process(not r)
+	sky.visible = not r
+
+
 func _process(_dt: float) -> void:
 	(sky.material as ShaderMaterial).set_shader_parameter("par", par)

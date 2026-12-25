@@ -56,6 +56,16 @@ var close_chk: CheckBox
 var self_btn: Button
 var shown_tags: Array = []
 
+# resting: no drawing while the game runs or the launcher is minimized / in the background,
+# so it doesn't take graphics card time from the game
+const AWAKE_FPS := 30
+const RESTING_FPS := 4
+var game_pid := -1
+var game_tag := ""
+var focused := true
+var resting := false
+var watch: Timer
+
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -71,7 +81,15 @@ func _ready() -> void:
 	_load_cache()
 	selected = settings.get("selected", "")
 	_build_ui()
+	Engine.max_fps = AWAKE_FPS
+	watch = Timer.new()
+	watch.wait_time = 0.5
+	watch.timeout.connect(_watch_tick)
+	add_child(watch)
+	watch.start()
 	_refresh()
+	if args.has("test-rest"):
+		_test_rest.call_deferred()
 	_fetch_releases()
 	_fetch_launcher_release()
 
@@ -479,8 +497,77 @@ func _play() -> void:
 		_set_status("Could not start %s. Your antivirus may have blocked it." % selected, "bad")
 		return
 	_set_status("Ashfall %s is starting…" % selected, "good")
+	game_pid = pid
+	game_tag = selected
+	_update_rest()
 	if settings.get("close_on_play", true):
 		get_tree().create_timer(1.2).timeout.connect(get_tree().quit)
+
+
+# ------------------------------------------------------------------ resting
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+			focused = false
+			_update_rest()
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN:
+			focused = true
+			_update_rest()
+
+
+func _game_running() -> bool:
+	return game_pid > 0 and OS.is_process_running(game_pid)
+
+
+func _watch_tick() -> void:
+	if game_pid > 0 and not OS.is_process_running(game_pid):
+		game_pid = -1
+		_set_status("Welcome back. Ashfall %s has closed." % game_tag, "info")
+		_refresh()
+	_update_rest()
+
+
+func _should_rest() -> bool:
+	if _game_running():
+		return true
+	# screenshot / check runs have no real window focus
+	if args.has("shots") or args.has("check") or DisplayServer.get_name() == "headless":
+		return false
+	return not focused or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
+
+
+func _update_rest() -> void:
+	var r = _should_rest()
+	if r == resting:
+		return
+	resting = r
+	RenderingServer.render_loop_enabled = not r
+	Engine.max_fps = RESTING_FPS if r else AWAKE_FPS
+	if backdrop:
+		backdrop.set_resting(r)
+	if r and _game_running():
+		_set_status("Ashfall %s is running. The launcher rests until you close the game." % game_tag, "good")
+	if not r:
+		_refresh()
+	print("LAUNCHER %s" % ("RESTING" if r else "AWAKE"))
+
+
+## CI/dev test: starts the selected version, expects rest while it runs and waking after.
+func _test_rest() -> void:
+	await get_tree().create_timer(1.0).timeout
+	var seen_rest = false
+	_play()
+	for i in 60:
+		await get_tree().create_timer(0.5).timeout
+		if resting and not RenderingServer.render_loop_enabled:
+			seen_rest = true
+		if seen_rest and game_pid == -1 and not resting:
+			print("LAUNCHER REST TEST OK")
+			get_tree().quit(0)
+			return
+	print("LAUNCHER REST TEST FAILED rest=%s pid=%d" % [seen_rest, game_pid])
+	get_tree().quit(1)
 
 
 # ------------------------------------------------------------------ launcher self-update

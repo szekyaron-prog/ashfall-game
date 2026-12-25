@@ -7,13 +7,13 @@ config_version=5
 
 config/name="Ashfall Launcher"
 config/description="Downloads, updates and starts Ashfall; shows the update posts."
-config/version="1.0.0"
+config/version="1.0.1"
 run/main_scene="res://main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Ashfall Launcher"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
-run/max_fps=60
+run/max_fps=30
 run/low_processor_mode=true
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.02, 0.012, 0.014, 1)
