@@ -14,6 +14,7 @@ func _is_pack() -> bool:
 
 ## They are put where they come from, on the far side as the player sees it.
 func gather() -> void:
+	party_first = true      # nobody should be half dead before they have done anything
 	var ahead := (arena - w.pos).normalized()
 	var side := ahead.orthogonal()
 	var who := Encounters.band(what, 1 + Party.active(w.state).size())

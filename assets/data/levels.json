@@ -1,6 +1,6 @@
 {
 "_about": "Growing stronger, after Daggerheart's levels, but paid for with XP (Áron's rule). xp: XP in all needed for level 2, 3, ...; how many entries there are is the highest level of the chapters so far. give: what an advancement does. most: how often one can take it in levels 2 to 4. companions: what each of them picks on their own, level by level; they are always of the player's level. old: XP for what was done in a game saved before there was any, by flag.",
-"xp": [100, 300],
+"xp": [100, 400],
 "advancements": [
 	{"id": "traits", "name": "Sharper", "text": "+1 to two different traits. A trait raised once can't be raised again before level 5.", "most": 3},
 	{"id": "hp", "name": "Harder to Kill", "text": "One more Hit Point.", "most": 2},

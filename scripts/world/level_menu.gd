@@ -14,6 +14,7 @@ var traits := []
 var cards := []
 var offer := []              # cards to choose from
 var t := 0.0
+var _pics := {}              # kept: a texture nobody holds is gone before it is drawn
 
 
 func _init(screen: WildScreen) -> void:
@@ -189,7 +190,9 @@ func _row(r: Rect2, title: String, text: String, meta: String, n: int, ok: bool,
 	_box(r, n > 0, hov and ok)
 	var x := r.position.x + 20
 	if pic != "":
-		var tex: Texture2D = load(FightHud.DIR % pic)
+		if not _pics.has(pic):
+			_pics[pic] = load(FightHud.DIR % pic)
+		var tex: Texture2D = _pics[pic]
 		w.draw_texture_rect(tex, Rect2(x - 4, r.get_center().y - 30, 60, 60), false, Color.WHITE if n > 0 else Color(0.8, 0.77, 0.74))
 		x += 72
 	UI.text(w, title, "fell", 27, UI.BONE if ok else UI.BONE_FAINT, Vector2(x, r.position.y + 7))

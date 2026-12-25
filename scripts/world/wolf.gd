@@ -22,6 +22,7 @@ func _ready() -> void:
 		_rest[n] = skel.get_bone_rest(i)
 	var shade := randf_range(0.62, 1.25)
 	fur = _coat(0.0, shade)
+	fur.set_shader_parameter("bare", 1.0 if Mood.plain() else 0.0)
 	var last := fur
 	if not Mood.plain():
 		for i in FUR:

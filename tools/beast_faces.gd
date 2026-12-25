@@ -1,10 +1,12 @@
 extends Node
 ## Portraits of the beasts for the fight HUD: godot res://tools/beast_faces.tscn -- --test
-## Writes assets/ui/fight/face_*.webp.
+## Writes assets/ui/fight/face_*.webp. --only=wolf makes that one alone.
 
 func _ready() -> void:
 	await get_tree().process_frame
 	for o in [["damwright", Beast, Vector3(0.75, 0.1, 1.0), 2.6, 0.0], ["stag", Stag, Vector3(0.7, 0.05, 1.0), 1.9, 0.14], ["wolf", Wolf, Vector3(0.8, 0.12, 1.0), 1.25, 0.0], ["yearling", Stag, Vector3(-0.6, 0.1, 1.0), 1.4, 0.1]]:
+		if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--only=") and a != "--only=" + String(o[0])):
+			continue
 		var view := SubViewport.new()
 		view.size = Vector2i(384, 384)
 		view.own_world_3d = true
