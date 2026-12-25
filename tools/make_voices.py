@@ -1,4 +1,6 @@
-"""Voices of the game: every spoken line of opening.json, alignment.json, dunmarrow.json and hollow.json, spoken by
+"""Voices of the game: every spoken line of opening.json, alignment.json, dunmarrow.json, hollow.json,
+traders.json, companions.json, cult.json,
+greatwood.json and loot.json, spoken by
 Chatterbox Turbo (Resemble AI, MIT, https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX).
 The voices in tools/voices are invented: blends of Kokoro's computer voices (Apache 2.0), made deeper
 or higher. Nobody's recording is used. No rasp, breath or other noise is added: Chatterbox copies it.
@@ -24,9 +26,15 @@ ACT = [("Up! Come on", "[angry]", 1.25), ("Don't look it in the eye", "[whisperi
        ("Well. That makes my", "[chuckle]", 1), ("Go on, Tolly!", "[angry]", 1.4), ("Captain? There's someone", "[fear]", .9), ("My name is Aldric", "[fear]", 1.05),
        ("Everyone who could steer", "[fear]", 1.1), ("It's getting warmer", "[whispering]", .8), ("It's awake.", "[whispering]", .85), ("It's turned its back", "[surprised]", 1.25),
        ("A log swings", "[surprised]", 1.2), ("There's no room. I'm", "[fear]", .8), ("Please don't tell them", "[fear]", .9), ("You gave me a fright", "[laugh]", 1.05),
-       ("Please. Please come in", "[fear]", .95), ("Ansel? Ansel, I'm in here", "[fear]", 1.0), ("Your cheek is on", "", .85), ("Everything goes dark", "", .8)]
+       ("Please. Please come in", "[fear]", .95), ("Ansel? Ansel, I'm in here", "[fear]", 1.0), ("Your cheek is on", "", .85), ("Everything goes dark", "", .8),
+       # the companions
+       ("Don't come any closer!", "[fear]", 1.0), ("Shut the door. Please.", "[whispering]", .85), ("Don't talk. Don't knock.", "[whispering]", .8), ("I'm not scared. I'm just", "[whispering]", .9), ("It's a rope!", "[angry]", 1.15),
+       ("Do that again. No. No!", "[surprised]", 1.15), ("Alive! All of them!", "[laugh]", 1.1), ("Six of them! Dumpling", "[laugh]", 1.0), ("Which spoons?", "[chuckle]", 1.0), ("I was nineteen.", "", .75), ("In time for. Huh.", "[chuckle]", 1.0),
+       # the Table
+       ("Shh.", "[whispering]", .75), ("Nothing yet.", "[whispering]", .75), ("You! You with the face!", "[surprised]", 1.15), ("Is it done? Is it really", "[laugh]", 1.05), ("I could smell it.", "", .8), ("Don't tell anybody that.", "[crying]", .85),
+       ("Oh, no. And we'd laid", "[gasp]", 1.0), ("Dad?", "[surprised]", .9), ("She shouted it, though.", "[crying]", .9), ("She was so cold.", "[crying]", .9)]
 # spelled for the ear
-SAY = {"OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR.": "Osh veloon tah. Osh tah-mar enn. Ear-em sool ah-shar.", "draughts": "drafts", "draught": "draft", "draughty": "drafty", "Wystan": "Wistan", "ANSEL IM IN HERE.": "Ansel, I'm in here.", "I'M HERE TOO, HOB.": "I'm here too, Hob."}
+SAY = {"OSH VELUN TA. OSH TAMAR EN. IRREM SUL ASHAR.": "Osh veloon tah. Osh tah-mar enn. Ear-em sool ah-shar.", "draughts": "drafts", "draught": "draft", "draughty": "drafty", "Wystan": "Wistan", "Cael": "Kale", "Odile": "Oh-deel", "ANSEL IM IN HERE.": "Ansel, I'm in here.", "I'M HERE TOO, HOB.": "I'm here too, Hob."}
 SILENT = ("_about", "start_objective", "beast_name", "end_title")
 
 
@@ -94,6 +102,52 @@ def village():
         if isinstance(p, dict):
             for k in ("hello", "deal", "none", "broke", "haggle", "offended"):
                 yield who, p[k]
+
+
+def told(o, who):
+    """Everything said in one person's part of companions.json or cult.json. What the player says (ask, say) stays silent."""
+    for k in ("hello", "lines", "stay", "back", "freed"):
+        for w, t in o.get(k, []):
+            yield who if w == "*" else w, t
+    for k in ("again", "after"):
+        for t in o[k] if isinstance(o.get(k), list) else []:      # a topic may say "again": true
+            yield who, t
+    for t in o.get("remarks", []):
+        yield who, t["line"]
+    for k in ("village", "topics", "choose"):
+        for t in o.get(k, []):
+            yield from told(t, who)
+    for t in [o[k] for k in ("meet", "leaves") if isinstance(o.get(k), dict)] + [v for v in o.get("roll", {}).values() if isinstance(v, dict)]:
+        yield from told(t, who)
+
+
+def company():
+    d, c = load("companions"), load("cult")
+    for who, p in [*d.items(), *c["people"].items()]:
+        if isinstance(p, dict):
+            yield from told(p, who)
+    for n in d["nights"]:
+        yield from told(n, "")
+    for s in c["scenes"].values():
+        yield from ((w, t) for w, t in s if t not in c["narration"])      # a narrator's line there is the name of one below
+    for t in c["narration"].values():
+        yield "", t
+
+
+# narrator's lines that stand in the scripts (camp.gd, rest_menu.gd, village.gd), not in a data file
+ASIDE = ["You sit down for an hour, and nobody wants anything from you.",
+         "You sleep. Nothing eats anybody. In the morning the fire is still warm underneath.",
+         "You hold your hands out to the fire. It's glad of the company, or it's just burning.",
+         "Nobody shouts. But in the next room somebody stops talking."]
+
+
+def asides():
+    for t in ASIDE:
+        yield "", t
+    for o in load("loot").values():          # searching a body or a chest
+        for k in ("text", "again"):
+            if isinstance(o, dict) and " " in o.get(k, ""):       # one word is the name of a line in another file
+                yield "", o[k]
 
 
 def key(who, t):
@@ -179,12 +233,12 @@ def take(cb, voice, text, seed):
     return best
 
 
-PACE = {"mosk": 11.5, "demon": 10.0, "voice": 12.5, "tolly": 12.5, "narrator": 14.0}
+PACE = {"host": 12.0, "osbert": 12.5, "carver": 13.0, "singer": 12.5, "nine": 13.0, "mosk": 11.5, "demon": 10.0, "voice": 12.5, "tolly": 12.5, "narrator": 14.0}
 
 if __name__ == "__main__":
     model, work = sys.argv[1:3]; part, parts = (int(x) for x in sys.argv[3:5]) if len(sys.argv) > 4 else (0, 1)
     only = sys.argv[5] if len(sys.argv) > 5 else ""
-    os.makedirs(work, exist_ok=True); first = list(dict.fromkeys(opening())); rest = [x for x in dict.fromkeys(village()) if x not in first]
+    os.makedirs(work, exist_ok=True); first = list(dict.fromkeys(opening())); rest = [x for x in dict.fromkeys([*village(), *company(), *asides()]) if x not in first]
     if part == 0:
         json.dump({key(*x): x for x in first + rest}, open(os.path.join(work, "lines0.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     todo = [x for x in first + rest if not only or only in x[0] or only in x[1]][part::parts]
