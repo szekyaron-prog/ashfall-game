@@ -1,0 +1,306 @@
+{
+ "_about": "The quests along the ways (scripts/world/byways.gd), in the format of quests.json. Their flags begin with b_.",
+ "quests": [
+  {
+   "id": "list",
+   "kind": "side",
+   "xp": 60,
+   "title": "Tibb's List",
+   "giver": "tibb",
+   "chapter": "Dunmarrow",
+   "when": "b_list",
+   "summary": "Tibb isn't allowed outside the fence. I am. There are five things on the list, and Tibb would like to know which ones are lies.",
+   "stages": [
+    {
+     "when": "b_list",
+     "until": "g_ruin_seen",
+     "text": "A castle with nobody in it.",
+     "hint": "A castle is hard to hide. The wood lies east of Dunmarrow, and the widest road in it must have been made for somebody."
+    },
+    {
+     "when": "b_list",
+     "until": "g_mill_seen",
+     "text": "A mill that goes round by itself.",
+     "hint": "A mill needs wheat, and wheat needs a place without trees."
+    },
+    {
+     "when": "b_list",
+     "until": "g_ring_seen",
+     "text": "A place where toads have meetings.",
+     "hint": "I should look where the birds won't land."
+    },
+    {
+     "when": "b_list",
+     "until": "b_saw_fall",
+     "text": "A hill that leaks.",
+     "hint": "Every brook comes down from somewhere."
+    },
+    {
+     "when": "b_list",
+     "until": "b_saw_hole",
+     "text": "A bridge with no river under it.",
+     "hint": "It must be a long way off, or somebody would have fallen in and told people."
+    },
+    {
+     "when": [
+      "b_list",
+      "g_ruin_seen|g_mill_seen|g_ring_seen|b_saw_fall|b_saw_hole"
+     ],
+     "until": [
+      "b_t_castle",
+      "b_t_mill",
+      "b_t_toads",
+      "b_t_leak",
+      "b_t_bridge"
+     ],
+     "text": "I've seen something on the list.",
+     "hint": "Tibb wants to be told properly, with bits in."
+    }
+   ],
+   "done": "b_list_done",
+   "done_text": "All five were true. A child who has never been past the fence knows more about the wood than the reeve will admit to."
+  },
+  {
+   "id": "three_graves",
+   "kind": "side",
+   "xp": 60,
+   "title": "Tell Me Who",
+   "giver": "mosk",
+   "chapter": "Dunmarrow",
+   "when": "b_spade",
+   "summary": "The wood doesn't bury people. Mosk has lent me a spade, and he wants three names.",
+   "stages": [
+    {
+     "when": "b_spade",
+     "until": "b_alder",
+     "text": "One of them sat down under a tree.",
+     "hint": "The oldest tree in the south-west. South of the road, then, and before the meadow."
+    },
+    {
+     "when": "b_spade",
+     "until": "b_maud",
+     "text": "One of them went east.",
+     "hint": "East, past the men who want money. It's a long way to walk with a spade."
+    },
+    {
+     "when": "b_spade",
+     "until": "b_edmund",
+     "text": "One of them was near the water that comes down in steps.",
+     "hint": "There's a path that starts at the hunter's shack and goes north. He didn't get to the end of it."
+    },
+    {
+     "when": [
+      "b_alder",
+      "b_maud",
+      "b_edmund"
+     ],
+     "until": "b_buried",
+     "text": "Alder. Maud. Edmund.",
+     "hint": "Mosk is waiting. He's good at it, but still."
+    }
+   ],
+   "done": "b_buried",
+   "done_text": "There are three more bowls on the longhouse wall. Mosk asked me who they were, and for once somebody could tell him."
+  },
+  {
+   "id": "five_crosses",
+   "kind": "side",
+   "xp": 60,
+   "title": "Seven Pairs of Shoes",
+   "giver": "tobin",
+   "chapter": "Dunmarrow",
+   "when": "b_map",
+   "summary": "Nine winters ago a cobbler sent seven children away without shoes. They left a map behind. He'd like to know who they were.",
+   "stages": [
+    {
+     "when": "b_map",
+     "until": "b_dot",
+     "text": "Dot: \"By the bridge. Trolls don't steal.\"",
+     "hint": "There's only one bridge on the east road, and I know where I'd live if I were a troll."
+    },
+    {
+     "when": "b_map",
+     "until": "b_lise",
+     "text": "Lise: \"Ask the toads.\"",
+     "hint": "Lise knew some toads. I'd have to find out where they sit."
+    },
+    {
+     "when": "b_map",
+     "until": "b_bigkit",
+     "text": "Big Kit: \"Behind the castle, where the wall bit me.\"",
+     "hint": "Walls don't bite. But an old one might have a gap in it that looks like a mouth."
+    },
+    {
+     "when": "b_map",
+     "until": "b_smallkit",
+     "text": "Small Kit: \"By the house that waves.\"",
+     "hint": "What sort of house has arms?"
+    },
+    {
+     "when": "b_map",
+     "until": "b_wren",
+     "text": "A bird, and no name.",
+     "hint": "A big old tree on the left edge of the map, where nothing else is drawn. That's west, and off the road."
+    },
+    {
+     "when": [
+      "b_dot",
+      "b_lise",
+      "b_bigkit",
+      "b_smallkit",
+      "b_wren"
+     ],
+     "until": "b_treasure",
+     "text": "Three pennies, a toad, half a knife, a warm stone and a hand.",
+     "hint": "He's still sitting there with the shoes."
+    }
+   ],
+   "done": "b_treasure",
+   "done_text": [
+    {
+     "when": "b_shoes_go",
+     "text": "Dot, Lise, Big Kit, Small Kit, and one who only drew a bird. Tobin has gone to Dunmarrow with seven pairs of shoes. They'll be the right size."
+    },
+    {
+     "text": "Dot, Lise, Big Kit, Small Kit, and one who only drew a bird. Tobin knows their names now. He hasn't asked me where they went, and I think I know."
+    }
+   ]
+  },
+  {
+   "id": "crow",
+   "kind": "side",
+   "xp": 20,
+   "title": "Forty Years I've Had That Eye",
+   "giver": "gunn",
+   "chapter": "Dunmarrow",
+   "when": "b_crow",
+   "summary": "A crow has stolen an old woman's glass eye. She has asked me to follow it.",
+   "stages": [
+    {
+     "when": "b_crow",
+     "until": "b_eye",
+     "text": "It doesn't fly far. It wants to be looked at.",
+     "hint": "It's black, it's noisy, and it's very pleased with itself. If I go up to it, I'll see where it goes next."
+    },
+    {
+     "when": "b_eye",
+     "until": "b_eye_back|b_eye_sold|b_eye_kept",
+     "text": "I've got an eye in my pocket. It's blue, and it seems to be looking at me.",
+     "hint": "She'll be on the road, shouting at the trees."
+    }
+   ],
+   "done": "b_eye_back|b_eye_sold|b_eye_kept",
+   "done_text": [
+    {
+     "when": "b_eye_back",
+     "text": "Gunn has her eye back. It looks slightly to the left. The crow is telling everybody a different story."
+    },
+    {
+     "when": "b_eye_sold",
+     "text": "I sold a woman her own eye. It was a fair price, and I don't feel very good about it."
+    },
+    {
+     "text": "I kept it. She knew. It only took the one eye."
+    }
+   ]
+  },
+  {
+   "id": "flowers",
+   "kind": "side",
+   "xp": 60,
+   "title": "She Only Went to Pick Some",
+   "giver": "osk",
+   "chapter": "Dunmarrow",
+   "when": "b_flowers",
+   "summary": "Osk's wife went out for flowers thirty-one years ago. He'd like the three that she went for.",
+   "stages": [
+    {
+     "when": "b_flowers",
+     "until": "b_blue",
+     "text": "A blue one, behind the castle.",
+     "hint": "The side that never gets the sun. That's the back of it, away from the road."
+    },
+    {
+     "when": "b_flowers",
+     "until": "b_white",
+     "text": "A white one, that likes being rained on.",
+     "hint": "Somewhere the water comes down in steps. The brook has a second arm, and it comes from the west."
+    },
+    {
+     "when": "b_flowers",
+     "until": "b_red",
+     "text": "A red one, by a post that nobody gave a mouth to.",
+     "hint": "He never knew what she wanted up there. I'd like to know, too."
+    },
+    {
+     "when": "b_red",
+     "until": "b_osk_true|b_osk_quiet",
+     "text": "There was a ribbon on the post. \"Let Osk think I got lost.\" She went to see the sea.",
+     "hint": "He's sitting by a stone with nobody under it. I'll have to decide what he gets."
+    }
+   ],
+   "done": "b_osk_true|b_osk_quiet",
+   "done_text": [
+    {
+     "when": "b_osk_true",
+     "text": "I gave him the ribbon. Thirty-one years, and he'd been sorry about the wrong thing. He says he isn't a widower. He looked taller."
+    },
+    {
+     "text": "I gave him the flowers and kept the ribbon. He has something to do every spring. I'm not sure who I was being kind to."
+    }
+   ]
+  },
+  {
+   "id": "thousand",
+   "kind": "side",
+   "xp": 40,
+   "title": "Count to a Thousand",
+   "giver": "pim",
+   "chapter": "Dunmarrow",
+   "when": "b_pim|b_bell",
+   "summary": "A boy is guarding a cart with nothing in it. The pedlar told him to count to a thousand and wait.",
+   "stages": [
+    {
+     "when": "b_bell",
+     "until": "b_mare",
+     "text": "The horse is called Duchess. She has a bell on.",
+     "hint": "West of the cart, where there's no path. If I stand still, I might hear her."
+    },
+    {
+     "when": "b_mare",
+     "until": "b_mare_told",
+     "text": "Duchess set off by herself. I think she'd only been waiting to be asked.",
+     "hint": "Pim will want to know that she's got all her legs."
+    },
+    {
+     "when": "b_pim",
+     "until": "b_jory_told|b_pim_waits|freed_jory|cult_served",
+     "text": "The pedlar's name is Jory. He sells soap. He went to ask for help at a light.",
+     "hint": "A light that was too low down, north and past the brook. I don't think it was an inn."
+    },
+    {
+     "when": "freed_jory",
+     "until": "b_jory_told",
+     "text": "Jory Quill is alive. He needs a wash.",
+     "hint": "There's a boy by a cart who is still counting."
+    },
+    {
+     "when": "cult_served",
+     "until": "b_jory_told|b_pim_waits",
+     "text": "I know what happened to Jory. I was there.",
+     "hint": "Somebody should tell the boy to stop counting. It ought to be me."
+    }
+   ],
+   "done": "b_jory_told|b_pim_waits",
+   "done_text": [
+    {
+     "when": "b_jory_told",
+     "text": "Pim has stopped counting. He'd got past nine thousand, and he was starting to make the numbers up."
+    },
+    {
+     "text": "He's doing one more thousand. He says Jory might only be slow."
+    }
+   ]
+  }
+ ]
+}

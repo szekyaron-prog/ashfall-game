@@ -76,6 +76,7 @@ func load_zone(_z: String) -> void:
 	_dress_camp()
 	CultMouth.build(self, wood.spots["cult_mouth"], wood.spots["cult_yaw"])
 	Linnet.place(self, wood.spots["wander"])
+	Byways.place(self)
 	_sounds()
 
 

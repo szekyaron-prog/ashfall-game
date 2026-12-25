@@ -126,6 +126,50 @@ const PRISONERS := {
 		"outfit": [["Peasant/Body", 1, "#8a8068"], ["Peasant/Arms", 1, "#8a8068"], ["Peasant/Legs", 1, "#7a6c58"], ["Gear/Shawl", 1, "#4a453c"]]},
 }
 
+## Beside the roads of the Harrow Wood (scripts/world/byways.gd).
+const WAYSIDE := {
+	# a cobbler who looks at feet
+	"tobin": {"body": "male", "hairStyle": "Balding", "beard": "Moustache", "hair": "#8f8a80", "skin": "#c99872", "eyes": "brown", "complexion": "Old",
+		"face": {"Nose_Long": 0.7, "Cheeks_Hollow": 0.4, "Ears_Large": 0.7, "Brow_Heavy": 0.4}, "build": {"h": 0.96, "wide": 0.98, "limb": 0.94, "shoulders": 0.95},
+		"outfit": [["Peasant/Body", 2, "#6a5f50"], ["Peasant/Arms", 2, "#6a5f50"], ["Peasant/Legs", 2, "#5c5448"], ["Ranger/Feet", 2, "#5a4430"], ["Gear/Apron", 1, "#4a3424"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/Mantle", 1, "#3a342c"]]},
+	# a drover with one eye and a loud voice
+	"gunn": {"body": "female", "hairStyle": "Bun", "hair": "#b0a898", "skin": "#b98560", "eyes": "blue", "complexion": "Old",
+		"face": {"Face_Aged": 0.9, "Nose_Hump": 0.8, "Jaw_Wide": 0.7, "Brow_Heavy": 0.6}, "build": {"wide": 1.08, "shoulders": 1.08, "limb": 1.08, "h": 0.97},
+		"outfit": [["Ranger/Body", 2, "#6d6252"], ["Peasant/Arms", 2, "#5c5448"], ["Gear/Skirt", 1, "#453a30"], ["Ranger/Feet", 1, "#4c4034"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/HalfCloak", 1, "#3a3024"], ["Gear/Eyepatch", 1, "#1f1a17"]]},
+	# a farmer who comes to sit by a stone
+	"osk": {"body": "male", "hairStyle": "Swept", "beard": "Full", "hair": "#c4beb2", "skin": "#d2a582", "eyes": "blue", "complexion": "Old",
+		"face": {"Face_Aged": 1.0, "Cheeks_Hollow": 0.5, "Nose_Wide": 0.5, "Eyes_Large": 0.3}, "build": {"h": 0.99, "wide": 0.95, "limb": 0.92, "shoulders": 0.96},
+		"outfit": [["Peasant/Body", 1, "#77705f"], ["Peasant/Arms", 1, "#77705f"], ["Peasant/Legs", 2, "#5c5448"], ["Peasant/Feet", 1, "#4c4034"], ["Gear/Shawl", 1, "#46423a"], ["Gear/HatStraw", 1, "#7a6c4c"]]},
+	# a pedlar's boy, fourteen or so
+	"pim": {"body": "male", "hairStyle": "Rough", "hair": "#7a4a28", "skin": "#e6c3a6", "eyes": "green", "complexion": "",
+		"face": {"Eyes_Large": 0.8, "Ears_Large": 0.9, "Jaw_Wide": -0.6, "Nose_Upturned": 0.4, "Chin_Prominent": -0.3}, "build": {"h": 0.86, "head": 1.1, "shoulders": 0.88, "limb": 0.86, "wide": 0.9},
+		"outfit": [["Gear/Tunic", 1, "#4c5148"], ["Peasant/Arms", 1, "#77705f"], ["Peasant/Legs", 1, "#5c5448"], ["Peasant/Feet", 1, "#4c4034"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/Scarf", 1, "#5a3a24"]]},
+	# a thin man on a rock
+	"dunstan": {"body": "male", "hairStyle": "Wild", "beard": "Short", "hair": "#3a2a1c", "skin": "#d9a77f", "eyes": "hazel", "complexion": "Weathered",
+		"face": {"Eyes_Large": 1.0, "Cheeks_Hollow": 0.9, "Nose_Long": 0.6, "Chin_Prominent": -0.4}, "build": {"h": 1.03, "wide": 0.88, "limb": 0.85, "shoulders": 0.9},
+		"outfit": [["Peasant/Body", 3, "#6a5648"], ["Peasant/Arms", 3, "#6a5648"], ["Peasant/Legs", 1, "#5c5448"], ["Peasant/Feet", 1, "#4c4034"], ["Gear/Bandage", 1, "#6d6552"]]},
+	# she washes for whoever needs a shirt next
+	"washer": {"body": "female", "hairStyle": "Long", "hair": "#20201f", "skin": "#c8b8a6", "eyes": "pale", "complexion": "",
+		"face": {"Cheeks_Hollow": 0.8, "Cheekbones_High": 0.9, "Nose_Long": 0.5, "Eyes_Large": 0.4}, "build": {"wide": 0.92, "limb": 0.9, "h": 1.02},
+		"outfit": [["Gear/Robe", 1, "#3e4644"], ["Gear/Shawl", 1, "#2b302f"]]},
+	# two sisters with a door
+	"una": {"body": "female", "hairStyle": "Tied Back", "hair": "#6b4a2a", "skin": "#c08a62", "eyes": "brown", "complexion": "Weathered",
+		"face": {"Jaw_Wide": 0.6, "Nose_Hump": 0.6, "Brow_Heavy": 0.3}, "build": {"shoulders": 1.06, "limb": 1.06, "wide": 1.02},
+		"outfit": [["Peasant/Body", 2, "#5d5548"], ["Peasant/Arms", 2, "#5d5548"], ["Peasant/Legs", 2, "#544c42"], ["Peasant/Feet", 1, "#4c4034"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/Kerchief", 1, "#4a3a2c"]]},
+	"ebba": {"body": "female", "hairStyle": "Braid", "hair": "#7c5a34", "skin": "#c08a62", "eyes": "brown", "complexion": "",
+		"face": {"Cheeks_Full": 0.7, "Nose_Upturned": 0.5, "Eyes_Large": 0.4}, "build": {"h": 0.94, "wide": 1.08, "deep": 1.08, "limb": 1.05},
+		"outfit": [["Peasant/Body", 1, "#6e5a4c"], ["Peasant/Arms", 1, "#77705f"], ["Gear/Skirt", 1, "#41392f"], ["Peasant/Feet", 1, "#4c4034"], ["Gear/Sash", 1, "#4e3324"], ["Gear/Shawl", 1, "#4d4438"]]},
+}
+## Three whom the wood covered with leaves.
+const UNBURIED := {
+	"alder": {"body": "male", "hairStyle": "Rough", "beard": "Full", "hair": "#4a3a2a", "skin": "#8f8474", "complexion": "Old", "face": {"Cheeks_Hollow": 1.0, "Nose_Wide": 0.6}, "build": {"shoulders": 1.1, "limb": 1.05},
+		"outfit": [["Gear/Tunic", 1, "#40382c"], ["Peasant/Arms", 2, "#4c463c"], ["Peasant/Legs", 1, "#443e34"], ["Ranger/Feet", 1, "#3c342a"], ["Gear/FurMantle", 1, "#2e2822"]]},
+	"maud": {"body": "female", "hairStyle": "Long", "hair": "#6a5a44", "skin": "#93897b", "complexion": "Old", "face": {"Cheeks_Hollow": 1.0},
+		"outfit": [["Peasant/Body", 1, "#4a4438"], ["Peasant/Arms", 1, "#4a4438"], ["Peasant/Feet", 1, "#3c342a"], ["Gear/Skirt", 1, "#38322a"], ["Gear/HalfCloak", 1, "#3a2a26"]]},
+	"edmund": {"body": "male", "hairStyle": "Cropped", "hair": "#a07a48", "skin": "#8d8474", "complexion": "", "face": {"Cheeks_Hollow": 0.9, "Jaw_Wide": -0.3}, "build": {"limb": 0.94},
+		"outfit": [["Peasant/Body", 2, "#55503f"], ["Peasant/Arms", 2, "#55503f"], ["Peasant/Legs", 2, "#443e34"], ["Gear/Belt", 1, "#3c2e24"]]},
+}
+
 const CREW := [
 	{"body": "male", "hairStyle": "Rough", "beard": "Full", "hair": "#3a2418", "skin": "#b07a52", "complexion": "Weathered",
 		"face": {"Nose_Wide": 0.8, "Cheeks_Full": 0.6, "Brow_Heavy": 0.7}, "build": {"wide": 1.06, "limb": 1.08},

@@ -56,6 +56,7 @@ static func _go(w: WildScreen, t: Dictionary, id: String) -> String:
 	await w.converse(t.get("lines", []), id)
 	var plain := t.duplicate()
 	plain.erase("choose")
+	plain.erase("roll")      # rolled below: here it ends in win or lose
 	await w._follow(plain, id)
 	if t.has("feeds"):
 		w.state["hp"] = mini(int(w.stats["hp"]), int(w.state["hp"]) + int(t["feeds"]))
