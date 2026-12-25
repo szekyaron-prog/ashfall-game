@@ -61,6 +61,7 @@ var near_light: OmniLight3D
 var people := {}             # id -> Actor: who can be talked to here
 var company: Company         # those who came along, and those still to be met
 var mates := {}              # id -> Actor: the companions walking with the player
+var woods: WoodSounds        # what is heard between the trees
 var faces: Faces             # portraits of the player and the companions
 
 
@@ -103,6 +104,8 @@ func enter(p: Dictionary) -> void:
 	add_child(faces)
 	book = Book.new(self, art)
 	company = Company.new(self)
+	woods = WoodSounds.new()
+	viewport.add_child(woods)
 	_known = Quests.snapshot(state)
 	body = Actor.create(hero_c.merged({"cls": "ragged"}, true), [])
 	hands = Hands.new()
@@ -178,11 +181,16 @@ func _sounds() -> void:
 	var f := smoothstep(-4.0, -30.0, pos.y)
 	var c := 1.0 - smoothstep(4.0, 26.0, absf(pos.y + 62.0))
 	Sfx.loop("amb_ocean", linear_to_db(maxf(0.012, 0.42 * (1.0 - f))), 0.6)
-	Sfx.loop("amb_forest", linear_to_db(maxf(0.01, 0.3 * f)), 0.6)
+	Sfx.loop("amb_forest", linear_to_db(maxf(0.01, 0.3 * f)) - 8.0 * woods.still, 1.0)
 	Sfx.loop("amb_creek", linear_to_db(maxf(0.002, 0.26 * c)), 0.6)
 	# the wood takes over under the trees and lets go only back on the sand
 	if flag("awake"):
 		Music.play("music_wood" if f > (0.25 if Music.piece == "music_wood" else 0.6) else "music_shore", 6.0)
+
+
+## How deep in a wood the player is, 0 to 1. Decides how much of WoodSounds is heard.
+func among_trees() -> float:
+	return smoothstep(-4.0, -30.0, pos.y) if zone != "lair" else 0.0
 
 
 ## Cold, dirty and wet: skin painted for a bright menu stage would glow out here.
@@ -1309,6 +1317,8 @@ func update(dt: float) -> void:
 	_look_for_things(dt)
 	if zone != "lair":
 		_weather(dt)
+	if woods:
+		woods.step(dt, camera.global_transform, among_trees(), is_night(), play and not cutscene and not talking and not busy and not modal() and dice.is_empty() and not (fight and fight.on))
 	if play and not busy and tutorial == "" and not flag("tut_rest") and int(state["hp"]) <= int(stats["hp"]) - 2 and why_no_rest() == "":
 		mark("tut_rest")
 		tutorial = line("tut_rest")
