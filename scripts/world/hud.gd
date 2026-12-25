@@ -129,6 +129,23 @@ func draw_gauge(c: Vector2) -> void:
 	w.tip(Rect2(r - Vector2(38, 38), Vector2(76, 76)), "Red Draught", Items.info("draught")["text"], Items.info("draught")["effect"], "Press Q to drink")
 
 
+## Those who walk along, down the left side: a portrait, a bar, and a mark for each one's Stress.
+func draw_party() -> void:
+	var ids := Party.active(w.state)
+	for i in ids.size():
+		var id: String = ids[i]
+		var c := Vector2(76, 330 + i * 124)
+		var r := Party.record(w.state, id)
+		var s := Party.stats(w.state, id)
+		w.book.portrait(id, c, 92.0)
+		var bar := Rect2(c.x - 42, c.y + 48, 84, 9)
+		w.draw_rect(bar.grow(2), Color(0, 0, 0, 0.75))
+		_fill(Rect2(bar.position, Vector2(bar.size.x * float(r["hp"]) / float(s["hp"]), bar.size.y)), Color(0.83, 0.16, 0.1), Color(0.36, 0.03, 0.03))
+		for k in int(r["stress"]):
+			w.draw_circle(Vector2(c.x - 38 + k * 12, c.y + 65), 3.5, STRESS_STONE)
+		w.tip(Rect2(c - Vector2(46, 46), Vector2(92, 116)), Party.character(id)["name"], "%s\n\nHit Points %d / %d, Stress %d / %d, Hope %d, Armor Slots %d / %d" % [Party.sheet(id)["title"], int(r["hp"]), int(s["hp"]), int(r["stress"]), int(s["stress"]), int(r["hope"]), int(r["armor"]), int(s["score"])], "", "Companion")
+
+
 func _key(c: Vector2, k: String) -> void:
 	w.draw_circle(c, 13, Color(0.05, 0.04, 0.035, 0.95))
 	w.draw_arc(c, 13, 0, TAU, 28, UI.with_a(UI.GOLD, 190), 1.5, true)

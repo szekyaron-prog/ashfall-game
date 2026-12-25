@@ -21,6 +21,7 @@ static func of_state(st: Dictionary) -> String:
 		"village": return "night" if flags.get("v_bell", false) else "village"
 		"hollow", "burrow": return st["zone"]
 		"lair": return "den"
+		"camp": return of_state({"zone": st["camp"]["zone"], "pos": st["camp"]["pos"], "flags": flags})   # wherever they stopped
 		"beach": return "wood" if float((st.get("pos", [0, 0]) as Array)[1]) < -10.0 else "beach"
 	return START
 

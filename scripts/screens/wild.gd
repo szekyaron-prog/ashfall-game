@@ -343,6 +343,74 @@ func consume(id: String) -> bool:
 	return true
 
 
+# ---------------- rest ----------------
+## T: an hour's rest here, or a camp for the night.
+func rest() -> void:
+	if not play or busy or modal() or talking:
+		return
+	var why := why_no_rest()
+	if why != "":
+		note(why)
+		return
+	if tutorial == line("tut_rest"):
+		tutorial = ""
+	mark("tut_rest")
+	busy = true
+	vel = Vector2.ZERO
+	var m := RestMenu.new(self, false)
+	panel = m
+	if Game.testing and test_camp:
+		m.make_camp()
+	else:
+		await m.closed
+	if m.camp:
+		await _make_camp()
+	elif m.rested:
+		await fade_wait(1.0, 1.0)
+		await wait(0.6)
+		fade_to(0.0, 1.4)
+		narrate(m.words(), true)
+		save_now("Auto Save")
+	busy = false
+
+
+var test_camp := false        # tests: T goes straight to the camp
+
+
+## Why this is no place to sit down, "" if it is one.
+func why_no_rest() -> String:
+	if fight and fight.on:
+		return "Not with that looking at you"
+	return "" if flag("awake") else "You have only just got up"
+
+
+## What the camp looks like if it is made here: one of the themes in camp_ground.gd. A land with several
+## kinds of country in it says so itself, or has spots named after them.
+func camp_theme() -> String:
+	if land.has_method("camp_theme"):
+		return land.call("camp_theme", pos)
+	match zone:
+		"beach": return "shore" if pos.y > -10.0 else "wood"
+		"lair": return "cave"
+		"village", "hollow", "burrow", "cult": return zone
+	var best := "wood"
+	var far := 38.0
+	var here: Dictionary = land.get("spots") if land.get("spots") is Dictionary else {}
+	for k in here:
+		var kind := String(k).get_slice("_", 0)
+		if here[k] is Vector2 and kind in ["meadow", "mill", "shack", "ruin", "bandit"] and pos.distance_to(here[k]) < far:
+			far = pos.distance_to(here[k])
+			best = kind
+	return best
+
+
+func _make_camp() -> void:
+	play = false
+	state["camp"] = {"screen": Game.main.current_name, "zone": zone, "pos": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01)], "yaw": snappedf(yaw_t, 0.01), "theme": camp_theme()}
+	await fade_wait(1.0, 1.4)
+	Game.go("camp", {"character": hero_c, "path": path_name, "run": run_id, "state": state})
+
+
 # ---------------- looting and trading ----------------
 ## Puts something to search into the world: a body, a chest, a sack. id is its entry in
 ## assets/data/loot.json. The prompt goes away for good once everything is taken.
@@ -523,7 +591,7 @@ func _follow(t: Dictionary, with: String = "") -> void:
 		var o: Dictionary = q["ok" if r["ok"] else "fail"]
 		await converse(o["lines"], with)
 		await _follow(o, with)
-	company.follow_up(t)
+	await company.follow_up(t)
 
 
 ## Something learned: once each, noted in the pack.
@@ -1241,6 +1309,10 @@ func update(dt: float) -> void:
 	_look_for_things(dt)
 	if zone != "lair":
 		_weather(dt)
+	if play and not busy and tutorial == "" and not flag("tut_rest") and int(state["hp"]) <= int(stats["hp"]) - 2 and why_no_rest() == "":
+		mark("tut_rest")
+		tutorial = line("tut_rest")
+		_clear_tutorial("tut_rest", 9.0)
 	if play and not modal() and dice.is_empty():
 		idle_t += dt
 		if idle_t > 70.0 and narr == "":
@@ -1508,6 +1580,8 @@ func press(e: InputEventKey) -> void:
 			drink()
 		KEY_R:
 			holster()
+		KEY_T:
+			rest()
 
 
 func _open_book(tab: String) -> void:
@@ -1583,6 +1657,7 @@ func draw_hud() -> void:
 	if much < 2 and flag("awake"):
 		hud.draw_compass()
 		hud.draw_gauge(GAUGE_AT)
+		hud.draw_party()
 		hud.draw_hint(clampf(minf(obj_t * 1.5, 99.0 if much == 0 else (14.0 - obj_t) * 0.8), 0.0, 1.0))
 	hud.draw_news()
 	if tutorial != "":
