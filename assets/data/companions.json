@@ -261,6 +261,7 @@
   "meet": {
    "zone": "greatwood",
    "spot": "shack_in",
+   "yaw": 1.3,
    "pose": "kneel",
    "label": "Talk to the boy",
    "name": "The boy in the shack",

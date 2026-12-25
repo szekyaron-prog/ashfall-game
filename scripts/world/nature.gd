@@ -65,6 +65,7 @@ static func material(id: String) -> Material:
 			"witch": _bark("witch", "witch_n", Color(0.52, 0.47, 0.42), 0.62),
 			"rotten": _bark("dbark", "dbark_n", Color(0.7, 0.5, 0.36), 0.3),
 			"needles": _leaf("needles", "needles_n", {"tint": Color(0.5, 0.56, 0.5), "dry": Color(0.62, 0.5, 0.34), "dryness": 0.45, "sway": 0.045, "glow": 0.16, "up": 0.3, "reach": 2.1}),
+			"needles_small": _leaf("needles", "needles_n", {"tint": Color(0.62, 0.68, 0.56), "dry": Color(0.66, 0.54, 0.36), "dryness": 0.5, "sway": 0.03, "glow": 0.3, "up": 0.6, "reach": 0.5}),
 			"maple": _leaf("maple", "maple_n", {"tint": Color(0.92, 0.8, 0.5), "dry": Color(1.0, 0.5, 0.24), "dryness": 0.9, "sway": 0.07, "glow": 0.4, "up": 0.35, "reach": 1.6}),
 			"twigs": _leaf("twigs", "", {"tint": Color(0.62, 0.58, 0.52), "dry": Color(0.4, 0.36, 0.32), "dryness": 0.6, "sway": 0.05, "glow": 0.0, "up": 0.1, "reach": 0.6, "cut": 0.3}),
 			"daisy": _leaf("daisy", "", {"tint": Color(0.56, 0.58, 0.52), "dry": Color(0.5, 0.44, 0.34), "dryness": 0.5, "sway": 0.02, "glow": 0.2, "up": 0.6, "reach": 0.12})}
@@ -83,7 +84,8 @@ static func mesh(id: String, lod: int = 1) -> ArrayMesh:
 	var am := ((HeroModel._find(sc, "MeshInstance3D") as MeshInstance3D).mesh as ArrayMesh).duplicate() as ArrayMesh
 	for s in am.get_surface_count():
 		var had := am.surface_get_material(s)
-		am.surface_set_material(s, material(had.resource_name if had else am.surface_get_name(s)))
+		var what: String = had.resource_name if had else am.surface_get_name(s)
+		am.surface_set_material(s, material("needles_small" if what == "needles" and id in ["fir7", "fir8", "fir9"] else what))
 	sc.free()
 	_meshes[key] = am
 	return am

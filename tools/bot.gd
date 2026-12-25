@@ -15,6 +15,8 @@ func run(screen: WildScreen, steps: Array) -> void:
 		await get_tree().process_frame
 	for s in plan:
 		if not is_instance_valid(w) or w.is_queued_for_deletion():
+			var c = Game.main.current      # it walked out of one place and into another
+			print("BOT LEFT FOR ", Game.main.current_name, " at ", c.get("pos"), " night=", c.get("night"), " play=", c.get("play"))
 			var now = get_parent().get_parent().current
 			print("BOT ELSEWHERE screen=%s zone=%s pos=%s" % [get_parent().get_parent().current_name, now.get("zone"), now.get("pos")])
 			return
@@ -46,8 +48,10 @@ func run(screen: WildScreen, steps: Array) -> void:
 					w.land.add_child(eye)
 				eye.far = 400.0
 				eye.fov = s[7] if s.size() > 7 else 60.0
-				eye.global_position = Vector3(s[1], s[2], s[3])
-				eye.look_at(Vector3(s[4], s[5], s[6]))
+				var up: float = w.land.height(s[1], s[3]) if w.zone == "greatwood" else 0.0      # in the big forest heights count from the ground
+				var up2: float = w.land.height(s[4], s[6]) if w.zone == "greatwood" else 0.0
+				eye.global_position = Vector3(s[1], s[2] + up, s[3])
+				eye.look_at(Vector3(s[4], s[5] + up2, s[6]))
 				eye.make_current()
 			"clear": _clear()
 			"pick":           # a number, or pieces of the answers to give: ["pick", ["father", "Goodbye"]], the last option when none fits
@@ -230,7 +234,7 @@ func _reload() -> void:
 	await get_tree().create_timer(1.2).timeout
 	print("BOT LOAD LIST ", main.current.saves.slice(0, 2).map(func(s): return [s["name"], s["kind"], s["progress"]]))
 	main.current.load_slot(0)
-	while not main.current_name in ["wild", "village", "hollow", "cult"]:
+	while not main.current_name in ["wild", "village", "hollow", "greatwood", "cult"]:
 		await get_tree().process_frame
 	w = main.current
 	while not w.play:
@@ -290,21 +294,23 @@ func _clear() -> void:
 	var org: Vector2 = w.land.settle(w.pos)
 	var todo := [Vector2i.ZERO]
 	seen[Vector2i.ZERO] = true
-	while not todo.is_empty() and seen.size() < 120000:
+	var big: bool = w.zone == "greatwood"
+	var step := 0.5 if big else 0.3
+	while not todo.is_empty() and seen.size() < (400000 if big else 200000):
 		var c: Vector2i = todo.pop_back()
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var q: Vector2i = c + d
 			if seen.has(q):
 				continue
 			seen[q] = false
-			var p := org + Vector2(q) * 0.3
-			if absf(p.x - org.x) < 60 and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
+			var p := org + Vector2(q) * step
+			if (big or absf(p.x - org.x) < 135) and (absf(p.y) < 130 or (p.y < -300.0 and p.y > -490.0)) and w.land.settle(p).distance_to(p) < 0.04:
 				seen[q] = true
 				todo.append(q)
 	var free := []
 	for q in seen:
 		if seen[q]:
-			free.append(org + Vector2(q) * 0.3)
+			free.append(org + Vector2(q) * step)
 	for id in spots:
 		var near := 1e9
 		for p in free:

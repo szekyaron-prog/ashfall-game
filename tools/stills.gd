@@ -7,6 +7,8 @@ const SIZE := Vector2i(2208, 1242)       # 15 % larger than the screen, room for
 const Dunmarrow := preload("res://scripts/world/dunmarrow.gd")
 const Hollow := preload("res://scripts/world/hollow.gd")
 const HollowScreen := preload("res://scripts/screens/hollow.gd")
+const Greatwood := preload("res://scripts/world/greatwood.gd")
+const GreatwoodScreen := preload("res://scripts/screens/greatwood.gd")
 const Cult := preload("res://scripts/world/cult.gd")
 const CultScreen := preload("res://scripts/screens/cult.gd")
 const DEPTH := "shader_type spatial;
@@ -43,7 +45,7 @@ func _ready() -> void:
 		elif a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(out)
-	for id in ["village", "night", "beach", "wood", "den", "ship", "hollow", "burrow", "cult"]:
+	for id in ["village", "night", "beach", "wood", "den", "ship", "hollow", "burrow", "greatwood", "cult"]:
 		if only == "" or id in only.split(","):
 			await _shoot(id)
 	print("STILLS DONE")
@@ -99,6 +101,13 @@ func _shoot(id: String) -> void:
 				air = air.merged({"exposure": 2.3}, true)
 				_aim(Vector3(302.9, 1.25, -421.9), Vector3(299.2, 1.35, -430.0), 66.0)
 				far = 34.0
+		"greatwood":
+			var land := Greatwood.new()
+			view.add_child(land)
+			land.build(true)
+			land.night(true)
+			air = GreatwoodScreen.weather(false)
+			_aim(land.at3(Vector2(1007.6, -42.0), 1.7), land.at3(Vector2(1010.5, -78.0), 5.0), 58.0)
 		"cult":
 			var land := Cult.new()
 			view.add_child(land)

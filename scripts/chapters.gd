@@ -10,6 +10,7 @@ const ALL := {
 	"village": ["Chapter One", "Dunmarrow", "They are very polite about what they won't tell you."],
 	"night": ["Chapter One", "Dunmarrow After Dark", "The bell has rung. Nobody uses a name until morning."],
 	"hollow": ["Chapter One", "The Hollow Wood", "Somebody is calling for help. He has been calling for nine days."],
+	"greatwood": ["Chapter One", "The Harrow Wood", "The road goes in at this end. Nobody can say where it comes out."],
 	"burrow": ["Chapter One", "The Stag's Burrow", "It kept his boots. It kept everybody's boots."],
 	"cult": ["Chapter One", "The Table", "They would like to know if you've eaten."],
 }
@@ -20,7 +21,7 @@ static func of_state(st: Dictionary) -> String:
 	var flags: Dictionary = st.get("flags", {})
 	match st.get("zone", "ship"):
 		"village": return "night" if flags.get("v_bell", false) else "village"
-		"hollow", "burrow", "cult": return st["zone"]
+		"hollow", "burrow", "greatwood", "cult": return st["zone"]
 		"lair": return "den"
 		"camp": return of_state({"zone": st["camp"]["zone"], "pos": st["camp"]["pos"], "flags": flags})   # wherever they stopped
 		"beach": return "wood" if float((st.get("pos", [0, 0]) as Array)[1]) < -10.0 else "beach"

@@ -7,7 +7,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 SS = 2                                        # drawn at twice the size, then shrunk
-PPM = {"shore": 10, "lair": 14, "village": 12, "hollow": 12, "burrow": 18, "cult": 16}  # pixels to a metre
+PPM = {"shore": 10, "lair": 14, "village": 12, "hollow": 12, "burrow": 18, "greatwood": 7, "cult": 16}  # pixels to a metre
 INK = np.array([46, 30, 20], np.float32)
 rng = np.random.default_rng(7)
 
@@ -120,6 +120,9 @@ class Sheet:
                 for i in range(4):
                     q = f(-a + (i + .5) * a / 2, 0)
                     self.line([(q[0], q[1] + .18), (q[0], q[1] - .42)], 0.09, 200, 0.02)
+            elif id == "p_rail":
+                self.line([f(-1.3, 0), f(1.3, 0)], 0.09, 190, 0.02)
+                self.line([f(-1.3, .25), f(-1.3, -.5)], 0.12, 215, 0.01)
             elif id == "p_garden":
                 box = [f(-1.9, -1.4), f(1.9, -1.4), f(1.9, 1.4), f(-1.9, 1.4)]
                 self.d.polygon([self.p(*q) for q in box], fill=45)
@@ -237,7 +240,7 @@ def village():
     ImageDraw.Draw(line).line([s.p(*q) for q in st], fill=255, width=int(4.4 * s.k), joint="curve")
     s.water(np.asarray(line) > 127)
     if s.o.get("props"):
-        s.road("assets/textures/village_road.png", -60, -32, 116, 74)
+        s.road("assets/textures/village_road.png", -60, -32, 144, 92)
     else:
         s.path(0.0)
     s.props()
@@ -430,6 +433,74 @@ def cult():
     s.save("cult", 130)
 
 
-for f in (village, shore, lair, hollow, burrow, cult):
+def greatwood():
+    """The Harrow Wood. The hidden place is not on it, and nobody drew the last trail to its end."""
+    s = Sheet("greatwood")
+    s.relief()
+    line = Image.new("L", s.size, 0)
+    d = ImageDraw.Draw(line)
+    d.line([s.p(*q) for q in s.o["stream"]], fill=255, width=int(4.2 * s.k), joint="curve")
+    c, r = s.p(926, 86), 6.0 * s.k
+    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=255)
+    s.water(np.asarray(line) > 127)
+    s.road("assets/textures/harrow_road.png", 850, -126, 290, 232)
+    r = np.random.default_rng(5)
+    # the field: ears in rows, and the meadow's flowers
+    s.tint(gaussian_filter(np.asarray(_box(s, 1029, 68, 1069, 100), np.float32) / 255, s.k * .4), (214, 176, 96), .55)
+    for z in np.arange(69.5, 100, 2.2):
+        for x in np.arange(1030.5, 1069, 1.9):
+            if math.hypot(x - 1052, z - 86) > 3.4 and math.hypot(x - 1040, z - 78) > 1.6:
+                u, v = x + r.normal(0, .15), z + r.normal(0, .15)
+                s.line([(u, v + .6), (u, v - .7)], .16, 150, .02)
+                s.line([(u - .45, v - .9), (u, v - .3), (u + .45, v - .9)], .16, 165, .02)
+    s.line([(1040, 79.5), (1040, 75.5)], .35, 235, .02)
+    s.line([(1038.3, 76.8), (1041.7, 76.8)], .35, 235, .02)
+    for _ in range(150):
+        a, q = r.random() * math.tau, 24 * math.sqrt(r.random())
+        x, z = 938 + math.cos(a) * q, 78 + math.sin(a) * q
+        if math.hypot(x - 926, z - 86) > 8 and s.at(s.lane, x, z) < -1.2:
+            s.line([(x, z + .8), (x, z)], .14, 130, .02)
+            for k in range(3):
+                b = k * 2.1 + r.random()
+                s.line([(x, z), (x + math.cos(b) * .55, z + math.sin(b) * .55)], .22, 175, .01)
+    # trees: everywhere but there
+    s.scatter(15000, lambda x, z: s.at(s.lane, x, z) > 2.4 and s.at(s.shut, x, z) < 16, 41, 4.3, (1.9, 2.9), .2)
+    # the keep
+    for ax, az, bx, bz, t in s.o["walls"]:
+        if t < .3:
+            continue
+        s.line([(ax, az), (bx, bz)], 1.5, 240, .08, .8)
+        s.line([(ax, az), (bx, bz)], .6, 60, .05, .8)
+    # the windmill
+    s.d.polygon([s.p(1016.8, 77), s.p(1023.2, 77), s.p(1021.9, 69), s.p(1018.1, 69)], fill=70)
+    s.line([(1016.8, 77), (1018.1, 69), (1020, 66.6), (1021.9, 69), (1023.2, 77), (1016.8, 77)], .4, 240, .03)
+    for k in range(4):
+        a = .5 + k * math.pi / 2
+        e = (1020 + math.cos(a) * 7, 69 + math.sin(a) * 7)
+        s.line([(1020, 69), e], .35, 245, .03)
+        n = (-math.sin(a) * 1.4, math.cos(a) * 1.4)
+        s.line([(1020 + math.cos(a) * 2, 69 + math.sin(a) * 2), (1020 + math.cos(a) * 2 + n[0], 69 + math.sin(a) * 2 + n[1]), (e[0] + n[0], e[1] + n[1]), e], .2, 215, .03)
+    s.house(912, -52, .64, 7.5, 5.6)
+    # tents, stakes and a fire
+    for x, z in ((1085.5, 32.5), (1090.5, 36.4), (1100.6, 27.5)):
+        s.d.polygon([s.p(x - 2.6, z + 1.8), s.p(x + 2.6, z + 1.8), s.p(x, z - 2.4)], fill=60)
+        s.line([(x - 2.6, z + 1.8), (x, z - 2.4), (x + 2.6, z + 1.8), (x - 2.6, z + 1.8)], .35, 240, .03)
+        s.line([(x, z - 2.4), (x - .5, z + 1.8)], .22, 220, .03)
+    for a in range(5):
+        s.line([(1092, 28.5), (1092 + math.cos(-.4 - a * .58) * 1.5, 28.5 + math.sin(-.4 - a * .58) * 1.9)], .3, 240, .02)
+    # the bridge
+    x = [q[0] for q in s.o["stream"] if int(q[1]) == 7][0]
+    for k in range(9):
+        s.line([(x - 3.4 + k * .85, 5.3), (x - 3.4 + k * .85, 8.7)], .35, 225, .03)
+    s.save("greatwood", 140)
+
+
+def _box(s, x0, z0, x1, z1):
+    im = Image.new("L", s.size, 0)
+    ImageDraw.Draw(im).polygon([s.p(x0, z0), s.p(x1, z0), s.p(x1, z1), s.p(x0, z1)], fill=255)
+    return im
+
+
+for f in (village, shore, lair, hollow, burrow, cult, greatwood):
     if len(sys.argv) < 4 or f.__name__ in sys.argv[3]:
         f()

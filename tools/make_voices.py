@@ -16,7 +16,7 @@ R = 24000
 START, STOP, QUIET = 6561, 6562, 4299
 CAST = {"": "narrator", "Captain Hasp": "captain", "First Sailor": "pike", "Second Sailor": "wick", "Crew": "sailor", "Boatswain Tolly": "tolly",
         "The Voice": "voice", "The Asker": "demon", "door_weaver": "folk_f", "door_smith": "folk_m", "door_carter": "sailor", "door_old": "folk_f",
-        "door_baker": "folk_m", "door_bett": "folk_f", "A man's voice": "hob"}
+        "door_baker": "folk_m", "door_bett": "folk_f", "A man's voice": "hob", "Corrin": "sailor"}
 CROWD = ["sailor", "pike", "folk_m", "wick"]
 # how a line is played: start of the line -> [cue the model knows, loudness]
 ACT = [("Up! Come on", "[angry]", 1.25), ("Don't look it in the eye", "[whispering]", .8), ("That's what Tam said", "[fear]", 1.15), ("Because it's a murderer", "[angry]", 1.35),
@@ -86,6 +86,10 @@ def village():
     for k, t in load("hollow")["narration"].items():     # the wood above the village, and the stag in it
         if k not in SILENT:
             yield "A man's voice" if k in ("h_voice", "h_voice_1") else "", t
+    for k, v in load("greatwood")["narration"].items():  # the Harrow Wood; Corrin is the man at the bandits' fire
+        if k not in SILENT and not k.endswith("_why"):
+            for t in v if isinstance(v, list) else [v]:
+                yield "Corrin" if k.startswith("g_toll_") or k == "g_chest_no" else "", t
     for who, p in load("traders").items():             # what they say over the goods; the player's "ask" stays silent
         if isinstance(p, dict):
             for k in ("hello", "deal", "none", "broke", "haggle", "offended"):

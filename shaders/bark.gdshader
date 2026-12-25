@@ -30,6 +30,7 @@ void fragment() {
 	vec3 an = abs(wn);
 	vec2 mu = an.y > max(an.x, an.z) ? wp.xz : (an.x > an.z ? wp.zy : wp.xy);
 	vec3 mo = texture(moss_t, mu * 0.8).rgb;
+	mo = mix(vec3(dot(mo, vec3(0.3, 0.59, 0.11))), mo, 0.55) * vec3(0.72, 0.68, 0.6);      // old moss, not spring
 	mo = mix(vec3(dot(mo, vec3(0.33))), mo, 0.7) * vec3(0.4, 0.42, 0.27);
 	ALBEDO = mix(a, mo, m) * mix(0.55, 1.0, orm.r);
 	NORMAL_MAP = texture(normal_t, uv).rgb;
