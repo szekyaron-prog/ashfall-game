@@ -190,9 +190,9 @@ func _materials() -> void:
 		m.set_shader_parameter("tint", spec[1])
 		m.set_shader_parameter("moss", spec[2])
 		bark_m[spec[0]] = m
-	for spec in [["fir", Color(0.34, 0.42, 0.34), Color(0.3, 0.27, 0.2), 0.1, 0.25, 0.35], ["leaves", Color(0.42, 0.45, 0.28), Color(0.5, 0.3, 0.16), 0.13, 0.5, 0.3], ["fern", Color(0.42, 0.5, 0.28), Color(0.5, 0.36, 0.18), 0.05, 0.5, 0.5], ["grass", Color(0.4, 0.42, 0.27), Color(0.45, 0.38, 0.22), 0.07, 0.4, 0.7],
-			["bracken", Color(0.85, 0.88, 0.62), Color(1.0, 0.58, 0.28), 0.05, 0.75, 0.6], ["nettle", Color(0.78, 0.88, 0.64), Color(0.5, 0.46, 0.28), 0.05, 0.45, 0.55], ["tallgrass", Color(0.4, 0.38, 0.29), Color(0.42, 0.34, 0.21), 0.09, 0.25, 0.7],
-			["hazel", Color(0.8, 0.84, 0.6), Color(1.0, 0.6, 0.26), 0.07, 0.8, 0.4], ["bramble", Color(0.74, 0.78, 0.62), Color(0.85, 0.48, 0.3), 0.03, 0.6, 0.55], ["dock", Color(0.75, 0.82, 0.55), Color(0.6, 0.4, 0.2), 0.02, 0.4, 0.5]]:
+	for spec in [["fir", Color(0.34, 0.42, 0.34), Color(0.3, 0.27, 0.2), 0.1, 0.25, 0.35], ["leaves", Color(0.42, 0.45, 0.28), Color(0.5, 0.3, 0.16), 0.13, 0.5, 0.3], ["fern", Color(1.0, 1.0, 0.92), Color(0.95, 0.8, 0.64), 0.05, 0.25, 0.32], ["grass", Color(0.4, 0.42, 0.27), Color(0.45, 0.38, 0.22), 0.07, 0.4, 0.7],
+			["bracken", Color(1.0, 0.95, 0.88), Color(0.86, 0.76, 0.68), 0.04, 0.25, 0.32], ["nettle", Color(0.5, 0.54, 0.45), Color(0.4, 0.35, 0.26), 0.05, 0.2, 0.3], ["tallgrass", Color(0.4, 0.38, 0.29), Color(0.42, 0.34, 0.21), 0.09, 0.25, 0.7],
+			["hazel", Color(0.5, 0.49, 0.4), Color(0.6, 0.4, 0.27), 0.07, 0.25, 0.25], ["bramble", Color(0.48, 0.48, 0.42), Color(0.54, 0.35, 0.27), 0.03, 0.2, 0.3], ["dock", Color(0.46, 0.48, 0.38), Color(0.44, 0.31, 0.2), 0.02, 0.18, 0.3]]:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/foliage.gdshader")
 		m.set_shader_parameter("card", _tex(spec[0]))
