@@ -126,3 +126,209 @@ func olds() -> void:
 			if far > 1.5:
 				break
 		see(w.zone == st["zone"] and far > 1.5, "%s: in %s at %s, walked %.1f m, %d things" % [was, w.zone, from, far, w.things.size()])
+
+
+## Linnet is told that her father waits, and walks into the cave behind the player.
+func _down_there() -> void:
+	w.mark("cult_bargain")
+	await ask("linnet", ["\"Your father's in the cave. He's asking for you.\"", "\"He's waiting for you. I'll take you.\""])
+	see(w.flag("linnet_follows"), "she comes along")
+	await _reach("cult_mouth")
+	w.use()
+	await get_tree().create_timer(0.5).timeout
+	await arrive("cult")
+	see(w.people.has("linnet"), "she is in the cave too")
+	await _free()
+
+
+func _along(way: Array) -> void:
+	for p in way:
+		await _free()
+		await go_to(Vector2(600, 0) + p, false, 12.0)
+		if is_instance_valid(w) and w.pos.distance_to(Vector2(600, 0) + p) > 3.0 and not w.busy:
+			print("      stopped at ", w.pos, " on the way to ", p)
+
+
+const TO_THE_STONE := [Vector2(-2, -7), Vector2(1, -14), Vector2(0, -21), Vector2(3.6, -29), Vector2(1, -36), Vector2(-2, -42), Vector2(1, -48), Vector2(0, -55), Vector2(0, -58.5)]
+
+
+func _leave() -> void:
+	await _free()
+	await _reach("out")
+	w.use()
+	await get_tree().create_timer(0.5).timeout
+	await arrive("greatwood")
+	await _free()
+
+
+## She is given to them, and the player goes back into the wood.
+func serve() -> void:
+	await _down_there()
+	want = ["\"He is. Go to him.\""]
+	await _along(TO_THE_STONE)
+	while not w.flag("cult_served"):
+		await get_tree().process_frame
+	await _free()
+	see(want.is_empty() and not w.flag("linnet_follows"), "it is done")
+	await _leave()
+	see(not w.people.has("linnet"), "nobody wanders in the wood any more")
+	_journal()
+
+
+## The player changes sides at the stone, fights, frees everybody, and tells her.
+func save() -> void:
+	await _down_there()
+	want = ["\"Linnet, get behind me.\""]
+	await _along(TO_THE_STONE)
+	var t := 0.0
+	while is_instance_valid(w) and not w.flag("cult_cleared") and t < 900.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if not is_instance_valid(w):
+		fail("lost the fight at the stone")
+		return
+	see(w.flag("cult_cleared"), "won at the stone, hp %s" % w.state["hp"])
+	await _free()
+	await ask("loot_cult_host", [])
+	if not w.flag("cult_hall"):
+		w.pos = w.land.settle(Vector2(601, -34.5))
+		t = 0.0
+		while is_instance_valid(w) and not w.flag("cult_hall") and t < 900.0:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		if not is_instance_valid(w):
+			fail("lost the fight in the hall")
+			return
+	see(w.flag("cult_hall"), "won in the hall, hp %s" % w.state["hp"])
+	for id in ["jory", "aldith", "osbert"]:
+		await _free()
+		await ask("door_" + id, [])
+		await ask(id, [])
+		await _free()
+		see(w.flag("freed_" + id), id + " is out")
+	see(w.flag("cult_freed"), "all three are out")
+	if w.things.any(func(q): return q["id"] == "linnet"):
+		await ask("linnet", ["\"It's over. I have to tell you something.\"", "[Tell her all of it.]"])
+	await _leave()
+	if not w.flag("woman_saved"):
+		await ask("linnet", ["\"It's over. I have to tell you something.\"", "[Tell her all of it.]"])
+	see(w.flag("woman_saved") and w.flag("linnet_truth"), "she knows")
+
+
+## The whole game from waking up on the shore to the table under the wood. Slow: takes some minutes.
+func whole() -> void:
+	await ask("knight", [])
+	await ask("dagger", [])
+	await ask("captain", [])
+	await ask("chest", [])
+	await ask("net", [])
+	see(not w.land.net_shut, "the way inland is open")
+	for id in ["camp", "creek", "shrine", "rhyme"]:
+		await ask(id, [])
+	for id in WildScreen.STONE_ORDER:
+		await ask("stone_" + id, [])
+	see(w.flag("gate"), "the root gate is open")
+	await get_tree().create_timer(5.0).timeout
+	await ask("straw", [])
+	await ask("mouth", [])
+	await _until(func(): return w.zone == "lair" and w.play and not w.busy)
+	see(w.zone == "lair", "in the den")
+	await go_to(Vector2(0, -415), false, 20.0)
+	await _free()
+	await ask("bones", [])
+	await go_to(Vector2(0, -436), false, 20.0)
+	await go_to(Vector2(0, -440), false, 8.0)
+	await _won("won", "lair")
+	see(w.flag("won"), "the Damwright is dead, hp %s" % w.state["hp"])
+	await _free()
+	await ask("exit", [])
+	await arrive("village")
+	await go_to(Vector2(-17, 0), true, 30.0)
+	await _free()
+	var Dun = load("res://scripts/world/dunmarrow.gd")
+	w.pos = w.land.settle(Dun.GRAVE + Vector2(-6.5, 0))
+	await _until(func(): return w.flag("v_bell") and w.play and not w.busy)
+	see(w.flag("v_bell"), "the burial is over and the bell has rung")
+	for s in STEPS:
+		if s[0] == "reload":
+			continue
+		await ask(s[0], s.slice(1))
+	await ask("p_marta", ["Is there anything else out there?", "The stag talks?"])
+	_journal()
+	await ask("p_marta", ["Come with me."])
+	await ask("p_ismay", ["Come with me and look for somebody who can put him right."])
+	print("      with us: ", Party.active(w.state))
+	await ask("hill", [])
+	await arrive("hollow")
+	await go_to(Vector2(301, -4), false, 12.0)
+	await go_to(Vector2(295, -16), false, 15.0)
+	await _free()
+	await go_to(Vector2(303, -30), false, 20.0)
+	await _free()
+	await go_to(Vector2(298, -43), false, 20.0)
+	await _until(func(): return w.flag("stag_seen") and w.play and not w.busy)
+	await go_to(Vector2(300, -56), false, 20.0)
+	await _won("stag_dead", "hollow")
+	see(w.flag("stag_dead"), "the stag is dead, hp %s" % w.state["hp"])
+	await _free()
+	await get_tree().create_timer(4.0).timeout
+	for q in w.things.duplicate():
+		if q["id"].begins_with("loot_"):
+			await ask(q["id"], [])
+	await ask("mouth", [])
+	await _until(func(): return w.zone == "burrow" and w.play and not w.busy)
+	await go_to(Vector2(300, -418), false, 20.0)
+	await go_to(Vector2(302, -427.5), false, 15.0)
+	see(w.flag("den_soldier"), "the soldier in its den is found")
+	for q in w.things.duplicate():
+		if q["id"].begins_with("loot_"):
+			await ask(q["id"], [])
+	await ask("out", [])
+	await _until(func(): return w.zone == "hollow" and w.play and not w.busy)
+	await ask("back", [])
+	await arrive("village")
+	await ask("p_marta", ["I found them both."])       # she walks along by now, and can still be told
+	await camp()
+	await _free()
+	await ask("east_road", [])
+	await arrive("greatwood")
+	await ask("linnet", ["\"Who are you?\"", "\"What are you so afraid of?\""])
+	print("      worn ", w.state["worn"], " pack ", w.state["pack"].size(), " coin ", w.state["coin"], " hp ", w.state["hp"], "/", w.stats["hp"])
+	await save()
+	_journal()
+	for q in quests:
+		print("QUEST %-10s %-12s %s" % [q["kind"], q["id"], "DONE" if w.holds(q["done"]) else "open"])
+
+
+func _until(done: Callable, most: float = 240.0) -> void:
+	var t := 0.0
+	while t < most and not (is_instance_valid(w) and done.call()):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+
+
+## Until a flag says the fight is won. A lost one starts again by itself, on a new screen.
+func _won(key: String, zone: String) -> void:
+	var t := 0.0
+	var tries := 1
+	while t < 1500.0:
+		var c = Game.main.current
+		if c is WildScreen and c != w:
+			w = c
+			w.set("test_pick", _pick)
+			tries += 1
+			await _until(func(): return w.play)
+			for i in 20:                 # back into its reach
+				if w.fight == null or not w.fight.on:
+					await go_to(w.pos + Vector2(0, -2), false, 2.0)
+		if is_instance_valid(w) and w.flag(key):
+			break
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	print("      %s: %s after %d tries" % [zone, key, tries])
+
+
+## Marta walks along, and is told about the two soldiers.
+func told_her() -> void:
+	await ask("p_marta", ["I found them both."])
+	see(w.flag("stag_told"), "Marta knows about both men")
