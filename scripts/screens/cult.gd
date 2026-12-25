@@ -20,7 +20,10 @@ const ROUTES := {
 }
 const AT := {"porter": Vector2(1.0, -1.9), "host": Vector2(0.3, -68.0)}
 const FIGHTERS := {"hall": ["carver", "server", "keeper"], "stone": ["host", "singer", "porter"]}
-const KIND := {"host": "cult_host", "carver": "cult_brute"}
+const KIND := {"host": "cult_host", "carver": "cult_brute", "singer": "cult_priest"}
+const BACK := {"hall": Vector2(-0.9, -19.4), "stone": Vector2(0.4, -53.6)}      # where one stands to try again
+## A company of three or four finds more of them at home: who they look like, and where they come from.
+const MORE := {"hall": [["singer", Vector2(5.2, -26.6)], ["porter", Vector2(-5.6, -28.4)]], "stone": [["server", Vector2(-5.4, -61.4)], ["keeper", Vector2(5.8, -66.6)]]}
 const LOOTED := {"host": "cult_host", "carver": "cult_carver", "singer": "cult_singer"}
 
 var tale := {}
@@ -94,7 +97,7 @@ func _sounds() -> void:
 
 
 func why_no_rest() -> String:
-	if holds("cult_war") and not (flag("cult_hall") and flag("cult_cleared")):
+	if flag("cult_war") and not holds("cult_hall|cult_cleared"):
 		return "Not while they are looking for you"
 	if flag("linnet_follows"):
 		return "She won't lie down in here"
@@ -114,10 +117,10 @@ func _people() -> void:
 	down.clear()
 	for id in Cast.CULT:
 		var fallen: Array = state.get("cult_dead", {}).get(id, [])
-		if id == "porter" and fallen.is_empty() and holds("cult_war|cult_cleared") and not flag("host_yields"):
-			continue                       # the stool is empty
 		if id == "keeper" and fallen.is_empty() and flag("keeper_gone"):
 			continue
+		if id == "porter" and fallen.is_empty() and flag("cult_cleared"):
+			continue                       # ran for it, see _battle
 		var a := _person(Cast.CULT[id])
 		people[id] = a
 		if not fallen.is_empty():
@@ -144,6 +147,13 @@ func _people() -> void:
 			"server":
 				a.pose("cup", 0.0)
 		step[id] = [0, 1, randf_range(0.5, 3.0)]
+	for id: String in state.get("cult_dead", {}):
+		if id.begins_with("more_"):
+			var at: Array = state["cult_dead"][id]
+			var kind: Array = MORE[id.get_slice("_", 1)][int(id.get_slice("_", 2))]
+			people[id] = _person(Cast.CULT[kind[0]])
+			people[id].snap(cult.at3(Vector2(at[0], at[1])), at[2])
+			_lie(id)
 	if not holds("cult_freed|cult_served"):
 		for id in Cult.CELLS:
 			if flag("freed_" + id):
@@ -403,22 +413,33 @@ func _battle(where: String) -> void:
 	book.close()
 	var ids: Array = FIGHTERS[where].filter(func(id): return people.has(id) and not down.has(id) and not (id == "host" and flag("host_yields")))
 	_to_arms()
+	if where == "stone" and Party.active(state).is_empty() and "porter" in ids:      # against one alone, two are enough
+		ids.erase("porter")
+		things = things.filter(func(t): return t["id"] != "porter")
+		people["porter"].queue_free()
+		people.erase("porter")
 	if where == "stone":
 		for id in ids:
 			people[id].snap(cult.at3(Cult.put({"host": Vector2(1.6, -67.4), "singer": Vector2(-3.6, -65.0), "porter": Vector2(4.2, -62.6)}[id])), 0.0)
 		if flag("host_yields"):
 			_unmask(true)
+	for i in clampi(Party.active(state).size() - 1, 0, 2):
+		var id := "more_%s_%d" % [where, i]
+		if not people.has(id):
+			people[id] = _person(Cast.CULT[MORE[where][i][0]])
+		people[id].snap(cult.at3(Cult.put(MORE[where][i][1])), 0.0)
+		ids.append(id)
 	for id in ids:
 		people[id].behave("breathe")
 		people[id].pose("staff" if id == "host" else "guard", 0.3)
 		people[id].look(eyes())
-	var won := await _fight(ids, HALL if where == "hall" else STONE, 7.0 if where == "hall" else 8.6)
+	var won := await _fight(ids, where)
 	if not won or not is_inside_tree():
 		return
 	var dead: Dictionary = state.get_or_add("cult_dead", {})
 	for id in ids:
 		var a: Actor = people[id]
-		_lie(id, false)
+		down[id] = true                   # where and how it fell is the fight's business
 		dead[id] = [snappedf(a.position.x, 0.01), snappedf(a.position.z, 0.01), snappedf(a.facing, 0.01)]
 		_searchable(id)
 	busy = false
@@ -441,30 +462,32 @@ func _battle(where: String) -> void:
 	_auto("The Table")
 
 
-func _fight(ids: Array, arena: Vector2, radius: float) -> bool:
+func _fight(ids: Array, where: String) -> bool:
 	var f := Fight.new()
-	if not f.has_method("foe"):          # the fights by turns are not in this build yet
-		for id in ids:
-			_lie(id, false)
-		await wait(0.5)
-		return true
 	f.setup(self)
-	f.set("arena", arena)
-	f.set("radius", radius)
-	f.set("back", [pos.x, pos.y, yaw_t])
-	for id in ids:
-		f.call("foe", KIND.get(id, "cultist"), people[id], {"name": shown_name(id)})
+	f.arena = HALL if where == "hall" else STONE
+	f.radius = 7.0 if where == "hall" else 8.6
+	var q: Vector2 = Cult.put(BACK[where])
+	f.back = [q.x, q.y, PI]
+	var many := Party.active(state).size() - 1         # one alone has it hard enough, four of them do not
+	for id: String in ids:
+		if id in ["server", "keeper", "porter"] or id.begins_with("more_"):       # what was under the robe
+			people[id].set_weapons(["dagger"])
+		var n := f.foe(KIND.get(id, "cultist"), people[id], {"name": "One of the Table" if id.begins_with("more_") else shown_name(id)})
+		n.hp_max = maxi(2, n.hp_max + (many if many >= 0 else -2))
+		n.hp = n.hp_max
+		if many < 0:
+			n.o["attack"] = int(n.o.get("attack", 0)) - 1
 	fight = f
-	var won: bool = await f.call("begin")
-	return won
+	return await f.begin()
 
 
-func _lie(id: String, at_once: bool = true) -> void:
+func _lie(id: String) -> void:
 	down[id] = true
 	var a: Actor = people[id]
 	a._walk_to = null
 	a.behave("")
-	a.pose("dead_side", 0.0 if at_once else 0.7)
+	a.pose("dead_side", 0.0)
 	if a.hero.player:
 		a.hero.player.speed_scale = 0.0
 

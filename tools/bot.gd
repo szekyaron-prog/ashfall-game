@@ -59,9 +59,18 @@ func run(screen: WildScreen, steps: Array) -> void:
 					return options.size() - 1)
 			"free":
 				var t := 0.0
+				var round_ := -1
 				while is_instance_valid(w) and (w.busy or not w.play) and w.end_card <= 0.0 and t < 90.0:
 					await get_tree().process_frame
 					t += get_process_delta_time()
+					if is_instance_valid(w) and w.fight != null and w.fight.on:       # a fight takes as long as it takes, but a round does not
+						if w.fight.rounds != round_:
+							round_ = w.fight.rounds
+							t = 0.0
+							_tell()
+				if not is_instance_valid(w):
+					print("BOT FIGHT LOST")
+					return
 				if t >= 90.0:
 					print("BOT NEVER FREE")
 			"state":
