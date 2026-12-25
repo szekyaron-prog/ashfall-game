@@ -7,7 +7,7 @@ const HOME := Vector2(0, -449)      # where it sleeps
 const START := Vector2(0, -440)     # where the player plants their feet
 const LOGS := [Vector2(-7.6, -450), Vector2(7.4, -444), Vector2(6, -454.5)]
 const POOLS := [Vector2(-5.2, -443), Vector2(6.5, -452)]
-const WHO := {"name": "The Damwright", "hp": 12, "difficulty": 12, "thresholds": [8, 15], "attack": 1, "reach": 3.55, "size": 2.0, "pace": 9.0, "face": "res://assets/ui/fight/face_damwright.webp"}
+const WHO := {"name": "The Damwright", "hp": 14, "difficulty": 12, "thresholds": [8, 15], "attack": 2, "reach": 3.55, "size": 2.0, "pace": 9.0, "face": "res://assets/ui/fight/face_damwright.webp"}
 const MORE := 5                      # Hit Points more for everyone who came along
 const ZONE_R := 2.4                 # how much ground the great blow covers
 
@@ -95,7 +95,7 @@ func _follow_in(to: Vector2, speed: float) -> void:
 
 
 func rounds_go() -> void:
-	you.at = w.pos
+	you.place(w.pos)
 	it.at = beast.flat()
 	await super()
 

@@ -184,6 +184,7 @@ func open() -> void:
 	eyes = you
 	top = Tactics.new(self)
 	bar = FightHud.new(self)
+	w.narr_y = 822.0     # above the bar
 	_survey()
 	for a in allies:
 		if a != you:
@@ -1039,6 +1040,7 @@ func close() -> void:
 	w.yaw_t = w.cam_yaw
 	w.pitch_t = w.cam_pitch
 	on = false
+	w.narr_y = 870.0
 	w.play = true
 	Party.after_fight(w)
 	w._sounds()

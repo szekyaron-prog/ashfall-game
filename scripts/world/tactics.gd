@@ -13,6 +13,7 @@ const RED := Color(0.86, 0.2, 0.14)
 var f: Fight
 var w: WildScreen
 var on := false
+var tried := false           # the player has been up here
 var k := 0.0                 # 0 behind the eyes, 1 above
 var focus := Vector2.ZERO
 var pan := Vector2.ZERO      # how far the player has moved the view from whoever is acting
@@ -41,6 +42,7 @@ func _init(fight: Fight) -> void:
 
 func toggle() -> void:
 	on = not on
+	tried = true
 	Sfx.play("step_leaf2", -10.0, 0.7)
 	f.armed = ""
 	if on:
@@ -51,7 +53,7 @@ func toggle() -> void:
 		var wide := 4.0
 		for x: Fighter in f.alive() + f.standing():
 			wide = maxf(wide, x.at.distance_to(focus))
-		dist_t = clampf(8.0 + wide * 1.3, 13.0, 22.0)
+		dist_t = clampf(8.5 + wide * 1.45, 13.0, 24.0)
 
 
 ## Down again, for good.
@@ -89,7 +91,7 @@ func view(dt: float) -> void:
 		var mid := Vector2.ZERO
 		for x: Fighter in all:
 			mid += x.at / all.size()
-		goal = goal.lerp(mid, 0.5) if pan == Vector2.ZERO else goal
+		goal = goal.lerp(mid, 0.6) if pan == Vector2.ZERO else goal
 	focus = focus.lerp(goal, 1.0 - exp(-dt * 4.0))
 	yaw = lerp_angle(yaw, yaw_t, 1.0 - exp(-dt * 8.0))
 	dist = lerpf(dist, dist_t, 1.0 - exp(-dt * 7.0))
@@ -110,10 +112,11 @@ func _clear_air(e: float) -> void:
 	if w.camera.environment == null:
 		w.camera.environment = here.duplicate()
 	var air := w.camera.environment
+	var cave: bool = (w.mood["sun"] as DirectionalLight3D).light_energy < 0.05    # under the sky it is bright enough without the fog
 	air.fog_density = here.fog_density * lerpf(1.0, 0.12, e)
 	air.volumetric_fog_density = here.volumetric_fog_density * (1.0 - e)
-	air.ambient_light_energy = here.ambient_light_energy * lerpf(1.0, 1.9, e)
-	air.tonemap_exposure = here.tonemap_exposure * lerpf(1.0, 1.5, e)
+	air.ambient_light_energy = here.ambient_light_energy * lerpf(1.0, 1.9 if cave else 0.7, e)
+	air.tonemap_exposure = here.tonemap_exposure * lerpf(1.0, 1.5 if cave else 0.62, e)
 
 
 func _steer(dt: float) -> void:
@@ -130,7 +133,7 @@ func _steer(dt: float) -> void:
 
 func wheel(dy: float) -> void:
 	if on:
-		dist_t = clampf(dist_t - dy * 1.3, 9.0, 22.0)
+		dist_t = clampf(dist_t - dy * 1.3, 9.0, 25.0)
 
 
 func drag(rel: Vector2) -> void:
