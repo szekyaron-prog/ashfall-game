@@ -1,7 +1,7 @@
 class_name WildScreen
 extends WorldScreen
 ## The shore, the forest and the den, all in first person: waking up, walking, searching,
-## the rune stones, saving. The fight itself is in fight.gd.
+## the rune stones, saving. The fights are in fight.gd and den_fight.gd.
 
 const WALK := 2.25
 const RUN := 3.9
@@ -966,12 +966,13 @@ func _dress_den() -> void:
 		Kit.beam(land, Vector3(-1.0, 0.28, -412.0), Vector3(-3.9, 0.3, -412.0), 0.006, string).name = "Wire"
 	if flag("won"):
 		land.break_dam(true)
-	fight = Fight.new()
-	fight.setup(self)
+	var den := DenFight.new()
+	fight = den
+	den.setup(self)
 	if not flag("won"):
-		fight.place()
+		den.place()
 	elif state.has("beast_at"):
-		fight.lay_dead(Vector2(state["beast_at"][0], state["beast_at"][1]), float(state["beast_at"][2]))
+		den.lay_dead(Vector2(state["beast_at"][0], state["beast_at"][1]), float(state["beast_at"][2]))
 
 
 func _bones() -> void:
@@ -1265,7 +1266,7 @@ func _store(where: String, kind: String) -> bool:
 
 # ---------------- every frame ----------------
 func modal() -> bool:
-	return book.on() or panel != null or end_card > 0.0 or (fight != null and fight.choosing)
+	return book.on() or panel != null or end_card > 0.0 or (fight != null and fight.on and (fight.choosing or fight.top and fight.top.on))
 
 
 func wish() -> Vector2:
@@ -1303,6 +1304,8 @@ func update(dt: float) -> void:
 		fight.update(dt)
 	company.update(dt)
 	_view(dt)
+	if fight:
+		fight.view(dt)
 	_look_for_things(dt)
 	if zone != "lair":
 		_weather(dt)
@@ -1511,6 +1514,9 @@ func mouse_move(_p: Vector2, rel: Vector2) -> void:
 	if book.on() and not paused:
 		book.drag(rel)
 		return
+	if fight and fight.on and fight.top and not paused:
+		fight.top.drag(rel)
+		return
 	if paused or cutscene or talking or not picks.is_empty() or not play or modal() or not dice.is_empty() or (fight and fight.on):
 		return
 	var k := 0.0011 * (0.5 + int(Game.settings["camSpeed"]) * 0.25)
@@ -1523,6 +1529,8 @@ func click(p: Vector2, button: int) -> void:
 		panel.press(p, button)
 	elif book.on() and (button != MOUSE_BUTTON_LEFT or not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p))):
 		book.press(p, button)
+	elif fight and fight.on and fight.top and not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p)):
+		fight.top.click(p, button)
 	else:
 		super(p, button)
 
@@ -1536,6 +1544,8 @@ func wheel(dy: float) -> void:
 		panel.wheel(dy)
 	elif book.on() and not paused:
 		book.wheel(dy)
+	elif fight and fight.on and fight.top and not paused:
+		fight.top.wheel(dy)
 
 
 func press(e: InputEventKey) -> void:
@@ -1608,7 +1618,7 @@ func escape() -> bool:
 	if book.on():
 		book.close()
 		return true
-	return false
+	return fight != null and fight.on and fight.escape()
 
 
 # ---------------- drawing ----------------
@@ -1632,7 +1642,6 @@ func draw_hud() -> void:
 		return
 	if fight and fight.on:
 		fight.draw()
-		hud.draw_gauge(GAUGE_AT)
 		return
 	if near_thing != null:
 		var p := camera.unproject_position(near_thing["at"])

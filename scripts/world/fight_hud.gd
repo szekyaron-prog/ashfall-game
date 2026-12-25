@@ -1,0 +1,390 @@
+class_name FightHud
+extends RefCounted
+## What is on the screen in a fight, laid out like the tactical screens it is modelled on: the turn order
+## top left, the party bottom left, and in the middle at the bottom the bar of whoever's turn it is:
+## what anyone can do, their cards, their own face with the glass that ends the turn, and what they carry.
+
+const SLOT := preload("res://assets/ui/slot.png")
+const S := 62.0              # a slot
+const G := 5.0               # the gap between two
+const TOP := 918.0           # upper edge of the bar
+const DIR := "res://assets/ui/fight/%s.svg"
+const TIME_COL := Color(0.95, 0.74, 0.36)
+
+var f: Fight
+var w: WildScreen
+var wish := 0.0              # seconds the thing under the mouse would cost
+var _wish_was := 0.0
+var _list := []              # moves in the order of the numbers
+var _all := []
+var _all_at := -1
+var _areas: Array[Rect2] = []
+var _left_v := 0.0
+var _pics := {}
+
+
+func _init(fight: Fight) -> void:
+	f = fight
+	w = fight.w
+
+
+## The portrait of someone, null until it is ready. Foes can bring a picture of their own: "face" in their entry.
+func _portrait(n: Fighter) -> Texture2D:
+	if n.face_pic == null:
+		if n is Ally:
+			var a := n as Ally
+			n.face_pic = w.faces.look(a.id, a.c, Items.outfit(f.you.state) if a.you else a.c["outfit"])
+		elif (n as Foe).o.has("face"):
+			n.face_pic = load((n as Foe).o["face"])
+		elif (n as Foe).actor:
+			var c: Dictionary = (n as Foe).actor._c
+			n.face_pic = w.faces.look(n.id, c, c["outfit"] if c.get("outfit") is Array else [])
+	return n.face_pic
+
+
+## Is the mouse over any of it?
+func covers(p: Vector2) -> bool:
+	return _areas.any(func(r): return r.has_point(p))
+
+
+func numbered() -> Array:
+	return _list
+
+
+func icon(m: Dictionary) -> Texture2D:
+	if m.get("pic", "") != "":
+		return w.art.get_icon(m["pic"])
+	var k: String = m.get("icon", "strike")
+	if not _pics.has(k):
+		_pics[k] = load(DIR % k) if ResourceLoader.exists(DIR % k) else null
+	return _pics[k]
+
+
+func draw() -> void:
+	_areas.clear()
+	_wish_was = wish
+	wish = 0.0
+	f.top.draw()
+	_order()
+	_party()
+	_enemy()
+	if f.cur is Ally:
+		_bar(f.cur)
+	else:
+		_waiting()
+
+
+# ---------------- who comes when ----------------
+func _order() -> void:
+	var all := f.order.filter(func(x): return not x.down or x is Ally)
+	if all.is_empty():
+		return
+	var x := 26.0
+	for n: Fighter in all:
+		var mine := n == f.cur
+		var r := Rect2(x, 24, 92 if mine else 76, 116 if mine else 96)
+		_face(r, n, mine)
+		var here := w.btn(r, f.pick.bind(n), f.choosing)
+		if n is Foe:
+			w.tip(r, n.title, "Difficulty %d. A hit of %d damage or more marks 2 Hit Points, %d or more marks 3." % [(n as Foe).difficulty(), n.thr[0], n.thr[1]], _state(n), "Enemy")
+			if n == f.aim:
+				UI.diamond(w, Vector2(r.get_center().x, r.end.y + 12), 6, WorldScreen.FEAR_RED)
+		else:
+			w.tip(r, n.title, "Evasion %d." % (n as Ally).evasion(), _state(n), "Your side")
+		if here:
+			UI.rect(w, UI.with_a(UI.BONE, 200), r.grow(2), true)
+		_areas.append(r)
+		x = r.end.x + 8
+	var y := 24.0
+	UI.text(w, "Round %d" % f.rounds, "fell_i", 24, UI.BONE_DIM, Vector2(x + 12, y), "tl", 0, true)
+	if f.fear > 0:
+		UI.text(w, "Fear %d" % f.fear, "fell_i", 24, Color8(186, 110, 206), Vector2(x + 12, y + 30), "tl", 0, true)
+		w.gloss(Rect2(x + 8, y + 28, 90, 30), "fear", "Rule") if Game.data["GLOSSARY"].has("fear") else null
+
+
+static func _state(n: Fighter) -> String:
+	var out := ["%d / %d Hit Points" % [n.health(), n.health_max()]]
+	for k in [["vulnerable", "Vulnerable"], ["restrained", "Held fast"], ["dazed", "Dazed"], ["spellbound", "Spellbound"]]:
+		if n.has(k[0]):
+			out.append(k[1])
+	return ", ".join(out)
+
+
+## A face in its frame, with its Hit Points under it.
+func _face(r: Rect2, n: Fighter, lit: bool, small: bool = false) -> void:
+	var edge := WorldScreen.FEAR_RED if n is Foe else (UI.GOLD if lit else UI.BONE_DIM)
+	w.draw_rect(r.grow(3), Color(0.03, 0.02, 0.02, 0.95))
+	var pic := _portrait(n)
+	if pic:
+		var want := r.size.x / r.size.y
+		var sz := pic.get_size()
+		var src := Rect2(0, 0, sz.x, sz.x / want) if sz.x / want <= sz.y else Rect2((sz.x - sz.y * want) / 2, 0, sz.y * want, sz.y)
+		src.position.y = (sz.y - src.size.y) / 2
+		w.draw_texture_rect_region(pic, r, src, Color(0.35, 0.3, 0.3) if n.down else (Color.WHITE if lit or small else Color(0.82, 0.8, 0.8)))
+	else:
+		UI.text(w, n.title.trim_prefix("The ").left(1), "black", int(r.size.y * 0.5), UI.BONE_DIM, r.get_center(), "c")
+	w.draw_polygon(PackedVector2Array([Vector2(r.position.x, r.end.y - 34), Vector2(r.end.x, r.end.y - 34), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.9), Color(0, 0, 0, 0.9)]))
+	UI.rect(w, UI.with_a(edge, 255 if lit else 150), r.grow(1), true, 2.5 if lit else 1.5)
+	UI.rect(w, Color(0, 0, 0, 0.8), r.grow(3), true)
+	var h := Rect2(r.position.x + 5, r.end.y - 9, r.size.x - 10, 5)
+	w.draw_rect(h, Color(0.16, 0.02, 0.02))
+	w.draw_rect(Rect2(h.position, Vector2(h.size.x * n.health() / maxf(1.0, n.health_max()), h.size.y)), Color(0.82, 0.16, 0.1))
+	UI.text(w, "Down" if n.down else "%d/%d" % [n.health(), n.health_max()], "serif_b", 17, UI.BONE, Vector2(r.get_center().x, r.end.y - 20), "c", 0, true)
+	var i := 0
+	for k in ["vulnerable", "restrained", "dazed", "spellbound"]:
+		if n.has(k):
+			UI.diamond(w, Vector2(r.position.x + 10 + i * 13, r.position.y + 11), 6, {"vulnerable": Color8(230, 190, 90), "restrained": Color8(110, 170, 70), "dazed": Color8(150, 100, 190), "spellbound": Color8(230, 110, 140)}[k])
+			i += 1
+
+
+# ---------------- the party ----------------
+func _party() -> void:
+	var x := 26.0
+	for a: Ally in f.allies:
+		var r := Rect2(x, 946, 82, 104)
+		_face(r, a, a == f.cur, true)
+		var calls := f.armed != "" and not a.down
+		if calls:
+			UI.rect(w, UI.with_a(UI.GOLD, int(160 + 90 * sin(w.time * 6.0))), r.grow(5), true, 2.5)
+		if w.btn(r, f.pick.bind(a), f.choosing):
+			UI.rect(w, UI.with_a(UI.BONE, 200), r.grow(3), true)
+		w.tip(r, a.title, "Hope %d, Stress %d of %d, Armor %d of %d, Evasion %d." % [int(a.state["hope"]), int(a.state["stress"]), int(a.stats["stress"]), int(a.state["armor"]), int(a.stats["score"]), a.evasion()], _state(a), "Your side")
+		UI.text(w, a.title, "fell_i", 18, UI.BONE_DIM, Vector2(r.get_center().x, r.position.y - 6), "bc", 0, true) if f.allies.size() > 1 else null
+		_areas.append(r)
+		x = r.end.x + 12
+
+
+# ---------------- the enemy looked at ----------------
+func _enemy() -> void:
+	var n: Foe = f.aim
+	if n == null or n.down or f.top.on:
+		return
+	UI.text(w, n.title, "black", 38, UI.BONE, Vector2(960, 26), "tc", 0, true)
+	for i in n.hp_max:
+		var c := Vector2(960 + (i - (n.hp_max - 1) / 2.0) * 30, 92)
+		UI.diamond(w, c, 11, Color(0, 0, 0, 0.65))
+		if i < n.hp:
+			UI.diamond(w, c, 8.5, WorldScreen.FEAR_RED)
+		UI.diamond(w, c, 11, UI.with_a(UI.BONE, 130), true, 1.3)
+	var tags := []
+	if n.cover:
+		tags.append("Covered, +2 Difficulty")
+	for k in [["vulnerable", "Vulnerable"], ["restrained", "Held fast"], ["dazed", "Dazed"], ["spellbound", "Spellbound"]]:
+		if n.has(k[0]):
+			tags.append(k[1])
+	if f.cur is Ally and f.choosing and not n.down:
+		tags.append("%.1f m away" % maxf(0.0, f.cur.at.distance_to(n.at) - n.size - f.cur.size))
+	UI.text(w, "   ·   ".join(tags), "fell_i", 22, UI.BONE_DIM, Vector2(960, 110), "tc", 0, true)
+	if f.alive().size() > 1 and f.choosing:
+		UI.text(w, "Tab: the next enemy", "serif_i", 18, UI.BONE_FAINT, Vector2(960, 138), "tc", 0, true)
+
+
+func _woes(u: Ally) -> void:
+	var mine := []
+	for z in f.zones:
+		if z["at"].distance_to(u.at) < z["r"]:
+			mine.append(z["words"])
+	if u.blind:
+		mine.append("Something in your eyes: disadvantage")
+	if u.has("restrained"):
+		mine.append("Held fast: you cannot walk")
+	if u.stride_free > 0.1:
+		mine.append("%.1f m for free" % u.stride_free)
+	if not mine.is_empty():
+		UI.text(w, "   ·   ".join(mine), "fell_i", 24, Color8(224, 150, 104), Vector2(960, 792), "bc", 0, true)
+
+
+func _waiting() -> void:
+	if f.cur == null or f.over:
+		return
+	var r := Rect2(760, 976, 400, 56)
+	w.draw_rect(r, Color(0, 0, 0, 0.5))
+	UI.text(w, "%s's turn" % f.cur.title, "fell_i", 28, WorldScreen.FEAR_RED.lightened(0.25), r.get_center(), "c", 0, true)
+
+
+# ---------------- the bar ----------------
+func _bar(u: Ally) -> void:
+	_all = f.moves()
+	_list = _all.filter(func(m): return m["group"] != "item")
+	var acts := _all.filter(func(m): return m["group"] == "act")
+	var cards := _all.filter(func(m): return m["group"] == "card")
+	var items := _all.filter(func(m): return m["group"] == "item")
+	var n1 := ceili(acts.size() / 2.0)
+	var n2 := maxi(2, ceili(cards.size() / 2.0))
+	var n3 := maxi(5, ceili(items.size() / 2.0))
+	var w1 := n1 * (S + G) - G
+	var w2 := n2 * (S + G) - G
+	var w3 := n3 * (S + G) - G
+	var face := Rect2(960 - 56, TOP - 6, 112, 140)
+	var left := face.position.x - 34 - w1 - 22 - w2
+	var right := face.end.x + 34 + w3
+	var panel := Rect2(left - 24, TOP - 14, right - left + 48, 156)
+	_areas.append(panel)
+	_areas.append(Rect2(900, TOP - 110, 120, 110))
+	# the board it all lies on
+	w.draw_rect(panel, Color(0.045, 0.034, 0.032, 0.93))
+	UI.rect(w, Color(0, 0, 0, 0.9), panel.grow(3), true, 3.0)
+	UI.rect(w, UI.with_a(UI.GOLD, 110), panel, true, 1.6)
+	UI.rect(w, UI.with_a(UI.GOLD, 40), panel.grow(-5), true)
+	for c in [panel.position, Vector2(panel.end.x, panel.position.y), panel.end, Vector2(panel.position.x, panel.end.y)]:
+		UI.diamond(w, c, 9, Color(0.05, 0.035, 0.03))
+		UI.diamond(w, c, 9, UI.with_a(UI.GOLD, 200), true, 1.6)
+	_health(u, panel, face)
+	var y := TOP + 10
+	_group(acts, left, y, n1, 1)
+	_group(cards, left + w1 + 22, y, n2, 1 + acts.size())
+	w.draw_line(Vector2(left + w1 + 11, y), Vector2(left + w1 + 11, y + 2 * S + G), UI.with_a(UI.GOLD, 60), 1.0)
+	_group(items, face.end.x + 34, y, n3, 0)
+	_face(face, u, true, true)
+	w.tip(face, u.title, "Evasion %d. Thresholds %s." % [u.evasion(), "%d and %d" % [u.stats["thr"][0], u.stats["thr"][1]] if u.stats["thr"] else "none"], _state(u), String(u.stats["cls"]["name"]) if u.stats["cls"] else "")
+	_stones(u, face, panel)
+	_glass(face)
+	_time(panel)
+	_woes(u)
+	if f.armed != "":
+		UI.text(w, "Choose whom. Right click: never mind", "fell_i", 26, UI.GOLD, Vector2(960, 756), "bc", 0, true)
+	var eye := Rect2(panel.end.x + 16, TOP + 30, 72, 72)
+	_areas.append(eye)
+	w.hud.medal(eye.get_center(), icon({"icon": "above"}), false, 84)
+	if w.btn(eye, f.top.toggle):
+		w.draw_arc(eye.get_center(), 40, 0, TAU, 40, UI.GOLD, 2.0, true)
+	UI.text(w, "T: %s" % ("back down" if f.top.on else "from above"), "serif_i", 20, UI.BONE_DIM, Vector2(eye.get_center().x, eye.end.y + 12), "tc", 0, true)
+	w.tip(eye, "Look from above", "See the whole fight, click the ground to walk, click an enemy to attack it.", "", "Press T")
+
+
+func _group(ms: Array, x0: float, y0: float, wide: int, first: int) -> void:
+	for i in maxi(ms.size(), wide * 2):
+		var r := Rect2(x0 + (i % wide) * (S + G), y0 + (i / wide) * (S + G), S, S)
+		w.draw_texture_rect(SLOT, r, false, Color(0.8, 0.76, 0.72))
+		if i >= ms.size():
+			continue
+		var m: Dictionary = ms[i]
+		var ok: bool = m["ready"]
+		var hov := w.btn(r, f.choose_move.bind(m), f.choosing)
+		if hov and ok:
+			wish = float(m["time"])
+			if m["on"] == "foe" and f.aim and not f.in_range(f.cur, f.aim, m):
+				wish += f.walk_time(Fight.length(f.cur.at, f.way_to(f.aim, m)))
+			elif m["on"] == "side":
+				wish = minf(f.left, f.walk_time(3.4))
+		var pic := icon(m)
+		if pic:
+			w.draw_texture_rect(pic, r.grow(-6), false, Color.WHITE if ok else Color(0.5, 0.47, 0.47, 0.45))
+		if ok and hov:
+			w.draw_rect(r, Color(1.0, 0.8, 0.45, 0.13))
+		UI.rect(w, UI.GOLD if f.armed == m["id"] or hov and ok else UI.with_a(UI.GOLD, 120 if ok else 45), r, true, 2.5 if f.armed == m["id"] or hov else 1.2)
+		var cost: Dictionary = m.get("cost", {})
+		var j := 0
+		for k in cost:
+			for q in int(cost[k]):
+				UI.diamond(w, Vector2(r.end.x - 8 - j * 10, r.end.y - 8), 5, Color.BLACK)
+				UI.diamond(w, Vector2(r.end.x - 8 - j * 10, r.end.y - 8), 4, {"hope": Hud.HOPE_STONE, "stress": Hud.STRESS_STONE, "hp": WorldScreen.FEAR_RED}[k] if ok else UI.BONE_FAINT)
+				j += 1
+		if first > 0 and first + i <= 9:
+			UI.text(w, str(first + i), "serif_b", 16, UI.BONE if ok else UI.BONE_FAINT, r.position + Vector2(5, 0), "tl", 0, true)
+		if int(m.get("count", 0)) > 1:
+			UI.text(w, str(m["count"]), "serif_b", 19, UI.BONE, r.end - Vector2(5, 2), "br", 0, true)
+		w.tip(r, m["name"], _words(m), _meta(m), m["why"] if m["why"] != "" and f.choosing else {"act": "Action", "card": "Card", "item": "Carried"}[m["group"]])
+
+
+func _meta(m: Dictionary) -> String:
+	var out := []
+	if float(m["time"]) > 0.0:
+		out.append("%s s" % String.num(m["time"], 1).trim_suffix(".0"))
+	elif m["on"] != "side":
+		out.append("No time")
+	for k in m.get("cost", {}):
+		out.append("%d %s" % [m["cost"][k], {"hope": "Hope", "stress": "Stress", "hp": "Hit Point"}[k]])
+	if m["on"] in ["foe", "ally"]:
+		out.append(String(m.get("range", "melee")).capitalize())
+	return ", ".join(out)
+
+
+func _words(m: Dictionary) -> String:
+	var out: String = m["text"]
+	var u := f.cur as Ally
+	if m.has("effect"):
+		out += " " + m["effect"] + "."
+	if m.has("damage"):
+		out += " Damage %s." % (String(u.weapon()["damage"]).get_slice(" ", 0) if m["damage"] == "weapon" else m["damage"])
+	if m.get("roll", "") == "spell":
+		var t: String = u.spell_trait()
+		out += " Rolls %s %s." % [t.capitalize(), UI.fmt(Game.trait_mod(u.c, t) + u.atk_bonus)]
+	var does: Dictionary = m.get("does", {})
+	var says := {"vulnerable": "On a hit, everyone has advantage against it until its next turn is over.", "restrained": "On a hit it cannot walk on its next turn.", "dazed": "On a hit it loses its next turn.",
+		"spellbound": "On a success it attacks only you on its next turn, at a disadvantage.", "push": "On a hit it is thrown %d m back." % int(does.get("push", 0)), "heal": "Clears %s Hit Point%s." % [does.get("heal", ""), "" if str(does.get("heal", "")) == "1" else "s"],
+		"calm": "Clears %s Stress." % ("all" if int(does.get("calm", 0)) > 6 else str(int(does.get("calm", 0)))), "hope": "Gives %d Hope." % int(does.get("hope", 0)), "stride": "The next %d m cost no time." % int(does.get("stride", 0))}
+	for k in does:
+		out += " " + says[k]
+	if m["on"] == "around":
+		out += " Every enemy within %s m." % String.num(m["area"], 1).trim_suffix(".0")
+	if m.has("uses"):
+		out += " %s in a fight." % ["", "Once", "Twice", "Three times"][int(m["uses"])]
+	return out
+
+
+## Hit Points run along the top of the board, as far as the face on both sides.
+func _health(u: Ally, panel: Rect2, _face_r: Rect2) -> void:
+	var r := Rect2(panel.position.x + 14, panel.position.y - 5, panel.size.x - 28, 12)
+	w.draw_rect(r.grow(2), Color(0, 0, 0, 0.9))
+	w.draw_rect(r, Color(0.14, 0.02, 0.02))
+	var top := maxf(1.0, u.health_max())
+	w.hud._fill(Rect2(r.position, Vector2(r.size.x * u.health() / top, r.size.y)), Color(0.83, 0.16, 0.1), Color(0.36, 0.03, 0.03))
+	for i in range(1, int(top)):
+		var x := r.position.x + r.size.x * i / top
+		w.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(0, 0, 0, 0.8), 2.0)
+	UI.rect(w, UI.with_a(UI.GOLD, 120), r.grow(1), true)
+	w.tip(r.grow(4), "Hit Points  %d / %d" % [u.health(), u.health_max()], "Damage takes these. At none, you fall.", "", "Rule")
+
+
+func _stones(u: Ally, face: Rect2, panel: Rect2) -> void:
+	var y := panel.position.y - 24
+	var x := panel.position.x + 20
+	UI.text(w, "Hope", "fell_i", 21, Hud.HOPE_STONE, Vector2(x, y), "ml", 0, true)
+	for i in 6:
+		w.hud.stone(Vector2(x + 58 + i * 20, y), i < int(u.state["hope"]), Hud.HOPE_STONE, "hope%d" % i, 0.92)
+	w.gloss(Rect2(x, y - 12, 172, 24), "hope", "Rule")
+	var n := int(u.stats["stress"])
+	x += 190
+	UI.text(w, "Stress", "fell_i", 21, Hud.STRESS_STONE.lightened(0.2), Vector2(x, y), "ml", 0, true)
+	for i in n:
+		w.hud.stone(Vector2(x + 64 + i * 20, y), i < int(u.state["stress"]), Hud.STRESS_STONE, "stress%d" % i, 0.92)
+	w.gloss(Rect2(x, y - 12, 70 + n * 20, 24), "stress", "Rule")
+	var am := int(u.stats["score"])
+	for i in am:
+		w.hud.stone(Vector2(face.get_center().x + (i - (am - 1) / 2.0) * 20, face.end.y + 2), i < int(u.state["armor"]), Hud.STEEL, "armor%d" % i, 0.72)
+	if am > 0:
+		w.gloss(Rect2(face.position.x, face.end.y - 10, face.size.x, 22), "armor", "Rule")
+
+
+## The hourglass over the face: ends the turn.
+func _glass(face: Rect2) -> void:
+	var c := Vector2(face.get_center().x, face.position.y - 44)
+	var r := Rect2(c - Vector2(38, 38), Vector2(76, 76))
+	w.hud.medal(c, icon({"icon": "end"}), not f.choosing, 88)
+	if w.btn(r, f.end_turn, f.choosing):
+		w.draw_arc(c, 42, 0, TAU, 40, UI.GOLD, 2.5, true)
+	w.tip(r, "End the turn", "The time you have not used is gone.", "", "Press Space")
+
+
+## Seconds of the turn that are left: a row of six, with what the thing under the mouse would take.
+func _time(panel: Rect2) -> void:
+	_left_v = move_toward(_left_v, f.left, w.get_process_delta_time() * 7.0)
+	var x := 1034.0
+	var y := panel.position.y - 24
+	UI.text(w, "Time", "fell_i", 21, TIME_COL, Vector2(x, y), "ml", 0, true)
+	x += 48
+	var cost := _wish_was
+	for i in int(Fight.TURN):
+		var r := Rect2(x + i * 33, y - 8, 30, 16)
+		w.draw_rect(r.grow(1.5), Color(0, 0, 0, 0.85))
+		w.draw_rect(r, Color(0.13, 0.1, 0.08))
+		var full := clampf(_left_v - i, 0.0, 1.0)
+		var stays := clampf(_left_v - cost - i, 0.0, 1.0)
+		if full > 0.0:
+			w.draw_rect(Rect2(r.position, Vector2(r.size.x * full, r.size.y)), Color(0.85, 0.25, 0.14, 0.6 + 0.35 * sin(w.time * 7.0)) if cost > 0.0 else TIME_COL)
+			if cost > 0.0:
+				w.draw_rect(Rect2(r.position, Vector2(r.size.x * stays, r.size.y)), TIME_COL)
+		UI.rect(w, UI.with_a(UI.GOLD, 120), r, true)
+	UI.text(w, "%.1f s" % f.left, "serif_b", 20, UI.BONE, Vector2(x + 33 * Fight.TURN + 6, y), "ml", 0, true)
+	w.tip(Rect2(1034, y - 12, 300, 24), "Your turn's time", "Walking 2 metres takes a second, a blow takes three. The further you go, the less you can do. A hit with Hope gives 3 seconds back, once a turn.", "", "Rule")

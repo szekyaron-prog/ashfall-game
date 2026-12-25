@@ -73,7 +73,21 @@ func run(screen: WildScreen, steps: Array) -> void:
 				e.pressed = true
 				w.key(e)
 			"passage": _passage(int(s[1]))
-			"weak": w.fight.hp = int(s[1])      # an enemy near its end
+			"weak":      # enemies near their end
+				for n in w.fight.foes:
+					n.hp = int(s[1])
+			"hold": Fight.by_itself = false      # the fight waits for the steps that follow
+			"act": await w.fight.act(s[1])
+			"walk": await w.fight.go_there(Vector2(s[1], s[2]))
+			"tell": _tell()
+			"quit": get_tree().quit()
+			"shot":      # ["shot", "/tmp/a.jpg"]
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_jpg(s[1], 0.88)
+			"turn":      # until someone of the party is to choose
+				while not w.fight.choosing:
+					await get_tree().process_frame
+			"brawl": await _brawl(s[1], s[2] if s.size() > 2 else 0.0)      # ["brawl", ["cultist", "bandit"], stop after s]
 			"fight":
 				var round_ := -1
 				var since := 0   # frames: a round that never ends is a fault
@@ -81,13 +95,53 @@ func run(screen: WildScreen, steps: Array) -> void:
 					if w.fight.rounds != round_:
 						round_ = w.fight.rounds
 						since = Engine.get_process_frames()
-						print("BOT FIGHT t=%.0f round=%d hp=%s beast=%s" % [w.time, round_, w.state["hp"], w.fight.get("hp")])
-					elif Engine.get_process_frames() - since == 1500:
-						print("BOT FIGHT STUCK t=%.0f round=%d turn=%s choosing=%s acted=%s over=%s hp=%s tail_up=%s swift=%s splash=%s" % [w.time, round_, w.fight.turn, w.fight.choosing, w.fight.acted, w.fight.over, w.state["hp"], w.fight.tail_up, w.fight.swift, w.fight.splash])
+						_tell()
+					elif Engine.get_process_frames() - since == 3000:
+						print("BOT FIGHT STUCK")
+						_tell()
 					await get_tree().process_frame
 				if not is_instance_valid(w):
 					print("BOT FIGHT LOST")
 	print("BOT DONE zone=%s pos=%s flags=%s" % [w.zone, w.pos, w.state["flags"].keys()])
+
+
+func _tell() -> void:
+	var f := w.fight
+	var line := func(x): return "%s %s" % [x.title, "down" if x.down else ("hp %d" % (x.health() if x is Ally else x.hp))]
+	print("BOT FIGHT t=%.0f round=%d turn=%s left=%.1f choosing=%s fear=%d | %s | %s" % [w.time, f.rounds, f.cur.title if f.cur else "-", f.left, f.choosing, f.fear, f.allies.map(line), f.foes.map(line)])
+
+
+## A fight against people, here and now, for trying the rules out.
+func _brawl(who: Array, secs: float) -> void:
+	var f := Fight.new()
+	f.setup(w)
+	f.arena = w.pos + Vector2(sin(w.cam_yaw), cos(w.cam_yaw)) * 5.0
+	f.radius = 9.0
+	for i in who.size():
+		var a := w._person(Cast.CREW[i % Cast.CREW.size()])
+		a.set_weapons([{"bandit_archer": "shortbow", "cult_brute": "battleaxe", "cult_priest": "greatstaff"}.get(who[i], "longsword")])
+		var p := w.land.settle(f.arena + Vector2(2.6 * (i - (who.size() - 1) / 2.0), 2.0).rotated(-w.cam_yaw))
+		a.snap(Vector3(p.x, w.land.height(p.x, p.y), p.y), w.cam_yaw + PI)
+		f.foe(who[i], a)
+	w.fight = f
+	if secs > 0.0:   # the steps that follow go on in the fight
+		f.begin()
+		await get_tree().create_timer(secs).timeout
+		_tell()
+		return
+	var state := {"over": false, "won": false}
+	var go := func():
+		state["won"] = await f.begin()
+		state["over"] = true
+	go.call()
+	var round_ := -1
+	while is_instance_valid(w) and not state["over"]:
+		if f.rounds != round_:
+			round_ = f.rounds
+			_tell()
+		await get_tree().process_frame
+	var now = get_parent().get_parent().current
+	print("BOT BRAWL won=%s screen=%s hp=%s pos=%s eyes=%s" % [state["won"], is_instance_valid(w), now.state["hp"] if now is WildScreen else "-", now.pos if now is WildScreen else "-", now.hero_c.get("name", "") if now is WildScreen else "-"])
 
 
 ## Lays the dead beast in many places in its den and looks for a way on foot to the exit.
@@ -96,8 +150,8 @@ func _passage(n: int) -> void:
 	var goal := Vector2(2.2, -469.0)
 	for i in n:
 		var a := randf() * TAU
-		var at: Vector2 = w.fight._inside(Vector2(0, -448) + Vector2(cos(a), sin(a)) * randf() * 9.0)
-		var from: Vector2 = w.fight._inside(at + Vector2(0, 3.0).rotated(randf_range(-1.2, 1.2)))
+		var at: Vector2 = w.land.settle(Vector2(0, -448) + Vector2(cos(a), sin(a)) * randf() * 9.0)
+		var from: Vector2 = w.land.settle(at + Vector2(0, 3.0).rotated(randf_range(-1.2, 1.2)))
 		w.land.block(at, 1.1)
 		from = w.land.settle(from)
 		var seen := {Vector2i.ZERO: true}

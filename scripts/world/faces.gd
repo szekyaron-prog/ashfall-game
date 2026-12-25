@@ -40,8 +40,13 @@ func _ready() -> void:
 func of(w, id: String) -> Texture2D:
 	var c: Dictionary = w.hero_c if id == "you" else Party.look(w.state, id)
 	var outfit: Array = Items.outfit(w.state) if id == "you" else c["outfit"]
+	return look(id, c, outfit)
+
+
+## The portrait of anyone: their character, and what they have on.
+func look(id: String, c: Dictionary, outfit: Array) -> Texture2D:
 	var k := id + JSON.stringify([c.get("name", ""), c.get("skin"), c.get("hairStyle"), c.get("face"), outfit]).md5_text()
-	if not _done.has(k) and not _want.has(k) and HeroModel.available():
+	if not _done.has(k) and not _want.has(k) and HeroModel.available() and DisplayServer.get_name() != "headless":
 		_want[k] = [c, outfit]
 		_work()
 	return _done.get(k)
