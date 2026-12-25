@@ -127,7 +127,7 @@ func _land() -> void:
 	_mesh(vs, ns, cs, ix, ground_m)
 
 
-func _mesh(vs: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray, ix: PackedInt32Array, m: Material) -> void:
+func _mesh(vs: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray, ix: PackedInt32Array, m: Material) -> Mesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = vs
@@ -137,6 +137,7 @@ func _mesh(vs: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray,
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	Kit.shape(out, am, Vector3.ZERO, m)
+	return am
 
 
 ## What grows here: [trees, saplings and bushes, small plants], how close the trees stand, how many small ones.
@@ -231,7 +232,7 @@ func _moon(from: Vector3, power: float, angle: float) -> void:
 # ---------------- the caves ----------------
 ## A low round vault over the floor.
 func _vault() -> void:
-	var m: Material = _ground(1.0) if theme == "burrow" else Cave.rock(Color(0.62, 0.56, 0.5) if theme == "cult" else Color(0.8, 0.78, 0.74))
+	var m: Material = Cave.rock(Color(0.62, 0.5, 0.4) if theme == "burrow" else Color(0.62, 0.56, 0.5) if theme == "cult" else Color(0.8, 0.78, 0.74))
 	var vs := PackedVector3Array()
 	var ns := PackedVector3Array()
 	var cs := PackedColorArray()
@@ -259,7 +260,7 @@ func _vault() -> void:
 			ns[ix[k + q]] += v
 	for i in ns.size():
 		ns[i] = ns[i].normalized() if ns[i].length() > 0.0 else Vector3.DOWN
-	_mesh(vs, ns, cs, ix, m)
+	var roof := _mesh(vs, ns, cs, ix, m)
 	var floor_v := PackedVector3Array()
 	var floor_n := PackedVector3Array()
 	var floor_c := PackedColorArray()
@@ -275,7 +276,12 @@ func _vault() -> void:
 		for i in n:
 			var a := j * (n + 1) + i
 			floor_i.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
-	_mesh(floor_v, floor_n, floor_c, floor_i, _ground(1.0))
+	var ground := _mesh(floor_v, floor_n, floor_c, floor_i, _ground(1.0))
+	var open := func(p: Vector2) -> float: return p.distance_to(C) - (R - 1.5)
+	var bare := [[C + Vector2(0, R), 2.6]]     # the way out
+	var few := theme == "burrow"
+	Cave.drips(out, Cave.fill(out, roof, open, {"hang": 40 if few else 130, "grow": 0, "blocks": 0, "long": 1.0 if few else 2.2, "seed": 3, "pale": 0.45, "keep": bare}), 6)
+	Cave.fill(out, ground, open, {"hang": 0, "grow": 8 if few else 34, "blocks": 40, "seed": 4, "pale": 0.45, "keep": bare})
 	var black := StandardMaterial3D.new()
 	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	black.albedo_color = Color(0.012, 0.014, 0.016)
@@ -288,26 +294,25 @@ func _vault() -> void:
 	Kit.lamp(out, _at(Vector2(0, 0), 3.2), Color(0.42, 0.5, 0.55), 0.9, 12.0)
 
 
-func _drip(count: int) -> void:
-	for i in count:
-		var a := TAU * i / count + 0.35
-		if absf(wrapf(a - PI / 2.0, -PI, PI)) > 0.35:
-			var q := Vector2.from_angle(a) * rng.randf_range(6.6, 7.6)
-			Cave.column(out, _at(q, -0.05), 5.4 * sqrt(maxf(0.1, 1.0 - pow(q.length() / (R + 1.0), 2.0))) + 0.7, rng.randf_range(0.6, 1.0))
-			block(C + q, 0.6)
+## Where roof and floor have grown together, at the angles given.
+func _drip(at: Array) -> void:
+	for a: float in at:
+		var q := Vector2.from_angle(a) * rng.randf_range(6.8, 7.6)
+		Cave.column(out, _at(q, -0.05), 5.4 * sqrt(maxf(0.1, 1.0 - pow(q.length() / (R + 1.0), 2.0))) + 0.7, rng.randf_range(0.7, 1.3), 0.4)
+		block(C + q, 0.6)
 
 
 func _cave() -> void:
-	_drip(10)
+	_drip([-2.62, -2.38, -0.55])
 	for q in [Vector2(-5.6, -5.0), Vector2(6.2, 3.8)]:
 		_rock(out, _at(q, -0.15), 0.8)
 	_moon(Vector3(-1.0, 6.4, -3.4), 12.0, 20.0)
 
 
 func _burrow() -> void:
-	for i in 26:
-		var q := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(3.0, 7.4)
-		plant(out, "roots_hang", _at(q, rng.randf_range(1.5, 2.3)), rng.randf() * TAU, rng.randf_range(0.2, 0.4), "wetroot")
+	for i in 16:       # roots through the roof, along the walls
+		var q := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(5.0, 7.2)
+		plant(out, "roots_hang", _at(q, rng.randf_range(2.5, 3.1)), rng.randf() * TAU, rng.randf_range(0.18, 0.3), "wetroot")
 	var leather := Kit.mat(Color(0.17, 0.11, 0.07), 0.55, 0.0, "grain_n", 2.0)
 	for i in 9:     # it kept everybody's boots
 		for s in [-0.09, 0.09]:
@@ -316,7 +321,7 @@ func _burrow() -> void:
 
 
 func _cult() -> void:
-	_drip(7)
+	_drip([-0.35, 3.5])
 	var wax := Kit.mat(Color(0.5, 0.44, 0.32), 0.6)
 	var flame := Kit.glow(Color(1.0, 0.55, 0.2), 4.0)
 	for g in [Vector2(-6.4, -2.6), Vector2(-5.2, -5.2), Vector2(4.6, -5.8), Vector2(7.0, 1.6), Vector2(-7.0, 2.2)]:
@@ -520,6 +525,7 @@ func _cloth(c: Color) -> StandardMaterial3D:
 func _bed(p: Vector2, yaw: float, c: Color) -> void:
 	var b := Basis(Vector3.UP, yaw)
 	var at := at3(p, 0.05)
+	c = Color(c.r * 2.2, c.g * 2.2, c.b * 2.2)      # the weave darkens it
 	var m := _cloth(c)
 	var s := Kit.shape(_still, CapsuleMesh.new(), at, m)
 	s.transform = Transform3D(b * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.66, 0.98, 0.17)), at)
