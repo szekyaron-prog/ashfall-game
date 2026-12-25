@@ -15,6 +15,8 @@ func run(screen: WildScreen, steps: Array) -> void:
 		await get_tree().process_frame
 	for s in plan:
 		if not is_instance_valid(w) or w.is_queued_for_deletion():
+			var now = get_parent().get_parent().current
+			print("BOT ELSEWHERE screen=%s zone=%s pos=%s" % [get_parent().get_parent().current_name, now.get("zone"), now.get("pos")])
 			return
 		match s[0]:
 			"go": await _go(Vector2(s[1], s[2]))

@@ -163,7 +163,7 @@ func _people() -> void:
 			a.snap(cult.at3(Cult.put(Vector2(Cult.CELLS[id], Cult.DOOR - 0.75) if id != "osbert" else Vector2(Cult.CELLS[id] + 0.5, Cult.CELL - 0.6))), 0.0)
 			a.pose({"jory": "beg", "aldith": "bars", "osbert": "weary"}[id], 0.0)
 	if holds("linnet_follows|linnet_stays") and not holds("woman_saved|cult_served"):
-		_bring_linnet(Vector2(599.0, -61.2) if flag("linnet_stays") else land.settle(pos + Vector2(0.4, 1.2)))
+		_bring_linnet(Cult.put(Vector2(-4.2, -58.6)) if flag("linnet_stays") else land.settle(pos + Vector2(0.4, 1.2)))
 
 
 func _bring_linnet(at: Vector2) -> void:
@@ -518,7 +518,7 @@ func _brought() -> void:
 		await _scene("refuse")
 		cams.end()
 		mark("cult_war")
-		linnet.walk_to(cult.at3(Cult.put(Vector2(-0.6, -54.0))), 3.0)
+		linnet.walk_to(cult.at3(Cult.put(Vector2(-4.2, -58.6))), 3.0)
 		await _battle("stone")
 		return
 	await _scene("give")
