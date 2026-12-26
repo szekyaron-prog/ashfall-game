@@ -141,7 +141,7 @@ func ending() -> void:
 	_drop_cover()
 	zones = []
 	Music.danger = false
-	await see_through(you)
+	see_through(you)
 	stag.stop()
 	stag.look_at_p = null
 	stag.eyes(0.35)

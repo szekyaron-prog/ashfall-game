@@ -69,6 +69,7 @@ static func shell(parent: Node3D, id: String, m: Material = null) -> Mesh:
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
 		mi.material_override = m if m else rock()
+		mi.set_meta("shell", true)      # floor and roof in one: its shader opens it, it never fades as a whole
 		parent.add_child(mi)
 	return mesh
 

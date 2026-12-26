@@ -1,7 +1,7 @@
 class_name WildScreen
 extends WorldScreen
-## The shore, the forest and the den, all in first person: waking up, walking, searching,
-## the rune stones, saving. The fights are in fight.gd and den_fight.gd.
+## The shore, the forest and the den: waking up, walking, searching, the rune stones, saving. Seen out of the
+## player's own eyes, over the shoulder or from above (outlook.gd). The fights are in fight.gd and den_fight.gd.
 
 const WALK := 2.25
 const RUN := 3.9
@@ -63,6 +63,9 @@ var company: Company         # those who came along, and those still to be met
 var mates := {}              # id -> Actor: the companions walking with the player
 var woods: WoodSounds        # what is heard between the trees
 var faces: Faces             # portraits of the player and the companions
+var top: TopCam              # the camera from above
+var solids: Solids           # what stands in a camera's way
+var outlook: Outlook         # which of the three views the player walks about in
 
 
 static func air(zone_name: String) -> Dictionary:
@@ -106,6 +109,9 @@ func enter(p: Dictionary) -> void:
 	add_child(faces)
 	book = Book.new(self, art)
 	company = Company.new(self)
+	top = TopCam.new(self)
+	solids = Solids.new(self)
+	outlook = Outlook.new(self)
 	woods = WoodSounds.new()
 	viewport.add_child(woods)
 	_known = Quests.snapshot(state)
@@ -127,6 +133,7 @@ func enter(p: Dictionary) -> void:
 
 func leave() -> void:
 	super()
+	TopCam.cut(0.0, Vector4.ZERO, Vector4.ZERO, Vector3.ZERO)
 	Sfx.scene({}, 1.0)
 
 
@@ -259,6 +266,7 @@ func redress() -> void:
 				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			elif h != body.hero:
 				(mi as MeshInstance3D).layers = LIT_IN_TALKS
+	outlook.redress()
 
 
 func arm(id: String) -> void:
@@ -281,7 +289,10 @@ func holster() -> void:
 	if state["weapon"] == "" or not play or busy or modal() or hands.is_attacking():
 		return
 	state["sheathed"] = not _put_away()
-	if _put_away():
+	if outlook.outside():
+		hands.set_sheathed(_put_away())
+		Sfx.play("sheathe" if _put_away() else "draw_blade", -7.0)
+	elif _put_away():
 		hands.sheathe()
 	else:
 		hands.draw()
@@ -294,8 +305,13 @@ func ready_weapon() -> void:
 	if state["weapon"] == "":
 		return
 	state["sheathed"] = false
+	if outlook.outside():      # the figure has it in its hand
+		if hands.is_sheathed():
+			Sfx.play("draw_blade", -7.0)
+		hands.set_sheathed(false)
+		return
 	hands.draw()
-	await until(func(): return hands.is_out())
+	await until(func(): return hands.is_out() or outlook.outside())
 
 
 ## Something new for the pack, with a word on the screen.
@@ -850,6 +866,13 @@ func _dress_shore() -> void:
 
 func _reach_out(low: bool = false) -> void:
 	busy = true
+	if outlook.outside():
+		if near_thing != null:
+			outlook.face(near_thing["at"])
+		outlook.gesture("Interact")
+		await wait(0.9)
+		busy = false
+		return
 	var t := 0.0
 	while t < 0.9:
 		await tick
@@ -1367,7 +1390,37 @@ func _store(where: String, kind: String) -> bool:
 
 # ---------------- every frame ----------------
 func modal() -> bool:
-	return book.on() or panel != null or end_card > 0.0 or (fight != null and fight.on and (fight.choosing or fight.top and fight.top.on))
+	return book.on() or panel != null or end_card > 0.0 or (fight != null and fight.from_above())
+
+
+func free_mouse() -> bool:
+	return outlook.free_mouse()
+
+
+## Lines about the keys differ from view to view: "tut_move" can have a "tut_move_third" and a "tut_move_above".
+func line(key: String) -> String:
+	if outlook and outlook.mode > 0:
+		var other: String = key + ["", "_third", "_above"][outlook.mode]
+		if lines.has(other):
+			return super(other)
+	return super(key)
+
+
+## V, Options and the pause menu.
+func change_view(to: int) -> void:
+	var told := ""
+	for k in ["tut_move", "tut_interact", "tut_holster", "tut_menu"]:
+		if tutorial != "" and tutorial == line(k):
+			told = k
+	outlook.change(to)
+	if told != "":
+		tutorial = line(told)
+
+
+func pause_items() -> Array:
+	var out := super()
+	out.insert(1, ["View: " + Outlook.NAMES[outlook.mode], func(): change_view((outlook.mode + 1) % 3)])
+	return out
 
 
 func wish() -> Vector2:
@@ -1407,6 +1460,7 @@ func update(dt: float) -> void:
 	_view(dt)
 	if fight:
 		fight.view(dt)
+	outlook.view(dt)
 	_look_for_things(dt)
 	if zone != "lair":
 		_weather(dt)
@@ -1451,14 +1505,19 @@ func _walk(dt: float) -> void:
 		running = bot_wish.get("run", false)
 	if busy or modal() or not dice.is_empty():
 		w = Vector2.ZERO
-	var fwd := Vector2(sin(cam_yaw), cos(cam_yaw))
-	var right := Vector2(-fwd.y, fwd.x)
-	var top := RUN if running and w.y > 0.1 else WALK
-	if w.y < -0.1:
-		top *= 0.7
-	var want := (fwd * w.y + right * w.x) * top
+	var want: Vector2
+	if outlook.mode != Outlook.EYES:
+		want = outlook.pace(dt, w, running)
+	else:
+		var fwd := Vector2(sin(cam_yaw), cos(cam_yaw))
+		var right := Vector2(-fwd.y, fwd.x)
+		var most := RUN if running and w.y > 0.1 else WALK
+		if w.y < -0.1:
+			most *= 0.7
+		want = (fwd * w.y + right * w.x) * most
 	# weight: slow to start, slow to stop
-	vel = vel.lerp(want, 1.0 - exp(-dt * (3.4 if want.length() > vel.length() else 4.6)))
+	var quick := 1.0 if outlook.mode == Outlook.EYES else 2.2      # seen from outside, a slow start looks like sliding
+	vel = vel.lerp(want, 1.0 - exp(-dt * quick * (3.4 if want.length() > vel.length() else 4.6)))
 	step_to(pos + vel * dt, dt)
 	lean = lerpf(lean, -w.x * 0.018, 1.0 - exp(-dt * 4.0))
 
@@ -1503,6 +1562,10 @@ func bystanders() -> Array:
 
 func is_night() -> bool:
 	return false
+
+
+func base_fov() -> float:
+	return 70.0 if outlook == null else lerpf(70.0, 62.0, smoothstep(0.0, 1.0, outlook.rear))
 
 
 func _view(dt: float) -> void:
@@ -1552,6 +1615,11 @@ func _view(dt: float) -> void:
 
 ## One blow with whatever is in hand. Returns when it lands, or goes past.
 func strike_motion(hit: bool = true) -> void:
+	if outlook.outside():
+		outlook.gesture("Attack")
+		await wait(0.42)
+		Sfx.play("swing", -5.0, 0.95)
+		return
 	await ready_weapon()
 	hands.blow(hit)
 	await wait(0.27 * Game.story_speed)
@@ -1561,11 +1629,14 @@ func strike_motion(hit: bool = true) -> void:
 
 func _look_for_things(_dt: float) -> void:
 	near_thing = null
-	var best := 0.72
+	var behind := outlook.mode == Outlook.SHOULDER
+	var best := 0.45 if behind else 0.72
 	var f := -camera.global_transform.basis.z
+	outlook.look_for()
+	var from := camera.global_position if outlook.mode == Outlook.EYES else eyes()
 	for t in things:
 		var on: bool = not (t["cond"] as Callable).is_valid() or t["cond"].call()
-		var to: Vector3 = t["at"] - camera.global_position
+		var to: Vector3 = t["at"] - from
 		var flat := Vector2(to.x, to.z).length()
 		if t.has("glint"):
 			var a := 0.0
@@ -1573,9 +1644,11 @@ func _look_for_things(_dt: float) -> void:
 			if on and not cutscene and not talking and not _spent(t["id"]):
 				a = (1.0 - smoothstep(reach * 0.6, reach, flat)) * (0.35 + 0.65 * pow(maxf(0.0, sin(time * 2.1 + t["at"].x)), 6.0)) * 0.9
 			((t["glint"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = a
-		if not on or not play or busy or modal() or flat > t["r"]:
+		if not on or not play or busy or modal() or flat > t["r"] or outlook.above():
 			continue
 		var k := f.dot(to.normalized()) if flat > 0.5 else 1.0
+		if behind:      # what the figure faces counts, and what the lens is turned to
+			k = f.dot((t["at"] - camera.global_position).normalized()) * 0.7 + 0.3 * (1.0 - flat / float(t["r"]))
 		if k > best:
 			best = k
 			near_thing = t
@@ -1617,14 +1690,15 @@ func mouse_move(_p: Vector2, rel: Vector2) -> void:
 	if book.on() and not paused:
 		book.drag(rel)
 		return
-	if fight and fight.on and fight.top and not paused:
-		fight.top.drag(rel)
+	if not paused and (fight and fight.from_above() or outlook.free_mouse()):
+		if picks.is_empty() and dice.is_empty() and panel == null:
+			top.drag(rel)
 		return
 	if paused or cutscene or talking or not picks.is_empty() or not play or modal() or not dice.is_empty() or (fight and fight.on):
 		return
 	var k := 0.0011 * (0.5 + int(Game.settings["camSpeed"]) * 0.25)
 	yaw_t -= rel.x * k
-	pitch_t = clampf(pitch_t - rel.y * k, -1.25, 1.2)
+	pitch_t = clampf(pitch_t - rel.y * k, -1.25, 1.2) if outlook.mode == Outlook.EYES else clampf(pitch_t - rel.y * k, -0.95, 0.7)
 
 
 func click(p: Vector2, button: int) -> void:
@@ -1632,14 +1706,17 @@ func click(p: Vector2, button: int) -> void:
 		panel.press(p, button)
 	elif book.on() and (button != MOUSE_BUTTON_LEFT or not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p))):
 		book.press(p, button)
-	elif fight and fight.on and fight.top and not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p)):
+	elif fight and fight.from_above() and not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p)):
 		fight.top.click(p, button)
+	elif outlook.pointing() and not buttons.any(func(b): return b[2] and (b[0] as Rect2).has_point(p)):
+		outlook.click(button)
 	else:
 		super(p, button)
 
 
 func mouse_up(_p: Vector2, _button: int) -> void:
 	book.release()
+	outlook.release()
 
 
 func wheel(dy: float) -> void:
@@ -1647,8 +1724,10 @@ func wheel(dy: float) -> void:
 		panel.wheel(dy)
 	elif book.on() and not paused:
 		book.wheel(dy)
-	elif fight and fight.on and fight.top and not paused:
-		fight.top.wheel(dy)
+	elif fight and fight.from_above() and not paused:
+		top.wheel(dy)
+	elif not paused and picks.is_empty() and dice.is_empty():
+		outlook.wheel(dy)
 
 
 func press(e: InputEventKey) -> void:
@@ -1663,9 +1742,19 @@ func press(e: InputEventKey) -> void:
 	if fight and fight.on:
 		fight.press(e)
 		return
-	match e.physical_keycode if e.physical_keycode != 0 else e.keycode:
+	var k := e.physical_keycode if e.physical_keycode != 0 else e.keycode
+	if outlook.above() and k in [KEY_E, KEY_Q, KEY_SPACE, KEY_HOME, KEY_H]:      # E and Q turn the view
+		if k in [KEY_SPACE, KEY_HOME]:
+			top.centre()
+		elif k == KEY_H:
+			drink()
+		return
+	match k:
 		KEY_E:
 			use()
+		KEY_V:
+			if play and not busy:
+				change_view((outlook.mode + 1) % 3)
 		KEY_TAB, KEY_I:
 			_open_book("pack")
 		KEY_M:
@@ -1748,6 +1837,7 @@ func draw_hud() -> void:
 	if fight and fight.on:
 		fight.draw()
 		return
+	outlook.draw()
 	if near_thing != null:
 		var p := camera.unproject_position(near_thing["at"])
 		p = Vector2(clampf(p.x, 300, 1620), clampf(p.y, 160, 720))
@@ -1756,13 +1846,13 @@ func draw_hud() -> void:
 		UI.diamond(self, Vector2(p.x - w / 2 - 20, p.y), 17, UI.GOLD, true, 2.0)
 		UI.text(self, "E", "serif_b", 20, UI.GOLD, Vector2(p.x - w / 2 - 20, p.y), "c")
 		UI.text(self, near_thing["label"], "fell", 28, UI.BONE, Vector2(p.x + 14, p.y), "c", 0, true)
-	elif play:
+	elif play and not outlook.above():
 		draw_circle(Vector2(960, 540), 2.2, Color(1, 1, 1, 0.28))
 	var much := int(Game.settings["hud"])   # 0 everything, 1 the hint goes away after a while, 2 nothing
 	if much < 2 and flag("awake"):
 		hud.draw_compass()
 		hud.draw_gauge(GAUGE_AT)
-		hud.draw_party()
+		hud.portraits.party()
 		hud.draw_hint(clampf(minf(obj_t * 1.5, 99.0 if much == 0 else (14.0 - obj_t) * 0.8), 0.0, 1.0))
 	hud.draw_news()
 	if tutorial != "":

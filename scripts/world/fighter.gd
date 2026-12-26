@@ -14,6 +14,7 @@ var pace_real := 3.3         # metres a second, to look at
 var quick := 0               # added to the roll for the turn order
 var conds := {}              # vulnerable, restrained, dazed, spellbound: turns left
 var bound_to: Fighter        # who a spellbound one sees
+var walking := 0              # on the way somewhere
 var down := false            # dead, or out of the fight
 var face_pic: Texture2D      # their portrait, once it is ready
 
@@ -66,10 +67,12 @@ func thrown(from: Vector2, far: float) -> void:
 		step += 0.25
 	var a := at
 	var t := 0.0
+	walking += 1
 	while t < 0.35:
 		await w.tick
 		t += w.get_process_delta_time()
 		place(a.lerp(goal, 1.0 - pow(1.0 - minf(1.0, t / 0.35), 2.0)))
+	walking -= 1
 
 
 func place(p: Vector2) -> void:
@@ -96,6 +99,8 @@ static func to_actor(a: Actor, p: Vector2, land: Node) -> void:
 
 ## Steps an Actor along a way. on_step gets every new place.
 func walk_actor(a: Actor, way: PackedVector2Array, speed: float, stance: String) -> void:
+	walking += 1
+	var trod := 0.0
 	for p in way:
 		while at.distance_to(p) > 0.04 and not down:
 			await w.tick
@@ -103,7 +108,15 @@ func walk_actor(a: Actor, way: PackedVector2Array, speed: float, stance: String)
 			var n := minf(d.length(), speed * w.get_process_delta_time())
 			at += d.normalized() * n
 			to_actor(a, at, w.land)
+			if f.eyes == self:
+				w.pos = at
+			trod += n
+			if trod > 0.85:
+				trod = 0.0
+				var s := w.land.surface_at(at)
+				Sfx.play_at("splash" if s == "splash" else "step_%s%d" % [s, 1 + randi() % 3], a, -16.0 if s == "splash" else -8.0, randf_range(0.88, 1.08))
 			a.facing = atan2(d.x, d.y)
 			a.anim("Run" if speed > 2.6 else "Walk")
+	walking -= 1
 	if not down:
 		a.anim(stance)

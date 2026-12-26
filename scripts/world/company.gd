@@ -30,7 +30,7 @@ func update(dt: float) -> void:
 	_tags()
 	if w.zone == "camp":   # there everyone has a place of their own
 		return
-	if not w.talking:
+	if not w.talking and not (w.fight != null and w.fight.on):
 		_left()
 		for id in Party.active(w.state):
 			if not mates.has(id):
@@ -179,7 +179,8 @@ func _follow(id: String, n: int, dt: float) -> void:
 			a.anim("Idle")
 		return
 	var here := Vector2(a.global_position.x, a.global_position.z)
-	var last := maxi(0, trail.size() - 1 - roundi((n + 1) * GAP / 0.45))
+	var over: bool = w.outlook.mode == Outlook.SHOULDER      # the lens is behind the player: more room for it
+	var last := maxi(0, trail.size() - 1 - roundi((n + (2 if over else 1)) * GAP / 0.45))
 	var far := here.distance_to(w.pos)
 	if far > LOST:
 		var to := trail[maxi(0, mini(last, trail.size() - 12))]
@@ -197,7 +198,7 @@ func _follow(id: String, n: int, dt: float) -> void:
 	# out of the player's way, and out of each other's
 	for o in [w.pos] + mates.values().filter(func(m): return m != a).map(func(m): return Vector2(m.global_position.x, m.global_position.z)):
 		var d: Vector2 = here - o
-		var room := 0.95 if o == w.pos else 0.7
+		var room := (1.5 if over else 0.95) if o == w.pos else 0.7
 		if d.length() < room:
 			var away := d.normalized() if d.length() > 0.02 else Vector2.from_angle(n * 2.1)
 			step += away * (room - d.length()) * minf(1.0, dt * 5.0)

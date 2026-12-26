@@ -8,7 +8,7 @@ const TEST_PATH := "user://save_test.json"  # used with --test and --shots, so t
 
 const DEFAULT_SETTINGS := {"goreLevel": 3, "aiAggro": 2, "diceShow": 0, "autoEnd": 0, "envDamage": 2, "hud": 1, "subs": 1,
 	"fps": 60, "fullscreen": 0, "brightness": 3, "grain": 1, "master": 4, "music": 3, "sfx": 4, "voice": 5,
-	"diceSfx": 1, "diceHope": 0, "diceFear": 1, "camSpeed": 3, "edgePan": 0, "headBob": 2}
+	"diceSfx": 1, "diceHope": 0, "diceFear": 1, "camSpeed": 3, "edgePan": 0, "headBob": 2, "view": 0}
 
 var data = {}
 var settings = {}

@@ -115,7 +115,7 @@ func _process(dt: float) -> void:
 	else:
 		queue_redraw()
 	menu_note_t = maxf(0.0, menu_note_t - dt)
-	var cap := want_capture and not paused and dice.is_empty() and picks.is_empty() and not modal()
+	var cap := want_capture and not paused and dice.is_empty() and picks.is_empty() and not modal() and not free_mouse()
 	var mode := Input.MOUSE_MODE_CAPTURED if cap else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode and DisplayServer.get_name() != "headless" and not Game.testing:
 		Input.mouse_mode = mode
@@ -123,6 +123,11 @@ func _process(dt: float) -> void:
 
 ## Screens with their own windows (inventory, combat targeting) free the cursor here.
 func modal() -> bool:
+	return false
+
+
+## The player points at the world with it.
+func free_mouse() -> bool:
 	return false
 
 

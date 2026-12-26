@@ -1,6 +1,7 @@
 shader_type spatial;
 // Weathered ship timber: planks laid out in object space, so any box or lofted hull works without UVs.
 render_mode cull_disabled;
+#include "res://shaders/cut.gdshaderinc"
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform int axis = 2;            // the way the boards run: 0 x, 1 y, 2 z
 uniform float board = 0.24;      // board width in metres
@@ -35,6 +36,7 @@ float height_at(vec2 q, out float id) {
 }
 
 void fragment() {
+	if (cut_away(wp, cut_at.y, 1.0, 0.42, FRAGCOORD.xy, IN_SHADOW_PASS)) { discard; }
 	vec3 a = abs(on);
 	vec2 q;
 	if (axis == 0) { q = a.y > a.z ? vec2(op.x, op.z) : vec2(op.x, op.y); if (a.x > 0.8) q = vec2(op.z, op.y); }

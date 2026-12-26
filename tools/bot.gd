@@ -13,6 +13,7 @@ func run(screen: WildScreen, steps: Array) -> void:
 	plan = steps
 	while not w.play:
 		await get_tree().process_frame
+	_watch()
 	for s in plan:
 		if not is_instance_valid(w) or w.is_queued_for_deletion():
 			var c = Game.main.current      # it walked out of one place and into another
@@ -98,7 +99,28 @@ func run(screen: WildScreen, steps: Array) -> void:
 			"where":
 				print("BOT WHERE ", w.fight.allies.map(func(a): return [a.title, a.at, a.doll.position, a.doll.visible]), " body ", w.body.visible, w.body.position)
 			"point":      # the mouse over a spot on the ground, seen from above
-				get_viewport().warp_mouse(w.get_global_transform_with_canvas() * w.camera.unproject_position(w.fight.ground(Vector2(s[1], s[2]))))
+				get_viewport().warp_mouse(w.get_global_transform_with_canvas() * w.camera.unproject_position(w.top.ground(Vector2(s[1], s[2]))))
+			"view":       # 0 first person, 1 third person, 2 from above
+				w.change_view(int(s[1]))
+			"zoom":       # ["zoom", metres, yaw in degrees]
+				w.top.dist_t = float(s[1])
+				if s.size() > 2:
+					w.top.yaw_t = deg_to_rad(s[2])
+			"tap":        # a click on the ground from above, and the walk there: ["tap", x, z]
+				w.outlook.send(Vector2(s[1], s[2]))
+				await _arrive(Vector2(s[1], s[2]), 0.8)
+			"taps":       # the same for a thing, which is then used
+				for q in w.things:
+					if q["id"] == s[1]:
+						w.outlook.send(Outlook._flat(q), q)
+						var t := 0.0
+						while is_instance_valid(w) and w.outlook.errand != null and t < 60.0:
+							await get_tree().process_frame
+							t += get_process_delta_time()
+						print("BOT TAPPED ", s[1], " busy=", w.busy if is_instance_valid(w) else "left", " from ", w.pos if is_instance_valid(w) else null)
+						while is_instance_valid(w) and w.busy and w.end_card < 1.0:
+							await get_tree().process_frame
+						break
 			"begin": w.fight.begin()
 			"quit": get_tree().quit()
 			"shot":      # ["shot", "/tmp/a.jpg"]
@@ -154,6 +176,39 @@ func run(screen: WildScreen, steps: Array) -> void:
 				if not is_instance_valid(w):
 					print("BOT FIGHT LOST")
 	print("BOT DONE zone=%s pos=%s flags=%s" % [w.zone, w.pos, w.state["flags"].keys()])
+
+
+## Nobody may take a step outside their own turn. Being thrown by a blow is no step of theirs.
+func _watch() -> void:
+	var was := {}
+	var steps := 0
+	var cur: Fighter
+	while is_instance_valid(w):
+		await get_tree().process_frame
+		if not is_instance_valid(w):
+			return
+		var f := w.fight
+		if f == null or not f.from_above() or f.over or f.cur != cur:      # a last step in the frame the turn went on
+			cur = f.cur if f else null
+			was.clear()
+			continue
+		for n in f.foes + f.allies:
+			var at: Vector3 = n.node().global_position
+			var here := Vector2(at.x, at.z)
+			if was.has(n) and here.distance_to(was[n]) > 0.01 and n != f.cur and not n.down:
+				steps += 1
+				if (f.choosing or n is Foe and f.cur is Foe) and steps < 20:
+					print("BOT FAIL ", n.title, " moved in the turn of ", f.cur.title if f.cur else "nobody", " choosing=", f.choosing, " by ", snappedf(here.distance_to(was[n]), 0.001))
+			was[n] = here
+
+
+func _arrive(p: Vector2, near: float) -> void:
+	var t := 0.0
+	while is_instance_valid(w) and (w.outlook.paths.busy or not w.outlook.way.is_empty()) and t < 90.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if is_instance_valid(w):
+		print("BOT TAP ", "there" if w.pos.distance_to(p) < near else "NOT THERE", " wanted ", p, " is at ", w.pos, " after ", snappedf(t, 0.1))
 
 
 func _tell() -> void:
