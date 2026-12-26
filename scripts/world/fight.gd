@@ -677,12 +677,15 @@ func _gesture(u: Ally) -> void:
 const FX := {     # colour, how fast, sound, its pitch
 	"chaos": [Color(0.75, 0.3, 1.0), 0.32, "thunder", 1.6], "spark": [Color(0.45, 0.75, 1.0), 0.32, "thunder", 1.8], "frost": [Color(0.6, 0.9, 1.0), 0.26, "hit_wood", 1.7],
 	"light": [Color(1.0, 0.86, 0.5), 0.28, "success", 1.4], "thorn": [Color(0.4, 0.75, 0.25), 0.4, "rope_cut", 0.7], "shadow": [Color(0.5, 0.15, 0.6), 0.34, "swing", 0.6],
-	"force": [Color(0.7, 0.8, 1.0), 0.2, "crash", 1.4], "charm": [Color(1.0, 0.45, 0.6), 0.45, "vision_voice", 1.6], "fire": [Color(1.0, 0.45, 0.12), 0.4, "crash", 1.2], "arrow": [Color(0.5, 0.4, 0.3), 0.22, "swing", 1.8],
+	"force": [Color(0.7, 0.8, 1.0), 0.2, "crash", 1.4], "charm": [Color(1.0, 0.45, 0.6), 0.45, "vision_voice", 1.6], "fire": [Color(1.0, 0.45, 0.12), 0.4, "crash", 1.2], "witchfire": [Color(0.85, 0.12, 0.6), 0.36, "crash", 1.5], "imps": [Color(0.7, 0.1, 0.4), 0.5, "hit_flesh", 1.8], "arrow": [Color(0.5, 0.4, 0.3), 0.22, "swing", 1.8],
 	"blade": [Color(0.9, 0.9, 0.95), 0.2, "swing", 1.0]}
 
 
 ## Light gathers in the hand and flies to each of them; an arrow is drawn and let go.
 func _throw(u: Ally, at_whom: Array, rolls: Array, fx: String, how: String) -> void:
+	if fx == "imps":
+		await _set_imps_on(u, at_whom[0], rolls[0]["ok"])
+		return
 	var look: Array = FX.get(fx, FX["spark"])
 	var arrow := fx == "arrow"
 	u.doll.hero.play("Attack" if arrow else "Cast")
@@ -715,6 +718,49 @@ func _throw(u: Ally, at_whom: Array, rolls: Array, fx: String, how: String) -> v
 			_burst(goals[i], fx)
 	if how in ["around", "field"]:
 		w.shake = 0.5
+
+
+## Three imps run at someone, jump, and come running back.
+func _set_imps_on(u: Ally, n: Foe, hit: bool) -> void:
+	u.doll.hero.play("Cast")
+	Sfx.play("vision_voice", -9.0, 2.0)
+	var pack: Array[Actor] = []
+	var from := []
+	var to := []
+	for i in 3:
+		var off := Vector2.from_angle(TAU * i / 3.0) * 0.55
+		from.append(ground(u.at + off))
+		to.append(ground(n.at + off * 0.8))
+		var a := w._person(Hearts.data()["people"][Hearts.IMPS[i]])
+		a.snap(from[i], atan2(n.at.x - u.at.x, n.at.y - u.at.y))
+		a.anim("Run")
+		pack.append(a)
+	var secs := clampf(u.at.distance_to(n.at) / 7.0, 0.5, 1.6)
+	var leg := func(back: bool) -> void:
+		var t := 0.0
+		while t < secs:
+			await w.tick
+			t += w.get_process_delta_time()
+			for i in 3:
+				var k := clampf(t / secs - i * 0.06, 0.0, 1.0)
+				var p: Vector3 = (to[i] as Vector3).lerp(from[i], k) if back else (from[i] as Vector3).lerp(to[i], k)
+				p.y = w.land.height(p.x, p.z) + (0.0 if back else 0.8 * smoothstep(0.75, 1.0, k))
+				pack[i].position = p
+	await leg.call(false)
+	Sfx.play_at("hit_flesh" if hit else "swing", n.node(), -6.0, 1.8)
+	if hit:
+		w.shake = 0.25
+		await w.wait(0.45)
+	for a in pack:
+		a.facing += PI
+	_home(pack, leg)
+
+
+## Nobody waits for them on the way back.
+func _home(pack: Array[Actor], leg: Callable) -> void:
+	await leg.call(true)
+	for a in pack:
+		a.queue_free()
 
 
 ## Things that fly from one point to several, and arrive together.

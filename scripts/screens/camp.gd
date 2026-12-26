@@ -149,6 +149,8 @@ func _evening() -> void:
 	else:
 		mark("night_" + n["id"])
 		await converse(Party.sheet(n["leaves"])["leaves"]["lines"] if n.has("leaves") else n["lines"])
+		if n.has("choose"):
+			await _follow(n)
 	busy = false
 
 
@@ -166,6 +168,35 @@ func _tonight() -> Dictionary:
 
 
 # ---------------- the night ----------------
+## Somebody else is in the player's sleep. The screen is dark before and after.
+func _dream(d: Dictionary) -> void:
+	zone = "dream"
+	viewport.remove_child(body)
+	land.queue_free()
+	things.clear()
+	floats.clear()
+	people.clear()
+	land = DreamDeck.new()
+	viewport.add_child(land)
+	land.build(true)
+	(mood["node"] as Node).queue_free()
+	(mood["sun"] as Node).queue_free()
+	mood = Mood.make(viewport, DreamDeck.air())
+	viewport.add_child(body)
+	pos = DreamDeck.YOU
+	Hearts.cast_dream(self, d)
+	film_talks()
+	redress()
+	_eyes_adjust()
+	Sfx.scene({"amb_cave": -12.0, "amb_ocean": -24.0}, 1.5)
+	Music.play("music_night", 6.0)
+	await wait(0.6)
+	fade_to(0.0, 2.4)
+	await Hearts.play_dream(self, d)
+	floats.clear()
+	load_zone("camp")
+
+
 func _sleep() -> void:
 	if not told and not _tonight().is_empty():
 		await _evening()
@@ -182,7 +213,11 @@ func _sleep() -> void:
 	play = false
 	await fade_wait(1.0, 2.0)
 	state["camp"]["slept"] = true
-	_air_again()
+	var d := Hearts.dream(self)
+	if d.is_empty():
+		_air_again()
+	else:
+		await _dream(d)
 	pos = land.settle(Ground.BED + Vector2(0.9, 0.7))
 	yaw_t = atan2(Ground.C.x - pos.x, Ground.C.y - pos.y)
 	cam_yaw = yaw_t

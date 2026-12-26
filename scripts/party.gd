@@ -1,10 +1,11 @@
 class_name Party
-## Who has joined the player and who walks along. Who they are is in assets/data/companions.json; how they
+## Who has joined the player and who walks along. Who they are is in assets/data/companions.json
+## and hearts.json; how they
 ## are doing is in the save: state.party holds the ids walking along, in order, and state.companions
 ## holds {id: {hp, stress, hope, armor, weapon, worn, nights}} with the same meaning as the player's own
 ## keys (hp and armor are what is left). A missing key means full, or fresh.
 
-const IDS := ["marta", "oswin", "ismay", "nettle", "nine", "cael"]
+const IDS := ["marta", "oswin", "ismay", "nettle", "nine", "cael", "ilka", "sabeth"]
 const WALKING := 3           # besides the player
 const FEAR_MAX := 6          # rests hand the enemy no more than this for the next fight
 const SHORT_RESTS := 3       # between two long ones
@@ -15,6 +16,10 @@ static var _all := {}
 static func data() -> Dictionary:
 	if _all.is_empty():
 		_all = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/companions.json"))
+		var two := Hearts.data()        # those who can be loved have a file of their own
+		for id in Hearts.IDS:
+			_all[id] = two[id]
+		_all["nights"] = two["nights"] + _all["nights"]
 	return _all
 
 
@@ -29,6 +34,11 @@ static func character(id: String) -> Dictionary:
 ## What people call them.
 static func called(id: String) -> String:
 	return String(character(id).get("name", id.capitalize())).trim_prefix("Brother ").split(" ")[0]
+
+
+## What someone does, in one word: their class, or what they call it themselves.
+static func calling(id: String, s: Dictionary) -> String:
+	return sheet(id).get("calling", String(s["cls"]["name"]) if s["cls"] else "")
 
 
 # ---------------- who is here ----------------

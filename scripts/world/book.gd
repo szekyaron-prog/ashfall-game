@@ -566,7 +566,7 @@ func _draw_hero() -> void:
 	var com = Game.by_id(d["COMMUNITIES"], c.get("community"))
 	var cls = s["cls"]
 	UI.text(w, c.get("name", "") if c.get("name", "") != "" else "Nobody", "black", 60, UI.BONE, Vector2(90, 146))
-	var who := [anc["name"] if anc else "", com["name"] if com else "", ("%s, %s" % [cls["name"], s["sub"]["name"]]) if cls and s["sub"] else (cls["name"] if cls else ""), c.get("alignment") if c.get("alignment") else ""].filter(func(q): return q != "")
+	var who := [anc["name"] if anc else "", com["name"] if com else "", Party.calling(who, s) if Party.sheet(who).has("calling") else ("%s, %s" % [cls["name"], s["sub"]["name"]]) if cls and s["sub"] else (cls["name"] if cls else ""), c.get("alignment") if c.get("alignment") else ""].filter(func(q): return q != "")
 	UI.text(w, "  ·  ".join(who), "fell_i", 25, UI.GOLD, Vector2(92, 218))
 	_head("Traits", 90, 272, 1250)
 	for i in d["TRAITS"].size():

@@ -19,6 +19,8 @@ const PLACES := {
 	"nettle": [Vector2(2.2, 1.1), Vector2(5.0, 1.0), -1.4],
 	"nine": [Vector2(-0.2, -6.1), Vector2.ZERO, 0.0],
 	"cael": [Vector2(5.9, -2.9), Vector2(6.6, -4.2), -1.0],
+	"ilka": [Vector2(1.0, 2.15), Vector2(4.4, 4.2), -2.3],
+	"sabeth": [Vector2(-5.6, -2.3), Vector2(-6.7, -2.7), 1.7],
 }
 
 var theme := "wood"
@@ -672,3 +674,36 @@ func _things_of_cael(at: Vector2, bed: Vector2, yaw: float) -> void:
 	var soot := Kit.mat(Color(0.012, 0.01, 0.01), 1.0)
 	for i in 5:
 		Kit.cyl(_still, rng.randf_range(0.08, 0.2), 0.2, 0.012, _at(at + Vector2(rng.randf_range(-0.7, 0.9), rng.randf_range(-0.9, 0.9)), 0.012), soot, Vector3.ZERO, 9)
+
+
+## Her father's scissors and razor on a clean cloth, and the spade. She has not thrown it away.
+func _things_of_ilka(at: Vector2, bed: Vector2, yaw: float) -> void:
+	_bed(C + bed, yaw, Color(0.19, 0.09, 0.07))
+	var y := _seat_yaw(at)
+	Kit.box(_still, Vector3(0.6, 0.44, 0.46), _at(at + at.normalized() * 0.1, 0.22), props.wood, Vector3(0, rad_to_deg(y), 0))
+	block(C + at, 0.35)
+	var c := at + Vector2(0.72, 0.1)
+	Kit.box(_still, Vector3(0.42, 0.01, 0.3), _at(c, 0.03), _cloth(Color(0.24, 0.22, 0.19)), Vector3(0, 24, 0))
+	for k in [-1.0, 1.0]:
+		Kit.beam(_still, _at(c + Vector2(-0.1, 0.01 * k), 0.045), _at(c + Vector2(0.06, 0.018 * k), 0.045), 0.005, props.iron, 5)
+		props.ring(_still, 0.02, 0.004, _at(c + Vector2(0.08, 0.026 * k), 0.045), props.iron)
+	Kit.box(_still, Vector3(0.15, 0.012, 0.02), _at(c + Vector2(0.02, 0.09), 0.045), props.dark, Vector3(0, 16, 0))
+	var s := bed + Vector2(1.05, 0.2)
+	Kit.beam(_still, _at(s, -0.1), _at(s + Vector2(0.12, 0.05), 1.25), 0.018, bark_m["dead"], 7)
+	Kit.box(_still, Vector3(0.2, 0.28, 0.02), _at(s, 0.08), props.rust, Vector3(4, 20, -5))
+
+
+## A dark blanket and a mirror. Three nests, made of other people's things.
+func _things_of_sabeth(at: Vector2, bed: Vector2, yaw: float) -> void:
+	_bed(C + bed, yaw, Color(0.09, 0.05, 0.08))
+	var c := at + Vector2(-0.2, 1.3)
+	Kit.box(_still, Vector3(0.4, 0.26, 0.3), _at(c, 0.13), props.dark, Vector3(0, 70, 0))
+	Kit.cyl(_still, 0.09, 0.09, 0.012, _at(c, 0.36), Kit.mat(Color(0.3, 0.32, 0.36), 0.08, 0.95), Vector3(80, 60, 0), 18)
+	block(C + c, 0.3)
+	for i in 3:
+		var q := bed + Vector2(0.4 + 0.75 * i, -1.35 - 0.2 * (i % 2))
+		var m := _cloth([Color(0.2, 0.13, 0.08), Color(0.13, 0.12, 0.1), Color(0.07, 0.07, 0.08)][i])
+		for k in 7:
+			var a := TAU * k / 7.0
+			Kit.ball(_still, 0.12, _at(q + Vector2.from_angle(a) * 0.2, 0.04), m, Vector3(1.2, 0.5, 1.0)).rotation.y = -a
+	Kit.shape(_still, props.lathe([[0.0, 0.0], [0.05, 0.0], [0.055, 0.1], [0.04, 0.13], [0.0, 0.13]], 12), _at(bed + Vector2(0.4, -1.35), 0.05), props.iron)

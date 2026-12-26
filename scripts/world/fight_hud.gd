@@ -241,7 +241,7 @@ func _bar(u: Ally) -> void:
 	w.draw_line(Vector2(left + w1 + 11, y), Vector2(left + w1 + 11, y + 2 * S + G), UI.with_a(UI.GOLD, 60), 1.0)
 	_group(items, face.end.x + 34, y, n3, 0)
 	_face(face, u, true, true)
-	w.tip(face, u.title, "Evasion %d. Thresholds %s." % [u.evasion(), "%d and %d" % [u.stats["thr"][0], u.stats["thr"][1]] if u.stats["thr"] else "none"], _state(u), String(u.stats["cls"]["name"]) if u.stats["cls"] else "")
+	w.tip(face, u.title, "Evasion %d. Thresholds %s." % [u.evasion(), "%d and %d" % [u.stats["thr"][0], u.stats["thr"][1]] if u.stats["thr"] else "none"], _state(u), Party.calling(u.id, u.stats))
 	_stones(u, face, panel)
 	_glass(face)
 	_time(panel)

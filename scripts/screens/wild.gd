@@ -133,7 +133,10 @@ func flag(k: String) -> bool:
 
 
 func mark(k: String) -> void:
+	var news := not flag(k)
 	state["flags"][k] = true
+	if news:
+		Hearts.deed(self, k)
 	idle_t = 0.0
 	nudge_n = 0
 
@@ -547,7 +550,14 @@ func film_talks() -> void:
 
 ## The name over the lines of someone in `people`.
 func shown_name(id: String) -> String:
-	return company.named(id) if id in Party.IDS else id.capitalize()
+	if id == "sabeth" and zone == "dream" and not flag("joined_sabeth"):
+		id = "rail"
+	return company.named(id) if id in Party.IDS else Hearts.data()["names"].get(id, id.capitalize())
+
+
+## The id of whoever the player is talking to, or "".
+func partner_id() -> String:
+	return String(people.find_key(cams.partner)) if talking and cams and cams.partner in people.values() else ""
 
 
 ## How someone sits or stands here while nobody talks to them, "" for no way in particular.
@@ -564,13 +574,23 @@ func holds(spec) -> bool:
 
 ## Is this topic, answer or thing on offer now?
 func _open(t: Dictionary) -> bool:
-	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"]))
+	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"])) and Hearts.met(state, t.get("heart", {}))
 
 
 ## What follows from a topic, an answer or a thing, once its lines are said. It may ask a question of its own.
 func _follow(t: Dictionary, with: String = "") -> void:
 	if t.has("sets"):
-		mark(t["sets"])
+		for k in (t["sets"] if t["sets"] is Array else [t["sets"]]):
+			mark(k)
+	if t.has("clears"):
+		for k in (t["clears"] if t["clears"] is Array else [t["clears"]]):
+			state["flags"].erase(k)
+	Hearts.judge(self, t, with)
+	if t.has("fade"):
+		await fade_wait(1.0, 1.4)
+		await converse(t["fade"], "")
+		await wait(0.8)
+		fade_to(0.0, 1.8)
 	if t.has("clue"):
 		clue(t["clue"])
 	if t.has("note"):
@@ -585,7 +605,8 @@ func _follow(t: Dictionary, with: String = "") -> void:
 	if t.has("stress"):
 		state["stress"] = clampi(int(state["stress"]) + int(t["stress"]), 0, int(stats["stress"]))
 	if t.has("choose"):
-		var o: Dictionary = t["choose"][await choose(t["choose"].map(func(c): return c["say"]))]
+		var open: Array = t["choose"].filter(_open)
+		var o: Dictionary = open[await choose(open.map(func(c): return c["say"]))]
 		if o.has("sound"):
 			Sfx.play(o["sound"], -6.0)
 		if talking and (o["say"] as String).begins_with("\""):
@@ -599,6 +620,8 @@ func _follow(t: Dictionary, with: String = "") -> void:
 		var o: Dictionary = q["ok" if r["ok"] else "fail"]
 		await converse(o["lines"], with)
 		await _follow(o, with)
+	if t.has("event"):
+		await Hearts.event(self, t["event"])
 	await company.follow_up(t)
 
 
@@ -613,6 +636,12 @@ var test_pick = null          # tests: always this answer, clamped, or a functio
 
 
 func choose(options: Array) -> int:
+	var n := await _pick(options)
+	Hearts.heard(self, options[n])
+	return n
+
+
+func _pick(options: Array) -> int:
 	if talking and cams:
 		cams.choosing()
 	if Game.testing and test_pick != null:
@@ -620,7 +649,15 @@ func choose(options: Array) -> int:
 		if test_pick is Callable:
 			return test_pick.call(options)
 		return mini(int(test_pick), options.size() - 1)
-	return await super(options)
+	return await super.choose(options)
+
+
+## Talking someone round is something people remember.
+func roll(title: String, why: String, trait_id: String, diff: int, extra: Array = [], advantage: int = 0) -> Dictionary:
+	var r: Dictionary = await super(title, why, trait_id, diff, extra, advantage)
+	if r["ok"] and trait_id == "presence" and not (fight and fight.on):
+		Hearts.judge(self, {"tone": "persuading"}, partner_id())
+	return r
 
 
 ## Where the player's own eyes are, wherever the camera is.
@@ -634,17 +671,23 @@ func _turn_to(p: Vector3) -> void:
 	pitch_t = clampf(g.y, -0.5, 0.4)
 
 
-## Says lines from the data file, looking at whoever speaks. "*" is the person being talked to.
+## Says lines from the data file, looking at whoever speaks. "*" is the person being talked to, "you" the player.
 func converse(ls: Array, with: String = "") -> void:
 	for l in ls:
 		var id: String = with if l[0] == "*" else l[0]
+		if id == "you":
+			if talking:
+				await _answer(l[1])
+			else:
+				await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", l[1])
+			continue
 		if people.has(id):
 			var a: Actor = people[id]
 			await _speak(a, shown_name(id), l[1], id)
 		else:
 			if talking:
 				cams.aside()
-			await say("Behind the door" if (l[0] as String).begins_with("door_") else "", l[1], 0.0, l[0])
+			await say("Behind the door" if (l[0] as String).begins_with("door_") else company.named(l[0]) if l[0] in Party.IDS else Hearts.data()["names"].get(l[0], ""), l[1], 0.0, l[0])
 
 
 ## One person's line, with the camera on them if this is a conversation.

@@ -132,6 +132,7 @@ func dress_as(c: Dictionary, weapons: Array = [], outfit: Variant = "") -> void:
 	var face: Dictionary = c.get("face", {})
 	for key in face_keys():
 		set_face(key, float(face.get(key, 0.0)))
+	Adorn.put(self, c.get("adorn", []))
 
 
 ## skin_kind: another painted skin than the ancestry's own ("Old", "Weathered").

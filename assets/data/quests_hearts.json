@@ -1,0 +1,124 @@
+{
+ "_about": "The two companion quests of Ilka and Sabeth. Format as in quests.json.",
+ "quests": [
+  {
+   "id": "ilka_tuesday",
+   "kind": "companion",
+   "title": "The Tuesday",
+   "giver": "ilka",
+   "chapter": "Dunmarrow",
+   "when": "met_ilka",
+   "summary": "A woman in the wood was digging a grave, with very straight corners. She said it might be hers.",
+   "done": "ilka_name_cleared",
+   "failed": "left_ilka",
+   "stages": [
+    {
+     "when": "met_ilka",
+     "until": "ilka_dawn",
+     "text": "She fights duels for people who can't. She won the last one, and an innocent man was hanged for it. His brother is coming for her in the morning.",
+     "hint": "She's alone up there. Somebody could wait with her.",
+     "area": [
+      1041,
+      -36,
+      12
+     ]
+    },
+    {
+     "when": "berrin_lives",
+     "text": "Berrin didn't kill her, and she didn't have to kill him. He went home to his mother.",
+     "hint": "",
+     "until": ""
+    },
+    {
+     "when": "berrin_dead",
+     "text": "Berrin is in the grave she dug for herself. He was twenty.",
+     "hint": "",
+     "until": ""
+    },
+    {
+     "when": [
+      "ilka_dawn"
+     ],
+     "until": "joined_ilka",
+     "text": "She doesn't know where to go now.",
+     "hint": "She's still by the hole.",
+     "area": [
+      1041,
+      -36,
+      12
+     ]
+    },
+    {
+     "when": "joined_ilka",
+     "until": "ilka_paper",
+     "text": "Berrin left the court's paper behind. She reads it when she thinks nobody's looking.",
+     "hint": "At the camp there's time to ask her about it."
+    },
+    {
+     "when": "ilka_paper",
+     "text": "Aldous Vey said he'd been robbed, and he rode to pay her on the mare he said was stolen.",
+     "hint": "Ilka says he went north. That will have to wait until there's a way through.",
+     "until": ""
+    }
+   ],
+   "done_text": "Aldous Vey said it out loud, in front of a clerk. Joss never took anything.",
+   "failed_text": "Ilka went on alone."
+  },
+  {
+   "id": "sabeth_coat",
+   "kind": "companion",
+   "title": "The Man in the Coat",
+   "giver": "sabeth",
+   "chapter": "Dunmarrow",
+   "when": "dream_1",
+   "summary": "There was a woman in my dream, on the ship. She had wings, and she wanted to know what I've got in my chest.",
+   "done": "sabeth_free",
+   "failed": "left_sabeth",
+   "stages": [
+    {
+     "when": "dream_1",
+     "until": "dream_2",
+     "text": "She said she'd be back.",
+     "hint": "She comes when I sleep. A proper night at the camp, then."
+    },
+    {
+     "when": "dream_2",
+     "until": "joined_sabeth",
+     "text": "She's real, and she's close. She's missing a boot.",
+     "hint": "She said trees, mud, a pond, a horrible bench, and a grave with little stones round it. That's in the wood east of the village.",
+     "area": [
+      928,
+      84,
+      14
+     ]
+    },
+    {
+     "when": "joined_sabeth",
+     "until": "sabeth_lines",
+     "text": "Sabeth walks with me now. So do three imps, when they feel like it.",
+     "hint": "She keeps her gloves on. At the camp I could ask her about the lines on her arm."
+    },
+    {
+     "when": "sabeth_lines",
+     "until": "sabeth_told",
+     "text": "Every spell writes another line on her. When there's no room left, somebody comes for her.",
+     "hint": "Crumb is the worst at keeping secrets."
+    },
+    {
+     "when": "sabeth_told",
+     "until": "lender_met",
+     "text": "She was sent to take the bright thing out of me. She keeps meaning to do it tomorrow.",
+     "hint": "If she trusts me enough, she could take me to him."
+    },
+    {
+     "when": "lender_met",
+     "text": "The Man in the Coat will have his table at the gate in the north. He's giving us until then.",
+     "hint": "She has about two fingers' width left on that arm. Through the gate, when it opens.",
+     "until": ""
+    }
+   ],
+   "done_text": "Her arm is one colour again, from the wrist to the shoulder.",
+   "failed_text": "She doesn't come any more."
+  }
+ ]
+}

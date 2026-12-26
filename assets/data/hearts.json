@@ -1,0 +1,3788 @@
+{
+ "_about": "The two companions who can be loved, Ilka and Sabeth, read by scripts/party.gd (added to companions.json, same format) and scripts/hearts.gd. More than there: heart {id: n}: only from that much affection on. likes {id: n}: they like it, or don't. tone: what kind of answer it is (brave, comforting, helping, playful, scandalous, persuading, or a list); loves says who likes which, and heard gives a tone to answers written elsewhere, by their words. deeds: what they think of things done, by flag. clears: flags taken back. fade: lines said while the screen is dark. event: something scripted in scripts/hearts.gd. last: shown after everything else. calling: what they call their trade. meet.need: they are only there once this flag is set. Flags: flirt_ID (there is something), love_ID (together), parted_ID (it is over, or never will be). dreams: Sabeth's visits, one for a night at the camp: choose, then what follows whatever was answered. people: looks of those who only appear in these stories. Nobody but the player may call Sabeth by her real name, and it is never written down.",
+ "loves": {
+  "ilka": [
+   "brave",
+   "helping",
+   "comforting"
+  ],
+  "sabeth": [
+   "brave",
+   "comforting",
+   "playful",
+   "scandalous",
+   "persuading"
+  ]
+ },
+ "heard": {
+  "\"You want me to bring her here to die.\"": "brave",
+  "\"What do I get?\"": "persuading",
+  "\"No. Forget I said it. Don't go near there.\"": "helping",
+  "\"Burn it. Nobody has to be on it.\"": "comforting",
+  "\"Keep it. Write down somebody you were in time for.\"": "comforting",
+  "\"Give it to me.\"": "helping",
+  "\"Then let's share it.\"": "playful",
+  "\"If it comes to that, I'll stand next to you.\"": "brave",
+  "\"It won't come to that. We'll find a way.\"": "comforting",
+  "\"You're in. My spoons stay where they are.\"": "playful",
+  "\"Go. You don't owe me anything.\"": "helping",
+  "\"She didn't need a bell. She wanted somebody to sit with.\"": "comforting",
+  "\"You were a child, and they lied to you.\"": "comforting",
+  "\"Then you owe him. Open the rest.\"": "brave",
+  "Reach in and grab her.": "brave",
+  "Sit in the mud with your back to her.": "comforting"
+ },
+ "deeds": {
+  "cult_freed": {
+   "ilka": 2,
+   "sabeth": 1
+  },
+  "cult_served": {
+   "ilka": -3,
+   "sabeth": -2
+  },
+  "woman_saved": {
+   "ilka": 1
+  },
+  "nettle_free": {
+   "ilka": 1,
+   "sabeth": 1
+  },
+  "cat_home": {
+   "ilka": 1
+  }
+ },
+ "ilka": {
+  "character": {
+   "name": "Ilka",
+   "ancestry": "human",
+   "community": "ridgeborne",
+   "body": "female",
+   "cls": "warrior",
+   "subclass": "brave",
+   "traits": {
+    "agility": 2,
+    "strength": 1,
+    "finesse": 0,
+    "instinct": 1,
+    "presence": -1,
+    "knowledge": 0
+   },
+   "experiences": [
+    "Standing In for Someone",
+    "A Steady Hand"
+   ],
+   "hairStyle": "Long",
+   "hair": "#1c1210",
+   "skin": "#e0b593",
+   "eyes": "brown",
+   "complexion": "",
+   "face": {
+    "Eyes_Large": 0.6,
+    "Lips_Full": 0.3,
+    "Cheekbones_High": 0.3
+   },
+   "build": {
+    "shoulders": 1.02
+   },
+   "outfit": [
+    [
+     "Ranger/Body",
+     3,
+     "#8a7a68"
+    ],
+    [
+     "Ranger/Arms",
+     3,
+     "#9a9080"
+    ],
+    [
+     "Ranger/Legs",
+     2,
+     "#8c8884"
+    ],
+    [
+     "Ranger/Feet",
+     1,
+     "#7a6a5c"
+    ],
+    [
+     "War/Gauntlets",
+     1,
+     "#7a342a"
+    ],
+    [
+     "Ranger/Belt",
+     1,
+     "#6a5443"
+    ],
+    [
+     "War/Strap",
+     1,
+     "#5a4838"
+    ]
+   ]
+  },
+  "weapon": "longsword",
+  "class_armor": true,
+  "title": "The one you hire to fight for you",
+  "about": "If a court says settle it with swords, you pay Ilka and she does it for you. She has never lost. She stopped taking the money after the last one.",
+  "meet": {
+   "zone": "greatwood",
+   "spot": "ilka_grave",
+   "yaw": 0.6,
+   "pose": "weary",
+   "label": "Talk to the woman with the spade",
+   "name": "The woman with the spade",
+   "gone": "left_ilka",
+   "hello": [
+    [
+     "ilka",
+     "Careful, the edge isn't... yeah. It crumbles. Stay on that side."
+    ],
+    [
+     "",
+     "The hole is up to her waist. The corners are square."
+    ]
+   ],
+   "then": {
+    "need": "ilka_dawn",
+    "again": [
+     "I don't know what you're supposed to do with a hole you're not using.",
+     "I should fill this in. Somebody'll break a leg."
+    ]
+   },
+   "again": [
+    "Still here. Still digging. How are you?",
+    "It's getting dark in this thing. Say something, will you? Anything."
+   ],
+   "topics": [
+    {
+     "id": "whose",
+     "ask": "Whose grave is that?",
+     "lines": [
+      [
+       "ilka",
+       "Mine. Maybe. Depends how the morning goes."
+      ],
+      [
+       "you",
+       "You're digging your own grave?"
+      ],
+      [
+       "ilka",
+       "Well, he's not going to do it, is he? He's twenty. I don't think he's ever dug anything. Can you pass me that? No, the other one."
+      ]
+     ],
+     "unless": "ilka_dawn",
+     "sets": "ilka_whose"
+    },
+    {
+     "id": "who",
+     "ask": "Who's coming in the morning?",
+     "lines": [
+      [
+       "ilka",
+       "Berrin. He's called Berrin. I killed his brother. Not with this, I mean, not myself. I just... okay. You know when two people are in court, and nobody can prove anything, so they say fine, fight it out? And if you can't fight you pay somebody?"
+      ],
+      [
+       "ilka",
+       "I'm the somebody. A man said Joss robbed him. Joss said he didn't. I fought for the man and I won, so that was that, Joss was a thief. They hanged him on the Monday."
+      ],
+      [
+       "",
+       "She pushes the spade in and leaves it there."
+      ],
+      [
+       "ilka",
+       "I found out on the Tuesday. He never took anything."
+      ]
+     ],
+     "need": "ilka_whose",
+     "unless": "ilka_dawn",
+     "sets": "ilka_why"
+    },
+    {
+     "id": "let",
+     "ask": "And you're just going to let him kill you?",
+     "lines": [
+      [
+       "ilka",
+       "I don't know. Yes. I sort of said I would. He was shouting, and he was crying, and I said come and find me then, I won't stop you, and I told him where."
+      ],
+      [
+       "ilka",
+       "It sounded right when I said it. It's been a long day since."
+      ]
+     ],
+     "need": "ilka_why",
+     "unless": "ilka_dawn"
+    },
+    {
+     "id": "wait",
+     "ask": "I'll wait here with you.",
+     "lines": [
+      [
+       "ilka",
+       "You don't have to do that."
+      ],
+      [
+       "you",
+       "I know."
+      ],
+      [
+       "ilka",
+       "No, but really. You don't know me. It might not be nice."
+      ],
+      [
+       "",
+       "She moves her coat so there's room on the dry bit."
+      ]
+     ],
+     "need": "ilka_why",
+     "unless": "ilka_dawn",
+     "event": "dawn"
+    },
+    {
+     "id": "come",
+     "ask": "I'm going north, in the end. Come with me.",
+     "lines": [
+      [
+       "ilka",
+       "North? What's north?"
+      ],
+      [
+       "you",
+       "I don't know yet."
+      ],
+      [
+       "ilka",
+       "Okay. I'm good at one thing. You don't have to pay me. Please don't pay me."
+      ]
+     ],
+     "need": [
+      "ilka_dawn",
+      "berrin_lives"
+     ],
+     "join": "ilka"
+    },
+    {
+     "id": "come_dead",
+     "ask": "I'm going north. Come with me.",
+     "lines": [
+      [
+       "ilka",
+       "I've got nowhere to be. You owe me a morning."
+      ],
+      [
+       "ilka",
+       "So yes. And I'll tell you when I've stopped being angry."
+      ]
+     ],
+     "need": [
+      "ilka_dawn",
+      "berrin_dead"
+     ],
+     "join": "ilka"
+    }
+   ]
+  },
+  "again": [
+   "Hey. All right?",
+   "Is it me, or is it colder today?",
+   "Hang on, let me just finish this. Okay. What?"
+  ],
+  "topics": [
+   {
+    "id": "work",
+    "ask": "What's it like, fighting for other people?",
+    "lines": [
+     [
+      "ilka",
+      "Quiet, mostly. You'd think there'd be shouting. There's a clerk, and it's always raining, and somebody's mum is there."
+     ],
+     [
+      "ilka",
+      "You don't hate them. That's the bit nobody believes. You have breakfast in the same inn, and then you go outside and one of you's good at it."
+     ]
+    ]
+   },
+   {
+    "id": "eyebrow",
+    "ask": "How did you get that scar?",
+    "lines": [
+     [
+      "ilka",
+      "Ladle."
+     ],
+     [
+      "you",
+      "A ladle?"
+     ],
+     [
+      "ilka",
+      "My sister threw it. I was nine, I'd eaten her pear. Everybody thinks it's from a sword and I let them, it's good for business."
+     ]
+    ],
+    "likes": {
+     "ilka": 1
+    }
+   },
+   {
+    "id": "dead",
+    "ask": "You're very quiet with me.",
+    "lines": [
+     [
+      "ilka",
+      "You killed Berrin."
+     ],
+     [
+      "you",
+      "He was going to kill you."
+     ],
+     [
+      "ilka",
+      "I know what he was going to do. I'd told him he could."
+     ],
+     [
+      "",
+      "She goes on cleaning the spade. It's already clean."
+     ],
+     [
+      "ilka",
+      "I'm not going to shout at you. I'm just not going to say thank you either."
+     ]
+    ],
+    "need": "berrin_dead"
+   },
+   {
+    "id": "hair",
+    "ask": "Why are you holding scissors?",
+    "lines": [
+     [
+      "ilka",
+      "Sit down. Your hair's in your eyes and it's driving me mad."
+     ],
+     [
+      "you",
+      "You know how to do that?"
+     ],
+     [
+      "ilka",
+      "My dad was a barber. I did the sweeping, and then I did the old men, because they don't complain. Sit. Chin down."
+     ],
+     [
+      "",
+      "Her fingers are cold. She's careful round the ears."
+     ],
+     [
+      "ilka",
+      "People talk when you do this. I don't know why. They don't have to look at you, maybe."
+     ],
+     [
+      "you",
+      "You've stopped cutting."
+     ],
+     [
+      "ilka",
+      "What? Yeah. Sorry. Hold still."
+     ]
+    ],
+    "place": "camp",
+    "rests": 1,
+    "sets": "ilka_hair",
+    "choose": [
+     {
+      "say": "\"I like it when you do this.\"",
+      "lines": [
+       [
+        "ilka",
+        "It's a haircut."
+       ],
+       [
+        "",
+        "The scissors don't start again for a moment."
+       ],
+       [
+        "ilka",
+        "I like it too. Chin down, come on, I'll have your ear off."
+       ]
+      ],
+      "sets": "flirt_ilka",
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"You should do Oswin next. He looks like a hedge.\"",
+      "lines": [
+       [
+        "ilka",
+        "Don't. I've been looking at that beard for days. I dream about it."
+       ]
+      ],
+      "likes": {
+       "ilka": 1
+      },
+      "need": "joined_oswin"
+     },
+     {
+      "say": "\"Thanks. It was getting in the way.\"",
+      "lines": [
+       [
+        "ilka",
+        "No, any time. I mean it, it's nice, having something to do."
+       ]
+      ],
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"Are you nearly done?\"",
+      "lines": [
+       [
+        "ilka",
+        "Yes. Nearly. Yes, that's fine, go on."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "drink",
+    "ask": "You didn't touch the wine.",
+    "lines": [
+     [
+      "ilka",
+      "No. I don't, any more."
+     ],
+     [
+      "ilka",
+      "There was a place across from the court. It was warm, there was a fiddler, I'd just been paid. I sat in there till they shut. And he was in a cell about forty steps away. I counted, after."
+     ]
+    ],
+    "place": "camp",
+    "rests": 1,
+    "sets": "ilka_drink",
+    "choose": [
+     {
+      "say": "\"You didn't know, Ilka.\"",
+      "lines": [
+       [
+        "ilka",
+        "I didn't ask. It's different."
+       ],
+       [
+        "",
+        "But she moves up, so there's room for you on the crate."
+       ]
+      ],
+      "tone": "comforting"
+     },
+     {
+      "say": "Pour yours out next to hers.",
+      "lines": [
+       [
+        "ilka",
+        "You don't have to do that."
+       ],
+       [
+        "you",
+        "It's terrible wine."
+       ],
+       [
+        "ilka",
+        "It is, isn't it? It smells like feet."
+       ]
+      ],
+      "tone": "helping"
+     },
+     {
+      "say": "\"Forty steps. You could have gone.\"",
+      "lines": [
+       [
+        "ilka",
+        "Yeah."
+       ],
+       [
+        "ilka",
+        "Yeah, that's what I say to me too."
+       ]
+      ],
+      "likes": {
+       "ilka": -1
+      }
+     }
+    ]
+   },
+   {
+    "id": "lesson",
+    "ask": "Show me how you'd fight me.",
+    "lines": [
+     [
+      "ilka",
+      "Now? Okay. Stand there. No, there."
+     ],
+     [
+      "ilka",
+      "I'm going to come at you, not fast. What do you do?"
+     ]
+    ],
+    "place": "camp",
+    "rests": 2,
+    "sets": "ilka_lesson",
+    "choose": [
+     {
+      "say": "Go straight at her.",
+      "lines": [
+       [
+        "",
+        "You're on your back. You can see a lot of sky."
+       ],
+       [
+        "ilka",
+        "That was so stupid! Do it again! Nobody ever does that, they all wait for me!"
+       ],
+       [
+        "",
+        "She's grinning. She pulls you up, and she's slow to let go."
+       ]
+      ],
+      "tone": "brave",
+      "sets": "flirt_ilka"
+     },
+     {
+      "say": "\"Step back and see what you do.\"",
+      "lines": [
+       [
+        "ilka",
+        "Good. Boring, but good. You'd live. Again."
+       ]
+      ],
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"Surrender. You're terrifying.\"",
+      "lines": [
+       [
+        "ilka",
+        "Shut up. Feet apart."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "paper",
+    "ask": "What's that you keep reading?",
+    "lines": [
+     [
+      "ilka",
+      "Berrin's. He had it on him. It's the paper from the court. It's got my name on it, look, and Joss's, and there's him. Aldous Vey. He's the one who paid me."
+     ],
+     [
+      "you",
+      "The one who said he was robbed."
+     ],
+     [
+      "ilka",
+      "So I'm going through it, and it says what was stolen, there's a list. Two silver cups, a coat, a mare. And I've seen that mare. He was sitting on it. After! He came to give me my money on it."
+     ],
+     [
+      "",
+      "She folds the paper along the old creases."
+     ],
+     [
+      "ilka",
+      "He didn't even hide it. I just didn't look."
+     ],
+     [
+      "ilka",
+      "There's sixty crowns left of what he gave me. I can't spend it. What do you do with it? What would you do?"
+     ]
+    ],
+    "place": "camp",
+    "rests": 2,
+    "need": "joined_ilka",
+    "sets": "ilka_paper",
+    "choose": [
+     {
+      "say": "\"Send it to Berrin.\"",
+      "lines": [
+       [
+        "ilka",
+        "He'd throw it at me."
+       ],
+       [
+        "you",
+        "Then he throws it at you."
+       ],
+       [
+        "ilka",
+        "...Yeah. Okay. He's got a mother. He can throw it at me and then he can pick it up again and take it to his mother."
+       ]
+      ],
+      "need": "berrin_lives",
+      "sets": "ilka_paid",
+      "likes": {
+       "ilka": 2
+      }
+     },
+     {
+      "say": "\"He's got a mother, hasn't he? Send it to her.\"",
+      "lines": [
+       [
+        "ilka",
+        "With what? A letter? Hello, you've lost both of them, here's sixty crowns?"
+       ],
+       [
+        "",
+        "She doesn't talk for a while. Later you see her writing something and crossing it out."
+       ]
+      ],
+      "need": "berrin_dead",
+      "sets": "ilka_paid",
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"Keep it. Use it to find Vey.\"",
+      "lines": [
+       [
+        "ilka",
+        "Find him and do what?"
+       ],
+       [
+        "you",
+        "You tell me."
+       ],
+       [
+        "ilka",
+        "I'd want him to say it. Out loud, in front of that clerk. I don't think I'd even hit him. I might hit him."
+       ],
+       [
+        "ilka",
+        "He went north. Everybody with money goes north. All right. That's what it's for, then."
+       ]
+      ],
+      "sets": "ilka_hunts",
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"It's sixty crowns. Spend it.\"",
+      "lines": [
+       [
+        "ilka",
+        "Right."
+       ],
+       [
+        "",
+        "She puts it away. She doesn't show you the paper again."
+       ]
+      ],
+      "sets": "ilka_paid",
+      "likes": {
+       "ilka": -1
+      }
+     }
+    ]
+   },
+   {
+    "id": "truth",
+    "ask": "You look like you want to ask me something.",
+    "lines": [
+     [
+      "ilka",
+      "Can I? And don't be nice about it. I can't stand it when people are nice about it."
+     ],
+     [
+      "ilka",
+      "That morning, at the hole. When he came at me and you were standing there. Did you think you'd let him?"
+     ]
+    ],
+    "need": "ilka_watched",
+    "sets": "ilka_truth",
+    "choose": [
+     {
+      "say": "\"Yes. I thought it was yours to decide.\"",
+      "lines": [
+       [
+        "ilka",
+        "Okay."
+       ],
+       [
+        "ilka",
+        "No, that's... okay. I thought so. I kept looking at your feet to see if they'd move."
+       ],
+       [
+        "",
+        "She lets out a breath."
+       ],
+       [
+        "ilka",
+        "I'd rather know. Really. Thank you."
+       ]
+      ],
+      "likes": {
+       "ilka": 2
+      }
+     },
+     {
+      "say": "\"No. I was about to stop him.\"",
+      "lines": [
+       [
+        "ilka",
+        "You weren't, though."
+       ],
+       [
+        "you",
+        "I was."
+       ],
+       [
+        "ilka",
+        "I was looking right at you. It's what I do, I look at people and see if they're going to move."
+       ],
+       [
+        "ilka",
+        "You could've just said yes. I wouldn't have minded yes."
+       ]
+      ],
+      "likes": {
+       "ilka": -2
+      }
+     },
+     {
+      "say": "\"I froze.\"",
+      "lines": [
+       [
+        "ilka",
+        "Yeah? Me too. I had a whole thing I was going to say to him."
+       ]
+      ],
+      "likes": {
+       "ilka": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "truth2",
+    "ask": "You look like you want to ask me something.",
+    "lines": [
+     [
+      "ilka",
+      "Can I? And don't be nice about it."
+     ],
+     [
+      "ilka",
+      "Why'd you stay? At the hole. You were on your way somewhere. You didn't even know my name till it was light."
+     ]
+    ],
+    "need": "ilka_stood",
+    "sets": "ilka_truth",
+    "choose": [
+     {
+      "say": "\"You'd made the corners square.\"",
+      "lines": [
+       [
+        "ilka",
+        "What?"
+       ],
+       [
+        "you",
+        "The hole. You'd done the corners properly. I wanted to know who does that."
+       ],
+       [
+        "",
+        "She laughs, once, out loud, and puts her hand over her mouth."
+       ],
+       [
+        "ilka",
+        "My dad would've liked you. God. The corners."
+       ]
+      ],
+      "likes": {
+       "ilka": 2
+      }
+     },
+     {
+      "say": "\"I couldn't just walk off.\"",
+      "lines": [
+       [
+        "ilka",
+        "Most people could. I'm not being... they do. It's fine, people have got places to be."
+       ],
+       [
+        "ilka",
+        "I'm glad you didn't."
+       ]
+      ],
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"I needed somebody who can fight.\"",
+      "lines": [
+       [
+        "ilka",
+        "Ha. All right. Well, that's honest, I did ask."
+       ]
+      ],
+      "likes": {
+       "ilka": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "razor",
+    "ask": "That's not scissors.",
+    "lines": [
+     [
+      "ilka",
+      "No. It's my dad's. I do my neck with it, the short bits at the back, only I can't see them and I always cut myself."
+     ],
+     [
+      "",
+      "She holds it out to you with the handle first."
+     ],
+     [
+      "you",
+      "You want me to do it?"
+     ],
+     [
+      "ilka",
+      "I've never let anybody. I'm not saying that to... it's just a fact. I sit with my back to the wall in every room I'm in, and I keep thinking about asking you, so I'm asking you."
+     ],
+     [
+      "",
+      "She turns round and lifts her hair out of the way."
+     ],
+     [
+      "ilka",
+      "Say something, though. Don't just stand there with it."
+     ]
+    ],
+    "place": "camp",
+    "rests": 3,
+    "heart": {
+     "ilka": 9
+    },
+    "need": "flirt_ilka",
+    "unless": "parted_ilka|love_sabeth",
+    "sets": "ilka_razor",
+    "choose": [
+     {
+      "say": "Do it slowly, and tell her what you're doing.",
+      "lines": [
+       [
+        "you",
+        "I'm starting on the left. It's cold. There. That's one."
+       ],
+       [
+        "",
+        "She's holding on to her own knees. After a while she isn't."
+       ],
+       [
+        "ilka",
+        "Are you done?"
+       ],
+       [
+        "you",
+        "A while ago."
+       ],
+       [
+        "ilka",
+        "Then why are you still..."
+       ],
+       [
+        "",
+        "She turns round. She looks at you as if she's checking whether you're going to move. Then she kisses you."
+       ],
+       [
+        "ilka",
+        "I've been trying to do that for about a week. I'm not good at the bit before."
+       ]
+      ],
+      "sets": "love_ilka",
+      "likes": {
+       "ilka": 2
+      },
+      "hope": 1
+     },
+     {
+      "say": "Kiss the back of her neck.",
+      "lines": [
+       [
+        "",
+        "She stops breathing. Then she puts her hand up, finds yours, and takes the razor out of it very carefully."
+       ],
+       [
+        "ilka",
+        "Okay. I'm just going to put that down first."
+       ],
+       [
+        "",
+        "She does. Then she pulls you in by the collar."
+       ]
+      ],
+      "sets": "love_ilka",
+      "likes": {
+       "ilka": 2
+      },
+      "hope": 1
+     },
+     {
+      "say": "\"I'll do it. But as a friend, Ilka.\"",
+      "lines": [
+       [
+        "ilka",
+        "Oh. No. Yes. Of course."
+       ],
+       [
+        "",
+        "She keeps still. You do a tidy job."
+       ],
+       [
+        "ilka",
+        "It's fine. It is, honestly. I'd rather you said."
+       ]
+      ],
+      "sets": "parted_ilka"
+     }
+    ]
+   },
+   {
+    "id": "tent",
+    "ask": "You've moved your blankets.",
+    "lines": [
+     [
+      "ilka",
+      "Have I? Yeah. It's drier here."
+     ],
+     [
+      "you",
+      "It's right next to mine."
+     ],
+     [
+      "ilka",
+      "It is, isn't it."
+     ],
+     [
+      "",
+      "She's gone red. She keeps looking at you anyway."
+     ],
+     [
+      "ilka",
+      "Do you want me to move them back?"
+     ]
+    ],
+    "place": "camp",
+    "rests": 4,
+    "need": "love_ilka",
+    "unless": "parted_ilka|ilka_night",
+    "again": true,
+    "choose": [
+     {
+      "say": "\"No. Stay.\"",
+      "lines": [
+       [
+        "ilka",
+        "Good. I'd have felt so stupid carrying them back."
+       ]
+      ],
+      "fade": [
+       [
+        "",
+        "The fire burns down, and nobody gets up to see to it."
+       ],
+       [
+        "ilka",
+        "Your feet are freezing."
+       ],
+       [
+        "ilka",
+        "No, don't move. I didn't say move."
+       ]
+      ],
+      "sets": "ilka_night",
+      "likes": {
+       "ilka": 1
+      },
+      "hope": 2
+     },
+     {
+      "say": "\"Not yet.\"",
+      "lines": [
+       [
+        "ilka",
+        "Okay. That's fine. Can I leave them here, though? It really is drier."
+       ]
+      ],
+      "sets": "ilka_waits"
+     }
+    ]
+   },
+   {
+    "id": "after",
+    "ask": "What are you thinking about?",
+    "lines": [
+     [
+      "ilka",
+      "Nothing. Breakfast. You."
+     ],
+     [
+      "ilka",
+      "I sleep, now. I don't know if you noticed. I used to get up and walk round the fire, and I haven't for days."
+     ]
+    ],
+    "need": [
+     "ilka_night",
+     "love_ilka"
+    ],
+    "unless": "parted_ilka",
+    "again": true
+   },
+   {
+    "id": "vey",
+    "ask": "When this is over, are you going after Vey?",
+    "lines": [
+     [
+      "ilka",
+      "Yeah. North, I suppose. Would you come? You can think about it."
+     ],
+     [
+      "you",
+      "I'll come."
+     ],
+     [
+      "ilka",
+      "You're supposed to think about it."
+     ]
+    ],
+    "need": [
+     "ilka_hunts",
+     "love_ilka"
+    ]
+   },
+   {
+    "id": "served",
+    "ask": "Say it, then.",
+    "lines": [
+     [
+      "ilka",
+      "You put that girl in there. She was holding your hand."
+     ],
+     [
+      "ilka",
+      "I've stood in front of some horrible people, and I took their money, and I said it's not my job to know. So I'm not better than you. But I'm not doing it again."
+     ],
+     [
+      "",
+      "She takes her blankets to the other side of the fire."
+     ]
+    ],
+    "need": "cult_served",
+    "sets": "parted_ilka",
+    "clears": "love_ilka",
+    "likes": {
+     "ilka": -4
+    },
+    "stress": 1
+   },
+   {
+    "id": "freed",
+    "ask": "You went back in to check the cells.",
+    "lines": [
+     [
+      "ilka",
+      "I wanted to be sure they were empty. I went twice. I know. I just kept thinking, what if there's one we didn't see."
+     ]
+    ],
+    "need": "cult_freed",
+    "likes": {
+     "ilka": 1
+    },
+    "hope": 1
+   },
+   {
+    "id": "stop",
+    "ask": "Ilka, I don't think we should go on with this.",
+    "lines": [
+     [
+      "ilka",
+      "Oh."
+     ],
+     [
+      "",
+      "She nods for slightly too long."
+     ],
+     [
+      "ilka",
+      "Did I do something? No, don't, you don't have to. Okay. I'm going to go and look at the horses."
+     ],
+     [
+      "you",
+      "We haven't got any horses."
+     ],
+     [
+      "ilka",
+      "I know we haven't."
+     ]
+    ],
+    "place": "camp",
+    "need": "love_ilka",
+    "unless": "parted_ilka",
+    "last": true,
+    "again": true,
+    "choose": [
+     {
+      "say": "\"I'm sorry.\"",
+      "lines": [
+       [
+        "ilka",
+        "Yeah. Me too. I'm still coming, tomorrow. I said I would."
+       ]
+      ],
+      "sets": "parted_ilka",
+      "clears": "love_ilka"
+     },
+     {
+      "say": "\"Wait. I didn't mean it.\"",
+      "lines": [
+       [
+        "ilka",
+        "Don't do that. Seriously, don't ever do that, I believe people."
+       ],
+       [
+        "",
+        "But she stays where she is, and after a while she leans on you."
+       ]
+      ],
+      "likes": {
+       "ilka": -1
+      }
+     }
+    ]
+   }
+  ],
+  "stay": [
+   [
+    "ilka",
+    "Sure. I'll sharpen some things."
+   ]
+  ],
+  "back": [
+   [
+    "ilka",
+    "Yeah, give me a second. Boots."
+   ]
+  ],
+  "remarks": [
+   {
+    "line": "Somebody walked here today. Heavy, and on their own. See the heel?",
+    "zone": "greatwood"
+   },
+   {
+    "line": "Does nobody here say their name? I keep going, hi, I'm Ilka, and they look at me like I've dropped something.",
+    "zone": "village"
+   },
+   {
+    "line": "Keep your left up. No, sorry. Habit.",
+    "zone": "hollow|cult"
+   },
+   {
+    "line": "I could really eat a pear."
+   }
+  ],
+  "camp": {
+   "pose": "sit",
+   "seat": "crate"
+  }
+ },
+ "sabeth": {
+  "character": {
+   "name": "Sabeth",
+   "ancestry": "infernis",
+   "community": "wanderborne",
+   "body": "female",
+   "cls": "sorcerer",
+   "subclass": "primal",
+   "traits": {
+    "agility": 0,
+    "strength": -1,
+    "finesse": 0,
+    "instinct": 2,
+    "presence": 1,
+    "knowledge": 1
+   },
+   "experiences": [
+    "Walking Into Dreams",
+    "Getting Her Way"
+   ],
+   "hairStyle": "Long",
+   "hair": "#66727c",
+   "skin": "#a88a9e",
+   "eyes": "infernal",
+   "complexion": "",
+   "face": {
+    "Eyes_Upturned": 0.6,
+    "Lips_Full": 0.8,
+    "Eyes_Large": 0.3
+   },
+   "outfit": [
+    [
+     "Peasant/Body",
+     2,
+     "#3c3238"
+    ],
+    [
+     "Gear/Gloves",
+     1,
+     "#2a2226"
+    ],
+    [
+     "Peasant/Arms",
+     2,
+     "#3c3238"
+    ],
+    [
+     "Peasant/Feet",
+     2,
+     "#3a3032"
+    ],
+    [
+     "Gear/Skirt",
+     1,
+     "#2a2028"
+    ],
+    [
+     "War/Strips",
+     1,
+     "#30242c"
+    ],
+    [
+     "Gear/Sash",
+     1,
+     "#5a1638"
+    ],
+    [
+     "War/CapeTorn",
+     1,
+     "#1c1218"
+    ]
+   ]
+  },
+  "weapon": "dualstaff",
+  "class_armor": true,
+  "calling": "Warlock",
+  "cards": [
+   "witchfire",
+   "set_imps",
+   "hold_still",
+   "enrapture"
+  ],
+  "title": "The woman from the dream",
+  "about": "She walks into people's sleep and gets what she wants there. She works for somebody, she has three imps, and she hasn't told you what she came for.",
+  "meet": {
+   "zone": "greatwood",
+   "spot": "sabeth_pond",
+   "yaw": 0.4,
+   "pose": "stand",
+   "label": "Talk to the woman in the water",
+   "name": "The woman from the dream",
+   "gone": "left_sabeth",
+   "need": "dream_2",
+   "hello": [
+    [
+     "sabeth",
+     "No. Don't look. Turn round, go away, and come back in an hour."
+    ],
+    [
+     "",
+     "She's up to the shins in the pond with one boot on. Something small runs along the bank, carrying the other."
+    ],
+    [
+     "sabeth",
+     "Crumb! I can see you! I can see you, put it down!"
+    ]
+   ],
+   "again": [
+    "You're back. I still have one boot.",
+    "It's fine. I'm used to it. It's only a pond, people love ponds."
+   ],
+   "topics": [
+    {
+     "id": "dream",
+     "ask": "You looked different in the dream.",
+     "lines": [
+      [
+       "sabeth",
+       "Everybody looks different in a dream. It's my dream. I'm allowed."
+      ],
+      [
+       "you",
+       "You had wings."
+      ],
+      [
+       "sabeth",
+       "I had nice wings. I've also got dry feet in there, and nobody steals my boots. Anything else?"
+      ]
+     ],
+     "sets": "sabeth_dream"
+    },
+    {
+     "id": "want",
+     "ask": "What do you want from me?",
+     "lines": [
+      [
+       "sabeth",
+       "You're interesting. You've got something in there that lights up like a house on fire, and you walk round with it as if it's nothing. I wanted to see it with my eyes open."
+      ]
+     ],
+     "sets": "sabeth_want",
+     "roll": {
+      "title": "Watch Her Face",
+      "why": "She answered that very fast.",
+      "trait": "instinct",
+      "diff": 13,
+      "ok": {
+       "lines": [
+        [
+         "",
+         "She looks at your chest when she says it. She doesn't look you in the eyes until she's finished."
+        ]
+       ],
+       "sets": "sabeth_doubt"
+      },
+      "fail": {
+       "lines": [
+        [
+         "sabeth",
+         "What? Have I got something on my face? Is it mud?"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "boot",
+     "ask": "Do you want help with that boot?",
+     "lines": [
+      [
+       "sabeth",
+       "No."
+      ],
+      [
+       "",
+       "The small thing on the bank sits down and tries the boot on. It fits up to the hips."
+      ],
+      [
+       "sabeth",
+       "Yes. All right. Yes."
+      ],
+      [
+       "you",
+       "Crumb, is it? What do you want for the boot?"
+      ],
+      [
+       "crumb",
+       "Biscuit!"
+      ],
+      [
+       "sabeth",
+       "I've been out here since morning. I threatened him with fire. I never thought of asking."
+      ]
+     ],
+     "likes": {
+      "sabeth": 1
+     },
+     "sets": "sabeth_boot"
+    },
+    {
+     "id": "come",
+     "ask": "You could come with us.",
+     "lines": [
+      [
+       "sabeth",
+       "Could I?"
+      ],
+      [
+       "",
+       "She'd clearly had another way of saying it ready, a better one, and she doesn't use it."
+      ]
+     ],
+     "need": "sabeth_want",
+     "choose": [
+      {
+       "say": "\"I'd rather have you where I can see you.\"",
+       "lines": [
+        [
+         "sabeth",
+         "People do say that. Usually they mean it nicer."
+        ],
+        [
+         "sabeth",
+         "Fine. I walk where you can see me. I'm good to look at, you'll cope."
+        ]
+       ],
+       "join": "sabeth"
+      },
+      {
+       "say": "\"I liked the dreams.\"",
+       "lines": [
+        [
+         "sabeth",
+         "Did you."
+        ],
+        [
+         "",
+         "She smiles, slowly, and it's exactly the smile from the dream. There's a bit of pondweed in her hair."
+        ],
+        [
+         "sabeth",
+         "Then I'll have to be careful with you."
+        ]
+       ],
+       "join": "sabeth",
+       "sets": "flirt_sabeth",
+       "likes": {
+        "sabeth": 1
+       }
+      },
+      {
+       "say": "\"Actually, no. Stay out of my head.\"",
+       "lines": [
+        [
+         "sabeth",
+         "I'll try. You leave the door open, that's all I'm saying."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "again": [
+   "Mm? I was listening. I wasn't. What?",
+   "You again. Good.",
+   "If this is about the biscuits, it was Pike."
+  ],
+  "topics": [
+   {
+    "id": "imps",
+    "ask": "Where did you get the imps?",
+    "lines": [
+     [
+      "sabeth",
+      "They came with the job. You'd think you'd get one big one. You get three of these."
+     ],
+     [
+      "pike",
+      "We are big!"
+     ],
+     [
+      "sabeth",
+      "Crumb's the thief. Pike's the one who thinks he's in the army. And Mister Thursday doesn't talk, he just looks at you, and you mustn't ask him about Thursday."
+     ]
+    ],
+    "likes": {
+     "sabeth": 1
+    }
+   },
+   {
+    "id": "flirt",
+    "ask": "Do you talk to everyone like that?",
+    "lines": [
+     [
+      "sabeth",
+      "Like what?"
+     ],
+     [
+      "you",
+      "Like that."
+     ],
+     [
+      "sabeth",
+      "Oh. Yes. It's work, darling. You say a thing in a voice, and people hand you what you came for, and they feel lovely about it. Nobody gets hurt."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"Does it work on me?\"",
+      "lines": [
+       [
+        "sabeth",
+        "You tell me. You've gone a bit pink."
+       ],
+       [
+        "",
+        "She's pleased. She looks away first, though."
+       ]
+      ],
+      "sets": "flirt_sabeth",
+      "likes": {
+       "sabeth": 1
+      }
+     },
+     {
+      "say": "\"You don't have to do it with me.\"",
+      "lines": [
+       [
+        "sabeth",
+        "No, I know I don't have to."
+       ],
+       [
+        "",
+        "She starts saying something else, and stops."
+       ],
+       [
+        "sabeth",
+        "What would I do instead?"
+       ]
+      ],
+      "sets": "sabeth_plain",
+      "likes": {
+       "sabeth": 2
+      }
+     },
+     {
+      "say": "\"It's a bit much.\"",
+      "lines": [
+       [
+        "sabeth",
+        "It's supposed to be a bit much. All right. I'll turn it down for you."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lines",
+    "ask": "Those lines on your arm. There's a new one.",
+    "lines": [
+     [
+      "sabeth",
+      "You notice things. That's annoying."
+     ],
+     [
+      "sabeth",
+      "I was nineteen, and I was hungry, and somebody in a good coat said, what would you like? So I told him. And he writes it down. Every time I use it he writes it down, and this is where he writes."
+     ],
+     [
+      "you",
+      "What happens when there's no room left?"
+     ],
+     [
+      "sabeth",
+      "Then I've had what I paid for, and he comes and gets the rest."
+     ],
+     [
+      "",
+      "She pulls the glove back up. Her other arm is dark to the shoulder."
+     ]
+    ],
+    "place": "camp",
+    "rests": 1,
+    "sets": "sabeth_lines",
+    "likes": {
+     "sabeth": 1
+    }
+   },
+   {
+    "id": "dare",
+    "ask": "You look bored.",
+    "lines": [
+     [
+      "sabeth",
+      "I am bored. There's a farm down there with a light on, and a man in it who thinks he's a great wit. I went in his head. He practises in front of a mirror."
+     ],
+     [
+      "sabeth",
+      "Tell me something you shouldn't. Go on. Something that'd get you thrown out of a nice house."
+     ]
+    ],
+    "sets": "sabeth_dare",
+    "choose": [
+     {
+      "say": "\"I've been thrown out of one. Through a window. It wasn't my bedroom.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Whose was it?"
+       ],
+       [
+        "you",
+        "That's what her husband wanted to know."
+       ],
+       [
+        "",
+        "It isn't the laugh she uses. It's much louder, and there's a snort in it, and she looks shocked at herself."
+       ]
+      ],
+      "tone": "scandalous",
+      "sets": "flirt_sabeth"
+     },
+     {
+      "say": "\"What do I get if I tell you?\"",
+      "lines": [
+       [
+        "sabeth",
+        "Oh, you're bargaining. With me?"
+       ],
+       [
+        "you",
+        "I'll have one of yours. A real one."
+       ],
+       [
+        "sabeth",
+        "...I can't whistle. I tell people I don't care to. There. Now you."
+       ]
+      ],
+      "tone": [
+       "persuading",
+       "playful"
+      ]
+     },
+     {
+      "say": "\"There's nothing to tell.\"",
+      "lines": [
+       [
+        "sabeth",
+        "There's always something. You're no fun. No, that's fine."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "badnight",
+    "ask": "You were shouting in your sleep.",
+    "lines": [
+     [
+      "sabeth",
+      "I don't sleep. I visit."
+     ],
+     [
+      "you",
+      "You were asleep, Sabeth."
+     ],
+     [
+      "",
+      "She's wrapped her arms round herself. The new line is right by her elbow, still a bit red."
+     ],
+     [
+      "sabeth",
+      "It's when he writes. It itches. It's nothing, it's like a cat walking on you."
+     ]
+    ],
+    "place": "camp",
+    "rests": 2,
+    "need": "sabeth_lines",
+    "sets": "sabeth_badnight",
+    "choose": [
+     {
+      "say": "Sit down next to her and say nothing.",
+      "lines": [
+       [
+        "",
+        "She lets you. A long time later her head comes down on your shoulder like something dropped."
+       ],
+       [
+        "sabeth",
+        "If you tell the boys, I'll deny it."
+       ]
+      ],
+      "tone": "comforting"
+     },
+     {
+      "say": "\"Next time he comes, wake me. I'll be there.\"",
+      "lines": [
+       [
+        "sabeth",
+        "And do what? Hit him?"
+       ],
+       [
+        "you",
+        "If you like."
+       ],
+       [
+        "sabeth",
+        "Nobody's ever offered to hit him."
+       ]
+      ],
+      "tone": "brave"
+     },
+     {
+      "say": "\"You did pick him.\"",
+      "lines": [
+       [
+        "sabeth",
+        "I was nineteen, and I hadn't eaten since the Thursday. But yes. Thanks."
+       ]
+      ],
+      "likes": {
+       "sabeth": -2
+      }
+     }
+    ]
+   },
+   {
+    "id": "crumb",
+    "ask": "Crumb wants to tell me something.",
+    "lines": [
+     [
+      "crumb",
+      "Mistress said not to tell!"
+     ],
+     [
+      "pike",
+      "Then don't tell!"
+     ],
+     [
+      "crumb",
+      "She was s'posed to take it out of you! The bright thing! The first night! And she didn't! And the second night, and she didn't, and the Coat's cross, and she cried in the bucket!"
+     ],
+     [
+      "pike",
+      "ON the bucket. She was sat on the bucket."
+     ],
+     [
+      "",
+      "Mister Thursday puts his hand over Crumb's mouth. It's a bit late."
+     ]
+    ],
+    "place": "camp",
+    "rests": 2,
+    "need": "sabeth_lines",
+    "unless": "sabeth_told",
+    "sets": "crumb_told"
+   },
+   {
+    "id": "told",
+    "ask": "You came to take something out of me.",
+    "lines": [
+     [
+      "sabeth",
+      "Who... Crumb. It was Crumb."
+     ],
+     [
+      "sabeth",
+      "Yes. All right. Yes. He wants what the thing on that ship left in you. If I bring it, my arms are clean and I can go home. He said it wouldn't hurt you."
+     ],
+     [
+      "you",
+      "Would it?"
+     ],
+     [
+      "sabeth",
+      "I don't know. He says that a lot."
+     ],
+     [
+      "sabeth",
+      "I sat there on that stupid rail the first night and you were kicking, and I thought, I'll do it tomorrow. I've been going to do it tomorrow ever since."
+     ]
+    ],
+    "place": "camp",
+    "need": "crumb_told",
+    "sets": "sabeth_told",
+    "choose": [
+     {
+      "say": "\"You could've told me.\"",
+      "lines": [
+       [
+        "sabeth",
+        "When? Hello, lovely to meet you, hold still? I know. I know I could have."
+       ],
+       [
+        "sabeth",
+        "I'm sorry. I don't really say that, so I don't know if I did it right."
+       ]
+      ],
+      "likes": {
+       "sabeth": 1
+      }
+     },
+     {
+      "say": "\"Why didn't you do it?\"",
+      "lines": [
+       [
+        "sabeth",
+        "Don't ask me that."
+       ],
+       [
+        "you",
+        "I'm asking."
+       ],
+       [
+        "sabeth",
+        "Because you asked Crumb what he wanted for the boot. I don't know! I don't know why. Go to sleep."
+       ]
+      ],
+      "likes": {
+       "sabeth": 2
+      }
+     },
+     {
+      "say": "\"Try it, and I'll kill you.\"",
+      "lines": [
+       [
+        "sabeth",
+        "That's fair."
+       ],
+       [
+        "",
+        "She doesn't make a joke about it. She sleeps on the far side of the camp."
+       ]
+      ],
+      "likes": {
+       "sabeth": -2
+      }
+     }
+    ]
+   },
+   {
+    "id": "name",
+    "ask": "Is Sabeth your real name?",
+    "lines": [
+     [
+      "sabeth",
+      "What a horrible question. No."
+     ],
+     [
+      "sabeth",
+      "He asked me my name and I thought, I'm not giving him that, my grandmother always said. So I said the first thing that came. It was off a jar. It was a kind of jam."
+     ],
+     [
+      "you",
+      "So what is it?"
+     ],
+     [
+      "",
+      "She looks round to see who's near. Then she leans in and says it in your ear. It's a short name, a farm name."
+     ],
+     [
+      "sabeth",
+      "If you ever call me that in front of people, I'll set you on fire."
+     ]
+    ],
+    "place": "camp",
+    "rests": 3,
+    "need": "sabeth_told",
+    "heart": {
+     "sabeth": 6
+    },
+    "sets": "sabeth_name",
+    "likes": {
+     "sabeth": 1
+    }
+   },
+   {
+    "id": "nice",
+    "ask": "Are you cold?",
+    "lines": [
+     [
+      "sabeth",
+      "No. Yes. Why?"
+     ],
+     [
+      "",
+      "You give her your blanket."
+     ],
+     [
+      "sabeth",
+      "You're doing it again. Being nice. What do you want?"
+     ],
+     [
+      "you",
+      "Nothing."
+     ],
+     [
+      "sabeth",
+      "Everybody wants... okay. Okay, well, I don't know what to do with that. So. Goodnight."
+     ],
+     [
+      "",
+      "She goes. She comes back."
+     ],
+     [
+      "sabeth",
+      "Take the blanket. It's cold. It's not a thing, it's just a blanket."
+     ],
+     [
+      "you",
+      "It's my blanket. I just gave it to you."
+     ],
+     [
+      "sabeth",
+      "I know whose blanket it is!"
+     ]
+    ],
+    "place": "camp",
+    "rests": 3,
+    "need": [
+     "sabeth_told",
+     "flirt_sabeth|sabeth_plain"
+    ],
+    "heart": {
+     "sabeth": 9
+    },
+    "unless": "parted_sabeth|love_ilka",
+    "sets": "sabeth_blanket",
+    "choose": [
+     {
+      "say": "\"There's room for two under it.\"",
+      "lines": [
+       [
+        "sabeth",
+        "That's my line. That's exactly the sort of thing I'd say."
+       ],
+       [
+        "",
+        "She sits down next to you very upright, like somebody waiting for a coach. It takes her a long time to lean."
+       ],
+       [
+        "sabeth",
+        "I had something really good to say here."
+       ],
+       [
+        "you",
+        "Say it, then."
+       ],
+       [
+        "sabeth",
+        "I've forgotten it."
+       ],
+       [
+        "",
+        "You kiss her, or she kisses you. She bumps your nose. She's done this in a hundred dreams, and she bumps your nose."
+       ]
+      ],
+      "sets": "love_sabeth",
+      "likes": {
+       "sabeth": 2
+      },
+      "hope": 1
+     },
+     {
+      "say": "\"You've stopped flirting with me.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Have I? I have not."
+       ],
+       [
+        "you",
+        "Days ago."
+       ],
+       [
+        "sabeth",
+        "Well, I can't do it if I mean it, can I? It comes out wrong. I tried yesterday, and I asked you if you liked soup."
+       ],
+       [
+        "",
+        "She puts her hands over her face. When you take them away, she lets you, and she kisses you quickly, as if somebody might stop her."
+       ]
+      ],
+      "sets": "love_sabeth",
+      "likes": {
+       "sabeth": 2
+      },
+      "hope": 1
+     },
+     {
+      "say": "\"Goodnight, Sabeth.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Goodnight. Yes. Good."
+       ],
+       [
+        "crumb",
+        "She likes you!"
+       ],
+       [
+        "sabeth",
+        "CRUMB!"
+       ]
+      ],
+      "sets": "sabeth_shy"
+     }
+    ]
+   },
+   {
+    "id": "shy",
+    "ask": "Crumb said something the other night.",
+    "lines": [
+     [
+      "sabeth",
+      "He's an imp. He says all sorts of things. He told Pike he was a duke."
+     ],
+     [
+      "you",
+      "Is it true?"
+     ],
+     [
+      "sabeth",
+      "...He's not a duke."
+     ],
+     [
+      "",
+      "She's looking at the fire so hard that it goes blue."
+     ],
+     [
+      "sabeth",
+      "Yes. All right? Yes. What are you going to do about it?"
+     ]
+    ],
+    "place": "camp",
+    "need": "sabeth_shy",
+    "unless": "parted_sabeth|love_sabeth|love_ilka",
+    "choose": [
+     {
+      "say": "Kiss her.",
+      "lines": [
+       [
+        "",
+        "The fire jumps a foot in the air. Somewhere behind you three small voices cheer, and one of them is told to shut up."
+       ],
+       [
+        "sabeth",
+        "I didn't do that. That was the wood."
+       ]
+      ],
+      "sets": "love_sabeth",
+      "likes": {
+       "sabeth": 2
+      },
+      "hope": 1
+     },
+     {
+      "say": "\"Nothing. I'm sorry. I'd like to be friends.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Friends. Fine. I've never had one of those, you'll have to tell me what they do."
+       ],
+       [
+        "",
+        "She's smiling, and it's the one from work."
+       ]
+      ],
+      "sets": "parted_sabeth"
+     }
+    ]
+   },
+   {
+    "id": "dreamin",
+    "ask": "You haven't been in my dreams lately.",
+    "lines": [
+     [
+      "sabeth",
+      "No. I thought I'd ask first. That's new, for me."
+     ],
+     [
+      "sabeth",
+      "I'd rather be here, anyway. There, everything does what I want. You'd do what I want. How would I know if you were..."
+     ],
+     [
+      "",
+      "She doesn't finish it."
+     ]
+    ],
+    "place": "camp",
+    "rests": 4,
+    "need": "love_sabeth",
+    "unless": "parted_sabeth|sabeth_night",
+    "again": true,
+    "choose": [
+     {
+      "say": "\"Come here, then. I'm awake.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Boys. Go and count something."
+       ],
+       [
+        "pike",
+        "Count what?"
+       ],
+       [
+        "sabeth",
+        "Trees. All of them."
+       ]
+      ],
+      "fade": [
+       [
+        "",
+        "It's a big forest. They're gone for hours."
+       ],
+       [
+        "sabeth",
+        "I've got pondweed in my hair again, haven't I?"
+       ],
+       [
+        "sabeth",
+        "Leave it. Come back."
+       ]
+      ],
+      "sets": "sabeth_night",
+      "likes": {
+       "sabeth": 1
+      },
+      "hope": 2
+     },
+     {
+      "say": "\"Stay and talk to me till I fall asleep.\"",
+      "lines": [
+       [
+        "sabeth",
+        "About what?"
+       ],
+       [
+        "you",
+        "Anything. The farm."
+       ],
+       [
+        "",
+        "She tells you about a goose called Bishop who hated her. You don't hear the end."
+       ]
+      ],
+      "sets": "sabeth_talked",
+      "likes": {
+       "sabeth": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "ready",
+    "ask": "I want to meet him. The one in the coat. The one in the coat.",
+    "lines": [
+     [
+      "sabeth",
+      "No."
+     ],
+     [
+      "you",
+      "Sabeth."
+     ],
+     [
+      "sabeth",
+      "No! You don't know what he's like. He's so polite."
+     ],
+     [
+      "",
+      "She looks at her arm."
+     ],
+     [
+      "sabeth",
+      "Tonight. When you're asleep. Stay next to me, and don't agree to anything. Not even if he asks whether you're comfortable."
+     ]
+    ],
+    "place": "camp",
+    "need": "sabeth_told",
+    "heart": {
+     "sabeth": 7
+    },
+    "unless": "sabeth_ready",
+    "sets": "sabeth_ready"
+   },
+   {
+    "id": "gate",
+    "ask": "What happens at the gate?",
+    "lines": [
+     [
+      "sabeth",
+      "We find out whether you're as clever as he thinks you are."
+     ],
+     [
+      "sabeth",
+      "I looked at my arm this morning. There's about that much left."
+     ],
+     [
+      "",
+      "It's the width of two fingers."
+     ],
+     [
+      "sabeth",
+      "I'll be careful. I'll use matches."
+     ]
+    ],
+    "need": "lender_met",
+    "unless": "sabeth_free"
+   },
+   {
+    "id": "clean",
+    "ask": "How does it feel?",
+    "lines": [
+     [
+      "sabeth",
+      "Bare. Look at it. I keep looking at it."
+     ],
+     [
+      "",
+      "Her arm is one colour, from the wrist to the shoulder."
+     ],
+     [
+      "sabeth",
+      "I can still do the fire. I tried it this morning. I thought it was his. All that time I thought it was his."
+     ]
+    ],
+    "need": "sabeth_free",
+    "likes": {
+     "sabeth": 1
+    },
+    "hope": 1
+   },
+   {
+    "id": "took",
+    "ask": "Do you still have it? What you took?",
+    "lines": [
+     [
+      "sabeth",
+      "He has it. I put it in his hand, and he said thank you, and he looked... I've never seen him happy before. I didn't like it."
+     ],
+     [
+      "sabeth",
+      "Does it feel empty? You'd tell me?"
+     ]
+    ],
+    "need": "asker_taken",
+    "stress": 1
+   },
+   {
+    "id": "home",
+    "ask": "You're free. You could go home.",
+    "lines": [
+     [
+      "sabeth",
+      "To the goose?"
+     ],
+     [
+      "sabeth",
+      "I could. I thought about it. I got as far as thinking which road, and I'd put you on it. So."
+     ]
+    ],
+    "need": [
+     "sabeth_free",
+     "love_sabeth"
+    ],
+    "unless": "parted_sabeth"
+   },
+   {
+    "id": "served",
+    "ask": "You're not saying anything.",
+    "lines": [
+     [
+      "sabeth",
+      "I've done some things. I've sat on a man's bed and got the key to his house out of him, and I knew what they wanted it for."
+     ],
+     [
+      "sabeth",
+      "But I never walked anybody to a table. I keep thinking he'd have liked you, the Coat. He'd have liked how you did it."
+     ]
+    ],
+    "need": "cult_served",
+    "likes": {
+     "sabeth": -2
+    },
+    "stress": 1
+   },
+   {
+    "id": "freed",
+    "ask": "The imps have been very quiet since the cave.",
+    "lines": [
+     [
+      "sabeth",
+      "They liked the prisoners. Crumb gave one of them a biscuit. He gave it, he wasn't asked. I've had him eleven years, and I didn't know he could do that."
+     ]
+    ],
+    "need": "cult_freed",
+    "likes": {
+     "sabeth": 1
+    },
+    "hope": 1
+   },
+   {
+    "id": "stop",
+    "ask": "I think we should stop this, you and me.",
+    "lines": [
+     [
+      "sabeth",
+      "Stop what? Oh. That."
+     ],
+     [
+      "",
+      "The smile comes up straight away, all of it."
+     ],
+     [
+      "sabeth",
+      "Of course, darling. It was fun."
+     ]
+    ],
+    "place": "camp",
+    "need": "love_sabeth",
+    "unless": "parted_sabeth",
+    "last": true,
+    "again": true,
+    "choose": [
+     {
+      "say": "\"You don't have to do the voice.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Yes, I do. Just for tonight. Let me do the voice, and go away."
+       ]
+      ],
+      "sets": "parted_sabeth",
+      "clears": "love_sabeth"
+     },
+     {
+      "say": "\"I take it back.\"",
+      "lines": [
+       [
+        "sabeth",
+        "You can't just... don't you dare do that to me."
+       ],
+       [
+        "",
+        "She hits you with the blanket. Then she holds on to it, and to you."
+       ]
+      ],
+      "likes": {
+       "sabeth": -1
+      }
+     }
+    ]
+   }
+  ],
+  "stay": [
+   [
+    "sabeth",
+    "Don't be long. They get bored, and then they build things."
+   ]
+  ],
+  "back": [
+   [
+    "sabeth",
+    "Finally. I've been stuck here with those three for an hour. It felt like a year."
+   ]
+  ],
+  "remarks": [
+   {
+    "line": "If you see a very small person carrying a very big ham, that's nothing to do with me.",
+    "zone": "village"
+   },
+   {
+    "line": "Somebody's dreaming, over there. In the middle of the day. It's not a good one.",
+    "zone": "greatwood"
+   },
+   {
+    "line": "I don't like this. It smells like his coat.",
+    "zone": "cult|burrow|hollow"
+   },
+   {
+    "line": "My feet hurt. In a dream I'd have taken care of that."
+   }
+  ],
+  "camp": {
+   "pose": "kneel",
+   "seat": "edge"
+  }
+ },
+ "nights": [
+  {
+   "id": "between",
+   "need": [
+    "joined_ilka",
+    "joined_sabeth",
+    "flirt_ilka",
+    "flirt_sabeth",
+    "love_ilka|love_sabeth"
+   ],
+   "unless": "parted_ilka|parted_sabeth",
+   "who": [
+    "ilka",
+    "sabeth"
+   ],
+   "lines": [
+    [
+     "sabeth",
+     "Can I ask you both something? Is this seat taken?"
+    ],
+    [
+     "ilka",
+     "Which seat?"
+    ],
+    [
+     "sabeth",
+     "The one next to them. Because I've been watching you look at it, and I expect you've been watching me look at it."
+    ],
+    [
+     "ilka",
+     "...Yeah. I have, actually."
+    ],
+    [
+     "",
+     "They both look at you. Crumb has stopped chewing."
+    ],
+    [
+     "ilka",
+     "I'm not cross. I'd just like to know, so I can go to bed."
+    ]
+   ],
+   "choose": [
+    {
+     "say": "\"Ilka.\"",
+     "lines": [
+      [
+       "sabeth",
+       "There. That wasn't so hard, was it?"
+      ],
+      [
+       "",
+       "She's very good at the smile. She takes the imps and goes to look at the stars. There aren't any tonight."
+      ]
+     ],
+     "sets": "parted_sabeth",
+     "clears": "love_sabeth",
+     "likes": {
+      "ilka": 1
+     }
+    },
+    {
+     "say": "\"Sabeth.\"",
+     "lines": [
+      [
+       "sabeth",
+       "Me? I mean. Yes. Obviously me."
+      ],
+      [
+       "ilka",
+       "Okay. Thanks for saying it."
+      ],
+      [
+       "",
+       "Ilka does the washing-up, all of it, by herself."
+      ]
+     ],
+     "sets": "parted_ilka",
+     "clears": "love_ilka",
+     "likes": {
+      "sabeth": 1
+     }
+    },
+    {
+     "say": "\"Neither of you. I'm sorry.\"",
+     "lines": [
+      [
+       "ilka",
+       "Right."
+      ],
+      [
+       "sabeth",
+       "Well! More room on the seat."
+      ],
+      [
+       "",
+       "It's a long evening."
+      ]
+     ],
+     "sets": [
+      "parted_ilka",
+      "parted_sabeth"
+     ],
+     "clears": [
+      "love_ilka",
+      "love_sabeth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "imps",
+   "need": [
+    "joined_sabeth"
+   ],
+   "who": [
+    "sabeth"
+   ],
+   "lines": [
+    [
+     "",
+     "Something has been eating the soap."
+    ],
+    [
+     "sabeth",
+     "Who was it?"
+    ],
+    [
+     "pike",
+     "Permission to speak!"
+    ],
+    [
+     "sabeth",
+     "No. Crumb, open your mouth."
+    ],
+    [
+     "",
+     "A bubble comes out."
+    ]
+   ]
+  },
+  {
+   "id": "spar",
+   "need": [
+    "joined_ilka",
+    "joined_marta"
+   ],
+   "who": [
+    "ilka",
+    "marta"
+   ],
+   "lines": [
+    [
+     "marta",
+     "You stand funny."
+    ],
+    [
+     "ilka",
+     "I stand like that so people go for the left side."
+    ],
+    [
+     "marta",
+     "I'd go for the left side."
+    ],
+    [
+     "ilka",
+     "Yeah. Everybody does. Come on, then, five minutes. Loser does the pots."
+    ],
+    [
+     "",
+     "It takes a good deal longer than five minutes. In the end you do the pots."
+    ]
+   ]
+  },
+  {
+   "id": "sheepdream",
+   "need": [
+    "joined_sabeth",
+    "joined_ismay"
+   ],
+   "who": [
+    "sabeth",
+    "ismay"
+   ],
+   "lines": [
+    [
+     "sabeth",
+     "You dream about sheep. Did you know that? Every night. Just sheep."
+    ],
+    [
+     "ismay",
+     "Were you in there?"
+    ],
+    [
+     "sabeth",
+     "Only for a minute. I was cold. It's very peaceful, there's one that bites."
+    ],
+    [
+     "ismay",
+     "That's Lady. Did you shut the gate?"
+    ],
+    [
+     "sabeth",
+     "What?"
+    ],
+    [
+     "ismay",
+     "When you left, love. Did you shut the gate?"
+    ]
+   ]
+  },
+  {
+   "id": "scissors",
+   "need": [
+    "joined_ilka",
+    "joined_oswin",
+    "ilka_hair"
+   ],
+   "who": [
+    "ilka",
+    "oswin"
+   ],
+   "lines": [
+    [
+     "ilka",
+     "Oswin. Let me do the beard."
+    ],
+    [
+     "oswin",
+     "Absolutely not. I've had it since the bishop."
+    ],
+    [
+     "ilka",
+     "There's a twig in it."
+    ],
+    [
+     "oswin",
+     "Is there? Where? Oh, so there is. Well, perhaps just round the twig."
+    ]
+   ]
+  },
+  {
+   "id": "horns",
+   "need": [
+    "joined_sabeth",
+    "joined_cael"
+   ],
+   "unless": "cult_served",
+   "who": [
+    "sabeth",
+    "cael"
+   ],
+   "lines": [
+    [
+     "sabeth",
+     "You file them, don't you? The horns."
+    ],
+    [
+     "cael",
+     "They said it looked neater."
+    ],
+    [
+     "sabeth",
+     "Who said? Those people in the cave?"
+    ],
+    [
+     "",
+     "She takes his chin and turns his head to the fire to see."
+    ],
+    [
+     "sabeth",
+     "Leave them alone now. Give it a year. They'll be lovely, you'll knock into everything."
+    ]
+   ]
+  },
+  {
+   "id": "two",
+   "need": [
+    "joined_ilka",
+    "joined_sabeth"
+   ],
+   "who": [
+    "ilka",
+    "sabeth"
+   ],
+   "lines": [
+    [
+     "ilka",
+     "Do I dream about anything? I never remember."
+    ],
+    [
+     "sabeth",
+     "A staircase. You're sweeping hair off it."
+    ],
+    [
+     "ilka",
+     "Huh."
+    ],
+    [
+     "sabeth",
+     "It's a nice staircase."
+    ],
+    [
+     "ilka",
+     "It was the shop. It had six steps, and the third one was loose."
+    ],
+    [
+     "sabeth",
+     "I know. I tripped on it."
+    ]
+   ]
+  }
+ ],
+ "dreams": [
+  {
+   "id": "dream_1",
+   "need": "v_arrive",
+   "unless": "cult_served",
+   "sabeth": "rail",
+   "lines": [
+    [
+     "",
+     "The deck. The same rope, the same stain by the mast. It's under water, and you can breathe."
+    ],
+    [
+     "sabeth",
+     "There you are. God, you sleep badly. Do you always kick?"
+    ]
+   ],
+   "choose": [
+    {
+     "say": "\"Who are you?\"",
+     "lines": [
+      [
+       "sabeth",
+       "Somebody who was walking past. And then I felt you. From, what, three valleys away? What have you got in there?"
+      ]
+     ]
+    },
+    {
+     "say": "\"This ship sank.\"",
+     "lines": [
+      [
+       "sabeth",
+       "I know. It was here when I came in. I'd have picked somewhere warmer, but it's your head."
+      ],
+      [
+       "sabeth",
+       "I was three valleys away and I felt you. That doesn't happen. What have you got in there?"
+      ]
+     ]
+    },
+    {
+     "say": "\"You're beautiful.\"",
+     "lines": [
+      [
+       "sabeth",
+       "I know, I did it myself. The wings took ages."
+      ],
+      [
+       "sabeth",
+       "I was only walking past. And then I felt you, from three valleys away. What have you got in there?"
+      ]
+     ],
+     "sets": "flirt_sabeth",
+     "likes": {
+      "sabeth": 1
+     }
+    }
+   ],
+   "then": {
+    "lines": [
+     [
+      "",
+      "She gets down off the rail and holds her hand up in front of your chest. She doesn't touch you. Something in there leans towards it."
+     ],
+     [
+      "sabeth",
+      "Oh. Hello."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"Get out of my head.\"",
+      "lines": [
+       [
+        "sabeth",
+        "In a minute. Come here first. I don't bite. I mean, I do, but I'd ask."
+       ],
+       [
+        "",
+        "Then she looks up, as if somebody has called her."
+       ],
+       [
+        "sabeth",
+        "Tomorrow, then."
+       ]
+      ]
+     },
+     {
+      "say": "\"What is it? Do you know?\"",
+      "lines": [
+       [
+        "sabeth",
+        "No. And I know most things people keep in there. It's not yours, though, is it? Somebody left it."
+       ],
+       [
+        "",
+        "She takes her hand away, and she looks up, as if somebody has called her."
+       ],
+       [
+        "sabeth",
+        "Not tonight. I'll come back. Sleep on your side, you snore."
+       ]
+      ],
+      "likes": {
+       "sabeth": 1
+      }
+     },
+     {
+      "say": "Take her hand.",
+      "lines": [
+       [
+        "",
+        "It's warm. She wasn't ready for that. For a moment the wings aren't there, and neither is the smile."
+       ],
+       [
+        "sabeth",
+        "You're not supposed to be able to do that."
+       ]
+      ],
+      "likes": {
+       "sabeth": 2
+      }
+     }
+    ],
+    "sets": "dream_1"
+   }
+  },
+  {
+   "id": "dream_2",
+   "need": "dream_1",
+   "unless": "cult_served",
+   "sabeth": "deck",
+   "imps": true,
+   "lines": [
+    [
+     "sabeth",
+     "Sorry I'm late. Have you eaten? You can't eat here, it doesn't do anything, but it's nice to be asked."
+    ],
+    [
+     "",
+     "There are three small shapes behind the mast, trying not to be seen."
+    ],
+    [
+     "sabeth",
+     "I said wait outside."
+    ],
+    [
+     "crumb",
+     "It's wet outside!"
+    ]
+   ],
+   "choose": [
+    {
+     "say": "\"Who are they?\"",
+     "lines": [
+      [
+       "sabeth",
+       "Staff."
+      ],
+      [
+       "pike",
+       "Sergeant Pike, sir!"
+      ],
+      [
+       "sabeth",
+       "He's not a sergeant."
+      ]
+     ]
+    },
+    {
+     "say": "\"What do you actually want?\"",
+     "lines": [
+      [
+       "sabeth",
+       "Company?"
+      ],
+      [
+       "",
+       "She says it lightly. One of the small shapes starts to say something, and another one steps on its foot."
+      ]
+     ]
+    },
+    {
+     "say": "\"I was hoping you'd come.\"",
+     "lines": [
+      [
+       "sabeth",
+       "Were you? People say that. They don't usually say it with their own face on."
+      ]
+     ],
+     "sets": "flirt_sabeth",
+     "likes": {
+      "sabeth": 1
+     }
+    }
+   ],
+   "then": {
+    "lines": [
+     [
+      "sabeth",
+      "Where are you sleeping, anyway? I mean really. Are there trees?"
+     ],
+     [
+      "you",
+      "Trees. Mud."
+     ],
+     [
+      "sabeth",
+      "I've got trees and mud! I'm by a pond, there's a horrible bench, there's a grave with little stones round it. I had to stop because..."
+     ],
+     [
+      "crumb",
+      "I found a boot, Mistress!"
+     ],
+     [
+      "sabeth",
+      "That's my boot. Crumb. Why have you got my boot? Am I asleep out there with one..."
+     ],
+     [
+      "",
+      "She's gone. The water comes down on you all at once."
+     ]
+    ],
+    "sets": "dream_2"
+   }
+  },
+  {
+   "id": "dream_3",
+   "need": [
+    "sabeth_ready",
+    "joined_sabeth"
+   ],
+   "sabeth": "beside",
+   "lender": true,
+   "lines": [
+    [
+     "lender",
+     "Good evening. How kind of you both to come together. Are you comfortable?"
+    ],
+    [
+     "sabeth",
+     "Don't answer that."
+    ],
+    [
+     "lender",
+     "She's quite right. She was always bright. A little slow with deliveries."
+    ],
+    [
+     "lender",
+     "I lent this young woman what she asked for. I'd like it back, or I'd like what's in your chest. I don't mind which. And I have been waiting for some weeks."
+    ]
+   ],
+   "choose": [
+    {
+     "say": "\"You can't have either. Get off my ship.\"",
+     "lines": [
+      [
+       "lender",
+       "It's hardly a ship any more."
+      ],
+      [
+       "",
+       "But he takes a step back. It's a very small one, and she sees it."
+      ],
+      [
+       "sabeth",
+       "He moved. Did you see that? He's never moved!"
+      ]
+     ],
+     "tone": "brave"
+    },
+    {
+     "say": "\"You've waited weeks. You can wait till I know what it is.\"",
+     "lines": [
+      [
+       "lender",
+       "Can I?"
+      ]
+     ],
+     "roll": {
+      "title": "Talk Him Round",
+      "why": "He likes things to be in order.",
+      "trait": "presence",
+      "diff": 13,
+      "ok": {
+       "lines": [
+        [
+         "you",
+         "If it's worth that much, you'd want to know what you're buying."
+        ],
+        [
+         "lender",
+         "...That is sound. That's very sound."
+        ],
+        [
+         "",
+         "Behind his back she's looking at you as if you'd just pulled a horse out of your pocket."
+        ]
+       ],
+       "sets": "lender_talked"
+      },
+      "fail": {
+       "lines": [
+        [
+         "lender",
+         "I would, and I do. You've just told me that you don't."
+        ],
+        [
+         "sabeth",
+         "Stop helping."
+        ]
+       ],
+       "stress": 1
+      }
+     }
+    },
+    {
+     "say": "Take her hand where he can see it.",
+     "lines": [
+      [
+       "",
+       "Her fingers shut on yours so hard that it hurts."
+      ],
+      [
+       "lender",
+       "Ah. I see. That's going to make the arithmetic unpleasant."
+      ]
+     ],
+     "tone": [
+      "comforting",
+      "brave"
+     ]
+    },
+    {
+     "say": "\"She can speak for herself.\"",
+     "lines": [
+      [
+       "sabeth",
+       "I can? Yes. I can. You can have it when I'm finished with it. That's what I say. When I'm finished."
+      ],
+      [
+       "lender",
+       "And when would that be?"
+      ]
+     ],
+     "tone": "helping",
+     "likes": {
+      "sabeth": 1
+     }
+    }
+   ],
+   "then": {
+    "lines": [
+     [
+      "lender",
+      "The gate in the north, then. The two of you will go through it sooner or later, everyone does. I'll have my table there."
+     ],
+     [
+      "lender",
+      "Until then, she draws on me at the usual rate."
+     ],
+     [
+      "",
+      "He tips his hat. Where he stood the boards are dry."
+     ],
+     [
+      "sabeth",
+      "He's never given anybody time. Not anybody. What are you?"
+     ]
+    ],
+    "sets": [
+     "lender_met"
+    ],
+    "likes": {
+     "sabeth": 1
+    }
+   }
+  },
+  {
+   "id": "dream_4",
+   "need": [
+    "chapter_two",
+    "lender_met",
+    "joined_sabeth"
+   ],
+   "unless": "sabeth_free",
+   "sabeth": "beside",
+   "lender": true,
+   "lines": [
+    [
+     "lender",
+     "Good evening. You found the gate. Are you comfortable?"
+    ],
+    [
+     "sabeth",
+     "Don't answer that."
+    ],
+    [
+     "lender",
+     "She's quite right. She was always bright. A little slow with deliveries."
+    ],
+    [
+     "lender",
+     "I lent this young woman what she asked for. I'd like it back, or I'd like what's in your chest. I don't mind which. I'm told people find that part difficult."
+    ]
+   ],
+   "choose": [
+    {
+     "say": "\"Who signed your paper?\" (She told you her real name.)",
+     "lines": [
+      [
+       "lender",
+       "She did. Sabeth. It's written here."
+      ],
+      [
+       "you",
+       "That isn't her name."
+      ],
+      [
+       "",
+       "He looks down. He turns the page over, and then he turns it back."
+      ],
+      [
+       "you",
+       "It's jam. You lent it to a jar of jam."
+      ],
+      [
+       "sabeth",
+       "Oh my God."
+      ],
+      [
+       "lender",
+       "I see. That's... I'll have to speak to someone."
+      ],
+      [
+       "",
+       "He closes the book. One after the other, from the wrist up, the lines go off her arm like ants."
+      ]
+     ],
+     "need": "sabeth_name",
+     "sets": "sabeth_free",
+     "likes": {
+      "sabeth": 3
+     },
+     "hope": 2
+    },
+    {
+     "say": "\"Show me the paper.\"",
+     "lines": [
+      [
+       "lender",
+       "By all means. Do take your time. I have all of hers."
+      ],
+      [
+       "",
+       "There are a great many pages, and the writing gets smaller."
+      ]
+     ],
+     "roll": {
+      "title": "Read What He Wrote",
+      "why": "Somewhere in there he must have made a mistake.",
+      "trait": "knowledge",
+      "diff": 15,
+      "ok": {
+       "lines": [
+        [
+         "you",
+         "It says a line for every thing she borrows. She borrowed once. When she was nineteen. The rest is only her using it."
+        ],
+        [
+         "",
+         "He reads it. He reads it again with his finger."
+        ],
+        [
+         "lender",
+         "One line."
+        ],
+        [
+         "you",
+         "One line."
+        ],
+        [
+         "sabeth",
+         "Give me the pen. Give me the pen, I'll cross it out myself."
+        ]
+       ],
+       "sets": "sabeth_free",
+       "likes": {
+        "sabeth": 2
+       },
+       "hope": 1
+      },
+      "fail": {
+       "lines": [
+        [
+         "lender",
+         "It's all quite in order, I think you'll find. Shall we say half? Half from you, half from her."
+        ],
+        [
+         "",
+         "It feels like somebody taking a drawer out of you. You can't tell what was in it."
+        ],
+        [
+         "sabeth",
+         "What did he take? What did you let him take? Look at me!"
+        ]
+       ],
+       "sets": [
+        "sabeth_free",
+        "lender_paid"
+       ],
+       "likes": {
+        "sabeth": 1
+       },
+       "stress": 2
+      }
+     }
+    },
+    {
+     "say": "\"Take something of mine instead.\"",
+     "lines": [
+      [
+       "lender",
+       "How generous. What do you have?"
+      ],
+      [
+       "sabeth",
+       "No. No, don't, he's polite, he's being polite, that's when it's bad."
+      ],
+      [
+       "lender",
+       "A year, let's say. From the end. You won't notice until you do."
+      ],
+      [
+       "",
+       "You shake his hand. It's dry, and it isn't warm or cold."
+      ],
+      [
+       "sabeth",
+       "You idiot. You complete idiot. Why would you do that?"
+      ]
+     ],
+     "sets": [
+      "sabeth_free",
+      "lender_paid"
+     ],
+     "likes": {
+      "sabeth": 2
+     },
+     "stress": 2
+    },
+    {
+     "say": "\"Sabeth. Do what you came for.\"",
+     "lines": [
+      [
+       "sabeth",
+       "What?"
+      ],
+      [
+       "you",
+       "Take it. Then you're done."
+      ],
+      [
+       "",
+       "She puts her hand on your chest. It's shaking."
+      ]
+     ],
+     "event": "finish"
+    }
+   ]
+  }
+ ],
+ "finish": {
+  "refuses": {
+   "lines": [
+    [
+     "sabeth",
+     "No."
+    ],
+    [
+     "lender",
+     "I beg your pardon?"
+    ],
+    [
+     "sabeth",
+     "I said no. I'm not doing it. Write that down. You write everything else down."
+    ],
+    [
+     "",
+     "She pushes his book off the rail. It sinks, and it's a long way, and he watches it all the way."
+    ],
+    [
+     "lender",
+     "That was the only copy."
+    ],
+    [
+     "sabeth",
+     "Was it? Good."
+    ]
+   ],
+   "sets": "sabeth_free",
+   "likes": {
+    "sabeth": 3
+   },
+   "hope": 2
+  },
+  "takes": {
+   "lines": [
+    [
+     "",
+     "It comes out easily. It's small, and very bright, and for a second you hear a voice you know from the ship, a long way off and furious."
+    ],
+    [
+     "lender",
+     "Thank you. That will be all."
+    ],
+    [
+     "",
+     "He's gone. Her arms are clean."
+    ],
+    [
+     "sabeth",
+     "You told me to. You said."
+    ]
+   ],
+   "sets": [
+    "sabeth_free",
+    "asker_taken"
+   ],
+   "stress": 2,
+   "likes": {
+    "sabeth": -1
+   }
+  }
+ },
+ "dawn": {
+  "arrives": [
+   [
+    "",
+    "Nobody sleeps. It gets light so slowly that you argue about whether it has."
+   ],
+   [
+    "berrin",
+    "I said just you! Who's that?"
+   ],
+   [
+    "ilka",
+    "They're just waiting with me. It's all right, Berrin. Put your hood down, you can't see anything like that."
+   ],
+   [
+    "berrin",
+    "Don't tell me what to do!"
+   ],
+   [
+    "",
+    "He has his brother's sword. The belt goes round him twice."
+   ]
+  ],
+  "choose": [
+   {
+    "say": "\"Berrin. Look at the hole. Look at what she's done.\"",
+    "lines": [
+     [
+      "berrin",
+      "I can see it!"
+     ],
+     [
+      "you",
+      "She dug that for you. So you wouldn't have to."
+     ]
+    ],
+    "roll": {
+     "title": "Talk Him Down",
+     "why": "He's been awake as long as you have.",
+     "trait": "presence",
+     "diff": 13,
+     "ok": {
+      "lines": [
+       [
+        "berrin",
+        "I don't want her to be nice about it!"
+       ],
+       [
+        "",
+        "He sits down on the heap of earth. He still has the sword, he's just stopped knowing where to put it."
+       ],
+       [
+        "berrin",
+        "He told me not to come. Joss did. He said don't be stupid, look after Mum."
+       ],
+       [
+        "ilka",
+        "Then go and look after her."
+       ]
+      ],
+      "sets": [
+       "berrin_lives",
+       "ilka_stood"
+      ],
+      "likes": {
+       "ilka": 2
+      }
+     },
+     "fail": {
+      "lines": [
+       [
+        "",
+        "You've said one word too many. He runs at her. She doesn't lift her hands, and it catches her along the ribs."
+       ],
+       [
+        "ilka",
+        "Ow. Okay. Okay, that's... ow."
+       ],
+       [
+        "",
+        "He's dropped it. He's looking at the blood on his sleeve, and he's as white as a plate."
+       ],
+       [
+        "berrin",
+        "I didn't, I thought you'd move! Why didn't you move?"
+       ]
+      ],
+      "sets": [
+       "berrin_lives",
+       "ilka_stood",
+       "ilka_cut"
+      ],
+      "likes": {
+       "ilka": 1
+      }
+     }
+    }
+   },
+   {
+    "say": "To Ilka: \"Tell him what you told me.\"",
+    "lines": [
+     [
+      "ilka",
+      "I can't."
+     ],
+     [
+      "you",
+      "Tell him about the Tuesday."
+     ],
+     [
+      "ilka",
+      "...I went to see him. Joss. On the Tuesday. I'd worked it out, I had it all ready, I was going to go to the clerk. And he was already up there. I was a day late. I'd gone for a drink on the Monday, Berrin. I went for a drink."
+     ],
+     [
+      "",
+      "The boy looks at her for a long time."
+     ],
+     [
+      "berrin",
+      "I was supposed to bring him his dinner on the Monday. I didn't want to see him in there. So I didn't go."
+     ],
+     [
+      "",
+      "Neither of them says anything else. He lays the sword down in the grave."
+     ]
+    ],
+    "sets": [
+     "berrin_lives",
+     "ilka_stood"
+    ],
+    "likes": {
+     "ilka": 2
+    }
+   },
+   {
+    "say": "Draw your weapon. \"You'll have to get past me.\"",
+    "lines": [
+     [
+      "ilka",
+      "No, don't, I said I wouldn't..."
+     ],
+     [
+      "berrin",
+      "I knew it! I knew you'd get somebody! That's what you do!"
+     ]
+    ],
+    "event": "fight_berrin"
+   },
+   {
+    "say": "Say nothing. It's her morning.",
+    "lines": [
+     [
+      "ilka",
+      "Go on, then."
+     ],
+     [
+      "",
+      "He goes on. He gets her along the ribs, and she folds up a bit and stays standing. He lifts it again."
+     ],
+     [
+      "",
+      "He holds it up there until his arms shake."
+     ],
+     [
+      "berrin",
+      "I can't. I can't, it's horrible, how do you do this?"
+     ],
+     [
+      "ilka",
+      "I don't know. I don't know, Berrin. Come here."
+     ]
+    ],
+    "sets": [
+     "berrin_lives",
+     "ilka_watched",
+     "ilka_cut"
+    ]
+   }
+  ],
+  "lives": [
+   [
+    "",
+    "He goes when the sun's up. He leaves a paper on the heap of earth, with a stone on it."
+   ],
+   [
+    "ilka",
+    "So that's... I hadn't planned anything for today."
+   ]
+  ],
+  "dead": [
+   [
+    "",
+    "It's over very quickly. He was twenty, and the belt went round him twice."
+   ],
+   [
+    "ilka",
+    "I said I wouldn't stop him. That was the whole..."
+   ],
+   [
+    "",
+    "She climbs down into the hole and makes it a little shorter."
+   ],
+   [
+    "ilka",
+    "Give me his feet. No. Gently."
+   ],
+   [
+    "",
+    "There's a paper inside his coat. She keeps that."
+   ]
+  ]
+ },
+ "names": {
+  "rail": "The woman on the rail",
+  "thursday": "Mister Thursday",
+  "lender": "The Man in the Coat",
+  "berrin": "Berrin",
+  "crumb": "Crumb",
+  "pike": "Pike"
+ },
+ "people": {
+  "berrin": {
+   "ancestry": "human",
+   "body": "male",
+   "hairStyle": "Rough",
+   "hair": "#5a4030",
+   "skin": "#d9b08c",
+   "eyes": "hazel",
+   "complexion": "",
+   "face": {
+    "Eyes_Large": 0.6,
+    "Jaw_Wide": -0.4,
+    "Cheeks_Hollow": 0.3
+   },
+   "build": {
+    "shoulders": 0.9,
+    "limb": 0.88,
+    "h": 0.98
+   },
+   "outfit": [
+    [
+     "Peasant/Body",
+     1,
+     "#7c7264"
+    ],
+    [
+     "Peasant/Arms",
+     1,
+     "#7c7264"
+    ],
+    [
+     "Peasant/Legs",
+     2,
+     "#6c665e"
+    ],
+    [
+     "Peasant/Feet",
+     1,
+     "#6c6054"
+    ],
+    [
+     "Gear/Belt",
+     1,
+     "#4a3628"
+    ],
+    [
+     "Gear/HalfCloak",
+     1,
+     "#34302a"
+    ]
+   ]
+  },
+  "lender": {
+   "ancestry": "human",
+   "body": "male",
+   "hairStyle": "Swept",
+   "hair": "#c8c0b4",
+   "skin": "#cfc2b4",
+   "eyes": "black",
+   "complexion": "",
+   "face": {
+    "Cheeks_Hollow": 0.6,
+    "Nose_Long": 0.4,
+    "Lips_Full": -0.4
+   },
+   "build": {
+    "h": 1.12,
+    "limb": 0.86,
+    "wide": 0.88
+   },
+   "outfit": [
+    [
+     "Peasant/Feet",
+     2,
+     "#2a2626"
+    ],
+    [
+     "Gear/Robe",
+     1,
+     "#1a1618"
+    ],
+    [
+     "Gear/Collar",
+     1,
+     "#2c2022"
+    ],
+    [
+     "Gear/Cloak",
+     1,
+     "#141012"
+    ],
+    [
+     "Gear/Gloves",
+     1,
+     "#3a3230"
+    ]
+   ]
+  },
+  "crumb": {
+   "ancestry": "infernis",
+   "body": "male",
+   "hairStyle": "none",
+   "hair": "#1a1210",
+   "skin": "#6a2430",
+   "eyes": "infernal",
+   "complexion": "",
+   "face": {
+    "Eyes_Large": 1.0,
+    "Nose_Long": 0.8,
+    "Ears_Large": 1.0,
+    "Mouth_Wide": 1.0,
+    "Cheeks_Full": 0.8
+   },
+   "build": {
+    "h": 0.36,
+    "head": 1.75,
+    "hands": 1.5,
+    "feet": 1.4,
+    "limb": 0.8,
+    "belly": 1.35,
+    "legs": 0.75,
+    "neck": 0.7,
+    "arms": 1.1
+   },
+   "outfit": [
+    [
+     "Gear/Kilt",
+     1,
+     "#4a3a2c"
+    ],
+    [
+     "Gear/Scarf",
+     1,
+     "#5a2018"
+    ]
+   ]
+  },
+  "pike": {
+   "ancestry": "infernis",
+   "body": "male",
+   "hairStyle": "none",
+   "hair": "#1a1210",
+   "skin": "#5a2a4a",
+   "eyes": "infernal",
+   "complexion": "",
+   "face": {
+    "Eyes_Large": 1.0,
+    "Nose_Long": 0.8,
+    "Ears_Large": 1.0,
+    "Mouth_Wide": 1.0,
+    "Chin_Prominent": 0.8
+   },
+   "build": {
+    "h": 0.36,
+    "head": 1.75,
+    "hands": 1.5,
+    "feet": 1.4,
+    "limb": 0.8,
+    "belly": 1.35,
+    "legs": 0.75,
+    "neck": 0.7,
+    "arms": 1.1
+   },
+   "outfit": [
+    [
+     "Gear/Kilt",
+     1,
+     "#3a3430"
+    ],
+    [
+     "Gear/Belt",
+     1,
+     "#4a3628"
+    ],
+    [
+     "Gear/HatKettle",
+     1,
+     "#6a645c"
+    ]
+   ]
+  },
+  "thursday": {
+   "ancestry": "infernis",
+   "body": "male",
+   "hairStyle": "none",
+   "hair": "#1a1210",
+   "skin": "#43242c",
+   "eyes": "infernal",
+   "complexion": "",
+   "face": {
+    "Eyes_Large": 1.0,
+    "Nose_Long": 0.8,
+    "Ears_Large": 1.0,
+    "Mouth_Wide": 1.0,
+    "Brow_Heavy": 1.0
+   },
+   "build": {
+    "h": 0.36,
+    "head": 1.75,
+    "hands": 1.5,
+    "feet": 1.4,
+    "limb": 0.8,
+    "belly": 1.35,
+    "legs": 0.75,
+    "neck": 0.7,
+    "arms": 1.1
+   },
+   "outfit": [
+    [
+     "Gear/Tunic",
+     1,
+     "#2c2824"
+    ],
+    [
+     "Gear/HatFelt",
+     1,
+     "#1c1816"
+    ]
+   ]
+  }
+ }
+}

@@ -7,6 +7,8 @@ const GAP := 1.35            # metres between one and the next
 const LOST := 15.0           # further behind than this, they catch up out of sight
 const SAY_EVERY := 75.0      # seconds between remarks on the way
 
+signal felt(id: String, amount: int)      # Ilka or Sabeth liked something, or did not
+
 var w: WildScreen
 var mates := {}              # id -> Actor
 var strangers := {}          # id -> Actor: not met, or not asked yet
@@ -28,7 +30,7 @@ func update(dt: float) -> void:
 	if w.land != _land:
 		_arrive()
 	_tags()
-	if w.zone == "camp":   # there everyone has a place of their own
+	if w.zone in ["camp", "dream"]:   # there everyone has a place of their own
 		return
 	if not w.talking:
 		_left()
@@ -66,7 +68,7 @@ func _arrive() -> void:
 	var here: Dictionary = w.land.get("spots") if w.land.get("spots") is Dictionary else {}
 	for id in Party.IDS:
 		var m: Dictionary = Party.sheet(id).get("meet", {})
-		if m.is_empty() or m["zone"] != w.zone or not here.get(m["spot"]) is Vector2 or w.flag("joined_" + id) or w.flag(m["gone"]):
+		if m.is_empty() or m["zone"] != w.zone or not here.get(m["spot"]) is Vector2 or w.flag("joined_" + id) or w.flag(m["gone"]) or not w.holds(m.get("need", [])):
 			continue
 		var a := w._person(Party.look(w.state, id))
 		var at: Vector2 = here[m["spot"]]
@@ -77,6 +79,9 @@ func _arrive() -> void:
 		_tag(id, a, m["label"])
 	if not strangers.is_empty() or not Party.active(w.state).is_empty():
 		_film()
+	Hearts.into_grave(w)
+	if w.zone != "dream":
+		Hearts.place_imps(w)
 
 
 ## Nettle once she is off her post.
@@ -253,12 +258,13 @@ func offers(id: String) -> Array:
 	var nights := int(Party.record(w.state, id)["nights"]) if mine else 0
 	var fresh := []
 	var out := []
+	var last := []
 	for t in all:
 		var key := "asked_%s_%s" % [id, t["id"]]
-		if (w.flag(key) and not t.has("join")) or not w._open(t) or (t.get("place", "") == "camp" and w.zone != "camp") or nights < int(t.get("rests", 0)):
+		if (w.flag(key) and not t.has("join") and not t.get("again", false)) or not w._open(t) or (t.get("place", "") == "camp" and w.zone != "camp") or nights < int(t.get("rests", 0)):
 			continue
-		(fresh if t.has("need") or t.has("place") else out).append([w.fill(t["ask"]), t["lines"], t, key])
-	out = fresh + out
+		(last if t.get("last", false) else fresh if t.has("need") or t.has("place") else out).append([w.fill(t["ask"]), t["lines"], t, key])
+	out = fresh + out + last
 	if mine:
 		if id in Party.active(w.state):
 			out = out.slice(0, 4) + [["Wait for me at the camp.", o["stay"], {"stay": id}, ""]]
@@ -272,6 +278,8 @@ func follow_up(t: Dictionary) -> void:
 	if t.has("join") and not Party.has(w.state, t["join"]):
 		var came := Party.join(w.state, t["join"])
 		w.mark("joined_" + t["join"])
+		if t["join"] == "sabeth":
+			Hearts.send_imps_off(w)
 		w.note("%s joins you" % Party.called(t["join"]))
 		Sfx.play("draw_blade", -14.0, 0.7)
 		if not came:
@@ -311,7 +319,8 @@ func talk(id: String) -> void:
 		w.mark("met_" + id)
 		await w.converse(o["meet"]["hello"], id)
 	else:
-		var again: Array = o["meet"]["again"] if stranger else o["again"]
+		var m: Dictionary = o.get("meet", {})
+		var again: Array = o["again"] if not stranger else m["then"]["again"] if m.has("then") and w.holds(m["then"]["need"]) else m["again"]
 		await w.converse([[id, again[randi() % again.size()]]], id)
 	while true:
 		var open := offers(id)

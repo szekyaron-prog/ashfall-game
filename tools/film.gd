@@ -43,7 +43,7 @@ func run(main: Node, dir: String) -> void:
 		p["character"] = cr.c.duplicate(true)
 		cr.free()
 	randomize()
-	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures":
+	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures" or p.has("hearts") and "--cuts" in OS.get_cmdline_user_args():
 		RenderingServer.render_loop_enabled = false
 	main.go(o["open"], p)
 	var tree := main.get_tree()
@@ -73,6 +73,10 @@ func run(main: Node, dir: String) -> void:
 		var tour = load("res://tools/company_tour.gd").new()
 		add_child(tour)
 		tour.tour(main.current, p["company"])
+	if p.has("hearts"):
+		var tour = load("res://tools/hearts_tour.gd").new()
+		add_child(tour)
+		tour.tour(main.current, p["hearts"])
 	if p.has("answers"):
 		_answer(main, p["answers"])
 	if o["call"] != "":
