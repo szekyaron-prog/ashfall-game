@@ -5,7 +5,8 @@ extends RefCounted
 
 ## Lengths and girths against the human body. h: everything; legs, arms, torso, neck: lengths;
 ## wide: hips and trunk; deep: trunk front to back; belly; shoulders: how far apart; limb: thickness
-## of arms and legs; head, hands, feet: sizes.
+## of arms and legs; head, hands, feet: sizes. A person's own build can also have muscle (0 to 1): stronger
+## shoulders, arms, back and legs, a flat waist, and muscles that show on bare skin.
 const BUILD := {
 	"clank": {"h": 1.03, "shoulders": 1.12, "limb": 0.94, "deep": 1.06},
 	"drakona": {"h": 1.08, "shoulders": 1.10, "limb": 1.10, "deep": 1.08, "neck": 1.12, "hands": 1.08},
@@ -32,6 +33,11 @@ const BUILD := {
 	"skykin": {"h": 1.03, "wide": 0.90, "deep": 0.92, "limb": 0.88, "neck": 1.08},
 	"tidekin": {"h": 1.01, "wide": 0.98, "limb": 0.98, "neck": 1.06},
 }
+
+## Ancestries whose women have a fuller figure than the plain body: how far it is pushed out, in metres (Figure).
+const FULLER := {"infernis": {"chest": 0.036, "seat": 0.032, "hips": 0.012}}
+## Painted skins that show the muscles of a strong build; fur, scale and stone hide them.
+const BARE_SKIN := ["Human", "Old", "Weathered", "Infernal", "Orcish", "Sky", "Tide"]
 
 ## skin: which painted skin; eyes: iris; brows, hair: false where none grow.
 const KIND := {
@@ -62,7 +68,16 @@ static func kind(anc: String, what: String, other: Variant) -> Variant:
 
 const P := "mixamorig_"
 
-## Bone scales for an ancestry's build with a person's own on top.
+## What Figure does to everything this person wears and is: a fuller figure, muscles, or nothing.
+static func curves(anc: String, sex: String, own: Dictionary) -> Dictionary:
+	var how: Dictionary = FULLER.get(anc, {}).duplicate() if sex == "female" else {}
+	var strong := clampf(float(own.get("muscle", 0.0)), 0.0, 1.0)
+	if strong > 0.0:
+		how["muscle"] = snappedf(strong, 0.05)
+		how["sex"] = sex
+	return how
+
+
 ## Character creation's sliders (0 to 1, the middle is the ancestry's own) as a build.
 static func figure(shape: Dictionary) -> Dictionary:
 	if shape.is_empty():
@@ -80,11 +95,17 @@ const EYE_COLORS := {"brown": "#5a3a20", "hazel": "#7a6a34", "green": "#4f7a4a",
 	"violet": "#7a5a9a", "red": "#a02a1e", "cat": "#a8a03a", "goat": "#b08a3a", "lizard": "#c0641e", "frog": "#b0902a"}
 
 
+## Bone scales for an ancestry's build with a person's own on top.
 static func bones(anc: String, sex: String, own: Dictionary) -> Dictionary:
 	var b := {}
 	var race: Dictionary = BUILD.get(anc, {})
 	for k in ["h", "legs", "arms", "torso", "neck", "wide", "deep", "belly", "shoulders", "limb", "head", "hands", "feet"]:
 		b[k] = float(race.get(k, 1.0)) * float(own.get(k, 1.0))
+	var strong := clampf(float(own.get("muscle", 0.0)), 0.0, 1.0)
+	b["shoulders"] *= 1.0 + 0.04 * strong
+	b["limb"] *= 1.0 + 0.05 * strong
+	b["neck"] *= 1.0 - 0.02 * strong
+	b["belly"] *= 1.0 - 0.02 * strong
 	var h: float = b["h"]
 	var s := {}
 	var put := func(n: String, v: Vector3) -> void: s[P + n] = v * h

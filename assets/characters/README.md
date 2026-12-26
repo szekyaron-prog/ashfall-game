@@ -16,6 +16,7 @@ Universal Base Characters, Modular Character Outfits (Fantasy) and Universal Ani
 | `Wear_War_{Sex}.glb` | spiked, gilt and round shoulders, helms, gauntlets, tassets, torn surcoats, robes and cloaks, hoods, masks, relics | `arms.py [Sex]` |
 | `Weapon_{id}.glb` | weapons by game id | older, by hand |
 | `tex/` | skins (`skin.py [Kind...]`), eyes, strands, materials (`eyes.py`, `strands.py`, `stuff.py` DIR) | |
+| `tex/Muscle_{Sex}_*` | relief and shadows of the muscles of a strong build (`"build": {"muscle": 0 to 1}`), laid over any bare skin | `muscle.py` |
 
 `scripts/people.gd` says which ancestry has which build, skin and eyes, and what the outfits are made of.
 `scripts/cast.gd` has everyone the player meets. `scripts/hero_model.gd` puts a person together.
