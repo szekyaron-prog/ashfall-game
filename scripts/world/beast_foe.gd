@@ -42,6 +42,7 @@ func reach_to(_t: Fighter) -> float:
 
 func walk(way: PackedVector2Array, speed: float = 0.0) -> void:
 	beast.play("")
+	walking += 1
 	for p in way:
 		beast.go(p, speed if speed > 0.0 else 4.6)
 		var t := 0.0
@@ -50,7 +51,10 @@ func walk(way: PackedVector2Array, speed: float = 0.0) -> void:
 			t += w.get_process_delta_time()
 			at = beast.flat()
 	beast.stop()
+	while beast.speed > 0.0:      # it runs out, still in its own turn
+		await w.tick
 	at = beast.flat()
+	walking -= 1
 
 
 func swing(kind: String = "") -> void:

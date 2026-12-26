@@ -1,6 +1,7 @@
 shader_type spatial;
 // Everything cut, split or laid by hand in the village. Vertex colour carries the piece's own shade, alpha how sheltered it is.
 render_mode cull_disabled;
+#include "res://shaders/cut.gdshaderinc"
 uniform sampler2D albedo_t : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_t : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rough_t : repeat_enable, filter_linear_mipmap;
@@ -22,6 +23,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cut_away(wp, cut_at.y, 1.0, 0.42, FRAGCOORD.xy, IN_SHADOW_PASS)) { discard; }
 	vec2 uv = UV * scale;
 	vec3 a = texture(albedo_t, uv).rgb;
 	a = mix(a, vec3(dot(a, vec3(0.33))), grey) * tint * COLOR.rgb * 1.6;

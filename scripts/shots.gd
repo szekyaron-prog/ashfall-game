@@ -27,6 +27,7 @@ func run(main: Node, dir: String) -> void:
 		["03_load", "load", {}],
 		["04_options", "options", {}],
 		["05_path", "path", {}],
+		["05_view", "view", {}],
 		["06_create_ancestry", "create", {"path": "Strenuous", "fresh": true}],
 	]
 	for s in steps:

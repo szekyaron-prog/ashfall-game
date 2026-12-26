@@ -1,5 +1,6 @@
 shader_type spatial;
 // Bark that varies from tree to tree, darkens when wet and grows moss on upward and shaded sides.
+#include "res://shaders/cut.gdshaderinc"
 uniform sampler2D albedo_t : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_t : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_t : repeat_enable, filter_linear_mipmap;
@@ -19,6 +20,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cut_away(wp, MODEL_MATRIX[3].y, 2.4, 1.0, FRAGCOORD.xy, IN_SHADOW_PASS)) { discard; }
 	vec2 uv = UV * scale;
 	vec3 a = texture(albedo_t, uv).rgb;
 	a = mix(vec3(dot(a, vec3(0.33))), a, 0.65) * tint * mix(0.6, 1.25, vary);

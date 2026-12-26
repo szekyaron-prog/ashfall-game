@@ -10,7 +10,7 @@ var sel = 1
 
 
 func choose(i: int) -> void:
-	Game.go("intro", {"path": PATHS[i][0]})
+	Game.go("view", {"path": PATHS[i][0]})
 
 
 static func arch(r: Rect2, inset: float) -> PackedVector2Array:
