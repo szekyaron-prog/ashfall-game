@@ -114,7 +114,10 @@ func _slept() -> bool:
 # ---------------- the people ----------------
 ## Someone in their own place by the fire.
 func _settle_in(id: String) -> void:
-	var a := _person(Party.look(state, id))
+	var c := Party.look(state, id)
+	if c.has("at_camp") and Party.worn(state, id, "body") == "":      # out of the leathers, unless there is armor
+		c["outfit"] = c["at_camp"]
+	var a := _person(c)
 	var at: Vector2 = camp.spots[id]
 	a.snap(land.at3(at), atan2(Ground.C.x - at.x, Ground.C.y - at.y))
 	a.pose(camp_pose(id), 0.0)

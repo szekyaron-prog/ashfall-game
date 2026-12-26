@@ -792,7 +792,8 @@
     "Cheekbones_High": 0.3
    },
    "build": {
-    "shoulders": 1.02
+    "shoulders": 1.02,
+    "muscle": 1.0
    },
    "outfit": [
     [

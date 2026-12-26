@@ -73,6 +73,49 @@ func love() -> void:
 	await nights()
 
 
+## Sabeth's own cards on two bandits: each has to do what it says.
+func fight() -> void:
+	var f := _bandits()
+	Fight.by_itself = false
+	f.begin()
+	for id in ["witchfire", "set_imps", "hold_still", "set_imps", "witchfire", "hold_still"]:
+		await _sabeths_turn(f)
+		if not f.on:
+			break
+		var u: Ally = f.cur
+		u.state["hope"] = 5
+		u.state["stress"] = 0
+		var why: String = f.moves().filter(func(m): return m["id"] == id)[0]["why"]
+		var n: Foe = f.aim
+		var hp := n.health() if n.has_method("health") else -1
+		await f.act(id)
+		see(why == "", "%s on %s: %s, %s, held %s, open %s, stress %s" % [id, n.title, hp, n.health() if n.has_method("health") else -1, n.has("restrained"), n.has("vulnerable"), u.state["stress"]])
+		f.end_turn()
+	Fight.by_itself = true
+	await get_tree().create_timer(2.0).timeout
+	see(w.people.values().all(is_instance_valid), "nobody is left behind")
+
+
+func _bandits() -> Fight:
+	var f := Fight.new()
+	f.setup(w)
+	f.arena = w.pos + Vector2(0, -7)
+	f.radius = 12.0
+	for i in 2:
+		var at: Vector2 = w.land.settle(w.pos + Vector2(-1.5 + 3.0 * i, -7))
+		var a := Hearts.person(w, "berrin", at, 0.0, "guard")
+		f.foe("bandit", a, {"name": "Bandit %d" % (i + 1), "hp": 30})
+	w.fight = f
+	return f
+
+
+func _sabeths_turn(f: Fight) -> void:
+	while f.on and not (f.choosing and f.cur is Ally and f.cur.id == "sabeth"):
+		if f.choosing:
+			f.end_turn()
+		await get_tree().process_frame
+
+
 # ---------------- pictures ----------------
 var dir := ""
 

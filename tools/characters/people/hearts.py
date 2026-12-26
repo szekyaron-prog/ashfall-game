@@ -56,7 +56,7 @@ def make(sex="Female"):
     T.add("Corset", lacing(T, cor[0], .013, under - .030, waist - .050, 11, .024, -1))
     for y in np.linspace(under - .045, waist - .060, 5):  # clasps down the front
         for s in (1, -1):
-            c = on_front(T, [[s * .007, y]], .024)[0]; T.add("Corset", follow(T, rock(c, [.0055, .0042, .0026], 5, "Brass"), cor[0]))
+            c = on_front(T, [[s * .007, y]], .024)[0]; T.add("Corset", follow(T, rock(c, [.0055, .0042, .0026], 5, "Plate"), cor[0]))
     n, m = 64, 150
     for i, (y1, flare, grow, deep, cnt) in enumerate(((ankle + .02, .150, .013, .10, 14), (knee - .06, .115, .017, .42, 22))):
         d = T.skirt(waist - .010 - .012 * i, y1, "Wool", flare, 13 - 2 * i, .13, grow=grow, n=n, m=m, seed=12 + i, parts=None if i == 0 else (.50, 2 * np.pi - .50)); T.add("Gown", tear(d, n, tatter(m + 1, 90 + i, deep, cnt, .05, .02)))
@@ -65,6 +65,8 @@ def make(sex="Female"):
 
     cloak = T.cloak(ankle + .16, "Wool", .30, off=.040, seed=17, folds=11, deep=.040); d = cloak[0]; v = d["v"]      # close to the shoulders, narrower than a man's
     k = sm(v[:, 1], waist - .05, neck - .06)[:, None]; x = v[:, 0]; v[:, :1] = v[:, :1] * (1 - k) + (np.sign(x) * np.minimum(np.abs(x), .105 + .060 * np.tanh(np.maximum(np.abs(x) - .105, 0) / .060)))[:, None] * k
+    v[:, 1] -= .050 * sm(np.abs(v[:, 0]), .07, .16) * k[:, 0]
+    for e in cloak[2:]: e["mat"] = "Plate"
     d["n"] = M.normals(v, d["f"]); d["n"] *= -np.sign(d["n"][:, 2].mean()); T.add("Cloak", [tear(d, 40, tatter(72, 41, .38, 20))] + cloak[1:])
 
     # ---- Ilka
@@ -79,10 +81,10 @@ def make(sex="Female"):
     belt = T.shell(lambda c: ring(c, waist - .026, waist + .022), .021, "Leather", 10, .0030, scale=.10, drape=True); T.add("Belt", belt)
     c = on_front(T, [[0, waist]], .027)[0]; q = np.linspace(0, 2 * np.pi, 41); p = np.stack([np.cos(q), np.sin(q)], 1); p = np.sign(p) * np.abs(p) ** .45
     T.add("Belt", follow(T, tube(np.c_[p[:, 0] * .024, c[1] + p[:, 1] * .027, np.full(41, c[2])], [.0036, .0036], "Brass", 8), belt[0]))
-    T.add("Hips", T.shell(lambda c: ring(c, hip - .035, waist - .062), .012, "Wool", 8, .0035, wrinkle=.002))       # a cloth wound round the hips, over the top of the trousers
-    low = T.shell(lambda c: ring(c, waist - .112, waist - .070), .0165, "Leather", 8, .0028, scale=.10); T.add("Hips", low)
+    T.add("Hips", T.skirt(waist - .040, hip - .062, "Wool", .030, 5, .03, grow=.030, n=14, ragged=.012, seed=4)); T.add("Hips", T.skirt(waist - .040, hip - .125, "Wool", .036, 3, .05, grow=.035, n=16, m=40, parts=(.75, 1.75), ragged=.02, seed=9))       # a cloth wound round the hips, over the top of the trousers
+    low = T.shell(lambda c: ring(c, waist - .098, waist - .036), .036, "Leather", 8, .0028, scale=.10); T.add("Hips", low)
     z = low[0]["v"]; z = z[(np.abs(z[:, 0]) < .02)][:, 2].max() + .003
-    T.add("Hips", follow(T, tube(np.c_[p[:, 0] * .022, waist - .091 + p[:, 1] * .024, np.full(41, z)], [.0034, .0034], "Brass", 8), low[0]))
+    T.add("Hips", follow(T, tube(np.c_[p[:, 0] * .022, waist - .067 + p[:, 1] * .024, np.full(41, z)], [.0034, .0034], "Brass", 8), low[0]))
     chest = lambda c: (ax(c) < sx - .010) & (c[:, 1] > under - .012) & (c[:, 1] < bust + .058 + .12 * np.clip(ax(c) - .04, 0, .1)) & ~((ax(c) > sx - .018) & (c[:, 1] > bust + .05))
     wrap = T.shell(lambda c: chest(c) | ((ax(c) > sx - .075) & (ax(c) < sx - .032) & (c[:, 1] > bust)), .0085, "Wool", 8, .0030, wrinkle=.001, drape=True)
     d = wrap[0]; v = d["v"]; k = v[:, 1] + .22 * v[:, 0] * np.sign(v[:, 2]); f = (k / .021) % 1        # wound round and round

@@ -686,10 +686,14 @@ func tint(skin: Color, hair: Color, _ref: Color = Color.WHITE) -> void:
 		if skin_mats[i].resource_name == "Fur":   # strands are painted white
 			skin_mats[i].albedo_color = Color(skin.r * 1.15, skin.g * 1.15, skin.b * 1.15)
 		else:
-			skin_mats[i].albedo_color = skin_base[i] * _tone(skin, ref)
+			skin_mats[i].albedo_color = skin_base[i] * _tone(skin, TAIL if skin_mats[i].resource_name == "Hide" and ancestry == "infernis" else ref)
 	for i in hair_mats.size():
 		var k := 1.7 if hair_mats[i].resource_name == "Strands" else 0.9
 		hair_mats[i].albedo_color = hair_base[i] * Color(hair.r * k, hair.g * k, hair.b * k).clamp(Color(0.03, 0.028, 0.026), Color(2.2, 2.2, 2.2))
+
+
+## The tail of an infernis is brown hide, not their red painted skin.
+const TAIL := Color(0.78, 0.68, 0.6)
 
 
 ## Nothing in this world is bright: the further a tone is from the painted skin, the more it is greyed.

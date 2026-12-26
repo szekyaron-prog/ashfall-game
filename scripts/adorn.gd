@@ -31,14 +31,14 @@ static func _brow_chain(n: Node3D) -> void:
 	var last := Vector3.ZERO
 	for i in 25:
 		var a := lerpf(-1.75, 1.75, i / 24.0)
-		var p := Vector3(sin(a) * 0.0775, 0.128 + 0.012 * absf(sin(a)) - 0.012 * exp(-a * a * 10.0), 0.012 + cos(a) * 0.1)
+		var p := Vector3(sin(a) * 0.0775, 0.164 + 0.006 * absf(sin(a)) - 0.012 * exp(-a * a * 10.0), 0.008 + cos(a) * 0.098)
 		if i > 0:
 			Kit.beam(n, last, p, 0.0011, metal, 5)
 		last = p
 	var stone := Kit.mat(Color(0.03, 0.004, 0.016), 0.08, 0.2)
-	Kit.ball(n, 0.0065, Vector3(0, 0.108, 0.117), stone, Vector3(0.75, 1.25, 0.55))
+	Kit.ball(n, 0.0065, Vector3(0, 0.144, 0.108), stone, Vector3(0.75, 1.25, 0.55))
 	for k in [-1.0, 1.0]:
-		Kit.ball(n, 0.0032, Vector3(0.026 * k, 0.124, 0.109), stone, Vector3(0.8, 1.2, 0.6))
+		Kit.ball(n, 0.0032, Vector3(0.026 * k, 0.161, 0.103), stone, Vector3(0.8, 1.2, 0.6))
 
 
 # ---------------- wings ----------------
