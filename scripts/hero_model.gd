@@ -226,6 +226,7 @@ func _fit(m: MeshInstance3D, file: String, on: String = "") -> void:
 	m.custom_aabb = BOUNDS
 	if m.skin == null:
 		return
+	m.mesh = Figure.of(m.mesh, People.curves(ancestry, body_type, build), file.begins_with("Parts"))
 	var key := "%s|%s|%s|%s" % [file, body_type, m.name, on + _build_key]
 	if not _skins.has(key):
 		var s := m.skin.duplicate() as Skin
@@ -517,9 +518,25 @@ func _skin_mat(kind: String, part: String) -> StandardMaterial3D:
 		m.emission_enabled = true
 		m.emission_texture = glow
 		m.emission_energy_multiplier = 2.2
+	if part == "body" and kind in People.BARE_SKIN:
+		_put_muscle(m)
 	skin_mats.append(m)
 	skin_base.append(Color.WHITE)
 	return m
+
+
+## A strong build shows on the skin too: relief and shadows of the muscles, laid over it as far as they go.
+func _put_muscle(m: StandardMaterial3D) -> void:
+	var much := clampf(float(build.get("muscle", 0.0)), 0.0, 1.0)
+	if much <= 0.0:
+		return
+	var how_much := Image.create(4, 4, false, Image.FORMAT_L8)
+	how_much.fill(Color(much, much, much))
+	m.detail_enabled = true
+	m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.detail_mask = ImageTexture.create_from_image(how_much)
+	m.detail_albedo = _tex("Muscle_%s_shade" % body_type.capitalize())
+	m.detail_normal = _tex("Muscle_%s_normal" % body_type.capitalize())
 
 
 ## Fur and hide have the colour of the skin, horn and iron their own.
