@@ -62,6 +62,7 @@ func load_zone(_z: String) -> void:
 	zone = "village"
 	state["zone"] = zone
 	tale = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/dunmarrow.json"))
+	Byways.words(tale)
 	lines = lines.merged(tale["narration"])
 	lines["end_title"] = tale["narration"]["v_end_title"]
 	lines["end_text"] = tale["narration"]["v_end_text"]
@@ -85,6 +86,7 @@ func load_zone(_z: String) -> void:
 	film_talks()
 	redress()
 	_dress_village()
+	Byways.settle_up(self)
 	_eyes_adjust()
 	if night:
 		_evening()
@@ -288,7 +290,7 @@ func _talk(id: String) -> void:
 		var fresh := []   # what the player found out opens these: they come first
 		for i in o["topics"].size():
 			var t: Dictionary = o["topics"][i]
-			var key := "asked_%s_%d" % [id, i]
+			var key := "asked_%s_%s" % [id, t.get("key", str(i))]
 			if (flag(key) and not t.get("again", false)) or not _open(t) or (t.get("until", "") == "bell" and night):
 				continue
 			(fresh if t.has("need") else open).append([fill(t["ask"]), t["lines"], t, key])

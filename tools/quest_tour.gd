@@ -109,10 +109,10 @@ func _journal() -> void:
 	for q in quests:
 		var now := ""
 		if w.holds(q["done"]):
-			now = "DONE: " + (q["done_text"] if q["done_text"] is String else q["done_text"].filter(func(d): return w.holds(d["when"]))[0]["text"])
-		elif w.holds(q["when"]):
+			now = "DONE: " + (q["done_text"] if q["done_text"] is String else q["done_text"].filter(func(d): return not d.has("when") or w.holds(d["when"]))[0]["text"])
+		elif w.holds(q.get("when", "")):
 			for s in q["stages"]:
-				if w.holds(s["when"]) and not w.holds(s["until"]):
+				if (not s.has("when") or w.holds(s["when"])) and not w.holds(s["until"]):
 					now = s["hint"]
 					break
 			if now == "":

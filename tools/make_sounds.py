@@ -407,6 +407,22 @@ def growl():
 
 
 @sound
+def howl():
+    """Three wolves, one after the other, a long way off."""
+    out = np.zeros(int(6.4 * SR))
+    for at, f, d, g, seed in ((0.0, 392, 3.6, 1.0, 91), (1.3, 330, 3.4, .55, 92), (2.5, 466, 3.0, .4, 93)):
+        t = t_(d)
+        rise = 0.62 + 0.38 * np.clip(t / 0.55, 0, 1) ** 0.6
+        fall = 1 - 0.3 * np.clip((t - d * .55) / (d * .45), 0, 1) ** 2
+        f0 = f * rise * fall * (1 + 0.008 * np.sin(2 * np.pi * 4.6 * t) * np.clip(t - .8, 0, 1)) * (1 + 0.01 * slow(d, seed, 3, -1, 1)[:len(t)])
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        x = np.sin(ph) + .34 * np.sin(2 * ph + .4) + .13 * np.sin(3 * ph) + .05 * np.sin(4 * ph)
+        x += .05 * band(noise(d, seed + 9), 500, 2200)[:len(t)]
+        add(out, x * env(d, .35, 1.3) [:len(t)] * g, at)
+    return reverb(out, 2.6, .6, 94, 2600), 0.7
+
+
+@sound
 def tail_slam():
     d = 1.6
     t = t_(d)
@@ -561,6 +577,31 @@ def _knock(f, seed, soft):
 SOUNDS["dice_knock1"] = lambda: _knock(640, 1201, 0.0)
 SOUNDS["dice_knock2"] = lambda: _knock(530, 1202, 0.3)
 SOUNDS["dice_knock3"] = lambda: _knock(760, 1203, 0.6)
+
+
+@sound
+def crow():
+    """Three rough caws, each falling a little."""
+    out = np.zeros(int(SR * 1.5))
+    for i, (at, f, g) in enumerate([(0.0, 610, 1.0), (0.42, 590, 0.9), (0.86, 560, 0.75)]):
+        t = t_(0.3)
+        env = np.minimum(t / 0.02, 1) * np.clip((0.3 - t) / 0.12, 0, 1)
+        ph = 2 * np.pi * np.cumsum(f * (1.08 - 0.5 * t) * (1 + 0.05 * np.sign(np.sin(2 * np.pi * 74 * t)))) / SR
+        src = sum(np.sin(k * ph) / k ** 0.6 for k in range(1, 12)) * (0.6 + 0.4 * np.sin(2 * np.pi * 74 * t))
+        src += 1.4 * noise(0.3, 900 + i)
+        add(out, band(src, 700, 3600) * env, at, g)
+    return out, 0.6
+
+
+@sound
+def mare_bell():
+    """A small dull brass bell on a harness: two or three knocks."""
+    out = np.zeros(int(SR * 1.8))
+    for at, g in [(0.0, 1.0), (0.31, 0.55), (0.5, 0.3)]:
+        t = t_(1.2)
+        s = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in [(883, 1.0, 5.5), (1421, 0.7, 7), (2317, 0.45, 10), (3190, 0.25, 15), (4630, 0.12, 24)])
+        add(out, s * np.minimum(t / 0.002, 1), at, g)
+    return out, 0.6
 
 
 def write(name):

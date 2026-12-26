@@ -1,0 +1,20 @@
+{
+"_about": "Growing stronger, after Daggerheart's levels, but paid for with XP (Áron's rule). xp: XP in all needed for level 2, 3, ...; how many entries there are is the highest level of the chapters so far. give: what an advancement does. most: how often one can take it in levels 2 to 4. companions: what each of them picks on their own, level by level; they are always of the player's level. old: XP for what was done in a game saved before there was any, by flag.",
+"xp": [100, 400],
+"advancements": [
+	{"id": "traits", "name": "Sharper", "text": "+1 to two different traits. A trait raised once can't be raised again before level 5.", "most": 3},
+	{"id": "hp", "name": "Harder to Kill", "text": "One more Hit Point.", "most": 2},
+	{"id": "stress", "name": "Steadier Nerves", "text": "One more Stress slot.", "most": 2},
+	{"id": "evasion", "name": "Quicker Feet", "text": "+1 to Evasion.", "most": 1},
+	{"id": "card", "name": "Deeper Study", "text": "One more card, besides the one every level brings.", "most": 1}
+],
+"companions": {
+	"marta": [{"picks": ["traits", "hp"], "traits": ["agility", "instinct"], "cards": ["ferocity"]}, {"picks": ["evasion", "stress"], "cards": ["corrosive_projectile"]}],
+	"oswin": [{"picks": ["traits", "hp"], "traits": ["strength", "presence"], "cards": ["healing_hands"]}, {"picks": ["hp", "stress"], "cards": ["lean_on_me"]}],
+	"ismay": [{"picks": ["hp", "traits"], "traits": ["strength", "finesse"], "cards": ["body_basher"]}, {"picks": ["hp", "evasion"], "cards": ["versatile_fighter"]}],
+	"nettle": [{"picks": ["traits", "evasion"], "traits": ["finesse", "agility"], "cards": ["troublemaker"]}, {"picks": ["hp", "stress"], "cards": ["chokehold"]}],
+	"nine": [{"picks": ["traits", "hp"], "traits": ["knowledge", "instinct"], "cards": ["healing_hands"]}, {"picks": ["hp", "evasion"], "cards": ["norai"]}],
+	"cael": [{"picks": ["traits", "hp"], "traits": ["instinct", "agility"], "cards": ["cinder_grasp"]}, {"picks": ["hp", "stress"], "cards": ["flight"]}]
+},
+"old": [["won", 30, "The Damwright"], ["stag_dead", 60, "The Hollow Stag"], ["g_gang_dead", 30, "The bandit camp"], ["cult_hall", 30, "The cult's hall"], ["cult_cleared", 45, "The Table"]]
+}

@@ -61,10 +61,18 @@ func run(main: Node, dir: String) -> void:
 		var tour = load("res://tools/quest_tour.gd").new()
 		add_child(tour)
 		tour.run(main.current, [int(p["quests"])])
+	if p.has("byways"):
+		var tour = load("res://tools/byways_tour.gd").new()
+		add_child(tour)
+		tour.tour(main.current, p["byways"])
 	if p.has("harrow"):
 		var tour = load("res://tools/harrow_tour.gd").new()
 		add_child(tour)
 		tour.tour(main.current, p["harrow"])
+	if p.has("levels"):
+		var tour = load("res://tools/levels_tour.gd").new()
+		add_child(tour)
+		tour.tour(main.current, p["levels"])
 	if p.has("opening"):
 		var tour = load("res://tools/opening_tour.gd").new()
 		add_child(tour)
