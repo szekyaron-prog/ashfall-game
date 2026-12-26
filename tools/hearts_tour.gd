@@ -152,3 +152,48 @@ func shot_pond() -> void:
 func shot_camp() -> void:
 	for id in Hearts.IDS:
 		await _shoot(id, "camp_" + id)
+
+
+## The bar on every companion's page, from hostile to close.
+func levels() -> void:
+	see(Hearts.of(w.state, "marta") == 2 + 3 + 1, "an older save catches up: %s" % w.state["hearts"])
+	w.mark("cult_freed")
+	see(Hearts.of(w.state, "marta") == 8 and Hearts.stage(w.state, "marta") == "Trusting", "they liked the freeing: %s" % w.state["hearts"])
+	w.test_pick = 0
+	w.choose(["\"What do I get?\""])
+	await get_tree().create_timer(1.0).timeout
+	see(Hearts.of(w.state, "ismay") == 2 - 4 + 2 - 1, "Ismay doesn't like greed: %s" % w.state["hearts"])
+	see(Hearts._noticed(w.state, "ismay").contains("greedy"), Hearts._noticed(w.state, "ismay"))
+	for id in Party.IDS:
+		for n in [-10, -5, -1, 0, 3, 8, 14, 20]:
+			w.state["hearts"][id] = n
+			w.book.open("hero")
+			w.book._turn_to(id)
+			await get_tree().process_frame
+	w.book.close()
+
+
+func shot_bars() -> void:
+	for q in [["ilka", 9], ["marta", 5], ["cael", -7]]:
+		w.state["hearts"][q[0]] = q[1]
+		w.book.open("hero")
+		w.book._turn_to(q[0])
+		await get_tree().create_timer(1.0).timeout
+		await _snap(dir, "page_bar_" + q[0])
+
+
+## Someone who has had enough says so, and leaves if it goes on. Start at a camp with everybody there.
+func cold() -> void:
+	var say := "\"I did what I thought I had to.\""
+	for id in Party.joined(w.state):
+		Hearts._add(w.state, id, -40)
+		see(w.company.offers(id).all(func(q): return q[2].get("place", "") != "camp"), "%s keeps quiet" % id)
+		for n in 2:
+			w.told = false
+			want = [say]
+			w._evening()
+			await get_tree().create_timer(0.2).timeout
+			await _free()
+			see(Party.has(w.state, id) == (n == 0), "%s %s" % [id, "warned" if n == 0 else "left"])
+		see(not w.people.has(id), "%s is not there any more" % id)
+	print("      ", w.state["party"])

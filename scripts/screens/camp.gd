@@ -149,12 +149,15 @@ func _evening() -> void:
 	else:
 		mark("night_" + n["id"])
 		await converse(Party.sheet(n["leaves"])["leaves"]["lines"] if n.has("leaves") else n["lines"])
-		if n.has("choose"):
-			await _follow(n)
+		if n.has("choose") or n.has("parts"):
+			await _follow(n, n["who"][0])
 	busy = false
 
 
 func _tonight() -> Dictionary:
+	var bad := Hearts.strain(self)
+	if not bad.is_empty():
+		return bad
 	for n in Party.data()["nights"]:
 		if flag("night_" + n["id"]):
 			continue

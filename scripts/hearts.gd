@@ -1,14 +1,26 @@
 class_name Hearts
-## What Ilka and Sabeth feel for the player, and the scenes that belong only to them. Their words are in
-## assets/data/hearts.json, which party.gd adds to the companions. How fond they are is in the save:
-## state.hearts = {id: n}. What they are to each other are flags: flirt_ID, love_ID, parted_ID.
+## How every companion feels about the player, and the scenes that belong only to Ilka and Sabeth.
+## It goes down as well as up. Someone gone cold closes up, says so at the camp, and in the end leaves.
 ##
-## An answer may have likes {id: n} and tone, "brave" or ["brave", "playful"]: whoever hears it and likes
-## that kind of answer grows fonder. Everything goes through feel(), and the player is told.
+## The level is in the save, state.hearts = {id: n}, from LOW (hostile) to HIGH (close); STAGES gives it a
+## word and draw_bar() shows it on their page of the book. It changes through
+##   likes {id: n}   on an answer or a topic: exactly this
+##   tone            on an answer: "brave" or ["brave", "playful"]. Whoever hears it and likes or dislikes that
+##                   kind of answer (tastes in hearts.json) goes up or down by one
+##   deeds           flags they have an opinion about, if they were there; own: also if they were not
+## The player is told each time. What Ilka and Sabeth are to the player besides are flags: flirt_ID, love_ID,
+## parted_ID.
 
-const IDS := ["ilka", "sabeth"]
+const IDS := ["ilka", "sabeth"]          # those who can be loved
 const IMPS := ["crumb", "pike", "thursday"]
 const TRUE_FRIEND := 14      # as fond as this, she breaks with her demon for the player
+const LOW := -10
+const HIGH := 20
+const SHUT := -3             # from here down they keep their own business to themselves
+const WARN := -5             # they say at the camp that something is wrong
+const GO := -8               # and leave, if they have said so before
+## From this level on it is called this.
+const STAGES := [[-10, "Hostile"], [-5, "Cold"], [-1, "Wary"], [3, "Friendly"], [8, "Trusting"], [14, "Close"]]
 
 static var _all := {}
 
@@ -19,7 +31,7 @@ static func data() -> Dictionary:
 	return _all
 
 
-# ---------------- fondness ----------------
+# ---------------- how they feel ----------------
 static func of(state: Dictionary, id: String) -> int:
 	return int(state.get("hearts", {}).get(id, 0))
 
@@ -29,44 +41,167 @@ static func met(state: Dictionary, need: Dictionary) -> bool:
 	return need.keys().all(func(id): return of(state, id) >= int(need[id]))
 
 
-static func feel(w: WildScreen, id: String, n: int) -> void:
-	if n == 0:
+static func stage(state: Dictionary, id: String) -> String:
+	if state.get("flags", {}).get("love_" + id, false):
+		return "In love"
+	var out := ""
+	for s in STAGES:
+		if of(state, id) >= int(s[0]):
+			out = s[1]
+	return out
+
+
+static func _add(state: Dictionary, id: String, n: int) -> void:
+	(state.get_or_add("hearts", {}) as Dictionary)[id] = clampi(of(state, id) + n, LOW, HIGH)
+
+
+## {id: n}, and one line on the screen for all of them.
+static func feel(w: WildScreen, sum: Dictionary) -> void:
+	var up := []
+	var down := []
+	for id in sum:
+		var n := int(sum[id])
+		if n == 0:
+			continue
+		var was := stage(w.state, id)
+		_add(w.state, id, n)
+		var who: String = w.shown_name(id) if not w.flag("joined_" + id) else Party.called(id)
+		(up if n > 0 else down).append(who)
+		w.company.felt.emit(id, n)
+		if stage(w.state, id) != was and w.flag("joined_" + id):
+			w.company.warmed.emit(id, stage(w.state, id))
+	var hud: Variant = w.get("talk_hud")      # the signs at the top left, where there are any
+	if hud:
+		for id in sum:
+			hud.approve(w.shown_name(id) if not w.flag("joined_" + id) else Party.called(id), int(sum[id]))
 		return
-	(w.state.get_or_add("hearts", {}) as Dictionary)[id] = maxi(0, of(w.state, id) + n)
-	w.note("%s %s that" % [w.shown_name(id) if w.people.has(id) else w.company.named(id), "liked" if n > 0 else "didn't like"])
-	w.company.felt.emit(id, n)
+	var said := []
+	if not up.is_empty():
+		said.append("%s liked that" % _and(up))
+	if not down.is_empty():
+		said.append("%s didn't like that" % _and(down))
+	if not said.is_empty():
+		w.note(". ".join(said))
 
 
-## Who hears what the player says: the one spoken to, if it is one of these two, or else whoever walks along.
+static func _and(names: Array) -> String:
+	return names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " and " + names[-1]
+
+
+## Who hears what the player says: a companion spoken to hears it alone, or else whoever walks along.
 static func _hear(w: WildScreen, with: String) -> Array:
-	return [with] if with in IDS else IDS.filter(func(id): return id in Party.active(w.state))
+	return [with] if with in Party.IDS else Party.active(w.state).duplicate()
 
 
-## What they make of an answer or a deed: {likes, tone}.
+## What they make of an answer or a topic: {likes, tone}.
 static func judge(w: WildScreen, o: Dictionary, with: String = "") -> void:
 	var sum := {}
 	for id in o.get("likes", {}):
 		sum[id] = int(o["likes"][id])
 	var tones: Array = o["tone"] if o.get("tone") is Array else ([o["tone"]] if o.has("tone") else [])
-	for id in _hear(w, with):
-		if tones.any(func(t): return t in data()["loves"][id]):
-			sum[id] = int(sum.get(id, 0)) + 1
-	for id in sum:
-		feel(w, id, sum[id])
+	for id in _hear(w, with) if not tones.is_empty() else []:
+		var taste: Dictionary = data()["tastes"][id]
+		for t in tones:
+			var n := int(t in taste["likes"]) - int(t in taste["dislikes"])
+			if n != 0:
+				sum[id] = clampi(int(sum.get(id, 0)) + n, -3, 3)
+				((w.state.get_or_add("tastes", {}) as Dictionary).get_or_add(id, {}) as Dictionary)[t] = n
+	feel(w, sum)
 
 
-## An answer given in some other conversation, known by its words.
+## An answer given somewhere else in the game, known by its words.
 static func heard(w: WildScreen, text: String) -> void:
 	if data()["heard"].has(text):
 		judge(w, {"tone": data()["heard"][text]}, w.partner_id())
 
 
-## A flag was set that they have an opinion about. Only if they were there.
+## A flag was set that they have an opinion about.
 static func deed(w: WildScreen, k: String) -> void:
+	var sum: Dictionary = (data()["own"].get(k, {}) as Dictionary).duplicate()
 	var o: Dictionary = data()["deeds"].get(k, {})
 	for id in o:
 		if id in Party.active(w.state):
-			feel(w, id, int(o[id]))
+			sum[id] = int(sum.get(id, 0)) + int(o[id])
+	if k.begins_with("joined_") and k.trim_prefix("joined_") in Party.IDS:
+		_add(w.state, k.trim_prefix("joined_"), 2)      # coming along says it already
+	if k.begins_with("asked_") and w.zone == "camp":      # an evening's talk
+		var id := k.get_slice("_", 1)
+		if id in Party.IDS and not id in IDS:
+			sum[id] = int(sum.get(id, 0)) + 1
+	feel(w, sum)
+
+
+## A save from before there were levels: what the flags tell of the way they came together.
+static func catch_up(state: Dictionary) -> void:
+	if state.has("hearts"):
+		return
+	state["hearts"] = {}
+	var flags: Dictionary = state["flags"]
+	for id in Party.joined(state):
+		var n := 2
+		for k in flags:
+			n += int(data()["own"].get(k, {}).get(id, 0)) + int(data()["deeds"].get(k, {}).get(id, 0))
+		for t in Party.sheet(id)["topics"]:
+			if t.get("place", "") == "camp" and flags.get("asked_%s_%s" % [id, t["id"]], false):
+				n += 1
+		_add(state, id, n)
+
+
+## What someone has to say at the camp when it has gone wrong between them and the player, or {}.
+static func strain(w: WildScreen) -> Dictionary:
+	for id in Party.joined(w.state):
+		if not w.people.has(id):
+			continue
+		var warned: bool = w.flag("night_warn_" + id)
+		if warned and of(w.state, id) <= GO:
+			return {"id": "goes_" + id, "who": [id]}.merged(data()["strain"][id]["goes"])
+		if not warned and of(w.state, id) <= WARN:
+			return {"id": "warn_" + id, "who": [id]}.merged(data()["strain"][id]["warn"])
+	return {}
+
+
+# ---------------- the bar ----------------
+const COLD := Color8(92, 122, 150)
+const WARM := Color8(196, 74, 62)
+
+
+## From hostile on the left to close on the right, filled from the middle outwards.
+static func draw_bar(w: WildScreen, id: String, r: Rect2) -> void:
+	var n := of(w.state, id)
+	var love := stage(w.state, id) == "In love"
+	var col := COLD if n < 0 else Color8(170, 140, 92).lerp(WARM, clampf(n / 14.0, 0.0, 1.0))
+	UI.text(w, "How %s feels about you" % Party.called(id), "fell_i", 22, UI.BONE_DIM, r.position, "tl")
+	UI.text(w, stage(w.state, id), "serif_b", 25, col.lightened(0.35), Vector2(r.end.x, r.position.y - 2), "tr")
+	var at := func(k: float) -> float: return r.position.x + r.size.x * (k - LOW) / float(HIGH - LOW)
+	var y := r.position.y + 40.0
+	var bar := Rect2(r.position.x, y, r.size.x, 12)
+	w.draw_rect(bar, Color(0, 0, 0, 0.6))
+	var a: float = at.call(minf(0, n))
+	w.draw_rect(Rect2(a, y, at.call(maxf(0, n)) - a, 12), col)
+	w.draw_rect(Rect2(a, y, at.call(maxf(0, n)) - a, 4), col.lightened(0.25))
+	UI.rect(w, UI.with_a(UI.BONE, 80), bar, true)
+	for s in STAGES.slice(1):
+		w.draw_rect(Rect2(at.call(s[0]), y, 1, 12), UI.with_a(UI.BONE, 90))
+	UI.diamond(w, Vector2(at.call(n), y + 6), 12, Color8(20, 14, 14))
+	UI.diamond(w, Vector2(at.call(n), y + 6), 9, WARM.lightened(0.2) if love else col.lightened(0.3))
+	UI.text(w, "Hostile", "fell_i", 17, UI.with_a(UI.BONE, 130), Vector2(bar.position.x, y + 19), "tl")
+	UI.text(w, "Close", "fell_i", 17, UI.with_a(UI.BONE, 130), Vector2(bar.end.x, y + 19), "tr")
+	w.tip(Rect2(r.position - Vector2(0, 6), Vector2(r.size.x, 92)), stage(w.state, id), _noticed(w.state, id), "", "How they feel")
+
+
+## What the player has found out about what they like to hear.
+static func _noticed(state: Dictionary, id: String) -> String:
+	var known: Dictionary = state.get("tastes", {}).get(id, {})
+	var good := known.keys().filter(func(t): return int(known[t]) > 0)
+	var bad := known.keys().filter(func(t): return int(known[t]) < 0)
+	if good.is_empty() and bad.is_empty():
+		return "What you say and do changes this. You don't know yet what %s likes to hear." % Party.called(id)
+	var out := []
+	if not good.is_empty():
+		out.append("Likes answers that are %s." % _and(good))
+	if not bad.is_empty():
+		out.append("Doesn't like answers that are %s." % _and(bad))
+	return " ".join(out)
 
 
 # ---------------- scenes ----------------

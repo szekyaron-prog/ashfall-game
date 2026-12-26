@@ -43,7 +43,7 @@ func run(main: Node, dir: String) -> void:
 		p["character"] = cr.c.duplicate(true)
 		cr.free()
 	randomize()
-	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures" or p.has("hearts") and "--cuts" in OS.get_cmdline_user_args():
+	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures":
 		RenderingServer.render_loop_enabled = false
 	main.go(o["open"], p)
 	var tree := main.get_tree()

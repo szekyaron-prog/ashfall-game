@@ -7,7 +7,8 @@ const GAP := 1.35            # metres between one and the next
 const LOST := 15.0           # further behind than this, they catch up out of sight
 const SAY_EVERY := 75.0      # seconds between remarks on the way
 
-signal felt(id: String, amount: int)      # Ilka or Sabeth liked something, or did not
+signal felt(id: String, amount: int)      # someone liked something, or did not
+signal warmed(id: String, stage: String)  # and it has another name now
 
 var w: WildScreen
 var mates := {}              # id -> Actor
@@ -261,7 +262,7 @@ func offers(id: String) -> Array:
 	var last := []
 	for t in all:
 		var key := "asked_%s_%s" % [id, t["id"]]
-		if (w.flag(key) and not t.has("join") and not t.get("again", false)) or not w._open(t) or (t.get("place", "") == "camp" and w.zone != "camp") or nights < int(t.get("rests", 0)):
+		if (w.flag(key) and not t.has("join") and not t.get("again", false)) or not w._open(t) or (t.get("place", "") == "camp" and w.zone != "camp") or nights < int(t.get("rests", 0)) or (t.get("place", "") == "camp" and Hearts.of(w.state, id) <= Hearts.SHUT):
 			continue
 		(last if t.get("last", false) else fresh if t.has("need") or t.has("place") else out).append([w.fill(t["ask"]), t["lines"], t, key])
 	out = fresh + out + last
@@ -287,6 +288,20 @@ func follow_up(t: Dictionary) -> void:
 	if t.has("stay"):
 		Party.stay(w.state, t["stay"])
 		w.note("%s waits at the camp" % Party.called(t["stay"]))
+	if t.has("parts"):
+		var id: String = t["parts"]
+		await w.fade_wait(1.0, 1.2)
+		Party.leave(w.state, id)
+		if w.people.has(id):
+			(w.people[id] as Actor).queue_free()
+			w.people.erase(id)
+		if id == "sabeth":
+			Hearts.send_imps_off(w)
+		w.things = w.things.filter(func(q): return q["id"] != "m_" + id)
+		w.near_thing = null
+		w.note("%s has left you" % Party.called(id))
+		await w.wait(0.6)
+		w.fade_to(0.0, 1.4)
 	if t.has("back"):
 		if Party.full(w.state):
 			var all := Party.active(w.state).duplicate()

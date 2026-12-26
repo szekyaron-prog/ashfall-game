@@ -1,23 +1,699 @@
 {
- "_about": "The two companions who can be loved, Ilka and Sabeth, read by scripts/party.gd (added to companions.json, same format) and scripts/hearts.gd. More than there: heart {id: n}: only from that much affection on. likes {id: n}: they like it, or don't. tone: what kind of answer it is (brave, comforting, helping, playful, scandalous, persuading, or a list); loves says who likes which, and heard gives a tone to answers written elsewhere, by their words. deeds: what they think of things done, by flag. clears: flags taken back. fade: lines said while the screen is dark. event: something scripted in scripts/hearts.gd. last: shown after everything else. calling: what they call their trade. meet.need: they are only there once this flag is set. Flags: flirt_ID (there is something), love_ID (together), parted_ID (it is over, or never will be). dreams: Sabeth's visits, one for a night at the camp: choose, then what follows whatever was answered. people: looks of those who only appear in these stories. Nobody but the player may call Sabeth by her real name, and it is never written down.",
- "loves": {
-  "ilka": [
-   "brave",
-   "helping",
-   "comforting"
-  ],
-  "sabeth": [
-   "brave",
-   "comforting",
-   "playful",
-   "scandalous",
-   "persuading"
-  ]
+ "_about": "The two companions who can be loved, Ilka and Sabeth, read by scripts/party.gd (added to companions.json, same format) and scripts/hearts.gd. More than there: heart {id: n}: only from that much affection on. likes {id: n}: they like it, or don't. tone: what kind of answer it is (brave, comforting, helping, playful, scandalous, persuading, honest, lying, cruel, greedy, or a list); tastes says who likes and dislikes which, and heard gives a tone to answers written elsewhere, by their words. deeds: what they think of things done, by flag, if they were walking along; own: also if they were not. strain: what a companion says at the camp when things have gone cold, and when they leave (parts: who leaves). clears: flags taken back. fade: lines said while the screen is dark. event: something scripted in scripts/hearts.gd. last: shown after everything else. calling: what they call their trade. meet.need: they are only there once this flag is set. Flags: flirt_ID (there is something), love_ID (together), parted_ID (it is over, or never will be). dreams: Sabeth's visits, one for a night at the camp: choose, then what follows whatever was answered. people: looks of those who only appear in these stories. Nobody but the player may call Sabeth by her real name, and it is never written down.",
+ "strain": {
+  "marta": {
+   "warn": {
+    "lines": [
+     [
+      "marta",
+      "Sit down a minute. I'm going to say this once, I hate saying things twice."
+     ],
+     [
+      "marta",
+      "I've worked with bad people. I know what it smells like when it starts. And I'm smelling it, and it's you."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "marta",
+        "Huh. All right."
+       ],
+       [
+        "marta",
+        "Don't be sorry at me. Just do the next one better."
+       ]
+      ],
+      "likes": {
+       "marta": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "marta",
+        "Yeah. I've said that. I said it eleven times."
+       ]
+      ],
+      "likes": {
+       "marta": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "marta",
+        "Fine."
+       ],
+       [
+        "",
+        "She's packed in the time it takes to say it."
+       ]
+      ],
+      "parts": "marta"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "marta",
+      "I'm off. I left you half the arrows."
+     ],
+     [
+      "marta",
+      "Don't thank me. I nearly didn't."
+     ]
+    ],
+    "parts": "marta"
+   }
+  },
+  "oswin": {
+   "warn": {
+    "lines": [
+     [
+      "oswin",
+      "Can I be a priest for a moment? Only a moment, I'm not good at it."
+     ],
+     [
+      "oswin",
+      "I've started praying for you. By name. I don't do that when things are going well."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "oswin",
+        "Oh. Well! That's... yes. People don't usually say it that quickly."
+       ],
+       [
+        "oswin",
+        "I'll keep praying, though. I've got into the habit."
+       ]
+      ],
+      "likes": {
+       "oswin": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "oswin",
+        "I know you did. That's exactly what frightens me, my friend. So did I."
+       ]
+      ],
+      "likes": {
+       "oswin": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "oswin",
+        "Yes. Yes, I suppose that's fair."
+       ],
+       [
+        "",
+        "He forgets his hat. He comes back for it, and nobody says anything."
+       ]
+      ],
+      "parts": "oswin"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "oswin",
+      "I've been awake all night working out a speech, and it's gone."
+     ],
+     [
+      "oswin",
+      "I held somebody's cup once and kept quiet. I can't do it again. I'm sorry."
+     ]
+    ],
+    "parts": "oswin"
+   }
+  },
+  "ismay": {
+   "warn": {
+    "lines": [
+     [
+      "ismay",
+      "I've made you some soup. It's not because I'm pleased with you."
+     ],
+     [
+      "ismay",
+      "You frighten me a bit. I lived next to a barn for nine years, I don't frighten easily. I thought you should know."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "ismay",
+        "There. That wasn't so hard, was it?"
+       ],
+       [
+        "ismay",
+        "Eat your soup."
+       ]
+      ],
+      "likes": {
+       "ismay": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "ismay",
+        "I'm sure you did. Eat your soup."
+       ]
+      ],
+      "likes": {
+       "ismay": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "ismay",
+        "Oh. Right."
+       ],
+       [
+        "",
+        "She washes the pot first."
+       ]
+      ],
+      "parts": "ismay"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "ismay",
+      "I've put your mending on the line. It's all done."
+     ],
+     [
+      "ismay",
+      "I'm going now, love. I don't want to be here for the next thing."
+     ]
+    ],
+    "parts": "ismay"
+   }
+  },
+  "nettle": {
+   "warn": {
+    "lines": [
+     [
+      "nettle",
+      "So, funny story, I've counted the money and I've counted the exits."
+     ],
+     [
+      "nettle",
+      "I'm joking. No, I'm not. I always know where the exits are, but I'd stopped looking at them. And now I'm looking at them again."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "nettle",
+        "You are? Really? Nobody ever says that to me. They say where's my purse."
+       ],
+       [
+        "nettle",
+        "Okay. I'll stop looking. I'll look less."
+       ]
+      ],
+      "likes": {
+       "nettle": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "nettle",
+        "Sure. Everybody's got a reason. I've got about forty."
+       ]
+      ],
+      "likes": {
+       "nettle": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "nettle",
+        "I was going anyway! I was already going!"
+       ],
+       [
+        "",
+        "She wasn't. She'd just put her boots by the fire."
+       ]
+      ],
+      "parts": "nettle"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "nettle",
+      "This isn't me leaving, I'm just going to have a look at something."
+     ],
+     [
+      "",
+      "Her blanket's gone in the morning. So is yours."
+     ]
+    ],
+    "parts": "nettle"
+   }
+  },
+  "nine": {
+   "warn": {
+    "lines": [
+     [
+      "nine",
+      "I have made a list of your decisions. I did not enjoy making it."
+     ],
+     [
+      "nine",
+      "I once obeyed someone for two hundred and six years. I should like to be more careful this time."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "nine",
+        "Thank you. I will write that down next to the others. It improves the page."
+       ]
+      ],
+      "likes": {
+       "nine": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "nine",
+        "That is what is written at the top of the page."
+       ]
+      ],
+      "likes": {
+       "nine": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "nine",
+        "I see. That is an order I am able to follow."
+       ]
+      ],
+      "parts": "nine"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "nine",
+      "I am relieved of this watch. I have relieved myself of it. I did not know that one could."
+     ],
+     [
+      "nine",
+      "Good night. It is twenty past two."
+     ]
+    ],
+    "parts": "nine"
+   }
+  },
+  "cael": {
+   "warn": {
+    "lines": [
+     [
+      "cael",
+      "Can I say something? You won't like it. You remind me of him. The Host."
+     ],
+     [
+      "cael",
+      "Not the bad part. The part where everybody waits to see what your face does."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "cael",
+        "You're... he never said that. Not once. All right."
+       ],
+       [
+        "cael",
+        "All right. Sorry. I had a whole bag packed."
+       ]
+      ],
+      "likes": {
+       "cael": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "cael",
+        "He always thought so too."
+       ]
+      ],
+      "likes": {
+       "cael": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "cael",
+        "Yes. I'm good at that. I'm really good at going."
+       ]
+      ],
+      "parts": "cael"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "cael",
+      "I'm not running this time. I just want you to see that. I'm walking."
+     ],
+     [
+      "",
+      "He leaves one key on the stone by the fire. He goes slowly, the whole way."
+     ]
+    ],
+    "parts": "cael"
+   }
+  },
+  "ilka": {
+   "warn": {
+    "lines": [
+     [
+      "ilka",
+      "Can we talk? I'm no good at being angry, I just go quiet and then I burn the breakfast."
+     ],
+     [
+      "ilka",
+      "I used to stand up for whoever paid me, and I never asked what they'd done. So now I'm asking. What are you doing?"
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "ilka",
+        "Okay. Thank you."
+       ],
+       [
+        "ilka",
+        "I mean it, thank you. I made too much porridge, do you want some? It's burnt."
+       ]
+      ],
+      "likes": {
+       "ilka": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "ilka",
+        "Yeah. I used to say that as well. I really did believe it."
+       ]
+      ],
+      "likes": {
+       "ilka": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "ilka",
+        "Okay."
+       ],
+       [
+        "",
+        "She folds your blanket before she folds hers."
+       ]
+      ],
+      "parts": "ilka"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "ilka",
+      "I've cut everybody's hair. So that's done."
+     ],
+     [
+      "ilka",
+      "I can't stand next to this. I'm sorry. I did like you, you know."
+     ]
+    ],
+    "parts": "ilka"
+   }
+  },
+  "sabeth": {
+   "warn": {
+    "lines": [
+     [
+      "sabeth",
+      "The boys don't want to sit near you. They bite people for fun, and they don't want to sit near you."
+     ],
+     [
+      "sabeth",
+      "I already belong to somebody I can't stand, darling. I'm not looking for a second one."
+     ]
+    ],
+    "choose": [
+     {
+      "say": "\"You're right. I'm sorry.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Say it again?"
+       ],
+       [
+        "sabeth",
+        "No, don't. I heard it. I just wanted to see if you'd do it twice."
+       ]
+      ],
+      "likes": {
+       "sabeth": 4
+      }
+     },
+     {
+      "say": "\"I did what I thought I had to.\"",
+      "lines": [
+       [
+        "sabeth",
+        "That's what he always says. He's got a nicer coat."
+       ]
+      ],
+      "likes": {
+       "sabeth": 1
+      }
+     },
+     {
+      "say": "\"Then go. Nobody's holding you.\"",
+      "lines": [
+       [
+        "sabeth",
+        "Ooh. Well."
+       ],
+       [
+        "",
+        "The smile stays on the whole time. Mister Thursday looks back at you until the trees are in the way."
+       ]
+      ],
+      "parts": "sabeth"
+     }
+    ]
+   },
+   "goes": {
+    "lines": [
+     [
+      "sabeth",
+      "I'll stay out of your dreams. You can have them back, they're awful."
+     ],
+     [
+      "",
+      "The three nests are empty in the morning. Somebody small has left you a biscuit."
+     ]
+    ],
+    "parts": "sabeth"
+   }
+  }
+ },
+ "tastes": {
+  "ilka": {
+   "likes": [
+    "brave",
+    "helping",
+    "comforting"
+   ],
+   "dislikes": [
+    "cruel",
+    "lying"
+   ]
+  },
+  "sabeth": {
+   "likes": [
+    "brave",
+    "comforting",
+    "playful",
+    "scandalous",
+    "persuading"
+   ],
+   "dislikes": [
+    "cruel"
+   ]
+  },
+  "marta": {
+   "likes": [
+    "honest",
+    "brave",
+    "comforting"
+   ],
+   "dislikes": [
+    "lying",
+    "cruel"
+   ]
+  },
+  "oswin": {
+   "likes": [
+    "comforting",
+    "playful",
+    "helping"
+   ],
+   "dislikes": [
+    "cruel"
+   ]
+  },
+  "ismay": {
+   "likes": [
+    "comforting",
+    "helping",
+    "brave"
+   ],
+   "dislikes": [
+    "cruel",
+    "greedy"
+   ]
+  },
+  "nettle": {
+   "likes": [
+    "playful",
+    "greedy",
+    "helping",
+    "scandalous",
+    "comforting"
+   ],
+   "dislikes": [
+    "cruel"
+   ]
+  },
+  "nine": {
+   "likes": [
+    "honest",
+    "comforting",
+    "helping",
+    "playful",
+    "brave"
+   ],
+   "dislikes": [
+    "lying",
+    "cruel"
+   ]
+  },
+  "cael": {
+   "likes": [
+    "comforting",
+    "honest",
+    "helping"
+   ],
+   "dislikes": [
+    "cruel",
+    "lying",
+    "greedy"
+   ]
+  }
+ },
+ "own": {
+  "marta_told": {
+   "marta": 3,
+   "ismay": -4
+  },
+  "marta_kept": {
+   "marta": 1
+  },
+  "nail_out": {
+   "oswin": 3
+  },
+  "nail_in": {
+   "oswin": -1
+  },
+  "pie_given": {
+   "ismay": 3
+  },
+  "nettle_free": {
+   "nettle": 2,
+   "ilka": 1,
+   "sabeth": 1
+  },
+  "nine_free": {
+   "nine": 3
+  }
  },
  "heard": {
-  "\"You want me to bring her here to die.\"": "brave",
-  "\"What do I get?\"": "persuading",
+  "\"You want me to bring her here to die.\"": [
+   "brave",
+   "honest"
+  ],
+  "\"What do I get?\"": "greedy",
+  "\"I'll find her.\"": "helping",
   "\"No. Forget I said it. Don't go near there.\"": "helping",
+  "\"He's waiting for you. I'll take you.\"": [
+   "cruel",
+   "lying"
+  ],
+  "\"Yes. They opened it.\"": "lying",
+  "\"No. They never opened it.\"": "honest",
+  "[Tell her all of it.]": "honest",
+  "[Tell her they were only robbers.]": "lying",
   "\"Burn it. Nobody has to be on it.\"": "comforting",
   "\"Keep it. Write down somebody you were in time for.\"": "comforting",
   "\"Give it to me.\"": "helping",
@@ -26,30 +702,63 @@
   "\"It won't come to that. We'll find a way.\"": "comforting",
   "\"You're in. My spoons stay where they are.\"": "playful",
   "\"Go. You don't owe me anything.\"": "helping",
+  "\"The cook's.\"": "playful",
+  "\"My own.\"": "brave",
+  "\"Ring it now.\"": "helping",
+  "Hold it to your ear and turn it over.": "helping",
+  "Give it back. \"She wanted you to do it.\"": "comforting",
   "\"She didn't need a bell. She wanted somebody to sit with.\"": "comforting",
   "\"You were a child, and they lied to you.\"": "comforting",
-  "\"Then you owe him. Open the rest.\"": "brave",
+  "\"Then you owe him. Open the rest.\"": [
+   "brave",
+   "honest"
+  ],
   "Reach in and grab her.": "brave",
-  "Sit in the mud with your back to her.": "comforting"
+  "Sit in the mud with your back to her.": "comforting",
+  "\"You turned over and went back to sleep.\"": "honest",
+  "\"It's all right. You were asleep.\"": "comforting",
+  "\"Don't tell the bread. Tell them.\"": "honest",
+  "\"I've just walked out of Dunmarrow. Do I look as if I have money?\"": "playful",
+  "Put your hand on your blade and say nothing.": "brave"
  },
  "deeds": {
   "cult_freed": {
    "ilka": 2,
-   "sabeth": 1
+   "sabeth": 1,
+   "marta": 2,
+   "oswin": 2,
+   "ismay": 2,
+   "nettle": 2,
+   "nine": 2,
+   "cael": 4
   },
   "cult_served": {
    "ilka": -3,
-   "sabeth": -2
+   "sabeth": -2,
+   "marta": -5,
+   "oswin": -3,
+   "ismay": -5,
+   "nettle": -3,
+   "nine": -4
   },
   "woman_saved": {
-   "ilka": 1
-  },
-  "nettle_free": {
    "ilka": 1,
-   "sabeth": 1
+   "marta": 1,
+   "oswin": 1,
+   "ismay": 1,
+   "nettle": 1,
+   "nine": 1,
+   "cael": 1
   },
   "cat_home": {
-   "ilka": 1
+   "ilka": 1,
+   "ismay": 1,
+   "oswin": 1
+  },
+  "name_cut": {
+   "oswin": 1,
+   "nine": 1,
+   "marta": 1
   }
  },
  "ilka": {

@@ -90,6 +90,7 @@ func enter(p: Dictionary) -> void:
 	stats = Game.derive(hero_c, true)
 	state = {"pack": {}, "worn": {}, "zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "coin": 0, "loot": {}, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
 	state.merge(p.get("state", {}), true)
+	Hearts.catch_up(state)
 	stats = Items.dress(stats, state)
 	state["armor"] = mini(int(state["armor"]), armor_max())
 	if state["zone"] == "ship":
