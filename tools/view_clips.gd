@@ -42,6 +42,11 @@ func film(screen: WildScreen, which: Array, dir: String) -> void:
 		w.change_view(int(m))
 		w.pos = START
 		w.vel = Vector2.ZERO
+		var n := 0
+		for a: Actor in w.mates.values():      # they come behind
+			var at := START - Vector2(2.4 + 0.5 * n, 0.9 - 1.8 * n)
+			a.snap(Vector3(at.x, w.land.height(at.x, at.y), at.y), PI / 2.0)
+			n += 1
 		w.yaw_t = PI / 2.0
 		w.cam_yaw = w.yaw_t
 		w.pitch_t = -0.04

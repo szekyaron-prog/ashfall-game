@@ -184,6 +184,10 @@ func _follow(id: String, n: int, dt: float) -> void:
 	var far := here.distance_to(w.pos)
 	if far > LOST:
 		var to := trail[maxi(0, mini(last, trail.size() - 12))]
+		if to.distance_to(w.pos) < 1.2:      # just come here: behind the player's back
+			var back := Vector2(sin(w.yaw_t), cos(w.yaw_t))
+			to -= back * (1.7 + 0.5 * n) - Vector2(-back.y, back.x) * (0.8 if n % 2 else -0.8)
+			a.facing = w.yaw_t
 		here = w.land.settle(to + Vector2(0.3 * n, 0.0))
 		_at[id] = last
 	while _at[id] < last and here.distance_to(trail[_at[id]]) < 0.7:
