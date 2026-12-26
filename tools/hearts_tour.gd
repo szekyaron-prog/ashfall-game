@@ -1,7 +1,7 @@
 extends "res://tools/company_tour.gd"
 ## Plays Ilka's and Sabeth's story and prints COMPANY FAIL for what goes wrong.
 ## godot --headless -- --test --speed=8 --film=/tmp/f --open=greatwood --params='{"hearts":"grave","state":{"zone":"greatwood","pos":[1041,-30],"yaw":3.1,"flags":{"v_arrive":true,"g_in":true}}}'
-## "grave" (talked out of it), "duel" (Berrin dies), "pond", all on open=greatwood; "nights" and "coat" on open=camp.
+## "grave" (talked out of it), "duel" (Berrin dies), "pond", all on open=greatwood; "nights" (chapter one), "love" (chapter two) and "cold" on open=camp, "levels" on open=village.
 
 func fond(id: String) -> int:
 	return Hearts.of(w.state, id)
@@ -31,16 +31,16 @@ func pond() -> void:
 
 ## Night after night at the camp, saying yes to both, until one has to be chosen.
 func nights() -> void:
-	var yes := ["\"I like it when you do this.\"", "\"You didn't know, Ilka.\"", "Go straight at her.", "\"Send it to Berrin.\"", "\"You'd made the corners square.\"", "Do it slowly, and tell her what you're doing.", "\"No. Stay.\"", "\"Why didn't you do it?\"",
+	var yes := ["\"Does it work on me?\"", "\"I like the horns.\"", "\"I like it when you do this.\"", "\"Yes, Ilka.\"", "\"I love soup.\"", "\"You didn't know, Ilka.\"", "Go straight at her.", "\"Send it to Berrin.\"", "\"You'd made the corners square.\"", "Do it slowly, and tell her what you're doing.", "\"No. Stay.\"", "\"Why didn't you do it?\"",
 		"\"You don't have to do it with me.\"", "\"What do I get if I tell you?\"", "\"Next time he comes, wake me. I'll be there.\"", "\"There's room for two under it.\"", "\"Come here, then. I'm awake.\"", "\"Who are you?\"", "Take her hand.", "\"I was hoping you'd come.\"", "\"Ilka.\"",
-		"\"You can't have either. Get off my ship.\"", "\"Wait. I didn't mean it.\"", "\"I take it back.\""]
+		"\"She's not going anywhere with you.\"", "\"You. It's quite a view.\"", "\"Then we find them. All fourteen.\"", "\"Next time, wake me up.\"", "\"You went in and got him. That's you, not Voss.\"", "\"You got those lines for me.\"", "\"Wait. I didn't mean it.\"", "\"I take it back.\""]
 	w.set("test_pick", func(options: Array) -> int:
 		for k in want + yes:
 			if k in options:
 				want.erase(k)
 				return options.find(k)
 		return options.size() - 1)
-	for n in 6:
+	for n in 4:
 		await go_to(Vector2(600, 1.6), false, 12.0)
 		await get_tree().create_timer(0.3).timeout
 		await _free()
@@ -60,25 +60,17 @@ func nights() -> void:
 		w.told = false
 		w.load_zone("camp")
 		await get_tree().create_timer(0.3).timeout
+	var kissed: bool = w.holds("love_ilka|love_sabeth")
+	see(kissed == w.flag("chapter_two"), "kisses wait for chapter two (%s, romance %s)" % [w.flag("chapter_two"), w.state["romance"]])
 	print("      asked: ", w.state["flags"].keys().filter(func(k): return k.begins_with("asked_ilka") or k.begins_with("asked_sabeth")))
 
 
-## How it ends with the Man in the Coat, each way.
-func coat() -> void:
-	var kept: Dictionary = w.state["flags"].duplicate()
-	for way in ["\"Who signed your paper?\" (She told you her real name.)", "\"Show me the paper.\"", "\"Take something of mine instead.\"", "\"Sabeth. Do what you came for.\""]:
-		w.state["flags"] = kept.duplicate()
-		w.state["hearts"] = {}
-		want = [way]
-		var d := Hearts.dream(w)
-		see(d.get("id", "") == "dream_4", "the last dream is on")
-		w.busy = true
-		w.play = false
-		await w._dream(d)
-		w.fade_to(0.0, 0.1)
-		w.busy = false
-		w.play = true
-		see(want.is_empty() and w.flag("sabeth_free"), "%s: %s" % [way, w.state["flags"].keys().filter(func(k): return not kept.has(k))])
+## The same nights in chapter two, where more than flirting is allowed.
+func love() -> void:
+	w.mark("chapter_two")
+	for id in Hearts.IDS:
+		Hearts._add(w.state, id, 6)
+	await nights()
 
 
 # ---------------- pictures ----------------
@@ -109,7 +101,7 @@ func shot_dream() -> void:
 	await _shoot_dream(0)
 
 
-func shot_coat() -> void:
+func shot_voss() -> void:
 	await _shoot_dream(2)
 
 

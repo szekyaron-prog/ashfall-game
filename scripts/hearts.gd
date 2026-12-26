@@ -8,12 +8,12 @@ class_name Hearts
 ##   tone            on an answer: "brave" or ["brave", "playful"]. Whoever hears it and likes or dislikes that
 ##                   kind of answer (tastes in hearts.json) goes up or down by one
 ##   deeds           flags they have an opinion about, if they were there; own: also if they were not
-## The player is told each time. What Ilka and Sabeth are to the player besides are flags: flirt_ID, love_ID,
-## parted_ID.
+## The player is told each time. Romance with Ilka or Sabeth is counted apart, in
+## state.romance, and only flirting raises it (flirt: "ilka" on an answer). Flags: flirt_ID, love_ID, parted_ID.
+## Nothing goes further than flirting before the flag chapter_two.
 
 const IDS := ["ilka", "sabeth"]          # those who can be loved
 const IMPS := ["crumb", "pike", "thursday"]
-const TRUE_FRIEND := 14      # as fond as this, she breaks with her demon for the player
 const LOW := -10
 const HIGH := 20
 const SHUT := -3             # from here down they keep their own business to themselves
@@ -36,9 +36,15 @@ static func of(state: Dictionary, id: String) -> int:
 	return int(state.get("hearts", {}).get(id, 0))
 
 
-## Fond enough for {id: n}?
-static func met(state: Dictionary, need: Dictionary) -> bool:
-	return need.keys().all(func(id): return of(state, id) >= int(need[id]))
+## How often the player has flirted with one of the two. Friendship doesn't count here.
+static func romance(state: Dictionary, id: String) -> int:
+	return int(state.get("romance", {}).get(id, 0))
+
+
+## Is what a topic asks for there? heart {id: n} is fondness, romance {id: n} is flirting.
+static func met(state: Dictionary, t: Dictionary) -> bool:
+	return t.get("heart", {}).keys().all(func(id): return of(state, id) >= int(t["heart"][id])) \
+		and t.get("romance", {}).keys().all(func(id): return romance(state, id) >= int(t["romance"][id]))
 
 
 static func stage(state: Dictionary, id: String) -> String:
@@ -95,6 +101,9 @@ static func _hear(w: WildScreen, with: String) -> Array:
 
 ## What they make of an answer or a topic: {likes, tone}.
 static func judge(w: WildScreen, o: Dictionary, with: String = "") -> void:
+	if o.has("flirt"):
+		(w.state.get_or_add("romance", {}) as Dictionary)[o["flirt"]] = romance(w.state, o["flirt"]) + 1
+		w.mark("flirt_" + o["flirt"])
 	var sum := {}
 	for id in o.get("likes", {}):
 		sum[id] = int(o["likes"][id])
@@ -185,6 +194,9 @@ static func draw_bar(w: WildScreen, id: String, r: Rect2) -> void:
 	UI.diamond(w, Vector2(at.call(n), y + 6), 12, Color8(20, 14, 14))
 	UI.diamond(w, Vector2(at.call(n), y + 6), 9, WARM.lightened(0.2) if love else col.lightened(0.3))
 	UI.text(w, "Hostile", "fell_i", 17, UI.with_a(UI.BONE, 130), Vector2(bar.position.x, y + 19), "tl")
+	if id in IDS:      # and besides that, a mark for every time there was something else in the air
+		for i in 5:
+			UI.diamond(w, Vector2(bar.get_center().x + (i - 2) * 20, y + 30), 6, WARM.lightened(0.15) if i < romance(w.state, id) else UI.with_a(UI.BONE, 70), i >= romance(w.state, id))
 	UI.text(w, "Close", "fell_i", 17, UI.with_a(UI.BONE, 130), Vector2(bar.end.x, y + 19), "tr")
 	w.tip(Rect2(r.position - Vector2(0, 6), Vector2(r.size.x, 92)), stage(w.state, id), _noticed(w.state, id), "", "How they feel")
 
@@ -194,14 +206,15 @@ static func _noticed(state: Dictionary, id: String) -> String:
 	var known: Dictionary = state.get("tastes", {}).get(id, {})
 	var good := known.keys().filter(func(t): return int(known[t]) > 0)
 	var bad := known.keys().filter(func(t): return int(known[t]) < 0)
+	var spark := " The marks show how often you've flirted." if id in IDS else ""
 	if good.is_empty() and bad.is_empty():
-		return "What you say and do changes this. You don't know yet what %s likes to hear." % Party.called(id)
+		return "What you say and do changes this. You don't know yet what %s likes to hear." % Party.called(id) + spark
 	var out := []
 	if not good.is_empty():
 		out.append("Likes answers that are %s." % _and(good))
 	if not bad.is_empty():
 		out.append("Doesn't like answers that are %s." % _and(bad))
-	return " ".join(out)
+	return " ".join(out) + spark
 
 
 # ---------------- scenes ----------------
@@ -209,7 +222,6 @@ static func event(w: WildScreen, id: String) -> void:
 	match id:
 		"dawn": await _dawn(w)
 		"fight_berrin": await _fight_berrin(w)
-		"finish": await _finish(w)
 
 
 static func person(w: WildScreen, id: String, at: Vector2, yaw: float, pose: String = "stand") -> Actor:
@@ -239,7 +251,7 @@ static func _dawn(w: WildScreen) -> void:
 	await w.converse(o["arrives"], "ilka")
 	await w._follow({"choose": o["choose"]}, "ilka")
 	await w.fade_wait(1.0, 1.2)
-	boy.queue_free()
+	boy.visible = false      # the camera may still have its eye on him, so he goes with the land
 	w.people.erase("berrin")
 	ilka.look(w.eyes())
 	await w.wait(0.6)
@@ -276,17 +288,10 @@ static func _fight_berrin(w: WildScreen) -> void:
 	w.fight = f
 	if not await f.begin() or not w.is_inside_tree():
 		return
-	w.play = false
 	w.busy = true
 	w.mark("ilka_dawn")
 	w.mark("berrin_dead")
 	w.cams.begin(w.people["ilka"])
-
-
-static func _finish(w: WildScreen) -> void:
-	var o: Dictionary = data()["finish"]["refuses" if of(w.state, "sabeth") >= TRUE_FRIEND or w.flag("love_sabeth") else "takes"]
-	await w.converse(o["lines"], "sabeth")
-	await w._follow(o, "sabeth")
 
 
 # ---------------- imps ----------------
@@ -337,14 +342,14 @@ static func cast_dream(w: WildScreen, d: Dictionary) -> void:
 	if d.get("imps", false):
 		for i in 3:
 			person(w, IMPS[i], Vector2(-1.3 + i * 0.55, 3.0 + 0.3 * (i % 2)), PI, "stand")
-	if d.get("lender", false):
-		person(w, "lender", Vector2(0.0, 2.6), PI, "stand")
+	if d.get("voss", false):
+		person(w, "voss", Vector2(0.0, 2.6), PI, "stand")
 
 
 ## Plays it, from closed eyes to closed eyes.
 static func play_dream(w: WildScreen, d: Dictionary) -> void:
 	w.mark(d["id"])
-	w.cams.begin(w.people["lender" if d.get("lender", false) else "sabeth"])
+	w.cams.begin(w.people["voss" if d.get("voss", false) else "sabeth"])
 	await w.converse(d["lines"], "sabeth")
 	await w._follow({"choose": d["choose"]}, "sabeth")
 	if d.has("then"):

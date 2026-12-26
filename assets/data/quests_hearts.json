@@ -2,14 +2,14 @@
  "_about": "The two companion quests of Ilka and Sabeth. Format as in quests.json.",
  "quests": [
   {
-   "id": "ilka_tuesday",
+   "id": "ilka_fourteen",
    "kind": "companion",
-   "title": "The Tuesday",
+   "title": "Fourteen Names",
    "giver": "ilka",
    "chapter": "Dunmarrow",
    "when": "met_ilka",
    "summary": "A woman in the wood was digging a grave, with very straight corners. She said it might be hers.",
-   "done": "ilka_name_cleared",
+   "done": "ilka_fourteen_done",
    "failed": "left_ilka",
    "stages": [
     {
@@ -56,23 +56,29 @@
     },
     {
      "when": "ilka_paper",
-     "text": "Aldous Vey said he'd been robbed, and he rode to pay her on the mare he said was stolen.",
-     "hint": "Ilka says he went north. That will have to wait until there's a way through.",
-     "until": ""
+     "until": "ilka_fourteen",
+     "text": "Aldous Vey said he'd been robbed, and then he rode to pay her on the mare he said was stolen.",
+     "hint": "She kept the papers from her other duels too. She's never read them."
+    },
+    {
+     "when": "ilka_fourteen",
+     "until": "fourteen_begun",
+     "text": "Fourteen papers, and the same judge on all of them: Justice Corvane. He picked people with land, and he picked her to beat them.",
+     "hint": "She wants to find the families. The first one lives on the road past the gate in the north."
     }
    ],
-   "done_text": "Aldous Vey said it out loud, in front of a clerk. Joss never took anything.",
+   "done_text": "All fourteen names have been read out in court, slowly, by the person who had won against them.",
    "failed_text": "Ilka went on alone."
   },
   {
-   "id": "sabeth_coat",
+   "id": "sabeth_name",
    "kind": "companion",
-   "title": "The Man in the Coat",
+   "title": "A Name in a Lantern",
    "giver": "sabeth",
    "chapter": "Dunmarrow",
    "when": "dream_1",
    "summary": "There was a woman in my dream, on the ship. She had wings, and she wanted to know what I've got in my chest.",
-   "done": "sabeth_free",
+   "done": "sabeth_stays",
    "failed": "left_sabeth",
    "stages": [
     {
@@ -101,23 +107,23 @@
     {
      "when": "sabeth_lines",
      "until": "sabeth_told",
-     "text": "Every spell writes another line on her. When there's no room left, somebody comes for her.",
+     "text": "A man holds the other end of her. Every time she disobeys him, she gets another line on her arm, and there isn't much arm left.",
      "hint": "Crumb is the worst at keeping secrets."
     },
     {
      "when": "sabeth_told",
-     "until": "lender_met",
-     "text": "She was sent to take the bright thing out of me. She keeps meaning to do it tomorrow.",
-     "hint": "If she trusts me enough, she could take me to him."
+     "until": "voss_met",
+     "text": "The Last Vigil lost a prisoner off a ship: me. Warden Voss sent Sabeth to find me, and she told him she hadn't.",
+     "hint": "She was somebody else before he came to the farm. If she trusts me enough, she'll talk about it."
     },
     {
-     "when": "lender_met",
-     "text": "The Man in the Coat will have his table at the gate in the north. He's giving us until then.",
-     "hint": "She has about two fingers' width left on that arm. Through the gate, when it opens.",
-     "until": ""
+     "when": "voss_met",
+     "until": "voss_gone",
+     "text": "I've met Voss, in my sleep. He has her real name in a lantern, and he knows there are trees where I am.",
+     "hint": "The gate in the north, when it opens. We steal a name off a desk, and she wants to kick him."
     }
    ],
-   "done_text": "Her arm is one colour again, from the wrist to the shoulder.",
+   "done_text": "She could have had the freckles back. She kept the horns.",
    "failed_text": "She doesn't come any more."
   }
  ]

@@ -575,7 +575,7 @@ func holds(spec) -> bool:
 
 ## Is this topic, answer or thing on offer now?
 func _open(t: Dictionary) -> bool:
-	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"])) and Hearts.met(state, t.get("heart", {}))
+	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"])) and Hearts.met(state, t)
 
 
 ## What follows from a topic, an answer or a thing, once its lines are said. It may ask a question of its own.

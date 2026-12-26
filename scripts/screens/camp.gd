@@ -100,7 +100,7 @@ func _sounds() -> void:
 
 
 func among_trees() -> float:
-	return 0.6 if camp.theme in ["wood", "hollow", "bandit", "shack", "ruin"] else 0.0
+	return 0.6 if state["camp"]["theme"] in ["wood", "hollow", "bandit", "shack", "ruin"] else 0.0
 
 
 func is_night() -> bool:
