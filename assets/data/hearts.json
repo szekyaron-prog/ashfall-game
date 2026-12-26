@@ -796,14 +796,9 @@
    },
    "outfit": [
     [
-     "Ranger/Body",
-     3,
-     "#8a7a68"
-    ],
-    [
-     "Ranger/Arms",
-     3,
-     "#9a9080"
+     "Hearts/Jerkin",
+     1,
+     "#4c2a24"
     ],
     [
      "Ranger/Legs",
@@ -816,19 +811,46 @@
      "#7a6a5c"
     ],
     [
-     "War/Gauntlets",
+     "Hearts/HandWraps",
      1,
-     "#7a342a"
+     "#a39a88"
     ],
     [
-     "Ranger/Belt",
+     "Hearts/Belt",
      1,
-     "#6a5443"
+     "#5a4638"
     ],
     [
      "War/Strap",
      1,
-     "#5a4838"
+     "#4a3a2e"
+    ]
+   ],
+   "at_camp": [
+    [
+     "Hearts/Wrap",
+     1,
+     "#a89e8c"
+    ],
+    [
+     "Ranger/Legs",
+     2,
+     "#8c8884"
+    ],
+    [
+     "Ranger/Feet",
+     1,
+     "#7a6a5c"
+    ],
+    [
+     "Hearts/HandWraps",
+     1,
+     "#a39a88"
+    ],
+    [
+     "Hearts/Hips",
+     1,
+     "#5c2a24"
     ]
    ]
   },
@@ -2311,21 +2333,29 @@
     "Lips_Full": 0.8,
     "Eyes_Large": 0.3
    },
+   "adorn": [
+    "brow_chain"
+   ],
    "outfit": [
     [
-     "Peasant/Body",
-     2,
-     "#3c3238"
-    ],
-    [
-     "Gear/Gloves",
+     "Hearts/Bodice",
      1,
-     "#2a2226"
+     "#2e2229"
     ],
     [
-     "Peasant/Arms",
-     2,
-     "#3c3238"
+     "Hearts/Corset",
+     1,
+     "#2c2126"
+    ],
+    [
+     "Hearts/Gown",
+     1,
+     "#2a2027"
+    ],
+    [
+     "Hearts/LongGloves",
+     1,
+     "#241c20"
     ],
     [
      "Peasant/Feet",
@@ -2333,22 +2363,7 @@
      "#3a3032"
     ],
     [
-     "Gear/Skirt",
-     1,
-     "#2a2028"
-    ],
-    [
-     "War/Strips",
-     1,
-     "#30242c"
-    ],
-    [
-     "Gear/Sash",
-     1,
-     "#5a1638"
-    ],
-    [
-     "War/CapeTorn",
+     "Hearts/Cloak",
      1,
      "#1c1218"
     ]

@@ -119,6 +119,7 @@ const COVERS := {
 	"Peasant/Body": ["Trunk", "Chest"], "Peasant/Arms": ["Arm", "Fore"], "Peasant/Legs": ["Leg"], "Peasant/Feet": ["Foot"],
 	"Ranger/Body": ["Trunk", "Chest"], "Ranger/Arms": ["Arm", "Fore"], "Ranger/Legs": ["Leg"], "Ranger/Feet": ["Foot"],
 	"Gear/Robe": ["Trunk", "Arm", "Fore", "Leg"], "Gear/Skirt": ["Leg"], "Gear/Tunic": ["Trunk"], "Gear/Mail": ["Trunk"], "Gear/Gloves": ["Hand"], "War/RobeTorn": ["Trunk", "Arm", "Fore"],
+	"Hearts/Bodice": ["Trunk"], "Hearts/Gown": ["Leg"], "Hearts/LongGloves": ["Fore", "Hand"], "Hearts/Jerkin": ["Trunk", "Chest"],
 }
 ## What hides hair: a hat wants it flat, a hood or coif wants none.
 const HATS := ["Gear/HatKettle", "Gear/HatBrim", "Gear/HatStraw", "Gear/HatFelt", "Gear/Kerchief", "Gear/Coif", "Ranger/Hood", "War/DeepHood", "War/Mask", "War/HelmHorned", "War/HelmCrown", "War/HelmBarbute", "War/HelmGilt", "Cult/GoatSkull", "Cult/GoatSkullOld", "Cult/RagHood"]

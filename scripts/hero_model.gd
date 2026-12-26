@@ -557,6 +557,11 @@ func _eye_mat(kind: String) -> StandardMaterial3D:
 func set_eyes(kind: String) -> void:
 	if eye_mat and _tex("Eye_" + kind):
 		eye_mat.albedo_texture = _tex("Eye_" + kind)
+		eye_mat.emission_enabled = kind.begins_with("infernal")   # black, so only the iris glows
+		eye_mat.emission_texture = eye_mat.albedo_texture if eye_mat.emission_enabled else null
+		eye_mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		eye_mat.emission = Color.WHITE
+		eye_mat.emission_energy_multiplier = 1.6
 
 
 ## Strand cards: soft alpha-to-coverage edges, a broad faint sheen along the strands, light

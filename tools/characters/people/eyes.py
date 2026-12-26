@@ -14,6 +14,7 @@ KINDS = {   # outer ring, middle, by the pupil, pupil shape
     "cat": ((.14, .10, .02), (.50, .42, .10), (.62, .56, .20), "slit"), "goat": ((.14, .09, .03), (.48, .34, .13), (.60, .46, .22), "bar"),
     "lizard": ((.18, .06, .01), (.62, .30, .04), (.80, .55, .10), "slit"), "frog": ((.12, .10, .03), (.60, .46, .10), (.75, .60, .20), "bar"),
     "pale": ((.40, .44, .46), (.62, .66, .68), (.70, .74, .74), "round"), "violet": ((.08, .05, .11), (.30, .22, .38), (.44, .34, .44), "round"),
+    "infernal": ((.10, .004, .05), (.70, .03, .38), (1.0, .10, .52), "round"), "infernal_red": ((.12, .004, .004), (.75, .05, .03), (1.0, .22, .06), "round"),   # in a black eye; the game makes the iris glow
 }
 
 
@@ -38,11 +39,13 @@ def eye(kind, N=512, white=(.60, .56, .50), big=1.0):
     c = c * np.clip((hole - .92) / .16, 0, 1)[..., None]
     k = np.clip((1.04 - r) / .10, 0, 1)[..., None]
     k = k * k * (3 - 2 * k)
+    if kind.startswith("infernal"):
+        w = np.array((.012, .008, .012)) * (1 + 1.5 * vein[..., None] * np.array((6, 0, 2)))
     out = np.clip(w * (1 - k) + c * k, .004, 1)
     return ndimage.gaussian_filter(out, (.6, .6, 0))
 
 
 if __name__ == "__main__":
-    for kd in KINDS:
+    for kd in sys.argv[2:] or KINDS:
         im = eye(kd, white=(.30, .27, .24) if kd in ("cat", "lizard", "frog", "goat") else (.60, .56, .50), big=1.45 if kd in ("cat", "lizard", "frog", "goat") else 1.0)
         Image.fromarray((im * 255).astype(np.uint8)).save("%s/Eye_%s.webp" % (sys.argv[1], kd), quality=92)
