@@ -753,10 +753,10 @@ func _set_imps_on(u: Ally, n: Foe, hit: bool) -> void:
 		await w.wait(0.45)
 	for a in pack:
 		a.facing += PI
-	_home(pack, leg)
+	await _home(pack, leg)
 
 
-## Nobody waits for them on the way back.
+## Back to her, before anybody else moves.
 func _home(pack: Array[Actor], leg: Callable) -> void:
 	await leg.call(true)
 	for a in pack:
