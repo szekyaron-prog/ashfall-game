@@ -90,8 +90,7 @@ func spell_trait() -> String:
 
 
 func stance() -> String:
-	var kind: String = FirstPersonArms.WEAPON_KIND.get(state["weapon"], "")
-	return "Pose_Ranger" if kind == "bow" else ("Pose_Wizard" if kind == "staff" else ("Pose_Guardian" if kind == "heavy" else "Sword_Idle"))
+	return "Ready"
 
 
 func walk(way: PackedVector2Array, speed: float = 0.0) -> void:

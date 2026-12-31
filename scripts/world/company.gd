@@ -208,7 +208,7 @@ func _follow(id: String, n: int, dt: float) -> void:
 	if speed > 0.0 and moved > 0.35:
 		_still[id] = 0.0
 		a.facing = atan2(step.x, step.y)
-		a.anim("Run" if speed > 2.9 else "Walk")
+		a.anim("Run" if speed > 2.3 else "Walk")
 	else:
 		_still[id] += dt
 		if _still[id] > 0.25:

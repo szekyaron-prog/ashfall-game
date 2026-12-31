@@ -128,6 +128,8 @@ const POSES := {
 		"foot_l": Vector3(0.15, 0.09, 0.05), "foot_r": Vector3(-0.17, 0.09, -0.32)},
 }
 
+var attend := 0.0         # how far the head is kept forward (HeroModel.attend)
+var attend_to := 0.0
 var pose := BASE.duplicate()      # what is applied this frame
 var _from := BASE.duplicate()
 var _to := BASE.duplicate()
@@ -186,6 +188,9 @@ func _process_modification_with_delta(dt: float) -> void:
 	if overlay.is_valid():
 		p = pose.duplicate()
 		overlay.call(p, clock)
+	attend = move_toward(attend, attend_to, dt * 1.6)
+	if attend > 0.0:
+		_level(s, attend * attend * (3.0 - 2.0 * attend) * 0.85)
 	if held.is_empty() and p["body"] + p["arm_l"] + p["arm_r"] + p["leg_l"] + p["leg_r"] + p["tool"] + p["carry_l"] + p["carry_r"] < 0.01 and (p["spine"] as Vector3).length() + (p["head"] as Vector3).length() + p["shake"] < 0.01:
 		return
 	var hips := _bone("Hips")
@@ -385,6 +390,19 @@ func _hold(s: Skeleton3D, side: String, cb: Basis) -> void:
 		var i := _bone(side + "Hand")
 		var g := s.get_bone_global_pose(i)
 		_aim(s, i, g.basis * (h["axis"] as Vector3), inv.basis * (h["dir"] as Vector3))
+
+
+## Brings a head that looks aside back over the chest's front, the neck taking its part.
+func _level(s: Skeleton3D, w: float) -> void:
+	for part in [["Neck", 0.45], ["Head", 1.0]]:
+		var h := _bone("Head")
+		var i := _bone(part[0])
+		if h < 0 or i < 0:
+			return
+		var see := (s.get_bone_global_pose(h).basis * s.get_bone_global_rest(h).basis.inverse()).z
+		var g := s.get_bone_global_pose(i)
+		g.basis = Basis(Vector3.UP, -atan2(see.x, see.z) * w * float(part[1])) * g.basis
+		s.set_bone_global_pose(i, g)
 
 
 static func _turn(s: Skeleton3D, i: int, deg: Vector3, frame: Basis) -> void:

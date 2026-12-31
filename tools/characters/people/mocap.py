@@ -103,9 +103,13 @@ STANDS = {
 }
 TALKS = {"Talk_Explain": ("18_08", 1100, 2000, 7), "Talk_Lively": ("19_08", 200, 1700, 10), "Talk_Tell": ("27_09", 241, 1150, 7), "Talk_Story": ("26_05", 2000, 2900, 7)}
 GUARDS = {"Guard_Long": ("144_14", 380, 900, 3), "Guard_Fists": ("144_13", 330, 860, 3)}
+# a pair of steps out of someone's walk, made to go on the spot; the game plays it as fast as they move
+WALKS = {"Walk_Plain": "07_01", "Walk_Easy": "35_01", "Walk_Slow": "16_15", "Walk_Graceful": "137_24", "Walk_Proud": "137_42",
+         "Walk_Stern": "104_28", "Walk_Old": "137_33", "Walk_Drunk": "137_16", "Walk_Sad": "142_05",
+         "Run_Easy": "35_18", "Run_Long": "35_22", "Run_Jog": "16_35"}
 # how much of a bent back stays (1: all), where the eyes go (degrees above level)
-BACK = {"Stand_Old": .55, "Stand_Cold": .35, "Stand_Drunk": .7}
-EYES = {"Stand_Old": -10, "Stand_Cold": -14, "Stand_Drunk": -14, "Stand_Proud": 2, "Stand_Shift": -9, "Stand_Strong": -4, "Guard_Long": -5, "Guard_Fists": -5}
+BACK = {"Walk_Old": .6, "Walk_Drunk": .7, "Walk_Sad": .6, "Stand_Old": .55, "Stand_Cold": .35, "Stand_Drunk": .7}
+EYES = {"Walk_Old": -10, "Walk_Drunk": -10, "Walk_Sad": -14, "Stand_Old": -10, "Stand_Cold": -14, "Stand_Drunk": -14, "Stand_Proud": 2, "Stand_Shift": -9, "Stand_Strong": -4, "Guard_Long": -5, "Guard_Fists": -5}
 FINGERS = {"Index": .22, "Middle": .32, "Ring": .40, "Pinky": .46, "Thumb": .30}
 
 
@@ -168,6 +172,13 @@ def slerped(A, B, t):
     return np.array([quat_mat(x) for x in clips.slerp(a, b, np.full((len(a), 1), t))])
 
 
+def tilt(rig, G):
+    """How far the head leans to a shoulder, about the way it looks."""
+    H = np.array([g @ rig.rest["Head"][:3, :3].T for g in G["Head"]])
+    up = np.array([0, 1, 0]) - H[:, :, 2] * H[:, 1, 2][:, None]; up /= np.linalg.norm(up, axis=1)[:, None]
+    return np.arctan2((np.cross(up, H[:, :, 1]) * H[:, :, 2]).sum(1), (up * H[:, :, 1]).sum(1))
+
+
 def upright(rig, G, name):
     """The recordings' own idea of upright is a guess (their first frame): the back's mean lean goes, all but what
     belongs to the clip, and the mean of the look is levelled. Arms keep hanging where they hang."""
@@ -186,6 +197,12 @@ def upright(rig, G, name):
     for f in range(len(see)):
         for n, w in (("Neck", .4), ("Head", 1)):
             G[n][f] = around(side[f], -high[f] * w) @ G[n][f]
+    keep = .8 if name.endswith("Drunk") else .35      # nor one hung on the shoulder
+    roll = tilt(rig, G)
+    for f in range(len(roll)):
+        axis = (G["Head"][f] @ rig.rest["Head"][:3, :3].T)[:, 2]
+        for n, w in (("Neck", .4), ("Head", 1)):
+            G[n][f] = around(axis, -roll[f] * (1 - keep) * w) @ G[n][f]
     for S, m in (("Left", -1), ("Right", 1)):      # a hanging hand has its palm to the thigh, not to the back
         for f in range(len(G[S + "Hand"])):
             R = G[S + "ForeArm"][f] @ rig.rest[S + "ForeArm"][:3, :3].T @ rig.turned["lowerarm_" + S[0].lower()]
@@ -373,6 +390,59 @@ def stand(out, rig, name, what):
     print("  %-15s %s %5d-%5d %.1f s  ends %.2f apart, feet move %.2f m" % (name, what[0], i, j, (j - i) / 120, how[1], how[2]))
 
 
+def steps(b, secs=(.8, 2.0), first=121):
+    """The two steps, from left to left, that end most as they began, straight on and at a pace."""
+    fr = np.arange(first, b.n - 4, 4)      # 30 a second
+    W, at = b.pose(fr)
+    ix = [b.names.index(n) for n in ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand", "Head", "LeftLeg", "RightLeg", "Hips")]
+    hip = at[:, ix[-1]]
+    q = at[:, ix] - hip[:, None] * [1, 0, 1]
+    q = np.concatenate([q, np.gradient(q, axis=0) * 30 * .15], 1)
+    best = []
+    for i in range(1 if first < 121 else 6, len(fr) - int(secs[0] * 30)):
+        for j in range(i + int(secs[0] * 30), min(i + int(secs[1] * 30), len(fr) - 1)):
+            d = hip[j] - hip[i]; far = np.hypot(d[0], d[2]); v = far / (j - i) * 30
+            if v < .3:
+                continue
+            mid = hip[i:j] - hip[i]; off = np.abs(mid[:, 0] * d[2] - mid[:, 2] * d[0]).max() / far
+            z = (q[i:j, 0] - q[i:j, 1])[:, [0, 2]] @ (d[[0, 2]] / far)      # one foot before the other, and the other before the one
+            if min(z.max(), -z.min()) < .12 * hip[i, 1]:
+                continue
+            best.append((np.linalg.norm(q[j] - q[i], axis=1).mean() + max(off - .03 * hip[i, 1], 0) * 1.5, i, j))
+    if not best:
+        return None
+    s, i, j = min(best)
+    return int(fr[i]), int(fr[j]), s
+
+
+def walk(out, rig, name, rec):
+    b = bvh(rec)
+    run = name.startswith("Run")
+    i, j, how = steps(b, (.55, .95), 9) if run else steps(b)
+    n, st, fps = 7, 4, 30
+    fr = np.clip(np.arange(i - n * st, j, st), 1, b.n - 1)
+    G, hips, _ = carry(b, fr, rig)
+    d = (hips[-1] - hips[n]) / (len(hips) - 1 - n) * [1, 0, 1]      # what they go forward in a frame
+    R = about_y(-np.arctan2(d[0], d[2]))
+    for k in G:
+        G[k] = R @ tidy(G[k])
+    hips = (hips - np.arange(len(hips))[:, None] * d) @ R.T
+    hips[:, [0, 2]] -= hips[n:, [0, 2]].mean(0)
+    upright(rig, G, name)
+    pos = fk(rig, G, hips)
+    toe = rig.rest["LeftToeBase"][1, 3]
+    low = np.min([pos[S + "ToeBase"][:, 1] for S in ("Left", "Right")], 0) - toe
+    heel = np.min([pos[S + "Foot"][:, 1] for S in ("Left", "Right")], 0) - rig.rest["LeftFoot"][1, 3]
+    low = np.minimum(low, heel)      # a walk always has a foot down, a run flies between
+    hips[:, 1] -= np.percentile(low, 5) if run else smooth(low[:, None], 5)[:, 0]
+    rots, hips = closed(local(rig, G), hips, n)
+    m = len(hips)
+    rots.update(fingers(rig, m))
+    out.clip(name, np.arange(m) / fps, rots, hips)
+    print("  %-15s %s %5d-%5d %.2f s, %.2f m/s, ends %.3f apart" % (name, rec, i, j, (m - 1) / fps, np.hypot(d[0], d[2]) * fps, how))
+    return round(float(np.hypot(d[0], d[2]) * fps), 2)
+
+
 def tidy(G, n=3):
     U = smooth(G.reshape(len(G), 9), n).reshape(-1, 3, 3)
     u, _, v = np.linalg.svd(U)
@@ -398,6 +468,7 @@ def build(sex, only=None):
     print(sex)
     for name, what in {**STANDS, **TALKS, **GUARDS}.items():
         stand(out, rig, name, what)
+    print("  paces", {name: walk(out, rig, name, rec) for name, rec in WALKS.items()})
     out.save("%s/Stands_%s.glb" % (OUT, sex))
 
 

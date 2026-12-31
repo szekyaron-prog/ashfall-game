@@ -1,8 +1,9 @@
 class_name Stances
 extends RefCounted
 ## How somebody stands: a motion-captured clip for the body (tools/characters/people/mocap.py) and, laid over it,
-## what the arms do with the weapon. Different by weapon, by class and from person to person; a character entry
-## can say so itself: "stance": {"rest": [[clip, hold], ...], "ready": [clip, hold]}.
+## what the arms do with the weapon. Different by weapon and from person to person; a character entry can say more:
+## "stance": {"clips": the ways they stand, what they do most first, "blade", "heavy" ...: [[clip, hold], ...] with that
+## in hand, "walk", "run": a clip, "ready": [clip, hold] in a fight, "rest": [[clip, hold], ...] whatever they hold}.
 
 ## Ways to hold something while the body stands, walks or waits (PoseLayer poses, arms only).
 const HOLDS := {
@@ -43,6 +44,11 @@ const REST := {
 }
 const READY := {"blade": ["Guard_Long", "guard_blade"], "heavy": ["Guard_Long", "guard_heavy"], "reap": ["Guard_Long", "guard_heavy"], "staff": ["Guard_Long", "guard_staff"],
 	"thrust": ["Guard_Long", "guard_one"], "bow": ["Guard_Long", "guard_bow"], "": ["Guard_Fists", ""]}
+## How people walk, and how fast each clip goes on the ground (metres a second, tools/characters/people/mocap.py says).
+const STROLL := ["Walk_Plain", "Walk_Easy", "Walk_Slow", "Walk_Easy", "Walk_Graceful"]
+const RUN := ["Run_Easy", "Run_Long", "Run_Jog"]
+const PACE := {"Walk_Plain": 1.52, "Walk_Easy": 1.32, "Walk_Slow": 1.15, "Walk_Graceful": 1.59, "Walk_Proud": 0.72, "Walk_Stern": 2.07,
+	"Walk_Old": 0.42, "Walk_Drunk": 0.71, "Walk_Sad": 0.51, "Run_Easy": 3.15, "Run_Long": 3.55, "Run_Jog": 2.82}
 const WALKING := {"blade": "low", "thrust": "low", "bow": "bow", "heavy": "shoulder", "reap": "staff", "staff": "staff"}
 
 
@@ -73,16 +79,19 @@ static func rest(weapons: Array, who: float, own: Dictionary = {}) -> Array:
 	if own.has("rest"):
 		return own["rest"]
 	var k := kind(weapons)
+	if own.has(k) and k != "":
+		return own[k].map(func(way): return [way[0], _with(way[1], weapons)])
+	var calm: Array = own.get("clips", CALM)
 	var out := []
-	var n := int(who * 9973.0)
+	var n := int(who * 9973.0) if not own.has("clips") else 0      # their own come in the order given
 	if k == "":
 		for i in 3:
-			out.append([CALM[(n + i * 2) % CALM.size()], ""])
+			out.append([calm[(n + i * 2) % calm.size()], ""])
 		return out
 	var ways: Array = REST[k]
 	var way: Array = ways[n % ways.size()]
 	for i in 2:
-		var clip: String = CALM[(n / 7 + i * 2) % CALM.size()] if way[0] == "*" else way[0]
+		var clip: String = calm[(n / 7 + i * 2) % calm.size()] if way[0] == "*" else way[0]
 		out.append([clip, _with(way[1], weapons)])
 	return out
 
@@ -96,3 +105,11 @@ static func ready(weapons: Array, own: Dictionary = {}) -> Array:
 
 static func walking(weapons: Array) -> String:
 	return _with(WALKING.get(kind(weapons), ""), weapons)
+
+
+static func walk(who: float, own: Dictionary = {}) -> String:
+	return own.get("walk", STROLL[int(who * 9973.0) % STROLL.size()])
+
+
+static func run(who: float, own: Dictionary = {}) -> String:
+	return own.get("run", RUN[int(who * 9973.0) % RUN.size()])

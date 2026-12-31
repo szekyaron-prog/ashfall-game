@@ -48,7 +48,11 @@ var hair_base: Array[Color] = []
 var current_anim := ""
 var action_end := 0.0
 var height := 1.8
-var at_ease := false   # stands like anyone would, not in the class's fighting stance
+var home := "Idle"      # what an action ends in: standing, or standing ready in a fight
+var _pace := 0.0      # how fast the clip of walking walks, 0 when standing
+var _speed := 1.0
+var _own_speed := 1.0
+var _was_at := Vector3.ZERO
 var who := randf()     # everyone stands a little differently
 var stance := {}       # how this person stands, when their entry says so (Stances)
 var armed: Array = []  # weapon ids, the right hand's first
@@ -766,7 +770,7 @@ func _resolve(label: String) -> String:
 		"Ready":
 			way = Stances.ready(armed, stance)
 		"Walk", "Run":
-			way = [label, Stances.walking(armed)]
+			way = [Stances.walk(who, stance) if label == "Walk" else Stances.run(who, stance), Stances.walking(armed)]
 	_hold(way[1], 0.4)
 	if way[0] != "":
 		return way[0] if player.has_animation(way[0]) else ""
@@ -816,9 +820,18 @@ func _settle_shoulders(lib: AnimationLibrary) -> void:
 
 func play(label: String) -> void:
 	current_anim = label
+	if label in ["Idle", "Ready"]:
+		home = label
 	var a := _resolve(label)
 	if a == "" or player == null:
 		return
+	var strides := label in ["Walk", "Run"]
+	if strides and _pace == 0.0:
+		_own_speed = player.speed_scale
+		_was_at = global_position if is_inside_tree() else Vector3.ZERO
+	elif not strides and _pace > 0.0:
+		player.speed_scale = _own_speed
+	_pace = Stances.PACE.get(a, 1.4) if strides else 0.0
 	var anim := player.get_animation(a)
 	var once := label in ONE_SHOTS
 	anim.loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
@@ -833,19 +846,37 @@ func _hold(way: String, time: float) -> void:
 	if hold == null:
 		if way == "":
 			return
-		hold = PoseLayer.new()
-		hold.name = "Hold"
-		skeleton.add_child(hold)
-		skeleton.move_child(hold, 0)      # before the acting, which has the last word
+		_make_hold()
 		time = 0.0
 	hold.to(Stances.HOLDS[way], time)
 
 
-func _process(_dt: float) -> void:
+func _make_hold() -> void:
+	hold = PoseLayer.new()
+	hold.name = "Hold"
+	skeleton.add_child(hold)
+	skeleton.move_child(hold, 0)      # before the acting, which has the last word
+
+
+## In a talk nobody looks about: the head keeps to where the body is turned, and gazes start from there.
+func attend(on: bool) -> void:
+	if skeleton == null or (hold == null and not on):
+		return
+	if hold == null:
+		_make_hold()
+	hold.attend_to = 1.0 if on else 0.0
+
+
+func _process(dt: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
+	if _pace > 0.0 and player:      # the feet go as fast as the ground does
+		var way := (global_position - _was_at) * Vector3(1, 0, 1)
+		_was_at = global_position
+		_speed = lerpf(_speed, way.length() / maxf(dt, 0.001), minf(1.0, dt * 6.0))
+		player.speed_scale = clampf(_speed / (_pace * maxf(height, 0.6) / 1.75), 0.65, 1.6) if _speed > 0.15 else 1.0
 	# one-shot actions return to idle
 	if current_anim in ONE_SHOTS and now >= action_end:
-		play("Idle")
+		play(home)
 	elif current_anim == "Idle" and _ways.size() > 1 and now > _next_way:      # nobody stands one way for ever
 		_way = (_way + 1) % _ways.size()
 		play("Idle")
