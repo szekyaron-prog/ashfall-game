@@ -108,7 +108,7 @@ func opening() -> Dictionary:
 
 func trait_mod(c: Dictionary, id: String) -> int:
 	var v = c.get("traits", {}).get(id)
-	return int(v) if v != null else 0
+	return (int(v) if v != null else 0) + Levels.trait_plus(c, id)
 
 
 func by_id(arr: Array, id) -> Variant:
@@ -119,6 +119,7 @@ func by_id(arr: Array, id) -> Variant:
 
 
 ## Evasion, hit points, stress, thresholds and armor of a character.
+## The level counts: thresholds rise with it, and so does what was chosen on the way (levels.gd).
 ## rags: the class armor is only for show in character creation; the story starts without any.
 const RAGS := {"name": "Prisoner's Rags", "thresholds": [4, 9], "score": 0, "feature": "", "evasion": 0}
 
@@ -140,7 +141,7 @@ func derive(c: Dictionary, rags: bool = false) -> Dictionary:
 	var stress = 6 + (1 if c["ancestry"] == "human" else 0) + (1 if sid == "vengeance" else 0)
 	var thr = null
 	if armor:
-		thr = [int(armor["thresholds"][0]) + 1, int(armor["thresholds"][1]) + 1]
+		thr = [int(armor["thresholds"][0]) + Levels.of(c), int(armor["thresholds"][1]) + Levels.of(c)]
 		if sid == "stalwart":
 			thr = [thr[0] + 1, thr[1] + 1]
 		if c["ancestry"] in ["galapa", "earthkin"]:
@@ -148,4 +149,7 @@ func derive(c: Dictionary, rags: bool = false) -> Dictionary:
 	var score = (int(armor["score"]) if armor else 0) + (1 if cls and not rags and "roundShield" in cls["weapons"] else 0)
 	if armor and not rags and c["ancestry"] == "earthkin":
 		score += 1
+	hp += Levels.times(c, "hp")
+	stress += Levels.times(c, "stress")
+	ev += Levels.times(c, "evasion")
 	return {"cls": cls, "sub": sub, "armor": armor, "evasion": ev, "hp": hp, "stress": stress, "thr": thr, "score": score}

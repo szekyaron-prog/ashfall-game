@@ -8,7 +8,7 @@ const Hollow = preload("res://scripts/world/hollow.gd")
 const FROM := Vector2(Hollow.X - 3.0, -70.5)      # where it steps out of the trees
 const MEET := Vector2(Hollow.X + 0.5, -62.4)
 const STAND := Vector2(Hollow.X, -55.6)           # where the player plants their feet
-const STAG := {"name": "The Hollow Stag", "hp": 14, "difficulty": 13, "thresholds": [9, 17], "attack": 1, "reach": 2.9, "size": 1.3, "pace": 9.0, "face": "res://assets/ui/fight/face_stag.webp"}
+const STAG := {"name": "The Hollow Stag", "hp": 14, "difficulty": 13, "thresholds": [9, 17], "attack": 1, "reach": 2.9, "size": 1.3, "pace": 9.0, "xp": 40, "face": "res://assets/ui/fight/face_stag.webp"}
 
 var stag: Stag
 
@@ -24,6 +24,11 @@ func place() -> void:
 	stag = w.get("stag")
 	beast = stag
 	_enemy(STAG)
+
+
+## It has waited for whoever comes, however long that took them.
+func level() -> int:
+	return Levels.of(w.hero_c)
 
 
 func open() -> void:
@@ -169,8 +174,8 @@ func ending() -> void:
 	await w.wait(2.6)
 	w.narrate(w.line("win_3"), true)
 
-func close() -> void:
-	await super()
+
+func after() -> void:
 	w._auto("The Hollow Wood")
 
 

@@ -26,6 +26,11 @@ static func character(id: String) -> Dictionary:
 	return sheet(id).get("character", {})
 
 
+## The same at the level the player has: what they have learned on the way counts in.
+static func grown(state: Dictionary, id: String) -> Dictionary:
+	return Levels.companion(id, character(id), int(state.get("level", 1)))
+
+
 ## What people call them.
 static func called(id: String) -> String:
 	return String(character(id).get("name", id.capitalize())).trim_prefix("Brother ").split(" ")[0]
@@ -91,7 +96,7 @@ static func record(state: Dictionary, id: String) -> Dictionary:
 ## The numbers of someone as Game.derive gives them, with what they wear.
 static func stats(state: Dictionary, id: String) -> Dictionary:
 	var o := sheet(id)
-	var s := Game.derive(o["character"], not o.get("class_armor", true))
+	var s := Game.derive(grown(state, id), not o.get("class_armor", true))
 	var r: Dictionary = state.get("companions", {}).get(id, {})
 	var worn: Dictionary = (r.get("worn", {}) as Dictionary).duplicate()
 	if o.get("offhand", "") == "roundShield" and o.get("class_armor", true):   # derive has counted it already

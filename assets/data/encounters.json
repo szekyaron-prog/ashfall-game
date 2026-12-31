@@ -1,0 +1,64 @@
+{
+"_about": "Things that come at the player on the road (scripts/world/encounters.gd): await w.start_encounter(id, at, level). who: the enemies in the order they join; with nobody along the first `alone` of them come, and one more for each companion. foe: an entry of foes.json, or yearling. look: for people. weapon: what they carry. in: what is said as they come, by the narrator or [name, words]. won: said afterwards. loot: an entry of loot.json, on the first of them. after, else: what is said instead when that other encounter has not happened. again: the lines of a fight that has some of its own.",
+"wolves": {
+	"alone": 2,
+	"who": [{"foe": "wolf_mother"}, {"foe": "wolf"}, {"foe": "wolf"}, {"foe": "wolf"}, {"foe": "wolf"}],
+	"in": ["The birds stop first. Then something that isn't wind goes through the ferns, on both sides of you.", "Thin ones. They've already agreed among themselves who gets which part."],
+	"won": "The last one lies down as if it had only been waiting to be asked. Its ribs show. It has been a long winter for everybody.",
+	"loot": "e_wolves"
+},
+"bandits_road_1": {
+	"alone": 2,
+	"who": [
+		{"foe": "bandit", "name": "Tam", "weapon": "longsword", "look": {"body": "male", "hairStyle": "Shaved", "beard": "Short", "hair": "#3a2418", "skin": "#c08a62", "complexion": "Weathered", "face": {"Nose_Hump": 1.0, "Jaw_Wide": 0.5, "Ears_Large": 0.8}, "build": {"shoulders": 1.05},
+			"outfit": [["Peasant/Body", 2, "#4c463c"], ["Ranger/Arms", 1, "#54503f"], ["Ranger/Legs", 1, "#4c463c"], ["Ranger/Feet", 1, "#40362c"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/Scarf", 1, "#3a2a1e"], ["Ranger/Pauldron", 1, "#4a3f34"]]}},
+		{"foe": "bandit_archer", "name": "Hollis", "weapon": "shortbow", "look": {"body": "female", "hairStyle": "Cropped", "hair": "#6b3e22", "skin": "#d9a77f", "eyes": "green", "complexion": "Weathered", "face": {"Cheeks_Hollow": 0.7, "Nose_Long": 0.5, "Chin_Prominent": 0.4}, "build": {"limb": 0.95},
+			"outfit": [["Ranger/Body", 1, "#48443a"], ["Ranger/Arms", 1, "#48443a"], ["Ranger/Bracer", 1, "#4a3c30"], ["Peasant/Legs", 2, "#4a443a"], ["Peasant/Feet", 1, "#3c342a"], ["Gear/HalfCloak", 1, "#2b2c24"]]}},
+		{"foe": "bandit", "name": "Bandit", "weapon": "battleaxe", "look": {"body": "male", "hairStyle": "Balding", "beard": "Full", "hair": "#7a4a28", "skin": "#d9a77f", "complexion": "Weathered", "face": {"Cheeks_Full": 0.7, "Nose_Wide": 0.9}, "build": {"belly": 1.1, "wide": 1.05},
+			"outfit": [["Gear/Tunic", 1, "#4a3a2c"], ["Peasant/Arms", 1, "#5a5144"], ["Peasant/Legs", 1, "#4c463c"], ["Ranger/Feet", 1, "#40362c"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/Bandage", 1, "#6a604e"]]}},
+		{"foe": "bandit", "name": "Bandit", "weapon": "dagger", "look": {"body": "female", "hairStyle": "Tied Back", "hair": "#141010", "skin": "#8a5a3c", "eyes": "brown", "face": {"Jaw_Wide": 0.6, "Brow_Heavy": 0.4}, "build": {"limb": 1.04},
+			"outfit": [["Peasant/Body", 1, "#5a5040"], ["Peasant/Arms", 2, "#5a5040"], ["Ranger/Legs", 2, "#4a443a"], ["Ranger/Feet", 1, "#40362c"], ["Ranger/Belt", 1, "#3c2e24"], ["Gear/Shawl", 1, "#3a2f28"]]}},
+		{"foe": "bandit_archer", "name": "Bandit Archer", "weapon": "shortbow", "look": {"body": "male", "hairStyle": "Long", "hair": "#1c1512", "skin": "#e0b290", "complexion": "", "face": {"Jaw_Wide": -0.5, "Nose_Upturned": 0.5}, "build": {"h": 0.96, "limb": 0.9, "wide": 0.94},
+			"outfit": [["Ranger/Body", 2, "#4a4438"], ["Peasant/Arms", 1, "#5a5144"], ["Peasant/Legs", 2, "#443e34"], ["Peasant/Feet", 1, "#3c342a"], ["Gear/Kerchief", 1, "#3e221c"]]}}
+	],
+	"in": ["There's a log across the road. It was cut this morning.", ["Tam", "Evening. Purse, boots, anything that shines. In that order."], ["Hollis", "He's got the speech all wrong again. It's boots first."]],
+	"won": "They came out here with a log and a plan. The log did its part.",
+	"loot": "e_road_1"
+},
+"bandits_road_2": {
+	"alone": 2,
+	"who": [
+		{"foe": "bandit_captain", "name": "Red Ansa", "weapon": "longsword", "look": {"body": "female", "hairStyle": "Braid", "hair": "#7a2f1a", "skin": "#e6c3a6", "eyes": "pale", "complexion": "Weathered", "face": {"Cheekbones_High": 1.0, "Jaw_Wide": 0.5, "Nose_Hump": 0.6, "Brow_Heavy": 0.4}, "build": {"h": 1.06, "shoulders": 1.1, "limb": 1.05},
+			"outfit": [["Ranger/Arms", 2, "#4c463c"], ["Ranger/Legs", 2, "#4c463c"], ["Ranger/Feet", 2, "#40362c"], ["Gear/Mail", 1, "#5a5854"], ["Gear/Belt", 1, "#3c2e24"], ["Gear/FurMantle", 1, "#2e2822"], ["Gear/Vambraces", 1, "#5a5650"]]}},
+		{"foe": "bandit", "name": "Bandit", "weapon": "longsword", "look": {"body": "male", "hairStyle": "Rough", "beard": "Goatee", "hair": "#3a2418", "skin": "#b07a52", "complexion": "Weathered", "face": {"Cheeks_Hollow": 0.8, "Nose_Hump": 0.8}, "build": {},
+			"outfit": [["Peasant/Body", 2, "#4c463c"], ["Peasant/Arms", 2, "#4c463c"], ["Ranger/Legs", 1, "#48443a"], ["Ranger/Feet", 1, "#40362c"], ["Gear/Mail", 1, "#4e4c48"], ["Gear/Belt", 1, "#3c2e24"]]}},
+		{"foe": "bandit_archer", "name": "Bandit Archer", "weapon": "shortbow", "look": {"body": "male", "hairStyle": "Tied Back", "hair": "#8a8478", "beard": "Short", "skin": "#d9a77f", "complexion": "Old", "face": {"Face_Aged": 0.8, "Nose_Long": 0.8}, "build": {"limb": 0.94},
+			"outfit": [["Ranger/Body", 1, "#48443a"], ["Ranger/Arms", 2, "#48443a"], ["Ranger/Legs", 1, "#443e34"], ["Ranger/Feet", 1, "#40362c"], ["Gear/HalfCloak", 1, "#2c2620"]]}},
+		{"foe": "bandit_brute", "name": "Ox", "weapon": "battleaxe", "look": {"body": "male", "hairStyle": "Shaved", "beard": "Full", "hair": "#141010", "skin": "#a97c5c", "complexion": "Weathered", "face": {"Jaw_Wide": 1.1, "Brow_Heavy": 1.0, "Nose_Wide": 1.0}, "build": {"h": 1.12, "wide": 1.12, "deep": 1.12, "shoulders": 1.16, "limb": 1.18, "belly": 1.06},
+			"outfit": [["Peasant/Legs", 2, "#443e34"], ["Ranger/Feet", 2, "#40362c"], ["Gear/Tunic", 1, "#3c3026"], ["Ranger/Bracer", 2, "#4a3c30"], ["Gear/FurMantle", 1, "#332b23"], ["Gear/Belt", 1, "#3c2e24"]]}},
+		{"foe": "bandit", "name": "Bandit", "weapon": "dagger", "look": {"body": "female", "hairStyle": "Cropped", "hair": "#d9c08a", "skin": "#f1d0b4", "eyes": "blue", "face": {"Nose_Upturned": 0.5, "Cheeks_Hollow": 0.5}, "build": {"h": 0.96, "limb": 0.92},
+			"outfit": [["Peasant/Body", 3, "#50483c"], ["Peasant/Arms", 1, "#5a5144"], ["Peasant/Legs", 2, "#443e34"], ["Peasant/Feet", 1, "#3c342a"], ["Gear/Hood", 1, "#2f2b24"]]}}
+	],
+	"in": ["Somebody is leaning on a tree up ahead, cleaning her nails with a knife. She has been expecting you for some time.", ["Red Ansa", "You met Tam, on the other road. He owed me money."], ["Red Ansa", "So now you do."]],
+	"after": "bandits_road_1",
+	"else": ["Somebody is leaning on a tree up ahead, cleaning her nails with a knife. She has been expecting somebody for some time.", ["Red Ansa", "You're not who I was waiting for."], ["Red Ansa", "I've been standing here since noon, so you'll do."]],
+	"won": "Her knife is a good one. The nails are very clean.",
+	"loot": "e_road_2"
+},
+"small_wendigo": {
+	"who": [{"foe": "yearling"}],
+	"in": ["The water is loud here. It takes you a while to hear that something is drinking.", "It has a young deer's head and a young man's hands, and it doesn't know yet what to do with either."],
+	"won": "It folds up small. In the water its face looks almost relieved.",
+	"loot": "e_yearling",
+	"again": {
+		"beast_name": "The Hollow Yearling",
+		"combat_tail": "It stands up. It isn't good at it yet, but it only has to fall on you once.",
+		"tail_miss": "Both hands come down on wet stone, and on nothing else.",
+		"combat_rage": "It cries like a child that has cut itself. Then it remembers that it's hungry.",
+		"trick_voice": "\"Mother?\" it says. It has heard somebody say that. It's still working out what it was for.",
+		"trick_bile": "It coughs up river water, and what was living in it, into your eyes.",
+		"trick_mist": "It backs into the spray until you can only see where the water bends round it.",
+		"trick_snag": "A long wet hand has you by the ankle. It's holding on the way you'd hold on to a rope."
+	}
+}
+}

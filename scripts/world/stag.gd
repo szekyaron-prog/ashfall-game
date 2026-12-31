@@ -15,6 +15,7 @@ const BELLY := Vector3(0, 1.71, -0.065)      # its middle, in the pose the model
 var hide: Array[ShaderMaterial] = []
 var inside: MeshInstance3D
 var ground := Callable()                     # func(x, z) -> y
+var size := 1.0                              # a young one is smaller: set it before it enters the tree
 var fall := 1.0                              # which way it falls: 1 on its right side, the belly to its left
 var burst := 0.0
 var _gr := {}                                # bones as they stand at rest, in the skeleton's space
@@ -24,6 +25,7 @@ var _limb := {}
 func _ready() -> void:
 	var sc: Node3D = (load("res://assets/props/stag.glb") as PackedScene).instantiate()
 	add_child(sc)
+	scale = Vector3.ONE * size
 	skel = HeroModel._find(sc, "Skeleton3D")
 	for i in skel.get_bone_count():
 		var n := skel.get_bone_name(i)
@@ -172,7 +174,7 @@ func _process(dt: float) -> void:
 	rotation.y = lerp_angle(rotation.y, facing, 1.0 - exp(-dt * (5.0 if not dead else 2.6)))
 	var turning := absf(angle_difference(was, rotation.y)) / maxf(dt, 0.001)
 	var pace := maxf(speed, minf(0.7, turning * 0.45))
-	gait += dt * pace / _cycle()
+	gait += dt * pace / size / _cycle()
 	if steps and pace > 0.3 and int(gait * 4.0) != _step_n:
 		_step_n = int(gait * 4.0)
 		Sfx.play_at("step_leaf%d" % (1 + randi() % 3), self, -6.0 + minf(8.0, speed * 1.4), randf_range(0.55, 0.72), 30.0)
@@ -189,7 +191,7 @@ func _reach_of(v: float) -> float:
 
 
 func _cycle() -> float:
-	return _reach_of(speed) / 0.62
+	return _reach_of(speed / size) / 0.62
 
 
 func _pose(pace: float) -> Dictionary:
@@ -403,7 +405,7 @@ func _stand(p: Dictionary, pace: float) -> void:
 			var on := ph < 0.62
 			var sweep := lerpf(0.5, -0.5, ph / 0.62) if on else lerpf(-0.5, 0.5, smoothstep(0.0, 1.0, (ph - 0.62) / 0.38))
 			var lift := sin((ph - 0.62) / 0.38 * PI) if not on else 0.0
-			var stride := Vector3(0, lift * (0.2 + 0.05 * speed), sweep * _reach_of(speed)) * w
+			var stride := Vector3(0, lift * (0.2 + 0.05 * speed), sweep * _reach_of(speed / size)) * w
 			if limb == "arm":
 				var tip: Vector3 = _gr["wrist" + s].origin
 				var free: float = maxf(p["free"], p["limp"])
@@ -444,7 +446,7 @@ func _stand(p: Dictionary, pace: float) -> void:
 func _grounded(p: Vector3) -> Vector3:
 	if ground.is_valid():
 		var g := global_transform * p
-		p.y += clampf(ground.call(g.x, g.z) - global_position.y, -0.5, 0.5)
+		p.y += clampf(ground.call(g.x, g.z) - global_position.y, -0.5, 0.5) / size
 	return p
 
 

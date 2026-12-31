@@ -102,11 +102,42 @@ func run(screen: WildScreen, steps: Array) -> void:
 			"begin": w.fight.begin()
 			"quit": get_tree().quit()
 			"shot":      # ["shot", "/tmp/a.jpg"]
-				await RenderingServer.frame_post_draw
+				if RenderingServer.render_loop_enabled:
+					await RenderingServer.frame_post_draw
+				else:
+					for i in 3:
+						RenderingServer.force_draw(false)
 				get_viewport().get_texture().get_image().save_jpg(s[1], 0.88)
 			"turn":      # until someone of the party is to choose
 				while not w.fight.choosing:
 					await get_tree().process_frame
+			"meet":      # ["meet", "wolves", level, metres ahead]: an encounter, here and now
+				var how: String = await w.start_encounter(s[1], w.pos + Vector2(sin(w.cam_yaw), cos(w.cam_yaw)) * float(s[3] if s.size() > 3 else 6.0), int(s[2]) if s.size() > 2 else 0)
+				print("BOT MET ", s[1], " ", how, " rounds=", w.fight.rounds if is_instance_valid(w) else -1, " hp=", w.state["hp"] if is_instance_valid(w) else -1, " xp=", w.state["xp"] if is_instance_valid(w) else -1)
+			"meeting":   # the same, while the steps that follow go on; ["until", rounds] waits for the fight
+				w.start_encounter(s[1], w.pos + Vector2(sin(w.cam_yaw), cos(w.cam_yaw)) * 6.0, int(s[2]))
+			"until":
+				while is_instance_valid(w) and (w.fight == null or not w.fight.on or w.fight.rounds < int(s[1]) or not w.fight.choosing):
+					await get_tree().process_frame
+			"small":     # a coarser world, drawn only for the shots: for pictures without a graphics card
+				RenderingServer.render_loop_enabled = false
+				w.viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+				w.viewport.scaling_3d_scale = float(s[1])
+			"menu":      # the level menu with its first choices made
+				var lm: LevelMenu = w.panel
+				lm.toggle(Levels.data()["advancements"][0])
+				lm.toggle(Levels.data()["advancements"][1])
+				lm.toggle_trait("agility")
+				lm.toggle_card(lm.offer[0])
+			"level":     # up to a level, with the first choices there are
+				while Levels.of(w.hero_c) < int(s[1]):
+					w.state["xp"] = Levels.needed(Levels.of(w.hero_c) + 1)
+					w.level_up()
+					var m: LevelMenu = w.panel
+					m.picks = ["traits", "hp"] if m.level == 2 else ["evasion", "hp"]
+					m.traits = m._free_traits().slice(0, 2) if m.level == 2 else []
+					m.cards = m.offer.slice(0, 1)
+					m.take()
 			"brawl": await _brawl(s[1], s[2] if s.size() > 2 else 0.0)      # ["brawl", ["cultist", "bandit"], stop after s]
 			"fight":
 				var round_ := -1

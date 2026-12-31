@@ -86,7 +86,7 @@ func _order() -> void:
 		_face(r, n, mine)
 		var here := w.btn(r, f.pick.bind(n), f.choosing)
 		if n is Foe:
-			w.tip(r, n.title, "Difficulty %d. A hit of %d damage or more marks 2 Hit Points, %d or more marks 3." % [(n as Foe).difficulty(), n.thr[0], n.thr[1]], _state(n), "Enemy")
+			w.tip(r, n.title, "Difficulty %d. A hit of %d damage or more marks 2 Hit Points, %d or more marks 3.%s" % [(n as Foe).difficulty(), n.thr[0], n.thr[1], " It has advantage on whoever another of the pack is already at." if n.o.get("pack", false) else ""], _state(n), "Enemy, level %d" % int(n.o.get("level", 1)))
 			if n == f.aim:
 				UI.diamond(w, Vector2(r.get_center().x, r.end.y + 12), 6, WorldScreen.FEAR_RED)
 		else:
@@ -171,7 +171,7 @@ func _enemy() -> void:
 		if i < n.hp:
 			UI.diamond(w, c, 8.5, WorldScreen.FEAR_RED)
 		UI.diamond(w, c, 11, UI.with_a(UI.BONE, 130), true, 1.3)
-	var tags := []
+	var tags := ["Level %d" % int(n.o.get("level", 1))]
 	if n.cover:
 		tags.append("Covered, +2 Difficulty")
 	for k in [["vulnerable", "Vulnerable"], ["restrained", "Held fast"], ["dazed", "Dazed"], ["spellbound", "Spellbound"]]:
@@ -313,16 +313,19 @@ func _words(m: Dictionary) -> String:
 	if m.has("effect"):
 		out += " " + m["effect"] + "."
 	if m.has("damage"):
-		out += " Damage %s." % (String(u.weapon()["damage"]).get_slice(" ", 0) if m["damage"] == "weapon" else m["damage"])
+		out += " Damage %s." % f.damage_of(u, m)
 	if m.get("roll", "") == "spell":
 		var t: String = u.spell_trait()
 		out += " Rolls %s %s." % [t.capitalize(), UI.fmt(Game.trait_mod(u.c, t) + u.atk_bonus)]
 	var does: Dictionary = m.get("does", {})
 	var says := {"vulnerable": "On a hit, everyone has advantage against it until its next turn is over.", "restrained": "On a hit it cannot walk on its next turn.", "dazed": "On a hit it loses its next turn.",
 		"spellbound": "On a success it attacks only you on its next turn, at a disadvantage.", "push": "On a hit it is thrown %d m back." % int(does.get("push", 0)), "heal": "Clears %s Hit Point%s." % [does.get("heal", ""), "" if str(does.get("heal", "")) == "1" else "s"],
-		"calm": "Clears %s Stress." % ("all" if int(does.get("calm", 0)) > 6 else str(int(does.get("calm", 0)))), "hope": "Gives %d Hope." % int(does.get("hope", 0)), "stride": "The next %d m cost no time." % int(does.get("stride", 0))}
+		"calm": "Clears %s Stress." % ("all" if int(does.get("calm", 0)) > 6 else str(int(does.get("calm", 0)))), "hope": "Gives %d Hope." % int(does.get("hope", 0)), "stride": "The next %d m cost no time." % int(does.get("stride", 0)),
+		"evasion": "+%d Evasion until the next hit." % int(does.get("evasion", 0)), "brace": "The next %s one Hit Point less." % ("hit takes" if int(does.get("brace", 0)) == 1 else "%d hits take" % int(does.get("brace", 0)))}
 	for k in does:
 		out += " " + says[k]
+	if m.has("adv"):
+		out += " Rolled with advantage."
 	if m["on"] == "around":
 		out += " Every enemy within %s m." % String.num(m["area"], 1).trim_suffix(".0")
 	if m.has("uses"):

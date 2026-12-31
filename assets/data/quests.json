@@ -4,6 +4,7 @@
   {
    "id": "three_dead",
    "kind": "main",
+   "xp": 10,
    "title": "Three Doors",
    "giver": "godric",
    "chapter": "Dunmarrow",
@@ -121,6 +122,7 @@
   {
    "id": "shepherd",
    "kind": "main",
+   "xp": 10,
    "title": "The Man Who Eats for Everyone",
    "giver": "oswin",
    "chapter": "Dunmarrow",
@@ -198,6 +200,7 @@
   {
    "id": "ash",
    "kind": "main",
+   "xp": 50,
    "title": "The Ash in My Mouth",
    "giver": "",
    "chapter": "Dunmarrow",
@@ -258,6 +261,7 @@
   {
    "id": "cat",
    "kind": "side",
+   "xp": 5,
    "title": "No Cat Here",
    "giver": "",
    "chapter": "Dunmarrow",
@@ -318,6 +322,7 @@
   {
    "id": "stag",
    "kind": "side",
+   "xp": 20,
    "title": "Somebody's in There",
    "giver": "marta",
    "chapter": "Dunmarrow",
@@ -374,6 +379,7 @@
   {
    "id": "short_grave",
    "kind": "side",
+   "xp": 5,
    "title": "The Short Grave",
    "giver": "mosk",
    "chapter": "Dunmarrow",
@@ -436,6 +442,7 @@
   {
    "id": "foxes",
    "kind": "side",
+   "xp": 5,
    "title": "Bread for the Foxes",
    "giver": "",
    "chapter": "Dunmarrow",
@@ -483,6 +490,7 @@
   {
    "id": "table",
    "kind": "side",
+   "xp": 40,
    "title": "A Place at the Table",
    "giver": "linnet",
    "chapter": "Dunmarrow",
@@ -561,6 +569,7 @@
   {
    "id": "marta",
    "kind": "companion",
+   "xp": 5,
    "title": "Eleven Times Sorry",
    "giver": "marta",
    "chapter": "Dunmarrow",
@@ -631,6 +640,7 @@
   {
    "id": "ismay",
    "kind": "companion",
+   "xp": 5,
    "title": "He Likes Pears",
    "giver": "ismay",
    "chapter": "Dunmarrow",
@@ -703,6 +713,7 @@
   {
    "id": "oswin",
    "kind": "companion",
+   "xp": 5,
    "title": "One More Nail",
    "giver": "oswin",
    "chapter": "Dunmarrow",
