@@ -3,9 +3,10 @@ extends Node
 ## Saves every frame as a picture, 24 to a second. To make them anew:
 ##   godot --resolution 960x540 --fixed-fps 24 -- --test --film=/tmp/clips --open=village --walk --params='{"clips": [0, 1, 2],
 ##     "state": {"zone": "village", "pos": [-19, 3], "yaw": 1.6, "weapon": "longsword", "pack": {"longsword": 1}, "party": ["marta", "oswin"],
-##     "flags": {"awake": true, "armed": true, "net": true, "forest": true, "g_in": true, "v_arrive": true, "joined_marta": true, "joined_oswin": true}}}'
+##     "flags": {"awake": true, "armed": true, "net": true, "forest": true, "g_in": true, "v_arrive": true, "v_empty": true, "joined_marta": true, "joined_oswin": true}}}'
 ## and then for eyes, shoulder and above:
 ##   ffmpeg -framerate 24 -i /tmp/clips/eyes_%03d.jpg -c:v libtheora -q:v 6 -g 24 -an assets/ui/views/eyes.ogv
+## shoulder begins at -start_number 44, when nobody of the company is before the lens any more.
 
 const FILES := ["eyes", "shoulder", "above"]
 const FRAMES := 156                 # 6.5 seconds
