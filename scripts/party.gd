@@ -15,6 +15,7 @@ static var _all := {}
 static func data() -> Dictionary:
 	if _all.is_empty():
 		_all = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/companions.json"))
+		Acting.mark(_all, "companions")
 	return _all
 
 

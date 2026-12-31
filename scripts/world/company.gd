@@ -317,7 +317,7 @@ func talk(id: String) -> void:
 		var open := offers(id)
 		if open.size() > 6:
 			open = open.slice(0, 5) + [open[-1]]
-		var n: int = await w.choose(open.map(func(q): return q[0]) + ["Goodbye." if stranger else "Later."])
+		var n: int = await w.choose(open.map(func(q): return q[0]) + ["Goodbye." if stranger else "Later."], open.map(func(q): return w.roll_tag(q[2])))
 		if n >= open.size():
 			break
 		if open[n][3] != "":

@@ -36,12 +36,11 @@ static func talk(w: WildScreen, id: String, o: Dictionary, hello = null) -> Stri
 		open = (fresh + open).slice(0, 5)
 		if open.is_empty():
 			break
-		var n: int = await w.choose(open.map(func(q): return q[0]) + ["Goodbye."])
+		var n: int = await w.choose(open.map(func(q): return q[0]) + ["Goodbye."], open.map(func(q): return w.roll_tag(q[1])))
 		if n >= open.size():
 			break
 		w.mark(open[n][2])
-		if open[n][0].begins_with("\""):
-			await w._answer(open[n][0])
+		await w.answer_with(open[n][0], open[n][1].get("act", ""))
 		did = await _go(w, open[n][1], id)
 	w.cams.end()
 	if is_instance_valid(a):
@@ -64,10 +63,9 @@ static func _go(w: WildScreen, t: Dictionary, id: String) -> String:
 		var r: Dictionary = t["roll"]
 		var got: Dictionary = await w.roll(r["title"], r["why"], r["trait"], int(r["diff"]))
 		w.take_roll(got)
+		w._weigh = "nod" if got["ok"] else "no"
 		did = await _go(w, r["win" if got["ok"] else "lose"], id)
 	if t.has("choose"):
-		var c: Dictionary = t["choose"][await w.choose(t["choose"].map(func(q): return q["say"]))]
-		if (c["say"] as String).begins_with("\""):
-			await w._answer(c["say"])
+		var c := await w.answer_one(t["choose"])
 		did = await _go(w, c, id)
 	return did
