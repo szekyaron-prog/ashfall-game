@@ -37,9 +37,13 @@ func enter() -> void:
 	var wide := 3.0
 	for x: Fighter in f.alive() + f.standing():
 		wide = maxf(wide, x.at.distance_to(f.arena))
-	cam.dist_t = clampf(9.0 + wide * 1.3, 12.0, 20.0)
+	cam.dist_t = clampf(9.5 + wide * 1.45, 12.0, 23.0)
 	if _rising:
 		cam.dist = cam.dist_t
+	if not f.alive().is_empty() and not f.standing().is_empty():      # the enemy stands at the top of the picture
+		var to := _middle(f.alive()) - _middle(f.standing())
+		if to.length() > 1.0:
+			cam.yaw_t = cam.yaw + angle_difference(cam.yaw, atan2(to.x, to.y))
 
 
 ## Down again, for good. Whoever walks about from above stays there.
@@ -65,11 +69,8 @@ func view(dt: float) -> void:
 	if f.cur is Foe and not f.standing().is_empty():
 		goal = f.cur.at.lerp((f.prey if f.prey and not f.prey.down else Fight.nearest_of(f.standing(), f.cur.at)).at, 0.5)
 	else:   # whoever is acting, with as much of the rest as fits
-		var all := f.alive() + f.standing()
-		var mid := Vector2.ZERO
-		for x: Fighter in all:
-			mid += x.at / all.size()
-		goal = goal.lerp(mid, 0.6) if not all.is_empty() else goal
+		if not f.alive().is_empty() and not f.standing().is_empty():
+			goal = goal.lerp((_middle(f.alive()) + _middle(f.standing())) / 2.0, 0.7)
 	cam.goal = goal
 	cam.leash = [f.arena, f.radius + 2.0]
 	cam.low = 0.01      # as much is covered above as below
@@ -79,6 +80,13 @@ func view(dt: float) -> void:
 	for x: Fighter in f.allies + f.foes:
 		if x != f.cur and not x.down:
 			cam.heads.append(x.head())
+
+
+static func _middle(who: Array) -> Vector2:
+	var mid := Vector2.ZERO
+	for x: Fighter in who:
+		mid += x.at / who.size()
+	return mid
 
 
 # ---------------- the mouse on the ground ----------------
