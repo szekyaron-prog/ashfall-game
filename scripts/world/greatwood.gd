@@ -691,6 +691,7 @@ func _trees() -> void:
 			_clump(low, "branch", p, rng.randf_range(0.5, 1.3), 0.05)
 		else:
 			_clump(low, "toadstool", p, rng.randf_range(0.8, 1.8), 0.05)
+	Byways.clear(self, woods, low)
 	_flowers(low)
 	for key in low:
 		var id: String = key.get_slice("|", 0)

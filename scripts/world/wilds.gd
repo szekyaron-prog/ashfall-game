@@ -135,6 +135,18 @@ func block(p: Vector2, r: float) -> void:
 			cells[k].append(b)
 
 
+## Feet may go again where something stood exactly there.
+func unblock(p: Vector2) -> void:
+	var gone := func(b: Array) -> bool: return not (b[0] as Vector2).is_equal_approx(p)
+	blocks = blocks.filter(gone)
+	var c := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
+	for i in range(-1, 2):
+		for j in range(-1, 2):
+			var k := c + Vector2i(i, j)
+			if cells.has(k):
+				cells[k] = cells[k].filter(gone)
+
+
 ## Pushes a wished-for position back to where feet can go.
 func settle(p: Vector2, r: float = 0.32) -> Vector2:
 	for pass_n in 3:
