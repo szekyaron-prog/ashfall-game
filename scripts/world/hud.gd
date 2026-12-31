@@ -17,6 +17,7 @@ const NEWS_T := 5.0
 
 var w: WildScreen
 var art: ItemArt
+var portraits: Portraits
 var hp_v := -1.0                 # the bar, sliding to where it should be
 var hp_ghost := 0.0              # what was just lost, fading behind it
 var was := {}
@@ -28,6 +29,7 @@ var news_t := 0.0
 func _init(screen: WildScreen, pictures: ItemArt) -> void:
 	w = screen
 	art = pictures
+	portraits = Portraits.new(w)
 
 
 func update(dt: float) -> void:
@@ -122,28 +124,11 @@ func draw_gauge(c: Vector2) -> void:
 	var r := Vector2(o.x + GAUGE.get_width() + 22, c.y)
 	var p := int(w.state["potions"])
 	medal(r, art.get_icon("draught"), p <= 0)
-	_key(r + Vector2(-27, 27), "Q")
+	_key(r + Vector2(-27, 27), "H" if w.outlook.above() else "Q")
 	if w.has_method("holster") and w.state["weapon"] != "":
 		_key(l + Vector2(27, 27), "R")
 	UI.text(w, str(p), "serif_b", 24, UI.BONE if p > 0 else UI.BONE_FAINT, r + Vector2(28, 26), "c", 0, true)
-	w.tip(Rect2(r - Vector2(38, 38), Vector2(76, 76)), "Red Draught", Items.info("draught")["text"], Items.info("draught")["effect"], "Press Q to drink")
-
-
-## Those who walk along, down the left side: a portrait, a bar, and a mark for each one's Stress.
-func draw_party() -> void:
-	var ids := Party.active(w.state)
-	for i in ids.size():
-		var id: String = ids[i]
-		var c := Vector2(76, 330 + i * 124)
-		var r := Party.record(w.state, id)
-		var s := Party.stats(w.state, id)
-		w.book.portrait(id, c, 92.0)
-		var bar := Rect2(c.x - 42, c.y + 48, 84, 9)
-		w.draw_rect(bar.grow(2), Color(0, 0, 0, 0.75))
-		_fill(Rect2(bar.position, Vector2(bar.size.x * float(r["hp"]) / float(s["hp"]), bar.size.y)), Color(0.83, 0.16, 0.1), Color(0.36, 0.03, 0.03))
-		for k in int(r["stress"]):
-			w.draw_circle(Vector2(c.x - 38 + k * 12, c.y + 65), 3.5, STRESS_STONE)
-		w.tip(Rect2(c - Vector2(46, 46), Vector2(92, 116)), Party.character(id)["name"], "%s\n\nHit Points %d / %d, Stress %d / %d, Hope %d, Armor Slots %d / %d" % [Party.sheet(id)["title"], int(r["hp"]), int(s["hp"]), int(r["stress"]), int(s["stress"]), int(r["hope"]), int(r["armor"]), int(s["score"])], "", "Companion")
+	w.tip(Rect2(r - Vector2(38, 38), Vector2(76, 76)), "Red Draught", Items.info("draught")["text"], Items.info("draught")["effect"], "Press %s to drink" % ("H" if w.outlook.above() else "Q"))
 
 
 func _key(c: Vector2, k: String) -> void:
@@ -178,7 +163,8 @@ func draw_compass() -> void:
 	var dark := Color8(84, 66, 46)
 	for s in [[r.position.x, mid.x, dark, pale], [mid.x, r.end.x, pale, dark]]:
 		w.draw_polygon(PackedVector2Array([Vector2(s[0], r.position.y), Vector2(s[1], r.position.y), Vector2(s[1], r.end.y), Vector2(s[0], r.end.y)]), PackedColorArray([s[2], s[3], s[3], s[2]]))
-	var face := bearing(Vector2(sin(w.cam_yaw), cos(w.cam_yaw)))
+	var way := w.top.yaw if w.top.k > 0.5 else w.cam_yaw
+	var face := bearing(Vector2(sin(way), cos(way)))
 	for i in 24:
 		var x := _on_strip(TAU * i / 24.0 - face, r)
 		if x < 0.0:

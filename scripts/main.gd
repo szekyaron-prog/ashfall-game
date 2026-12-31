@@ -11,6 +11,7 @@ const SCREENS := {
 	"dice": "res://scripts/screens/dice.gd",
 	"credits": "res://scripts/screens/credits.gd",
 	"path": "res://scripts/screens/path.gd",
+	"view": "res://scripts/screens/view.gd",
 	"create": "res://scripts/screens/creation.gd",
 	"prologue": "res://scripts/screens/prologue.gd",
 	"intro": "res://scripts/screens/intro.gd",

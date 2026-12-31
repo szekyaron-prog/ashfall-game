@@ -27,8 +27,9 @@ const OPTIONS := {
 		["diceSfx", "Dice sounds", "cycle", ["Off", "On"], "The clatter of dice on every roll."],
 	],
 	"Controls": [
+		["view", "View while exploring", "cycle", ["First person", "Third person", "From above"], "How you see the world while you walk about. Fights are always seen from above. V changes it in the game."],
 		["camSpeed", "Camera rotation speed", "bar", 5, "How fast the camera turns."],
-		["edgePan", "Edge panning", "cycle", ["Off", "On"], "Move the camera by touching the screen edge."],
+		["edgePan", "Edge panning", "cycle", ["Off", "On"], "Seen from above, move the camera by touching the screen edge."],
 		["headBob", "Head bobbing", "cycle", ["Off", "Gentle", "Full"], "How much the view sways as you walk. Turn it down if it makes you queasy."],
 	],
 }

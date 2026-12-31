@@ -85,11 +85,15 @@ func _sounds() -> void:
 		return
 	var c := 1.0 - smoothstep(3.0, 22.0, absf(pos.x - Greatwood.brook_x(pos.y)))
 	var f := 1.0 - smoothstep(2.0, 14.0, pos.distance_to(Greatwood.BANDITS))
-	Sfx.loop("amb_forest", -15.0, 1.0)
+	Sfx.loop("amb_forest", -13.0 - 8.0 * woods.still, 1.0)
 	Sfx.loop("village_wind", -18.0 if not night else -16.0, 1.2)
 	Sfx.loop("amb_creek", linear_to_db(maxf(0.002, 0.22 * c)), 0.8)
 	Sfx.loop("village_fire", linear_to_db(maxf(0.002, 0.2 * f)), 0.8)
 	Music.play("music_night" if night else "music_wood", 6.0)
+
+
+func among_trees() -> float:
+	return 1.0
 
 
 # ---------------- things to find ----------------

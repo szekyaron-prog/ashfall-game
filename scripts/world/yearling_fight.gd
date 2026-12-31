@@ -53,7 +53,7 @@ func intro() -> void:
 	stag.play("listen", 1.8)
 	await w.wait(1.4)
 	stag.face(w.pos)
-	stag.look_at_p = w.camera.global_position
+	stag.look_at_p = w.eyes()
 	w.narrate(words[1], true)
 	await w.wait(3.0)
 	stag.play("roar", 2.0, 5.0)
@@ -70,7 +70,7 @@ func ending() -> void:
 	_drop_cover()
 	zones = []
 	Music.danger = false
-	await see_through(you)
+	see_through(you)
 	stag.stop()
 	stag.look_at_p = null
 	stag.eyes(0.2)

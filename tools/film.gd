@@ -43,7 +43,7 @@ func run(main: Node, dir: String) -> void:
 		p["character"] = cr.c.duplicate(true)
 		cr.free()
 	randomize()
-	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures":
+	if "--cuts" in OS.get_cmdline_user_args() or p.get("company", "") == "pictures" or p.get("still", false):      # "still": drawn only for the shots of the bot
 		RenderingServer.render_loop_enabled = false
 	main.go(o["open"], p)
 	var tree := main.get_tree()
@@ -57,6 +57,11 @@ func run(main: Node, dir: String) -> void:
 			tree.quit()
 			return
 		bot.run(main.current, p["bot"])
+	if p.has("clips"):      # the films of the choice of view
+		var clips = load("res://tools/view_clips.gd").new()
+		add_child(clips)
+		await clips.film(main.current, p["clips"], dir)
+		return
 	if p.has("quests"):
 		var tour = load("res://tools/quest_tour.gd").new()
 		add_child(tour)

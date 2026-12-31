@@ -91,7 +91,7 @@ func intro() -> void:
 	w.narrate(w.line("beast_wake"), true)
 	beast.play("growl", 0.0, 2.2)
 	await w.wait(2.2)
-	beast.look_at_p = w.camera.global_position
+	beast.look_at_p = w.eyes()
 	beast.face(w.pos)
 	await w.wait(0.8)
 	beast.play("roar", 2.3)
@@ -111,7 +111,6 @@ func _follow_in(to: Vector2, speed: float) -> void:
 
 
 func rounds_go() -> void:
-	you.place(w.pos)
 	it.at = beast.flat()
 	await super()
 
@@ -342,10 +341,10 @@ func _charge(line: Dictionary) -> void:
 func _run_down(a: Ally, from: Vector2, to: Vector2) -> void:
 	var total := randi_range(1, 20) + int(it.o["attack"]) + path_mod(-1, 1)
 	var hit := total >= a.evasion()
-	w.add_float(str(total), "Hits" if hit else "Misses", it.head() + Vector3(0, 0.45, 0) if a == eyes and not top.on else a.head() + Vector3(0, 0.7, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 44)
+	w.add_float(str(total), "Hits" if hit else "Misses", a.head() + Vector3(0, 0.7, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 44)
 	if hit:
 		hurt(a, maxi(1, dmg_roll("2d6+1") + more_dmg + int(it.o.get("more_damage", 0)) + path_mod(-2, 1)))
-	elif a != eyes or top.on:
+	else:
 		a.dodge()
 	# out of its way, to the side they stood on
 	if not a.down:
@@ -452,4 +451,5 @@ func after() -> void:
 func update(dt: float) -> void:
 	super(dt)
 	if beast and on and not over:
-		beast.look_at_p = eyes.head() if top.on else w.camera.global_position
+		var who: Fighter = cur if cur is Ally else prey
+		beast.look_at_p = who.head() if who and staged else w.eyes()

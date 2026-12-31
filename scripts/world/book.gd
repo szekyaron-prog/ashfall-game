@@ -254,20 +254,10 @@ func _turn_to(id: String) -> void:
 		_dress_figure()
 
 
-## A face in a round frame, with its middle at c.
+## A face in its square frame, with its middle at c.
 func portrait(id: String, c: Vector2, size: float, lit: bool = true) -> void:
-	w.draw_texture_rect(Hud.MEDAL, Rect2(c - Vector2.ONE * size / 2.0, Vector2.ONE * size), false)
-	var pic := w.faces.of(w, id)
-	if pic == null:
-		return
-	var rad := size * 0.385
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	for i in 32:
-		var d := Vector2.from_angle(TAU * i / 32.0)
-		pts.append(c + d * rad)
-		uvs.append(Vector2(0.5, 0.5) + d * 0.5)
-	w.draw_polygon(pts, PackedColorArray([Color.WHITE if lit else Color(0.55, 0.5, 0.46)]), uvs, pic)
+	var r := Rect2(c - Vector2(size * 0.38, size * 0.44), Vector2(size * 0.76, size * 0.88))
+	w.hud.portraits.card(r, w.faces.of(w, id), {"lit": lit, "name": w.hero_c.get("name", "") if id == "you" else Party.called(id)})
 
 
 ## You and everyone who has joined, to choose whose page to look at.
@@ -282,7 +272,7 @@ func _draw_company(y: float) -> void:
 		var hov := w.btn(r, _turn_to.bind(all[i]))
 		portrait(all[i], c, 86.0 if who == all[i] or hov else 78.0, who == all[i] or hov)
 		if who == all[i]:
-			UI.diamond(w, c + Vector2(0, 47), 5, UI.GOLD)
+			UI.diamond(w, c + Vector2(0, 52), 5, UI.GOLD)
 		if all[i] != "you":
 			w.tip(r, Party.character(all[i])["name"], Party.sheet(all[i])["about"], "Walks with you" if all[i] in Party.active(w.state) else "At the camp", Party.sheet(all[i])["title"])
 

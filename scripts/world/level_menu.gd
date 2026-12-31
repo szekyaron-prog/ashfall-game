@@ -191,7 +191,7 @@ func _row(r: Rect2, title: String, text: String, meta: String, n: int, ok: bool,
 	var x := r.position.x + 20
 	if pic != "":
 		if not _pics.has(pic):
-			_pics[pic] = load(FightHud.DIR % pic)
+			_pics[pic] = Portraits.icon(pic)
 		var tex: Texture2D = _pics[pic]
 		w.draw_texture_rect(tex, Rect2(x - 4, r.get_center().y - 30, 60, 60), false, Color.WHITE if n > 0 else Color(0.8, 0.77, 0.74))
 		x += 72

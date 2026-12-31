@@ -10,8 +10,10 @@ extends RefCounted
 ##
 ## A turn is TURN seconds long. Walking uses them up, PACE metres to a second, and so does everything
 ## else one does: whoever walks far does less. The player's side is Ally (the player and the companions,
-## see party.gd), seen through the eyes of whoever's turn it is, or from above (tactics.gd). Attacks are
-## rolled unseen with Daggerheart dice; only the number shows. What is on the screen is in fight_hud.gd.
+## see party.gd). Friends who come one after the other in the order share their turn: the player goes back
+## and forth between them. From the first turn on the fight is seen from above (tactics.gd), whichever view
+## the player walks about in. Attacks are rolled unseen with Daggerheart dice; only the number shows.
+## What is on the screen is in fight_hud.gd.
 
 const TURN := 6.0
 const PACE := 2.0            # metres walked in one second of a turn
@@ -34,7 +36,11 @@ var allies: Array[Ally] = []
 var you: Ally
 var order: Array[Fighter] = []
 var cur: Fighter              # whose turn it is
-var eyes: Ally                # out of whose head the screen looks
+var eyes: Ally                # whose numbers the screen works with
+var group: Array = []         # those of the party whose turn it is now
+var prey: Ally                # who an enemy is going for
+var staged := false           # the turns have begun: from now on it is seen from above
+var _wanted: Ally             # the player would rather go on with this one
 var aim: Foe                  # who the party's fighter is after
 var on := false
 var over := false
@@ -91,6 +97,11 @@ func pack(id: String, b: Beast, changes: Dictionary = {}) -> BeastFoe:
 	n.take_beast(b)
 	foes.append(n)
 	return n
+
+
+## The camera is up, the mouse is free.
+func from_above() -> bool:
+	return on and staged and top.on
 
 
 func alive() -> Array:
@@ -188,7 +199,6 @@ func open() -> void:
 		a.atk_bonus = int(boons.get("attack", 0))
 		a.dmg_bonus = int(boons.get("damage", 0))
 		_body(a)
-		a.make_hands()
 		if a.cards.is_empty():
 			var cls = a.stats["cls"]
 			var known: Array = cls["domains"] if cls else []
@@ -207,14 +217,14 @@ func open() -> void:
 			a.place(nearest(a.at, a))
 
 
-## A figure to look at from outside. The player has none while walking about.
+## The figure everyone sees. That of the player is the one outlook.gd walks about with.
 func _body(a: Ally) -> void:
-	if a.doll == null:
-		var c := a.c
-		a.doll = Actor.create(c.merged({"cls": "ragged"}, true) if a.you else c, [a.state["weapon"]] if a.state["weapon"] != "" else [])
+	if a.you:
+		a.doll = w.outlook.figure()
+		a.doll.set_weapons([a.state["weapon"]] if a.state["weapon"] != "" else [])
+	elif a.doll == null:
+		a.doll = Actor.create(a.c, [a.state["weapon"]] if a.state["weapon"] != "" else [])
 		w.land.add_child(a.doll)
-		if a.you:
-			a.doll.hero.set_outfit(Items.outfit(w.state))
 		w._dusk(a.doll)
 	elif a.state["weapon"] != "":
 		a.doll.set_weapons([a.state["weapon"]])
@@ -250,48 +260,111 @@ func line_up(p: Vector2, ahead: Vector2) -> void:
 		allies[i].walk(way_from(allies[i], q), 2.6)
 
 
+## Until everyone stands still, also those a blow has thrown back.
+func at_rest() -> void:
+	var t := 0.0
+	while t < 4.0 and (allies + foes).any(func(x): return x.walking > 0):
+		await w.tick
+		t += w.get_process_delta_time()
+
+
+## Up goes the camera, and from here on nobody moves but the one whose turn it is.
+func take_places() -> void:
+	await at_rest()
+	you.place(w.pos)
+	you.doll.facing = w.cam_yaw
+	you.doll.anim(you.stance())
+	staged = true
+	top.enter()
+	await w.until(func(): return top.cam.k >= 1.0)
+
+
 func rounds_go() -> void:
 	for x: Fighter in allies + foes:
 		x.set_meta("turn", randi_range(1, 20) + x.quick + (100 if party_first and x.party else 0))
 	order.assign(allies + foes)
 	order.sort_custom(func(a, b): return int(a.get_meta("turn")) > int(b.get_meta("turn")))
+	await take_places()
 	while not over:
 		rounds += 1
-		for x in order.duplicate():
-			if over:
-				break
+		var i := 0
+		while i < order.size() and not over:
+			var x := order[i]
+			i += 1
 			if x.down:
+				continue
+			if x.party:
+				group = [x]
+				while i < order.size() and (order[i].party or order[i].down):
+					if not order[i].down:
+						group.append(order[i])
+					i += 1
+				await _party_turn()
+				group = []
 				continue
 			cur = x
 			_moved()
-			if x.party:
-				await _ally_turn(x)
-			else:
-				await _foe_turn(x)
+			await _foe_turn(x)
+			await at_rest()
+			prey = null
 			x.tick_conds()
 	# the last blow may still be falling
 	await w.until(func(): return not on)
 
 
 # ---------------- the player's side ----------------
+## The turn of one, or of several who come one after the other and share it.
+func _party_turn() -> void:
+	for u: Ally in group:
+		u.time_left = TURN
+		u.finished = false
+		u.bonus_had = false
+		u.stride_free = 0.0
+	while not over:
+		var open := group.filter(func(u): return not u.finished and not u.down)
+		if open.is_empty():
+			return
+		var u: Ally = _wanted if _wanted in open else open[0]
+		_wanted = null
+		await _ally_turn(u)
+		if u.finished:
+			u.tick_conds()
+
+
+## Can the player go on with this one now?
+func can_take(a: Ally) -> bool:
+	return choosing and a in group and a != cur and not a.finished and not a.down
+
+
+## Goes on with somebody else who shares the turn. What the first one has left stays theirs.
+func take(a: Ally) -> void:
+	if can_take(a):
+		_wanted = a
+		armed = ""
+		choosing = false
+
+
 func _ally_turn(u: Ally) -> void:
-	left = TURN
+	cur = u
+	_moved()
+	left = u.time_left
 	done = false
 	armed = ""
-	u.bonus_had = false
-	u.stride_free = 0.0
 	if u.has("dazed"):
+		u.finished = true
 		w.add_float("Dazed", "loses the turn", u.head() + Vector3(0, 0.5, 0), UI.BONE_DIM, 40)
 		await w.wait(1.2)
 		return
 	if aim == null or aim.down:
 		aim = nearest_of(alive(), u.at)
-	await see_through(u)
+	see_through(u)
 	choosing = true
 	if Game.testing and by_itself:
 		_auto_turn(u)
-	await w.until(func(): return done or over)
+	await w.until(func(): return done or over or _wanted != null)
 	choosing = false
+	u.time_left = left
+	u.finished = done
 
 
 ## Everything the one whose turn it is could do: {id, name, text, meta, time, cost, group, icon, on, range, ready, why}
@@ -471,6 +544,7 @@ func act(id: String, target: Fighter = null) -> void:
 				if id.begins_with("item:"):
 					Items.gain(u.state, id.trim_prefix("item:"), -1)
 				await _use(u, m, target)
+	await at_rest()
 	if over:
 		return
 	_moved()
@@ -528,7 +602,7 @@ func attack_roll(u: Ally, n: Foe, trait_id: String, more: int = 0) -> Dictionary
 
 func show_roll(r: Dictionary, n: Foe, miss_word: String = "Miss") -> void:
 	var word := "Critical" if r["crit"] else ("Hit" if r["ok"] else miss_word)
-	w.add_float(str(r["total"]), "%s, with %s" % [word, "Hope" if r["hope"] else "Fear"], n.head() + Vector3(0, 0.75, 0), UI.GOLD if r["crit"] else (WorldScreen.BOLD_OK if r["ok"] else UI.BONE_DIM), 74 if not top.on else 52)
+	w.add_float(str(r["total"]), "%s, with %s" % [word, "Hope" if r["hope"] else "Fear"], n.head() + Vector3(0, 0.75, 0), UI.GOLD if r["crit"] else (WorldScreen.BOLD_OK if r["ok"] else UI.BONE_DIM), 52)
 
 
 func _with_hope(u: Ally, r: Dictionary) -> void:
@@ -563,7 +637,7 @@ func _use(u: Ally, m: Dictionary, target: Fighter) -> void:
 	if by_hand:
 		if not first["ok"]:
 			struck[0].dodge()
-		await _blow(u, first["ok"])
+		await _blow(u)
 	else:
 		var fx: String = "arrow" if weapon_dice and u.state["weapon"] == "shortbow" else m.get("fx", "spark")
 		await _throw(u, struck, rolls, fx, m["on"])
@@ -625,7 +699,7 @@ func _help(u: Ally, t: Ally, does: Dictionary, m: Dictionary) -> void:
 	if does.has("heal"):
 		var n := mini(dmg_roll(String(does["heal"])), t.health_max() - t.health())
 		t.state["hp"] = t.health() + n
-		w.add_float("+%d" % n, "Hit Points", t.head() + Vector3(0, 0.4, 0), WorldScreen.BOLD_OK, 48) if t != eyes or top.on else w.note("+%d Hit Points" % n)
+		w.add_float("+%d" % n, "Hit Points", t.head() + Vector3(0, 0.4, 0), WorldScreen.BOLD_OK, 48)
 	if does.has("calm"):
 		t.state["stress"] = maxi(0, int(t.state["stress"]) - int(does["calm"]))
 	if does.has("hope"):
@@ -670,38 +744,22 @@ func _power(u: Ally) -> void:
 
 
 # ---------------- how it looks ----------------
-## One blow with what is in the hand, seen from inside or from above. Returns when it lands.
-func _blow(u: Ally, hit: bool) -> void:
+## One blow with what is in the hand. Returns when it lands.
+func _blow(u: Ally) -> void:
 	u.doll.hero.play("Attack")
-	if top.on:
-		await w.wait(0.42)
-		Sfx.play("swing", -5.0, 0.95)
-		await w.wait(0.08)
-	else:
-		await w.strike_motion(hit)
+	await w.wait(0.42)
+	Sfx.play("swing", -5.0, 0.95)
+	await w.wait(0.08)
 
 
 func _touch(u: Ally) -> void:
 	u.doll.hero.play("Interact")
-	if top.on:
-		await w.wait(0.7)
-	else:
-		await w._reach_out(true)
-		w.busy = false
+	await w.wait(0.7)
 
 
 func _gesture(u: Ally) -> void:
 	u.doll.hero.play("Cast")
-	if top.on:
-		await w.wait(0.6)
-		return
-	var t := 0.0
-	while t < 0.6:
-		await w.tick
-		t += w.get_process_delta_time()
-		w.left_w = minf(1.0, t * 3.0)
-		w.left_p = Vector3(-0.2, -0.6, -0.25).lerp(Vector3(-0.1, -0.1, -0.6), smoothstep(0.0, 0.6, t))
-	w.left_w = 0.0
+	await w.wait(0.6)
 
 
 const FX := {     # colour, how fast, sound, its pitch
@@ -716,22 +774,16 @@ func _throw(u: Ally, at_whom: Array, rolls: Array, fx: String, how: String) -> v
 	var look: Array = FX.get(fx, FX["spark"])
 	var arrow := fx == "arrow"
 	u.doll.hero.play("Attack" if arrow else "Cast")
-	var held: Node3D = null if arrow else _orb(w.camera.global_position, look[0], 0.07)
+	var held: Node3D = null if arrow else _orb(u.doll.bone_point("LeftHand"), look[0], 0.07)
 	Sfx.play("rope_cut" if arrow else "vision_voice", -12.0 if arrow else -9.0, 0.5 if arrow else 1.6)
 	var t := 0.0
 	while t < 0.75:
 		await w.tick
 		t += w.get_process_delta_time()
-		var hand := u.doll.bone_point("LeftHand")
-		if not top.on:
-			w.left_w = minf(1.0, t * 3.0)
-			w.left_p = Vector3(-0.14, -0.12, -0.52).lerp(Vector3(0.08, -0.13, -0.24), smoothstep(0.1, 0.7, t)) if arrow else Vector3(-0.2, -0.6, -0.25).lerp(Vector3(-0.1, -0.1, -0.6), smoothstep(0.0, 0.6, t))
-			hand = w.camera.global_transform * (w.left_p + Vector3(0.03, 0.1, -0.12))
 		if held:
-			held.global_position = hand
+			held.global_position = u.doll.bone_point("LeftHand")
 			held.scale = Vector3.ONE * (0.12 + t * 0.45)
-	w.left_w = 0.0
-	var from: Vector3 = held.global_position if held else (u.head() if top.on else w.camera.global_transform * Vector3(-0.1, -0.1, -0.5))
+	var from: Vector3 = held.global_position if held else u.head()
 	if held:
 		held.queue_free()
 	Sfx.play("swing", -6.0, 1.6)
@@ -854,18 +906,9 @@ func hurt(t: Ally, dmg: int) -> void:
 		n -= 1
 		soak = ", armor took some"
 	t.state["hp"] = maxi(0, t.health() - n)
-	var inside := t == eyes and not top.on
-	var where := w.camera.global_position - w.camera.global_transform.basis.z * 2.0 - w.camera.global_transform.basis.y * 0.4 if inside else t.head() + Vector3(0, 0.3, 0)
-	w.add_float("−%d" % n if n > 0 else "Blocked", "%d damage%s" % [dmg, soak], where, WorldScreen.FEAR_RED, 60 if inside else 48)
+	w.add_float("−%d" % n if n > 0 else "Blocked", "%d damage%s" % [dmg, soak], t.head() + Vector3(0, 0.3, 0), WorldScreen.FEAR_RED, 48)
 	Sfx.play("hit_flesh", 1.0, 0.85)
-	if inside:
-		w.shake = 1.5
-		w.blur = 0.85
-		w.crouch = 0.4
-		w.lean = 0.2 * (1.0 if randf() < 0.5 else -1.0)
-		w.ease_blur(0.45 if t.health() <= 2 else 0.0, 2.0)
-	else:
-		w.shake = 0.35
+	w.shake = 0.35
 	if t.health() > 0:
 		t.flinch()
 		return
@@ -962,12 +1005,9 @@ func foe_attack(n: Foe, t: Ally, kind: String) -> void:
 	Sfx.play("swing", -3.0, 0.7)
 	if n.is_far():
 		await fly(n.chest(), [t.chest() + (Vector3.ZERO if hit else Vector3(0.6, 0.5, 0))], n.o.get("fx", "shadow"))
-	w.add_float(str(total), "Hits" if hit else "Misses", n.head() + Vector3(0, 0.45, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 60 if not top.on else 44)
+	w.add_float(str(total), "Hits" if hit else "Misses", n.head() + Vector3(0, 0.45, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 44)
 	if hit:
 		hurt(t, maxi(1, dmg_roll(n.o.get("damage", "d6")) + int(n.o.get("more_damage", 0)) + path_mod(-2, 1)))
-	elif t == eyes and not top.on:     # the head jerks aside
-		w.lean = 0.12 * (1.0 if randf() < 0.5 else -1.0)
-		w.crouch = 0.25
 	else:
 		t.dodge()
 	await w.wait(0.7)
@@ -989,7 +1029,7 @@ func _foe_card(n: Foe, t: Ally, m: Dictionary) -> void:
 	for a: Ally in who:
 		var total := randi_range(1, 20) + int(n.o.get("attack", 0)) + 1
 		var hit := total >= a.evasion()
-		w.add_float(str(total), "Hits" if hit else "Misses", a.head() + Vector3(0, 0.45, 0) if a != eyes or top.on else n.chest(), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 48)
+		w.add_float(str(total), "Hits" if hit else "Misses", a.head() + Vector3(0, 0.45, 0), WorldScreen.FEAR_RED if hit else UI.BONE_DIM, 48)
 		if not hit:
 			continue
 		_burst(a.chest(), m.get("fx", "shadow"))
@@ -1005,38 +1045,17 @@ func actor_cast(n: Foe) -> void:
 	n.actor.hero.play("Cast")
 
 
-# ---------------- whose eyes ----------------
-## The screen goes to somebody else in the party, in the blink of an eye.
+# ---------------- who the screen works with ----------------
 func see_through(u: Ally) -> void:
-	if eyes == u:
-		_show_dolls()
-		return
-	if not top.on:
-		await w._lids(1.0, 0.14)
-	eyes.leave_eyes()
-	eyes = u
-	u.enter_eyes()
-	var g := look_at_goal()
-	if g != Vector3.ZERO:
-		var a := WorldScreen.aim_at(ground(u.at, u.eye), g)
-		w.yaw_t = a.x
-		w.cam_yaw = a.x
-		w.pitch_t = clampf(a.y, -0.7, 0.6)
-		w.cam_pitch = w.pitch_t
-	w.blur = 0.45 if u.health() <= 2 else 0.0
-	_show_dolls()
-	if not top.on:
-		await w._lids(0.0, 0.22)
+	if eyes != u:
+		eyes.hand_back()
+		eyes = u
+		u.take_over()
 
 
-## On an enemy's turn: out of the eyes of whoever it comes for.
+## On an enemy's turn: whoever it comes for.
 func watch(t: Ally) -> void:
-	await see_through(t)
-
-
-func _show_dolls() -> void:
-	for a in allies:
-		a.doll.visible = a != eyes or top.k > 0.02
+	prey = t
 
 
 func look_at_goal() -> Vector3:
@@ -1070,8 +1089,8 @@ func ending() -> void:
 
 
 func close() -> void:
+	see_through(you)
 	await top.leave()
-	await see_through(you)
 	for x in allies:
 		x.stop_here()
 	w.yaw_t = w.cam_yaw
@@ -1286,7 +1305,8 @@ static func cut(from: Vector2, way: PackedVector2Array, metres: float) -> Packed
 
 
 ## How far every spot is on foot for the one whose turn it is, up to a limit: {cell: metres}.
-func reachable(limit: float) -> Dictionary:
+## whole: with the places where friends stand, though nobody can stop there.
+func reachable(limit: float, whole: bool = false) -> Dictionary:
 	_people(cur)
 	var from := _open_cell(cur.at)
 	var far := {from: spot(from).distance_to(cur.at)}
@@ -1302,8 +1322,9 @@ func reachable(limit: float) -> Dictionary:
 				continue
 			far[q] = n
 			todo.append(q)
-	for c in _friends:
-		far.erase(c)
+	if not whole:
+		for c in _friends:
+			far.erase(c)
 	return far
 
 
@@ -1328,7 +1349,6 @@ func update(dt: float) -> void:
 			n.settle_down()
 	if not over or alive().size() > 0:
 		_keep_looking(dt)
-	w.lean = move_toward(w.lean, 0.0, dt * 0.35)
 	for a in allies:
 		a.stand_easy()
 
@@ -1342,7 +1362,7 @@ func _keep_looking(dt: float) -> void:
 	w.pitch_t = lerpf(w.pitch_t, clampf(g.y, -0.7, 0.6), 1.0 - exp(-dt * 3.0))
 
 
-## After the screen has set the camera behind the eyes: up above, if that is wanted.
+## Before outlook.gd moves the camera: where it should look.
 func view(dt: float) -> void:
 	if on and top:
 		top.view(dt)
@@ -1356,8 +1376,11 @@ func draw() -> void:
 # ---------------- input ----------------
 func press(e: InputEventKey) -> void:
 	var k := e.keycode
-	if k == KEY_T or k == KEY_V:
-		top.toggle()
+	if k == KEY_HOME:
+		top.cam.centre()
+	elif k >= KEY_F1 and k <= KEY_F4:
+		if k - KEY_F1 < allies.size():
+			take(allies[k - KEY_F1])
 	elif k == KEY_SPACE or k == KEY_ENTER:
 		end_turn()
 	elif k == KEY_TAB:
@@ -1368,7 +1391,7 @@ func press(e: InputEventKey) -> void:
 		var a := bar.numbered()
 		if k - KEY_1 < a.size():
 			choose_move(a[k - KEY_1])
-	elif k == KEY_Q and not top.on:
+	elif k == KEY_H:
 		act("item:draught")
 
 
@@ -1378,13 +1401,13 @@ func next_target() -> void:
 		aim = a[(a.find(aim) + 1) % a.size()]
 
 
-## A button or a number was pressed. Helping others, and hitting one of many from above, waits for a click on whom.
+## A button or a number was pressed. Helping others, and hitting one of many, waits for a click on whom.
 func choose_move(m: Dictionary) -> void:
 	if armed == m["id"]:
 		armed = ""
 		return
 	armed = ""
-	if (m["on"] == "ally" and standing().size() > 1) or (m["on"] == "foe" and top.on and alive().size() > 1):
+	if (m["on"] == "ally" and standing().size() > 1) or (m["on"] == "foe" and alive().size() > 1):
 		if m["ready"] or m["on"] == "foe" and choosing and m["why"].begins_with("Too far"):
 			armed = m["id"]
 			return
@@ -1402,6 +1425,8 @@ func pick(x: Fighter) -> void:
 		return
 	if x is Foe and not x.down:
 		aim = x
+	elif x is Ally:
+		take(x)
 
 
 func escape() -> bool:
