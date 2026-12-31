@@ -50,6 +50,12 @@ var action_end := 0.0
 var height := 1.8
 var at_ease := false   # stands like anyone would, not in the class's fighting stance
 var who := randf()     # everyone stands a little differently
+var stance := {}       # how this person stands, when their entry says so (Stances)
+var armed: Array = []  # weapon ids, the right hand's first
+var hold: PoseLayer    # what the arms do with a weapon while the clip moves the body
+var _ways := []        # the ways this person stands about, and when the next one comes
+var _way := 0
+var _next_way := 0.0
 var own_body := true   # every ancestry has a body of its own
 var _bones := {}       # bone scales
 var _skin_kind := "Human"
@@ -112,6 +118,7 @@ func dress_as(c: Dictionary, weapons: Array = [], outfit: Variant = "") -> void:
 	var sex: String = c.get("body", "female")
 	if not sex in body_types(anc):
 		sex = SEXES[0]
+	stance = c.get("stance", {})
 	set_body(anc, sex, c.get("build", People.figure(c.get("shape", {}))), c.get("complexion", ""))
 	if skeleton == null:
 		return
@@ -148,6 +155,8 @@ func set_body(anc: String, sex: String, own: Dictionary = {}, skin_kind: String 
 	if body:
 		remove_child(body)
 		body.queue_free()
+	hold = null
+	_ways = []
 	hair_node = null
 	hair_name = ""
 	beard_node = null
@@ -317,6 +326,7 @@ func _strands(mat: String) -> Material:
 ## Class look: outfit, the starting weapons in hand, and the class stance as idle.
 func set_class(klass: String, weapons: Array, outfit: Variant = "") -> void:
 	var changed := klass != cls
+	var was_key := weapon_key
 	cls = klass
 	if outfit is Array or outfit != "":
 		set_outfit(outfit)
@@ -328,6 +338,7 @@ func set_class(klass: String, weapons: Array, outfit: Variant = "") -> void:
 			weapon_node.queue_free()
 			weapon_node = null
 		weapon_key = wkey
+		armed = weapons.duplicate()
 		if skeleton:
 			weapon_node = Node3D.new()
 			weapon_node.name = "Weapons"
@@ -336,8 +347,9 @@ func set_class(klass: String, weapons: Array, outfit: Variant = "") -> void:
 				var wp := weapon_for(String(weapons[i]))
 				if wp != "":
 					_attach(wp, "Weapon_%d" % i, weapon_node, "R" if i == 0 else "L")
-	if changed and current_anim == "Idle":
-		play("Idle")
+	if (changed or was_key != weapon_key) and current_anim in ["Idle", "Ready", "Walk", "Run"]:
+		_ways = []
+		play(current_anim)
 
 
 ## what: a name from People.OUTFITS, or a list of [garment, look, dye].
@@ -728,6 +740,11 @@ func _make_player() -> void:
 		var lib := (_find(scene, "AnimationPlayer") as AnimationPlayer).get_animation_library("").duplicate() as AnimationLibrary
 		scene.free()
 		_settle_shoulders(lib)
+		var more: Node = (load("%s/Stands_%s.glb" % [DIR, body_type.capitalize()]) as PackedScene).instantiate()
+		var stands := (_find(more, "AnimationPlayer") as AnimationPlayer).get_animation_library("")
+		for id in stands.get_animation_list():
+			lib.add_animation(id, stands.get_animation(id))
+		more.free()
 		_moves[body_type] = lib
 	player = AnimationPlayer.new()
 	body.add_child(player)
@@ -738,28 +755,22 @@ func _make_player() -> void:
 func _resolve(label: String) -> String:
 	if player == null:
 		return ""
-	if label == "Idle":
-		if cls != "" and not at_ease and player.has_animation("Pose_" + cls.capitalize()):
-			return "Pose_" + cls.capitalize()
-		if at_ease and fmod(who * 5.1, 1.0) < 0.35:
-			return "Idle"
-		if _stand():
-			return "own/Stand"
+	var way := ["", ""]
+	match label:
+		"Idle":
+			if _ways.is_empty():
+				_ways = Stances.rest(armed, who, stance)
+				_way = 0
+			way = _ways[_way]
+			_next_way = Time.get_ticks_msec() / 1000.0 + (26.0 if _way == 0 else 11.0) * (0.7 + 0.6 * randf())
+		"Ready":
+			way = Stances.ready(armed, stance)
+		"Walk", "Run":
+			way = [label, Stances.walking(armed)]
+	_hold(way[1], 0.4)
+	if way[0] != "":
+		return way[0] if player.has_animation(way[0]) else ""
 	return label if player.has_animation(label) else ""
-
-
-## The standing clip is made for this body the first time it is needed.
-func _stand() -> bool:
-	if player.has_animation("own/Stand"):
-		return true
-	var root := player.get_node(player.root_node)
-	var clip := StandClip.build(skeleton, String(root.get_path_to(skeleton)), who)
-	if clip == null:
-		return false
-	var lib := AnimationLibrary.new()
-	lib.add_animation("Stand", clip)
-	player.add_animation_library("own", lib)
-	return true
 
 
 # The mocap clips lift the collarbones, which hunches the back and pushes the shoulders up
@@ -812,12 +823,31 @@ func play(label: String) -> void:
 	var once := label in ONE_SHOTS
 	anim.loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	action_end = Time.get_ticks_msec() / 1000.0 + anim.length - 0.1
-	player.play(a, 0.25)
+	player.play(a, 0.2 if once else 0.4)
+	if a.begins_with("Stand_") or a.begins_with("Guard_"):      # two people never move together
+		player.seek(fmod(who * 37.0 + _way * 0.37, 1.0) * anim.length)
+
+
+## What the arms do with the weapon, over the clip: nothing where the clip itself uses it.
+func _hold(way: String, time: float) -> void:
+	if hold == null:
+		if way == "":
+			return
+		hold = PoseLayer.new()
+		hold.name = "Hold"
+		skeleton.add_child(hold)
+		skeleton.move_child(hold, 0)      # before the acting, which has the last word
+		time = 0.0
+	hold.to(Stances.HOLDS[way], time)
 
 
 func _process(_dt: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
 	# one-shot actions return to idle
-	if current_anim in ONE_SHOTS and Time.get_ticks_msec() / 1000.0 >= action_end:
+	if current_anim in ONE_SHOTS and now >= action_end:
+		play("Idle")
+	elif current_anim == "Idle" and _ways.size() > 1 and now > _next_way:      # nobody stands one way for ever
+		_way = (_way + 1) % _ways.size()
 		play("Idle")
 
 

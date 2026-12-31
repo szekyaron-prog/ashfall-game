@@ -22,6 +22,8 @@ const BASE := {
 	# which way its tip points, how far up the handle the left hand sits, and, for a weapon stood on
 	# the deck, the length from hand to tip
 	"tool": 0.0, "grip": Vector3(-0.1, -0.2, 0.3), "haft": Vector3(0, 1, 0), "two": 0.0, "reach": 0.26, "plant": 0.0,
+	# what a hand carries while its arm does what the clip says: only the wrist turns, so that it points this way (model space)
+	"carry_l": 0.0, "carry_r": 0.0, "tip_l": Vector3(0, -0.4, 0.9), "tip_r": Vector3(0, -0.4, 0.9),
 }
 ## The handle of every weapon model as it lies in the right hand (the left hand is its mirror).
 const HAFT_AT := Vector3(0.012, 0.082, 0.0)
@@ -150,7 +152,7 @@ func to(target, time: float = 0.5) -> void:
 	_from = pose.duplicate()
 	_to = make(target)
 	# limbs that were free take the new target at once, so only their weight fades in
-	for pair in [["arm_l", ["hand_l", "elbow_l", "point_l", "palm_l"]], ["arm_r", ["hand_r", "elbow_r", "point_r", "palm_r"]], ["leg_l", ["foot_l", "knee_l"]], ["leg_r", ["foot_r", "knee_r"]], ["body", ["hips", "rot"]], ["tool", ["grip", "haft", "reach", "plant"]]]:
+	for pair in [["arm_l", ["hand_l", "elbow_l", "point_l", "palm_l"]], ["arm_r", ["hand_r", "elbow_r", "point_r", "palm_r"]], ["leg_l", ["foot_l", "knee_l"]], ["leg_r", ["foot_r", "knee_r"]], ["body", ["hips", "rot"]], ["tool", ["grip", "haft", "reach", "plant"]], ["carry_l", ["tip_l"]], ["carry_r", ["tip_r"]]]:
 		if _from[pair[0]] <= 0.01:
 			for key in pair[1]:
 				_from[key] = _to[key]
@@ -184,7 +186,7 @@ func _process_modification_with_delta(dt: float) -> void:
 	if overlay.is_valid():
 		p = pose.duplicate()
 		overlay.call(p, clock)
-	if held.is_empty() and p["body"] + p["arm_l"] + p["arm_r"] + p["leg_l"] + p["leg_r"] + p["tool"] < 0.01 and (p["spine"] as Vector3).length() + (p["head"] as Vector3).length() + p["shake"] < 0.01:
+	if held.is_empty() and p["body"] + p["arm_l"] + p["arm_r"] + p["leg_l"] + p["leg_r"] + p["tool"] + p["carry_l"] + p["carry_r"] < 0.01 and (p["spine"] as Vector3).length() + (p["head"] as Vector3).length() + p["shake"] < 0.01:
 		return
 	var hips := _bone("Hips")
 	if hips < 0:
@@ -243,10 +245,18 @@ func _process_modification_with_delta(dt: float) -> void:
 	if p["tool"] > 0.01:
 		_wield(s, p, chest.origin, cb)
 	for side in ["Left", "Right"]:
+		var c: String = "_l" if side == "Left" else "_r"
+		if p["carry" + c] > 0.01:
+			_carry(s, side, p["tip" + c], p["carry" + c])
+	for side in ["Left", "Right"]:
 		hand_xf[side] = s.get_bone_global_pose(_bone(side + "Hand"))
 	var curl: float = maxf(p["curl"], p["tool"])
-	if curl > 0.01:
+	if maxf(curl, maxf(p["carry_l"], p["carry_r"])) > 0.01:
 		for side in ["Left", "Right"]:
+			var carried: float = p["carry_l" if side == "Left" else "carry_r"]
+			if carried > 0.01:
+				_grip(s, side, carried)
+				continue
 			if held.has(side) and (held[side] as Dictionary).has("dir"):
 				_grip(s, side, held[side].get("w", 1.0))
 				continue
@@ -301,6 +311,30 @@ func _wield(s: Skeleton3D, p: Dictionary, chest: Vector3, cb: Basis) -> void:
 	_clasp(s, "Right", at, haft, cb * (p["elbow_r"] as Vector3), p["tool"])
 	if p["two"] > 0.01:
 		_clasp(s, "Left", at + haft * float(p["reach"]), haft, cb * (p["elbow_l"] as Vector3), p["tool"] * p["two"])
+
+
+## A hand that hangs or swings with something in it: turned at the wrist, half of the twist in the forearm.
+func _carry(s: Skeleton3D, side: String, tip: Vector3, w: float) -> void:
+	var axis := (HAFT_DIR * (Vector3(1, 1, 1) if side == "Right" else Vector3(-1, 1, 1))).normalized()
+	var lx := (Vector3.UP - axis * axis.y).normalized()
+	var hd := _bone(side + "Hand")
+	var lo := _bone(side + "ForeArm")
+	var g := s.get_bone_global_pose(hd)
+	var arm := (g.origin - s.get_bone_global_pose(lo).origin).normalized()
+	var haft := tip.normalized()
+	var x := arm - haft * arm.dot(haft)
+	if x.length() < 0.05:
+		return
+	x = x.normalized()
+	var goal := (Basis(x, haft, x.cross(haft)) * Basis(lx, axis, lx.cross(axis)).inverse()).get_rotation_quaternion()
+	var turn := goal * g.basis.get_rotation_quaternion().inverse()
+	var twist := wrapf(2.0 * atan2(Vector3(turn.x, turn.y, turn.z).dot(arm), turn.w), -PI, PI)
+	var f := s.get_bone_global_pose(lo)
+	f.basis = Basis(arm, twist * 0.5 * w) * f.basis
+	s.set_bone_global_pose(lo, f)
+	g = s.get_bone_global_pose(hd)
+	g.basis = Basis(g.basis.get_rotation_quaternion().slerp(goal, w))
+	s.set_bone_global_pose(hd, g)
 
 
 func _clasp(s: Skeleton3D, side: String, at: Vector3, haft: Vector3, hint: Vector3, w: float) -> void:
