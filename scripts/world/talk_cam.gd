@@ -35,6 +35,7 @@ var _lamp: OmniLight3D
 var _unseen: Actor            # not drawn in this shot
 var _shade := {}              # its meshes -> how they cast their shadow
 var _gaze := {}               # Actor -> {at: Callable, now: Vector2, base: Callable}
+var _minded := []             # Actors who face the talk
 var _marks := {}              # Actor -> BoneAttachment3D on the head
 var _solid := []              # meshes that can stand in the way
 var _tris := {}               # Mesh -> TriangleMesh
@@ -43,7 +44,6 @@ var _tris := {}               # Mesh -> TriangleMesh
 func _init(screen: WildScreen, c: Dictionary) -> void:
 	w = screen
 	me = Actor.create(c, [])
-	me._at_ease = true   # stands like everyone else
 	w.land.add_child(me)
 	me.ground = w.land.height
 	me.visible = false
@@ -82,6 +82,8 @@ func begin(with: Actor) -> void:
 	me.rotation.y = me.facing
 	me.anim("Idle")
 	me.behave("breathe")
+	_mind(me)
+	_mind(with)
 	watch_partner()
 	_make_way()
 	_find_solid()
@@ -121,12 +123,23 @@ func end() -> void:
 		if is_instance_valid(a):
 			(a as Actor).layer.overlay = _gaze[a]["base"]
 	_gaze.clear()
+	for a in _minded:
+		if is_instance_valid(a):
+			(a as Actor).hero.attend(false)
+	_minded.clear()
 	# back behind the player's eyes, still facing them
 	var g := WorldScreen.aim_at(eyes(), face(partner))
 	w.yaw_t = g.x
 	w.pitch_t = clampf(g.y, -0.5, 0.4)
 	w.cam_yaw = w.yaw_t
 	w.cam_pitch = w.pitch_t
+
+
+## Someone in the talk faces it: their standing goes on, but the head stays where the body is turned.
+func _mind(a: Actor) -> void:
+	if a and a.hero and not a in _minded:
+		_minded.append(a)
+		a.hero.attend(true)
 
 
 ## The player looks at whoever they are talking to. Again after every me.behave().
@@ -150,6 +163,7 @@ func eyes() -> Vector3:
 # ---------------- what to show ----------------
 ## Someone speaks for about `secs`. Call after Actor.behave(), which this adds a gaze to.
 func line(who: Actor, secs: float) -> void:
+	_mind(who)
 	held = false
 	var to: Actor = partner if who == me else me
 	if who != me:

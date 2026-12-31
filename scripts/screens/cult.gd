@@ -96,6 +96,10 @@ func _sounds() -> void:
 	Music.play("music_den", 5.0)
 
 
+func among_trees() -> float:
+	return 0.0
+
+
 func why_no_rest() -> String:
 	if flag("cult_war") and not holds("cult_hall|cult_cleared"):
 		return "Not while they are looking for you"

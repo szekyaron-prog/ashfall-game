@@ -88,6 +88,10 @@ func _sounds() -> void:
 	Music.play("music_night", 6.0)
 
 
+func among_trees() -> float:
+	return 1.0 if zone != "burrow" else 0.0
+
+
 func _dress_hollow() -> void:
 	thing("back", "Go back down to the village", Vector2(Hollow.X, 9.6), 1.2, _to_village, Callable(), false, 3.0)
 	thing("bivouac", "Search the camp", Hollow.BIVOUAC, 0.4, _bivouac, Callable(), true, 2.8)

@@ -99,6 +99,10 @@ func _sounds() -> void:
 	Music.play("music_night", 6.0)
 
 
+func among_trees() -> float:
+	return 0.6 if camp.theme in ["wood", "hollow", "bandit", "shack", "ruin"] else 0.0
+
+
 func is_night() -> bool:
 	return true
 

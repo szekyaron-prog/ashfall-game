@@ -103,6 +103,10 @@ func _sounds() -> void:
 	Music.play("music_night" if night else "music_village", 6.0)
 
 
+func among_trees() -> float:
+	return 0.0
+
+
 func _in_hall(p: Vector2) -> bool:
 	var l := (p - Dunmarrow.LONG).rotated(Dunmarrow.LONG_YAW)
 	return absf(l.x) < Dunmarrow.LONG_W / 2.0 and absf(l.y) < Dunmarrow.LONG_D / 2.0
