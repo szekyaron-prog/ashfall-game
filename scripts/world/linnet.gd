@@ -16,7 +16,9 @@ var back := 0.0
 
 
 static func tale() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/cult.json"))
+	var tale: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/cult.json"))
+	Acting.mark(tale, "cult")
+	return tale
 
 
 static func gone(screen: WildScreen) -> bool:
