@@ -180,6 +180,12 @@ def upright(rig, G, name):
     b = np.arctan2(see[1], np.hypot(see[0], see[2])) - np.radians(EYES.get(name, -2))
     for n, w in (("Neck", .45), ("Head", 1)):
         G[n] = rx(b * w) @ G[n]
+    see = np.array([(g @ rig.rest["Head"][:3, :3].T)[:, 2] for g in G["Head"]])      # and never a chin in the air
+    high = np.maximum(np.arcsin(np.clip(see[:, 1], -1, 1)) - np.radians(EYES.get(name, -2) + 1), 0) * .85
+    side = np.cross(see, [0, 1, 0]); side /= np.linalg.norm(side, axis=1)[:, None]
+    for f in range(len(see)):
+        for n, w in (("Neck", .4), ("Head", 1)):
+            G[n][f] = around(side[f], -high[f] * w) @ G[n][f]
     for S, m in (("Left", -1), ("Right", 1)):      # a hanging hand has its palm to the thigh, not to the back
         for f in range(len(G[S + "Hand"])):
             R = G[S + "ForeArm"][f] @ rig.rest[S + "ForeArm"][:3, :3].T @ rig.turned["lowerarm_" + S[0].lower()]
