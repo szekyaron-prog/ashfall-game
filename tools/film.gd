@@ -61,6 +61,11 @@ func run(main: Node, dir: String) -> void:
 		var tour = load("res://tools/quest_tour.gd").new()
 		add_child(tour)
 		tour.run(main.current, [int(p["quests"])])
+	if p.has("talks"):
+		var tour = load("res://tools/talk_tour.gd").new()
+		add_child(tour)
+		await tour.run(main.current, p["talks"])
+		return
 	if p.has("harrow"):
 		var tour = load("res://tools/harrow_tour.gd").new()
 		add_child(tour)
@@ -73,6 +78,10 @@ func run(main: Node, dir: String) -> void:
 		var tour = load("res://tools/company_tour.gd").new()
 		add_child(tour)
 		tour.tour(main.current, p["company"])
+	if p.has("hearts"):
+		var tour = load("res://tools/hearts_tour.gd").new()
+		add_child(tour)
+		tour.tour(main.current, p["hearts"])
 	if p.has("answers"):
 		_answer(main, p["answers"])
 	if o["call"] != "":

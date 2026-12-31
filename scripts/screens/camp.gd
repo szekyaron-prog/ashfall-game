@@ -100,7 +100,7 @@ func _sounds() -> void:
 
 
 func among_trees() -> float:
-	return 0.6 if camp.theme in ["wood", "hollow", "bandit", "shack", "ruin"] else 0.0
+	return 0.6 if state["camp"]["theme"] in ["wood", "hollow", "bandit", "shack", "ruin"] else 0.0
 
 
 func is_night() -> bool:
@@ -114,7 +114,10 @@ func _slept() -> bool:
 # ---------------- the people ----------------
 ## Someone in their own place by the fire.
 func _settle_in(id: String) -> void:
-	var a := _person(Party.look(state, id))
+	var c := Party.look(state, id)
+	if c.has("at_camp") and Party.worn(state, id, "body") == "":      # out of the leathers, unless there is armor
+		c["outfit"] = c["at_camp"]
+	var a := _person(c)
 	var at: Vector2 = camp.spots[id]
 	a.snap(land.at3(at), atan2(Ground.C.x - at.x, Ground.C.y - at.y))
 	a.pose(camp_pose(id), 0.0)
@@ -149,10 +152,15 @@ func _evening() -> void:
 	else:
 		mark("night_" + n["id"])
 		await converse(Party.sheet(n["leaves"])["leaves"]["lines"] if n.has("leaves") else n["lines"])
+		if n.has("choose") or n.has("parts"):
+			await _follow(n, n["who"][0])
 	busy = false
 
 
 func _tonight() -> Dictionary:
+	var bad := Hearts.strain(self)
+	if not bad.is_empty():
+		return bad
 	for n in Party.data()["nights"]:
 		if flag("night_" + n["id"]):
 			continue
@@ -166,6 +174,35 @@ func _tonight() -> Dictionary:
 
 
 # ---------------- the night ----------------
+## Somebody else is in the player's sleep. The screen is dark before and after.
+func _dream(d: Dictionary) -> void:
+	zone = "dream"
+	viewport.remove_child(body)
+	land.queue_free()
+	things.clear()
+	floats.clear()
+	people.clear()
+	land = DreamDeck.new()
+	viewport.add_child(land)
+	land.build(true)
+	(mood["node"] as Node).queue_free()
+	(mood["sun"] as Node).queue_free()
+	mood = Mood.make(viewport, DreamDeck.air())
+	viewport.add_child(body)
+	pos = DreamDeck.YOU
+	Hearts.cast_dream(self, d)
+	film_talks()
+	redress()
+	_eyes_adjust()
+	Sfx.scene({"amb_cave": -12.0, "amb_ocean": -24.0}, 1.5)
+	Music.play("music_night", 6.0)
+	await wait(0.6)
+	fade_to(0.0, 2.4)
+	await Hearts.play_dream(self, d)
+	floats.clear()
+	load_zone("camp")
+
+
 func _sleep() -> void:
 	if not told and not _tonight().is_empty():
 		await _evening()
@@ -182,7 +219,11 @@ func _sleep() -> void:
 	play = false
 	await fade_wait(1.0, 2.0)
 	state["camp"]["slept"] = true
-	_air_again()
+	var d := Hearts.dream(self)
+	if d.is_empty():
+		_air_again()
+	else:
+		await _dream(d)
 	pos = land.settle(Ground.BED + Vector2(0.9, 0.7))
 	yaw_t = atan2(Ground.C.x - pos.x, Ground.C.y - pos.y)
 	cam_yaw = yaw_t

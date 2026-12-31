@@ -19,6 +19,10 @@ var ground := Callable()  # func(x, z) -> y
 var post := ""            # the pose of someone with a place of their own, and how they shout from it
 var shout := ""
 var sipping := false
+var stance = "stand"      # the pose they were last put in, which a mood (acting.gd) goes back to
+var acting := ""          # the mood they are in now
+var _prop: Node3D
+var _own_face := {}       # their face as it is when they feel nothing
 var _cup: BoneAttachment3D
 var busy_l := false       # the left hand is holding on to something
 var fall_to = null        # where someone sitting or hanging ends up when their legs go
@@ -37,18 +41,15 @@ static func person(sex: String, cls: String, weapons: Array = [], look: Dictiona
 	var c := {"ancestry": "human", "body": sex, "cls": cls, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "", "face": {}}
 	c.merge(look, true)
 	var a := create(c, weapons)
-	a._at_ease = true
 	return a
 
 
 var _c := {}
 var _weapons = null
-var _at_ease := false
 
 
 func _ready() -> void:
 	hero = HeroModel.new()
-	hero.at_ease = _at_ease
 	hero.who = rnd
 	add_child(hero)
 	dress(_c, _weapons)
@@ -69,6 +70,8 @@ func dress(c: Dictionary, weapons = null) -> void:
 
 func pose(p, time: float = 0.5) -> void:
 	if layer:
+		stance = p
+		acting = ""
 		sipping = p is String and p == "drink"
 		_show_cup(sipping)
 		layer.to("cup" if sipping else p, time)
@@ -131,6 +134,82 @@ func anim(label: String) -> void:
 
 func expression(goal: Dictionary) -> void:
 	face_goal = goal
+
+
+## What the face shows: joy, sadness, anger, fear, surprise, disgust, contempt, flirty, brave,
+## smirk or calm, from 0 to 1.
+## Heads with shapes called Mood_Joy, Mood_Anger and so on use those; the others move what they have.
+func feel(emotion: String, k: float = 1.0) -> void:
+	var head := meta_head()
+	if head:
+		head.call("feel", emotion if k > 0.0 else "", k)
+		return
+	var goal := {}
+	for e in Acting.FACE:
+		goal["Mood_" + e.capitalize()] = k if e == emotion else 0.0
+	goal["Mood_Calm"] = 1.0 if emotion == "calm" else 0.0
+	if not hero.face_meshes.any(func(m): return m.find_blend_shape_by_name("Mood_Joy") >= 0):
+		goal.clear()
+		for e in Acting.FACE:
+			for key in Acting.FACE[e]:
+				if not _own_face.has(key):
+					_own_face[key] = _shape(key)
+				goal[key] = _own_face[key]
+		for key in Acting.FACE.get(emotion, {}):
+			goal[key] = clampf(_own_face[key] + Acting.FACE[emotion][key] * k, -1.0, 1.4)
+	expression(goal)
+
+
+## The MetaHuman face, if this body wears one. It moves lips, eyes and brows by itself and is only told
+## what the person feels and what they look at.
+func meta_head() -> Node:
+	return hero.find_child("MetaHead", true, false) if hero else null
+
+
+func _shape(key: String) -> float:
+	for m in hero.face_meshes:
+		var i: int = m.find_blend_shape_by_name(key)
+		if i >= 0:
+			return m.get_blend_shape_value(i)
+	return 0.0
+
+
+## Something small in the right hand: "bread", "bowl", "stone", or "" to put it away.
+func hold(what: String) -> void:
+	if is_instance_valid(_prop):
+		_prop.queue_free()
+	_prop = null
+	if what == "" or hero.skeleton == null:
+		return
+	var at := BoneAttachment3D.new()
+	hero.skeleton.add_child(at)
+	at.bone_name = "mixamorig_RightHand"
+	var mi := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.05
+	ball.height = 0.1
+	ball.radial_segments = 18
+	ball.rings = 9
+	var m := StandardMaterial3D.new()
+	m.roughness = 0.95
+	match what:
+		"bread":
+			m.albedo_color = Color(0.3, 0.185, 0.09)
+			mi.scale = Vector3(0.85, 1.25, 0.6)
+		"stone":
+			m.albedo_color = Color(0.17, 0.165, 0.16)
+			mi.scale = Vector3(0.9, 1.15, 0.8)
+		"bowl":
+			ball.is_hemisphere = true
+			ball.radius = 0.075
+			ball.height = 0.07
+			m.albedo_color = Color(0.14, 0.09, 0.055)
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.mesh = ball
+	mi.material_override = m
+	mi.position = Vector3(0, 0.088, 0.047)
+	at.add_child(mi)
+	_prop = at
 
 
 func set_weapons(ids: Array) -> void:
@@ -335,7 +414,7 @@ func _process(dt: float) -> void:
 			position += d * _walk_speed * dt
 			if ground.is_valid():
 				position.y = ground.call(position.x, position.z)
-			anim("Run" if _walk_speed > 2.6 else "Walk")
+			anim("Run" if _walk_speed > 2.3 else "Walk")
 	rotation.y = lerp_angle(rotation.y, facing, minf(1.0, dt * 9.0))
 	for key in face_goal:
 		for mi in hero.face_meshes:

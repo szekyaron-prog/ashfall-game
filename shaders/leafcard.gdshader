@@ -1,6 +1,7 @@
 shader_type spatial;
 // Boughs, twigs and flowers cut from a picture sheet: wind, dark insides, colour that varies from plant to plant.
 render_mode cull_disabled;
+#include "res://shaders/cut.gdshaderinc"
 uniform sampler2D card : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform sampler2D card_n : hint_normal, repeat_disable, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(0.5, 0.55, 0.45);
@@ -15,6 +16,8 @@ uniform float cut = 0.42;
 varying float vary;
 varying float shade;
 varying float wet;
+varying vec3 wp;
+varying flat float foot;
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
@@ -26,10 +29,13 @@ void vertex() {
 	float t = TIME * 0.9 + o.x * 0.4 + o.z * 0.3;
 	vec3 d = vec3(sin(t + w.y * 0.3) + 0.45 * sin(t * 2.6 + w.x * 1.3), 0.4 * sin(t * 1.7 + w.z), cos(t * 0.8 + w.y * 0.3)) * sway * clamp(out_ / reach, 0.0, 1.4);
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(d, 0.0)).xyz;
+	wp = w;
+	foot = o.y;
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), up));
 }
 
 void fragment() {
+	if (cut_away(wp, foot, 0.9, 1.0, FRAGCOORD.xy, IN_SHADOW_PASS)) { discard; }
 	vec4 c = texture(card, UV);
 	vec3 col = mix(vec3(dot(c.rgb, vec3(0.33))), c.rgb, 0.62) * mix(tint, dry, dryness * vary) * mix(0.7, 1.2, vary) * mix(0.85, 1.12, wet);
 	ALBEDO = col * shade;

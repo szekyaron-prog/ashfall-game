@@ -1,5 +1,6 @@
 shader_type spatial;
 // Wet cave rock from three sides, with silt and standing water on the floor. drip = 1: dripstone, paler and glazed.
+#include "res://shaders/cut.gdshaderinc"
 uniform sampler2D rock_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D silt_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -36,6 +37,7 @@ vec3 bump(sampler2D t, vec3 p, vec3 b, vec3 n, float k) {
 }
 
 void fragment() {
+	if (cut_away(wp, cut_at.y, 1.6, 1.0, FRAGCOORD.xy, IN_SHADOW_PASS)) { discard; }
 	vec3 n = normalize(wn);
 	vec3 b = pow(abs(n), vec3(4.0));
 	b /= b.x + b.y + b.z;

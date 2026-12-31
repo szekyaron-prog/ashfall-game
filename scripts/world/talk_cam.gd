@@ -15,26 +15,33 @@ const TRIES := {
 	"close": ["close", "over", "two", "wide"],
 	"two": ["two", "wide", "over", "close"],
 	"wide": ["wide", "two", "over", "close"],
+	"both": ["both", "two", "over", "wide", "close"],
 }
+const DEED := [1.05, 1.4, 0.75, 1.85, 2.4]   # how far round from what the player is facing, for a deed
 
 var w: WildScreen
 var me: Actor
 var on := false
-var partner: Actor            # who the player is talking to
+var partner: Actor            # who the player is talking to, null while the player does something alone
+var spot := Vector3.ZERO      # what they are doing it to
 var side := 1.0               # which side of the line between them the camera keeps to
 var kind := ""                # the shot now, "eyes" when nothing else had a clear view
 var cuts := 0                 # how many so far
 var held := false
 var unseen := false           # nobody has noticed the player yet, so nobody looks at them
 var _n := 0
+var _asked := 0               # answers given in this talk
+var _acted := {}              # everyone with a mood on
 var _shot := {}               # pos, aim (point), fov, high (where the face sits, -1 to 1), push
 var _t := 0.0
 var _next := {}               # {t, who, to, kind}: the second view of a long line
 var _fov := 70.0
 var _lamp: OmniLight3D
 var _unseen: Actor            # not drawn in this shot
+var _away := []               # people left out of this shot
 var _shade := {}              # its meshes -> how they cast their shadow
 var _gaze := {}               # Actor -> {at: Callable, now: Vector2, base: Callable}
+var _minded := []             # Actors who face the talk
 var _marks := {}              # Actor -> BoneAttachment3D on the head
 var _solid := []              # meshes that can stand in the way
 var _tris := {}               # Mesh -> TriangleMesh
@@ -43,7 +50,6 @@ var _tris := {}               # Mesh -> TriangleMesh
 func _init(screen: WildScreen, c: Dictionary) -> void:
 	w = screen
 	me = Actor.create(c, [])
-	me._at_ease = true   # stands like everyone else
 	w.land.add_child(me)
 	me.ground = w.land.height
 	me.visible = false
@@ -63,6 +69,7 @@ func _init(screen: WildScreen, c: Dictionary) -> void:
 func begin(with: Actor) -> void:
 	partner = with
 	_n = 0
+	_asked = 0
 	_next = {}
 	held = false
 	if on:
@@ -75,17 +82,113 @@ func begin(with: Actor) -> void:
 	var gap := w.pos - there
 	if gap.length() < 1.35:
 		w.pos = w.land.settle(there + (gap.normalized() if gap.length() > 0.05 else Vector2.DOWN) * 1.35)
+	_enter(with.global_position)
+	# the player on the left, the other on the right, unless that side is a wall
+	side = 1.0 if _room(1.0) + 2 >= _room(-1.0) else -1.0
+
+
+func _enter(towards: Vector3) -> void:
 	me.process_mode = Node.PROCESS_MODE_INHERIT
 	me.visible = true
 	me.snap(Vector3(w.pos.x, w.land.height(w.pos.x, w.pos.y), w.pos.y), 0.0)
-	me.look(with.global_position)
+	me.look(towards)
 	me.rotation.y = me.facing
 	me.anim("Idle")
 	me.behave("breathe")
+	_mind(me)
+	_mind(partner)
 	watch_partner()
 	_make_way()
 	_find_solid()
-	side = 1.0 if _room(1.0) >= _room(-1.0) else -1.0
+
+
+## The player does something alone, seen from outside: eats, knocks, listens at a door. Films until end().
+## Returns false, and changes nothing, when there is no room for a camera.
+func begin_deed(mood: String, at: Vector3) -> bool:
+	if on:
+		return false
+	partner = null
+	spot = at
+	on = true
+	held = false
+	_next = {}
+	_shot = {}
+	w.talking = true
+	_fov = w.camera.fov
+	_enter(at)
+	if Acting.MOODS.get(mood, {}).get("turned", false):   # with their back to it
+		me.facing += PI
+		me.rotation.y = me.facing
+		unwatch(me)
+		me.behave("breathe")
+	act(me, mood, true)
+	me.visible = false      # until the shot is found the player still sees through their own eyes
+	_show("eyes", {"pos": w.cam_p, "aim": w.cam_p - w.camera.global_basis.z, "fov": _fov, "high": 0.0, "off": 0.0, "push": 0.0}, me)
+	_lamp.visible = false
+	for i in 3:            # the pose needs a moment to reach the bones
+		await w.tick
+	var h := face(me)
+	var u := Vector3(at.x - w.pos.x, 0, at.z - w.pos.y)
+	u = u.normalized() if u.length() > 0.05 else Vector3(sin(me.facing), 0, cos(me.facing))
+	var mid := h.lerp(at, 0.25)
+	mid.y = lerpf(h.y, at.y, 0.3) - 0.08
+	for back in [2.3, 1.7, 1.25]:
+		for turn in DEED:
+			for s in [1.0, -1.0]:
+				var p: Vector3 = mid + u.rotated(Vector3.UP, turn * s) * back
+				p.y = h.y + 0.12
+				var o := {"pos": p, "aim": mid, "fov": _fit(p, mid, 1.45, 30.0, 52.0), "high": 0.12, "off": 0.0, "push": 0.035}
+				if _clear(o, "deed", me, null):
+					_show("deed", o, me)
+					return true
+	end()
+	return false
+
+
+# ---------------- moods ----------------
+## Puts a mood on someone, on top of what they do and under where they look.
+func act(a: Actor, mood: String, at_once: bool = false) -> void:
+	var had: bool = _gaze.has(a)
+	var at: Callable = _gaze[a]["at"] if had else Callable()
+	var now: Vector2 = _gaze[a]["now"] if had else Vector2.ZERO
+	if had:   # the gaze goes back on top
+		a.layer.overlay = _gaze[a]["base"]
+		_gaze.erase(a)
+	if a.acting != "":   # and the movement of the last mood comes off
+		a.behave(a.mode if a.mode != "" else "breathe")
+	Acting.play(a, mood, at_once)
+	_acted[a] = true
+	if had:
+		_watch(a, at)
+		_gaze[a]["now"] = now
+
+
+func calm(a: Actor) -> void:
+	if _acted.has(a):
+		_acted.erase(a)
+		Acting.rest(a)
+
+
+## Someone takes in what was just said or done: their face, for a moment, before they answer.
+func react(a: Actor) -> void:
+	held = false
+	_next = {}
+	_cut("close", a, me if a != me else partner)
+
+
+## Everyone standing near turns to look, one after the other, and shows what they think.
+func all_react(mood: String, reach: float = 9.0) -> void:
+	for a in w.bystanders():
+		if a == partner or a == me or not a.visible or a.walking() or a.global_position.distance_to(me.global_position) > reach:
+			continue
+		_late(a, mood, 0.1 + 0.5 * a.rnd)
+
+
+func _late(a: Actor, mood: String, delay: float) -> void:
+	await w.wait(delay)
+	if on and is_instance_valid(a):
+		_watch(a, func(): return face(me))
+		act(a, mood)
 
 
 ## Nobody walks through the talk or stands where the player stands.
@@ -97,6 +200,8 @@ func _make_way() -> void:
 			a._walk_to = null
 			a.anim("Idle")
 		for who in [me, partner]:
+			if who == null:
+				continue
 			var d: Vector3 = a.global_position - who.global_position
 			d.y = 0.0
 			if d.length() < 1.0:
@@ -111,6 +216,8 @@ func end() -> void:
 	on = false
 	held = false
 	_next = {}
+	_all_back()
+	RenderingServer.global_shader_parameter_set("cut_on", 0.0)
 	w.talking = false
 	_behind_lens(null)
 	w.camera.fov = _fov
@@ -120,7 +227,18 @@ func end() -> void:
 	for a in _gaze:
 		if is_instance_valid(a):
 			(a as Actor).layer.overlay = _gaze[a]["base"]
+			if is_instance_valid(_gaze[a]["head"]):
+				_gaze[a]["head"].set("watch", null)
 	_gaze.clear()
+	for a in _acted:
+		if is_instance_valid(a) and a.acting != "":
+			a.behave("breathe")
+			Acting.rest(a, 0.0 if a == me else 0.6)
+	_acted.clear()
+	for a in _minded:
+		if is_instance_valid(a):
+			(a as Actor).hero.attend(false)
+	_minded.clear()
 	# back behind the player's eyes, still facing them
 	var g := WorldScreen.aim_at(eyes(), face(partner))
 	w.yaw_t = g.x
@@ -129,9 +247,22 @@ func end() -> void:
 	w.cam_pitch = w.pitch_t
 
 
+## Someone in the talk faces it: their standing goes on, but the head stays where the body is turned.
+func _mind(a: Actor) -> void:
+	if a and a.hero and not a in _minded:
+		_minded.append(a)
+		a.hero.attend(true)
+
+
 ## The player looks at whoever they are talking to. Again after every me.behave().
 func watch_partner() -> void:
 	_watch(me, func(): return face(partner))
+
+
+## Someone looks at the player.
+func watch(a: Actor) -> void:
+	if not unseen and a != me:
+		_watch(a, func(): return face(me))
 
 
 ## Moves the player during a cut.
@@ -150,6 +281,7 @@ func eyes() -> Vector3:
 # ---------------- what to show ----------------
 ## Someone speaks for about `secs`. Call after Actor.behave(), which this adds a gaze to.
 func line(who: Actor, secs: float) -> void:
+	_mind(who)
 	held = false
 	var to: Actor = partner if who == me else me
 	if who != me:
@@ -182,10 +314,18 @@ func aside() -> void:
 		_cut("two", partner, me)
 
 
-## The player is choosing: past their shoulder at the other face, and perfectly still.
+## The player is choosing: the two of them face to face, or one over the other's shoulder, and
+## perfectly still.
 func choosing() -> void:
 	_next = {}
-	_cut("over", partner, me)
+	match _asked % 4:
+		1:
+			_cut("over", partner, me)
+		3:
+			_cut("over", me, partner)
+		_:
+			_cut("both", partner, me)
+	_asked += 1
 	held = true
 
 
@@ -235,6 +375,13 @@ func _plan(k: String, who: Actor, to: Actor, s: float, back: float = 1.0) -> Dic
 			var p := h - u * 1.5 * back
 			p.y = h.y
 			return {"pos": p, "aim": h, "fov": _fit(p, h, 1.15, 26.0, 46.0), "high": 0.46, "off": 0.0, "push": 0.0}
+		"both":   # side on, from the waist up, with the answers written below them
+			var m := (h + l) / 2.0
+			var wide := maxf(Vector2(h.x - l.x, h.z - l.z).length() / 0.56, 1.9)
+			var tall := maxf(wide * 9.0 / 16.0, absf(h.y - l.y) + 1.05)
+			var p := m + (r + u * 0.16 * (-1.0 if who == partner else 1.0)).normalized() * tall / 2.0 / tan(deg_to_rad(15.5)) * back
+			p.y = m.y - 0.06
+			return {"pos": p, "aim": m, "fov": 31.0 / back, "high": 0.42, "off": 0.0, "push": 0.0}
 		"two":
 			var m := (h + l) / 2.0
 			var gap := Vector2(h.x - l.x, h.z - l.z).length()
@@ -276,21 +423,51 @@ func _show(k: String, o: Dictionary, who: Actor) -> void:
 	kind = k
 	cuts += 1
 	_shot = o
+	_all_back()
+	if k == "both":
+		_clear_middle(o["pos"])
 	_t = 0.0
 	_behind_lens(null)
 	me.visible = k != "eyes"
 	if k == "close":   # a talking hand must not wave right in front of the lens
 		for a in [me, partner]:
-			if a != who and face(a).distance_to(o["pos"]) < 1.5:
+			if a != null and a != who and face(a).distance_to(o["pos"]) < 1.5:
 				_behind_lens(a)
 	# a little light on the face, from the lens side and above, so the night stays night
 	var p: Vector3 = o["pos"]
 	var h := face(who)
 	var d := (p - h).normalized()
-	_lamp.global_position = h + (d + d.cross(Vector3.UP) * 0.9 * side).normalized() * 1.15 + Vector3(0, 0.45, 0)
+	var strong := 1.0
+	if k == "both" and partner:   # one light for two faces
+		h = (face(me) + face(partner)) / 2.0
+		strong = 1.9
+	elif k == "deed":
+		strong = 1.8
+	_lamp.global_position = h + (d + d.cross(Vector3.UP) * 0.9 * side).normalized() * 1.15 * (1.0 if k != "both" else 1.3) + Vector3(0, 0.45, 0)
 	_lamp.light_color = Color(1.0, 0.72, 0.48) if w.is_night() else Color(0.86, 0.88, 0.95)
-	_lamp.light_energy = (0.6 if w.is_night() else 0.2) * (2.2 if who.hero and who.hero.ancestry in DARK else 1.0)
+	_lamp.light_energy = strong * (0.6 if w.is_night() else 0.2) * (2.2 if who.hero and who.hero.ancestry in DARK else 1.0)
 	_lamp.visible = true
+
+
+## Somebody right behind the two, seen between their faces, would look like part of the talk.
+func _clear_middle(p: Vector3) -> void:
+	var a2 := Vector2(p.x, p.z)
+	var l := Vector2(me.global_position.x, me.global_position.z) - a2
+	var r := Vector2(partner.global_position.x, partner.global_position.z) - a2
+	for a in w.bystanders():
+		if a == me or a == partner or not a.visible or _acted.has(a):
+			continue
+		var d := Vector2(a.global_position.x, a.global_position.z) - a2
+		if d.length() < maxf(l.length(), r.length()) + 6.0 and absf(l.angle_to(d)) + absf(d.angle_to(r)) < absf(l.angle_to(r)) + 0.05:
+			a.visible = false
+			_away.append(a)
+
+
+func _all_back() -> void:
+	for a in _away:
+		if is_instance_valid(a):
+			a.visible = true
+	_away.clear()
 
 
 ## Whoever the camera stands next to without showing them. Their shadow stays.
@@ -336,10 +513,29 @@ func view(dt: float) -> void:
 	w.camera.fov = _shot["fov"]
 	w.camera.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw + PI, 0), EULER_ORDER_YXZ), p)
 	w.cam_p = p
+	_open_view(p)
+
+
+## Boughs and grass between the lens and the faces dissolve (shaders/cut.gdshaderinc).
+func _open_view(p: Vector3) -> void:
+	var seen: Vector3 = _shot["aim"]
+	var wide := 0.45
+	if kind in ["both", "two", "wide", "eyes"] and partner:
+		seen = (face(me) + face(partner)) / 2.0 if kind != "eyes" else face(partner)
+		wide += face(me).distance_to(face(partner)) / 2.0 if kind != "eyes" else 0.0
+	elif kind == "deed":
+		wide = 0.8
+	seen += (seen - p).normalized() * 0.35   # a little behind them too
+	RenderingServer.global_shader_parameter_set("cut_on", 1.0)
+	RenderingServer.global_shader_parameter_set("cut_at", Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("cut_who", Vector4(seen.x, seen.y, seen.z, wide * 1.3))
+	RenderingServer.global_shader_parameter_set("cut_eye", p)
 
 
 ## Between the eyes, wherever the pose has put the head.
 func face(a: Actor) -> Vector3:
+	if a == null:
+		return spot
 	if a.hero == null or a.hero.skeleton == null:
 		return a.global_position + Vector3(0, 1.6, 0)
 	if not _marks.has(a):
@@ -355,7 +551,7 @@ func face(a: Actor) -> Vector3:
 func _watch(a: Actor, at: Callable) -> void:
 	if a.layer == null:
 		return
-	var o := {"at": at, "now": Vector2.ZERO, "base": a.layer.overlay}
+	var o := {"at": at, "now": Vector2.ZERO, "base": a.layer.overlay, "head": a.meta_head()}
 	if _gaze.has(a):
 		o["now"] = _gaze[a]["now"]
 	_gaze[a] = o
@@ -376,7 +572,10 @@ func unwatch(a: Actor) -> void:
 func _turn_heads(dt: float) -> void:
 	for a in _gaze:
 		var o: Dictionary = _gaze[a]
-		var g := WorldScreen.aim_at(face(a), (o["at"] as Callable).call())
+		var there: Vector3 = (o["at"] as Callable).call()
+		if is_instance_valid(o["head"]):   # the eyes go there too
+			o["head"].set("watch", there)
+		var g := WorldScreen.aim_at(face(a), there)
 		var goal := Vector2(clampf(rad_to_deg(wrapf(g.x - (a as Actor).rotation.y, -PI, PI)), -48.0, 48.0), clampf(rad_to_deg(g.y), -28.0, 28.0))
 		o["now"] = (o["now"] as Vector2).lerp(goal, 1.0 - exp(-dt * 5.0))
 
@@ -407,7 +606,7 @@ func _clear(o: Dictionary, k: String, who: Actor, to: Actor) -> bool:
 		if q2.distance_to(c2) < (0.36 if y < l.y - 0.2 else 0.2):
 			return false
 	var targets := [face(who)]
-	if k in ["two", "wide"]:
+	if k in ["two", "wide", "both"]:
 		targets.append(face(to))
 		for a in w.bystanders():   # a third person in the middle would look like the one talking
 			if a == who or a == to:

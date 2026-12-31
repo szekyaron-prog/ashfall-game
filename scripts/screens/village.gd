@@ -62,6 +62,7 @@ func load_zone(_z: String) -> void:
 	zone = "village"
 	state["zone"] = zone
 	tale = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/dunmarrow.json"))
+	Acting.mark(tale, "dunmarrow")
 	lines = lines.merged(tale["narration"])
 	lines["end_title"] = tale["narration"]["v_end_title"]
 	lines["end_text"] = tale["narration"]["v_end_text"]
@@ -306,7 +307,7 @@ func _talk(id: String) -> void:
 		else:
 			open = more + open.slice(0, 5 - more.size())
 		var shop: bool = night and not Trade.info(id).is_empty()
-		var n: int = await choose(open.map(func(q): return q[0]) + ([Trade.info(id)["ask"]] if shop else []) + ["Goodbye."])
+		var n: int = await choose(open.map(func(q): return q[0]) + ([Trade.info(id)["ask"]] if shop else []) + ["Goodbye."], open.map(func(q): return roll_tag(q[2])))
 		if shop and n == open.size():
 			await _trade(id)
 			continue
@@ -315,7 +316,7 @@ func _talk(id: String) -> void:
 		var t: Dictionary = open[n][2]
 		if open[n][3] != "":
 			mark(open[n][3])
-		await _answer(open[n][0])
+		await _answer(open[n][0], t.get("act", ""))
 		await converse(open[n][1], id)
 		await _follow(t, id)
 		if ["stay", "back", "join"].any(func(k): return t.has(k)):
@@ -409,9 +410,13 @@ func _door(id: String) -> void:
 	var n: int = await choose(more.map(func(m): return m["say"]) + ["Hum, and wait.", "Knock three times, slowly.", "Leave it."]) - more.size()
 	if n < 0:
 		var m: Dictionary = more[n + more.size()]
+		await deed("lean", _before(id))
+		await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", (m["say"] as String).trim_prefix("\"").trim_suffix("\""), 1.8)
 		await converse(m["lines"])
+		end_deed()
 		await _follow(m)
 	elif n == 0:
+		await deed("hum", _before(id))
 		Sfx.play("village_hum", -9.0)
 		await wait(2.2)
 		await converse(tale["doors"]["hum"] if not flag("v_hummed") else [])
@@ -420,6 +425,9 @@ func _door(id: String) -> void:
 		var later: Dictionary = tale["doors"].get("hum_later", {}).get(id, {})
 		await say("Behind the door", later["line"] if later and holds(later["when"]) else tale["doors"]["hum_after"][id], 0.0, "door_" + id)
 	elif n == 1:
+		await deed("calm", _before(id))
+		if cams.on:
+			cams.act(cams.me, "knock")
 		for i in 3:
 			Sfx.play("village_knock", -3.0)
 			shake = 0.08
@@ -430,8 +438,17 @@ func _door(id: String) -> void:
 			clue("room")
 		else:
 			await converse(tale["doors"]["knock"])
+		end_deed()
 		await upset(1)
+	end_deed()
 	busy = false
+
+
+## Puts the player right in front of a door, whichever side they came from. Returns where to knock.
+func _before(id: String) -> Vector3:
+	var door: Vector2 = town.spots["door_" + id]
+	pos = land.settle(door.lerp(town.spots["step_" + id], 0.4))
+	return Vector3(door.x, land.height(door.x, door.y) + 1.5, door.y)
 
 
 func _loaf(id: String) -> void:
@@ -442,10 +459,16 @@ func _loaf(id: String) -> void:
 	if await choose(["Eat it.", "Put it back."]) == 0:
 		town.spots["loaf_" + id].visible = false
 		Sfx.play("pickup", -8.0, 0.7)
+		await deed("eat")
 		state["stress"] = mini(stats["stress"], int(state["stress"]) + 1)
 		await say("", line("v_loaf"))
 		clue("loaf")
+		end_deed()
 		await upset(1)
+	else:
+		await deed("reach")
+		await wait(0.8)
+		end_deed()
 	busy = false
 
 
@@ -461,7 +484,9 @@ func _bowls() -> void:
 			a.pose("stand", 0.6)
 			a.look(eyes())
 		Sfx.play("step_wood2", -6.0, 0.7)
+		await deed("sup")
 		await say("", line("v_bowls_eat"))
+		end_deed()
 	
 		cams.begin(people["mosk"])
 		await converse(tale["bowls"])
@@ -482,7 +507,9 @@ func _north() -> void:
 	if await choose(["Look through the crack.", "Walk away."]) == 0:
 		await dash(land.settle(Dunmarrow.NORTH + Vector2(0, 0.7)), 1.2)
 		_turn_to(Vector3(Dunmarrow.NORTH.x, ground_y + 1.0, Dunmarrow.NORTH.y - 1.0))
+		await deed("peek", Vector3(Dunmarrow.NORTH.x, ground_y + 1.0, Dunmarrow.NORTH.y - 0.4))
 		await say("", line("v_gate_crack"))
+		end_deed()
 		clue("gate")
 		await upset(1)
 	turned = false
@@ -496,9 +523,11 @@ func _barn() -> void:
 	clue("barn")
 	if night and not flag("v_barn_listen") and await choose(["Put your ear to the wood.", "Step back."]) == 0:
 		mark("v_barn_listen")
+		await deed("listen")
 		Sfx.play("village_hum", -16.0, 0.82)
 		await wait(1.6)
 		await say("", line("v_barn_listen"))
+		end_deed()
 	busy = false
 
 
@@ -526,8 +555,10 @@ func _burial() -> void:
 	cams.partner = people["oswin"]
 	var n: int = await choose(["Put the cloak on.", "\"I'll keep my shirt, thanks.\""])
 	if n == 1:
-		await _answer("I'll keep my shirt, thanks.")
-	if n == 0:
+		await _answer("I'll keep my shirt, thanks.", "stop")
+	else:
+		cams.act(people["oswin"], "give")
+		await deed("cloak")
 		mark("v_cloak")
 	await converse(b["take"] if n == 0 else b["refuse"])
 	Sfx.play("pickup", -10.0, 0.6)

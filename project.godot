@@ -62,3 +62,22 @@ texture={
 
 ; With one thread per core, all of them could wait for a shader that needed one of them: a freeze on loading.
 worker_pool/max_threads=32
+
+[shader_globals]
+
+cut_on={
+"type": "float",
+"value": 0.0
+}
+cut_at={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cut_who={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cut_eye={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

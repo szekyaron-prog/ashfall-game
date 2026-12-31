@@ -556,6 +556,23 @@ func _lea() -> void:
 	wall(LEA + Vector2(5.3, -21.1), Vector2(1.3, 0.1), 0.1)
 
 
+## Half dug, with square corners. Ilka stands in it.
+func _open_grave(p: Vector2) -> void:
+	spots["ilka_grave"] = p
+	var dark := Kit.mat(Color(0.012, 0.009, 0.007), 1.0)
+	var earth := Kit.mat(Color(0.075, 0.052, 0.036), 1.0, 0.0, "grain_n", 1.2)
+	Kit.box(out, Vector3(0.95, 0.05, 2.0), at3(p, 0.03), dark)
+	for s in [[Vector2(-0.6, 0), Vector3(0.24, 0.16, 2.3)], [Vector2(0.6, 0), Vector3(0.24, 0.13, 2.3)], [Vector2(0, -1.12), Vector3(1.4, 0.15, 0.24)], [Vector2(0, 1.12), Vector3(1.4, 0.12, 0.24)]]:
+		Kit.box(out, s[1], at3(p + s[0], 0.03), earth)
+	for i in 34:        # what came out of it
+		var q := Vector2(-1.55 + rng.randfn(0, 0.26), rng.randfn(0, 0.6))
+		var up := 0.42 * exp(-pow((q.x + 1.55) * 2.4, 2.0) - q.y * q.y * 0.9)
+		Kit.ball(out, rng.randf_range(0.12, 0.24), at3(p + q, up * 0.7), earth, Vector3(1.0, 0.7, 1.0))
+	Kit.beam(out, at3(p + Vector2(-1.35, 0.9), 0.1), at3(p + Vector2(-1.7, 1.0), 1.25), 0.018, timber_m("pole"), 7)
+	Kit.box(out, Vector3(0.2, 0.28, 0.02), at3(p + Vector2(-1.31, 0.89), 0.06), iron, Vector3(0, 10, 16))
+	block(p + Vector2(-1.55, 0), 0.6)
+
+
 func _by_the_way() -> void:
 	stand("h_sign", CROSS + Vector2(1.5, -3.6), 0.35, 0.14)
 	spots["sign"] = CROSS + Vector2(1.5, -3.0)
@@ -574,6 +591,8 @@ func _by_the_way() -> void:
 		var b := Kit.ball(out, 0.055, at3(q, 0.035), leather, Vector3(0.8, 0.75, 1.7))
 		b.rotation.y = rng.randf() * TAU
 		Kit.cyl(out, 0.04, 0.045, 0.07, at3(q, 0.09) - b.basis.z.normalized() * 0.04, leather, Vector3.ZERO, 9)
+	_open_grave(Vector2(1041, -36))
+	spots["sabeth_pond"] = POND + Vector2(4.9, 1.7)
 	# a ring of toadstools, and a snare line
 	spots["ring"] = Vector2(1006, -22)
 	spots["snare"] = Vector2(935, -30)

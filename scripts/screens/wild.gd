@@ -90,6 +90,7 @@ func enter(p: Dictionary) -> void:
 	stats = Game.derive(hero_c, true)
 	state = {"pack": {}, "worn": {}, "zone": "beach", "pos": [-3.0, 11.5], "yaw": PI, "flags": {}, "potions": 0, "oil": 0, "coin": 0, "loot": {}, "weapon": "", "hp": stats["hp"], "stress": 0, "hope": 2, "armor": armor_max()}
 	state.merge(p.get("state", {}), true)
+	Hearts.catch_up(state)
 	stats = Items.dress(stats, state)
 	state["armor"] = mini(int(state["armor"]), armor_max())
 	if state["zone"] == "ship":
@@ -133,7 +134,10 @@ func flag(k: String) -> bool:
 
 
 func mark(k: String) -> void:
+	var news := not flag(k)
 	state["flags"][k] = true
+	if news:
+		Hearts.deed(self, k)
 	idle_t = 0.0
 	nudge_n = 0
 
@@ -547,7 +551,14 @@ func film_talks() -> void:
 
 ## The name over the lines of someone in `people`.
 func shown_name(id: String) -> String:
-	return company.named(id) if id in Party.IDS else id.capitalize()
+	if id == "sabeth" and zone == "dream" and not flag("joined_sabeth"):
+		id = "rail"
+	return company.named(id) if id in Party.IDS else Hearts.data()["names"].get(id, id.capitalize())
+
+
+## The id of whoever the player is talking to, or "".
+func partner_id() -> String:
+	return String(people.find_key(cams.partner)) if talking and cams and cams.partner in people.values() else ""
 
 
 ## How someone sits or stands here while nobody talks to them, "" for no way in particular.
@@ -564,13 +575,23 @@ func holds(spec) -> bool:
 
 ## Is this topic, answer or thing on offer now?
 func _open(t: Dictionary) -> bool:
-	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"]))
+	return holds(t.get("need", [])) and not (t.has("unless") and holds(t["unless"])) and Hearts.met(state, t)
 
 
 ## What follows from a topic, an answer or a thing, once its lines are said. It may ask a question of its own.
 func _follow(t: Dictionary, with: String = "") -> void:
 	if t.has("sets"):
-		mark(t["sets"])
+		for k in (t["sets"] if t["sets"] is Array else [t["sets"]]):
+			mark(k)
+	if t.has("clears"):
+		for k in (t["clears"] if t["clears"] is Array else [t["clears"]]):
+			state["flags"].erase(k)
+	Hearts.judge(self, t, with)
+	if t.has("fade"):
+		await fade_wait(1.0, 1.4)
+		await converse(t["fade"], "")
+		await wait(0.8)
+		fade_to(0.0, 1.8)
 	if t.has("clue"):
 		clue(t["clue"])
 	if t.has("note"):
@@ -585,20 +606,24 @@ func _follow(t: Dictionary, with: String = "") -> void:
 	if t.has("stress"):
 		state["stress"] = clampi(int(state["stress"]) + int(t["stress"]), 0, int(stats["stress"]))
 	if t.has("choose"):
-		var o: Dictionary = t["choose"][await choose(t["choose"].map(func(c): return c["say"]))]
+		var alone := not talking
+		var o := await answer_one(t["choose"].filter(_open))
 		if o.has("sound"):
 			Sfx.play(o["sound"], -6.0)
-		if talking and (o["say"] as String).begins_with("\""):
-			await _answer(o["say"])
 		await converse(o["lines"], with)
+		if alone:
+			end_deed()
 		await _follow(o, with)
 	if t.has("roll"):
 		var q: Dictionary = t["roll"]
 		var r: Dictionary = await roll(q["title"], q["why"], q["trait"], int(q["diff"]))
 		take_roll(r)
+		_weigh = "nod" if r["ok"] else "no"
 		var o: Dictionary = q["ok" if r["ok"] else "fail"]
 		await converse(o["lines"], with)
 		await _follow(o, with)
+	if t.has("event"):
+		await Hearts.event(self, t["event"])
 	await company.follow_up(t)
 
 
@@ -609,18 +634,38 @@ func clue(id: String) -> void:
 		note("You learned something")
 
 
+var test_hold := 0.2          # tests: how long the answers stay up
 var test_pick = null          # tests: always this answer, clamped, or a function that picks one
 
 
-func choose(options: Array) -> int:
-	if talking and cams:
+func choose(options: Array, tags: Array = []) -> int:
+	var n := await _pick(options, tags)
+	Hearts.heard(self, options[n])
+	return n
+
+
+func _pick(options: Array, tags: Array) -> int:
+	if talking and cams and cams.partner:
 		cams.choosing()
 	if Game.testing and test_pick != null:
-		await wait(0.2)
+		picks = options      # on screen for a moment, as the player would see it
+		pick_tags = tags
+		picks_t = 0.0
+		talk_hud.open()
+		await wait(test_hold)
+		picks = []
 		if test_pick is Callable:
 			return test_pick.call(options)
 		return mini(int(test_pick), options.size() - 1)
-	return await super(options)
+	return await super.choose(options, tags)
+
+
+## Talking someone round is something people remember.
+func roll(title: String, why: String, trait_id: String, diff: int, extra: Array = [], advantage: int = 0) -> Dictionary:
+	var r: Dictionary = await super(title, why, trait_id, diff, extra, advantage)
+	if r["ok"] and trait_id == "presence" and not (fight and fight.on):
+		Hearts.judge(self, {"tone": "persuading"}, partner_id())
+	return r
 
 
 ## Where the player's own eyes are, wherever the camera is.
@@ -634,45 +679,153 @@ func _turn_to(p: Vector3) -> void:
 	pitch_t = clampf(g.y, -0.5, 0.4)
 
 
-## Says lines from the data file, looking at whoever speaks. "*" is the person being talked to.
+var _weigh := ""             # the player has just answered: how the other takes it if their words don't tell
+
+
+## Offers a list of answers, {say, act, ...}, and has the player say or do the one they pick.
+func answer_one(list: Array) -> Dictionary:
+	var o: Dictionary = list[await choose(list.map(func(c): return c["say"]), list.map(roll_tag))]
+	await answer_with(o["say"], o.get("act", tone_act(o.get("tone", ""))))
+	return o
+
+
+## How an answer in this tone is carried. The tone itself is never shown.
+static func tone_act(tone) -> String:
+	if tone is Array:
+		tone = tone[0] if not tone.is_empty() else ""
+	return {"brave": "brave", "comforting": "heart", "helping": "give", "playful": "smirk", "scandalous": "flirty", "persuading": "open"}.get(tone, "")
+
+
+## The trait an answer is going to be rolled with, "" when it isn't.
+func roll_tag(o: Dictionary) -> String:
+	return String(Game.by_id(Game.data["TRAITS"], o["roll"]["trait"])["name"]) if o.has("roll") else ""
+
+
+## In a talk "words" are said by the player; [a deed] or a plain sentence is done, and seen.
+func answer_with(what: String, act: String = "") -> void:
+	if act == "":
+		act = Acting.deed(what)
+	if talking and what.begins_with("\""):
+		await _answer(what, act)
+	elif not what.begins_with("\"") and act != "":
+		await deed(act)
+
+
+## The player does something, seen from outside. During a talk the other one watches and thinks their part.
+## Alone, at the thing in front of them, the camera stays until end_deed().
+func deed(mood: String, at = null) -> void:
+	if cams == null:
+		return
+	if talking and cams.partner:
+		cams.act(cams.me, mood)
+		cams.line(cams.me, 0.0)
+		await wait(1.5)
+		if _weigh == "":
+			_weigh = "calm"
+		return
+	if at == null:
+		at = near_thing["at"] if near_thing != null else eyes() + Vector3(sin(cam_yaw), -0.3, cos(cam_yaw))
+	if await cams.begin_deed(mood, at):
+		await wait(0.9)
+
+
+func end_deed() -> void:
+	if talking and cams and cams.partner == null:
+		cams.end()
+
+
+## Says lines from the data file, looking at whoever speaks. "*" is the person being talked to, "you" the player.
+## A third entry in a line is a note on how it is acted (see Acting).
 func converse(ls: Array, with: String = "") -> void:
 	for l in ls:
 		var id: String = with if l[0] == "*" else l[0]
-		if people.has(id):
-			var a: Actor = people[id]
-			await _speak(a, shown_name(id), l[1], id)
-		else:
+		var note := Acting.read(l)
+		if id == "you":
 			if talking:
-				cams.aside()
-			await say("Behind the door" if (l[0] as String).begins_with("door_") else "", l[1], 0.0, l[0])
+				await _answer(l[1], note.get("", ""))
+			else:
+				await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", l[1])
+			continue
+		var seen := _others_act(note, with)
+		if people.has(id):
+			await _speak(people[id], shown_name(id), l[1], id, note.get("", ""))
+		else:
+			if talking and cams.partner:
+				if seen:
+					cams.react(seen)
+				else:
+					cams.aside()
+			await say("Behind the door" if (l[0] as String).begins_with("door_") else company.named(l[0]) if l[0] in Party.IDS else Hearts.data()["names"].get(l[0], ""), l[1], 0.0, l[0])
+	_weigh = ""
+
+
+## Everyone a line's note names, apart from the speaker, does their part. Returns the one to look at.
+func _others_act(note: Dictionary, with: String) -> Actor:
+	if not talking or cams.partner == null:
+		return null
+	var seen: Actor = null
+	for who in note:
+		if who == "all":
+			cams.all_react(note[who])
+		elif who != "":
+			var a: Actor = cams.me if who == "me" else people.get(with if who == "*" else who, cams.partner if who == "*" else null)
+			if a:
+				cams.act(a, note[who])
+				if seen == null or who != "me":
+					seen = a
+	return seen
 
 
 ## One person's line, with the camera on them if this is a conversation.
-func _speak(a: Actor, who: String, text: String, voice: String) -> void:
-	if talking:
+func _speak(a: Actor, who: String, text: String, voice: String, mood: String = "") -> void:
+	if mood == "":
+		mood = Acting.guess(text)
+	if talking and cams.partner:
 		cams.unwatch(a)
+		if _weigh != "":   # first they take in what the player said or did
+			var first := mood if mood in Acting.STRONG else _weigh
+			_weigh = ""
+			if first in Acting.STRONG or first == "nod":
+				a.behave("breathe")
+				cams.partner = a
+				cams.watch_partner()
+				cams.watch(a)
+				cams.act(a, first)
+				cams.react(a)
+				await wait(0.85)
+				cams.unwatch(a)
 	else:
 		_turn_to(a.head())
 	a.behave("talk")
-	if talking:
+	if talking and cams.partner:
+		cams.act(a, mood)
 		cams.line(a, Sfx.length(voice, text))
 	await say(who, text, 0.0, voice)
-	if talking:
+	if talking and cams.partner:
 		cams.unwatch(a)
-	a.behave("breathe")
+		a.behave("breathe")
+		if not mood in ["sob", "tremble", "hug", "down", "horns"]:   # some things aren't over with the words
+			cams.calm(a)
+		cams.watch(a)
+	else:
+		a.behave("breathe")
 
 
 ## What the player picked, said out loud by the player. Lines in brackets are not said.
-func _answer(text: String) -> void:
+func _answer(text: String, mood: String = "") -> void:
 	text = text.trim_prefix("\"").trim_suffix("\"")
 	var me := cams.me
 	cams.unwatch(me)
 	me.behave("talk")
 	cams.watch_partner()
+	cams.act(me, mood if mood != "" else Acting.guess(text))
 	cams.line(me, 0.0)
 	await say(hero_c.get("name", "") if hero_c.get("name", "") != "" else "You", text, 1.1 + text.length() * 0.035)
+	cams.unwatch(me)
 	me.behave("breathe")
+	cams.calm(me)
 	cams.watch_partner()
+	_weigh = "calm"
 
 
 # ---------------- people ----------------
@@ -1550,6 +1703,8 @@ func mouse_up(_p: Vector2, _button: int) -> void:
 
 
 func wheel(dy: float) -> void:
+	if talk_hud.wheel(dy):
+		return
 	if panel and not paused:
 		panel.wheel(dy)
 	elif book.on() and not paused:
@@ -1697,7 +1852,7 @@ func _draw_lids() -> void:
 func _draw_float(f: Dictionary) -> void:
 	var t: float = f["t"]
 	var a := clampf(minf(t * 9.0, (2.4 - t) * 1.6), 0.0, 1.0)
-	var p := Vector2(960, 700 - t * 26.0)
+	var p := Vector2(960, (330.0 if talking or not picks.is_empty() else 700.0) - t * 26.0)   # not across a face
 	if f["at"] != null:
 		if camera.is_position_behind(f["at"]):
 			return

@@ -16,7 +16,9 @@ var back := 0.0
 
 
 static func tale() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/cult.json"))
+	var tale: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/cult.json"))
+	Acting.mark(tale, "cult")
+	return tale
 
 
 static func gone(screen: WildScreen) -> bool:
@@ -137,7 +139,7 @@ static func follow(who: Actor, screen: WildScreen, dt: float) -> void:
 		q = screen.land.settle(screen.pos - Vector2(sin(screen.yaw_t), cos(screen.yaw_t)) * 3.0)
 	who.position = Vector3(q.x, screen.land.height(q.x, q.y), q.y)
 	who.facing = atan2(gap.x, gap.y)
-	who.anim("Run" if v > 2.6 else "Walk")
+	who.anim("Run" if v > 2.3 else "Walk")
 
 
 func talk() -> void:

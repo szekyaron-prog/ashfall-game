@@ -31,6 +31,8 @@ var shake := 0.0
 
 var sub_who := ""
 var picks := []        # answers on offer
+var pick_tags := []    # beside each: what it asks of you, "" for nothing
+var talk_hud: TalkHud
 var picked := -1
 var picks_t := 0.0
 var sub_text := ""
@@ -97,6 +99,7 @@ func build_view(scale_3d: float = 1.0) -> void:
 	viewport.add_child(camera)
 	table = DiceTable.new()
 	add_child(table)
+	talk_hud = TalkHud.new(self)
 
 
 func leave() -> void:
@@ -152,7 +155,7 @@ func fade_wait(a: float, secs: float = 1.0, col := Color.BLACK) -> void:
 
 func _step_ui(dt: float) -> void:
 	fade_a = move_toward(fade_a, fade_goal, fade_rate * dt * Game.story_speed)
-	letter = move_toward(letter, 1.0 if cutscene or talking else 0.0, dt * 1.6)
+	letter = move_toward(letter, 1.0 if cutscene else 0.0, dt * 1.6)
 	shake = maxf(0.0, shake - dt * 0.9)
 	sub_t += dt
 	obj_t += dt
@@ -161,7 +164,7 @@ func _step_ui(dt: float) -> void:
 		narr_t += dt
 		if narr_t > narr_len:
 			narr = ""
-	if narr == "" and not narr_q.is_empty() and sub_text == "":
+	if narr == "" and not narr_q.is_empty() and sub_text == "" and not talking:
 		narr = narr_q.pop_front()
 		narr_t = 0.0
 		narr_len = maxf(2.6 + narr.length() * 0.058, Sfx.speak("", narr) + 0.7)
@@ -177,6 +180,7 @@ func say(who: String, text: String, hold: float = 0.0, voice = null) -> void:
 	await until(func(): return narr == "" or not Sfx.speaking())
 	sub_who = who
 	sub_text = fill(text)
+	talk_hud.heard(who if who != "" else NARRATOR, sub_text)
 	var voiced := Sfx.speak(who if voice == null else voice, text)
 	sub_t = 0.0
 	sub_next = false
@@ -194,9 +198,12 @@ func play_lines(key: String) -> void:
 		await say(l[0], l[1])
 
 
-## The player answers: shows the options, waits, returns the index.
-func choose(options: Array) -> int:
+## The player answers: shows the options, waits, returns the index. tags: beside each option, the trait
+## its roll is made with, or "" (see TalkHud).
+func choose(options: Array, tags: Array = []) -> int:
 	picks = options
+	pick_tags = tags
+	talk_hud.open()
 	picked = -1
 	picks_t = 0.0
 	if Game.testing:
@@ -208,16 +215,7 @@ func choose(options: Array) -> int:
 
 
 func _draw_picks() -> void:
-	var y := 958.0 - picks.size() * 56.0
-	for i in picks.size():
-		var a := clampf(picks_t * 3.0 - i * 0.35, 0.0, 1.0)
-		var r := Rect2(610, y, 700, 48)
-		var hov := btn(r, func(): picked = i, a > 0.6)
-		draw_rect(r, Color(0.3, 0.05, 0.04, 0.62 * a) if hov else Color(0, 0, 0, 0.6 * a))
-		UI.rect(self, UI.with_a(UI.BONE, int((170 if hov else 45) * a)), r, true)
-		UI.text(self, str(i + 1), "serif", 19, UI.with_a(UI.GOLD, int(a * 200)), Vector2(r.position.x + 22, y + 13), "tl")
-		UI.text(self, picks[i], "fell", 27, UI.with_a(UI.BONE, int(a * (255 if hov else 215))), Vector2(960, y + 8), "tc")
-		y += 56.0
+	talk_hud.draw_picks()
 
 
 func line(key: String) -> String:
@@ -347,6 +345,7 @@ func draw_screen() -> void:
 		draw_rect(Rect2(0, 0, 1920, 1080), Color(fade_col.r, fade_col.g, fade_col.b, fade_a))
 	draw_over()
 	_draw_words()
+	talk_hud.draw_signs()
 	if not picks.is_empty():
 		_draw_picks()
 	if not dice.is_empty():
@@ -378,18 +377,12 @@ func _draw_edges() -> void:
 
 func _draw_words() -> void:
 	if sub_text != "":
-		var a := clampf(sub_t * 5.0, 0.0, 1.0)
-		var ls := UI.wrap_text(sub_text, "fell", 31, 1080)
-		var y := 966.0 - ls.size() * 39
-		_draw_speaker(sub_who, y - 34, a)
-		for l in ls:
-			UI.text(self, l, "fell", 31, UI.with_a(UI.BONE, int(a * 255)), Vector2(960, y), "tc", 0, true)
-			y += 39
-	if narr != "":
+		talk_hud.draw_line(clampf(sub_t * 5.0, 0.0, 1.0))
+	if narr != "" and not (talking and sub_text != ""):
 		var a := clampf(minf(narr_t * 3.0, (narr_len - narr_t) * 2.0), 0.0, 1.0)
 		var ls := UI.wrap_text(narr, "fell_i", 28, 900)
 		var h := ls.size() * 36.0
-		var y := (narr_y if sub_text == "" else 760.0) - h
+		var y := (narr_y if sub_text == "" and picks.is_empty() else minf(760.0, talk_hud.top - 30.0)) - h
 		var top := y - 48.0   # room for the name
 		var mid := Color(0, 0, 0, 0.62 * a)
 		var off := Color(0, 0, 0, 0)
@@ -442,6 +435,8 @@ func key(e: InputEventKey) -> void:
 			if not paused and table.state == "styles":
 				table.key(KEY_ESCAPE)
 				return
+			if not paused and talk_hud.key(KEY_ESCAPE):
+				return
 			if not paused and escape():
 				return
 			toggle_pause()
@@ -452,6 +447,8 @@ func key(e: InputEventKey) -> void:
 		table.key(e.keycode)
 		return
 	if not picks.is_empty():
+		if talk_hud.key(e.keycode):
+			return
 		if e.keycode >= KEY_1 and e.keycode < KEY_1 + picks.size():
 			picked = e.keycode - KEY_1
 		return

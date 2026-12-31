@@ -92,7 +92,7 @@ func _free() -> void:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	if t >= 90.0:
-		print("QUEST FAIL never free")
+		print("QUEST FAIL never free: busy %s play %s talking %s modal %s fight %s cutscene %s fade %s" % [w.busy, w.play, w.talking, w.modal(), w.fight and w.fight.on, w.cutscene, w.fade_a])
 
 
 func _pick(options: Array) -> int:

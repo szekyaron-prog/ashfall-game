@@ -1,0 +1,130 @@
+{
+ "_about": "The two companion quests of Ilka and Sabeth. Format as in quests.json.",
+ "quests": [
+  {
+   "id": "ilka_fourteen",
+   "kind": "companion",
+   "title": "Fourteen Names",
+   "giver": "ilka",
+   "chapter": "Dunmarrow",
+   "when": "met_ilka",
+   "summary": "A woman in the wood was digging a grave, with very straight corners. She said it might be hers.",
+   "done": "ilka_fourteen_done",
+   "failed": "left_ilka",
+   "stages": [
+    {
+     "when": "met_ilka",
+     "until": "ilka_dawn",
+     "text": "She fights duels for people who can't. She won the last one, and an innocent man was hanged for it. His brother is coming for her in the morning.",
+     "hint": "She's alone up there. Somebody could wait with her.",
+     "area": [
+      1041,
+      -36,
+      12
+     ]
+    },
+    {
+     "when": "berrin_lives",
+     "text": "Berrin didn't kill her, and she didn't have to kill him. He went home to his mother.",
+     "hint": "",
+     "until": ""
+    },
+    {
+     "when": "berrin_dead",
+     "text": "Berrin is in the grave she dug for herself. He was twenty.",
+     "hint": "",
+     "until": ""
+    },
+    {
+     "when": [
+      "ilka_dawn"
+     ],
+     "until": "joined_ilka",
+     "text": "She doesn't know where to go now.",
+     "hint": "She's still by the hole.",
+     "area": [
+      1041,
+      -36,
+      12
+     ]
+    },
+    {
+     "when": "joined_ilka",
+     "until": "ilka_paper",
+     "text": "Berrin left the court's paper behind. She reads it when she thinks nobody's looking.",
+     "hint": "At the camp there's time to ask her about it."
+    },
+    {
+     "when": "ilka_paper",
+     "until": "ilka_fourteen",
+     "text": "Aldous Vey said he'd been robbed, and then he rode to pay her on the mare he said was stolen.",
+     "hint": "She kept the papers from her other duels too. She's never read them."
+    },
+    {
+     "when": "ilka_fourteen",
+     "until": "fourteen_begun",
+     "text": "Fourteen papers, and the same judge on all of them: Justice Corvane. He picked people with land, and he picked her to beat them.",
+     "hint": "She wants to find the families. The first one lives on the road past the gate in the north."
+    }
+   ],
+   "done_text": "All fourteen names have been read out in court, slowly, by the person who had won against them.",
+   "failed_text": "Ilka went on alone."
+  },
+  {
+   "id": "sabeth_name",
+   "kind": "companion",
+   "title": "A Name in a Lantern",
+   "giver": "sabeth",
+   "chapter": "Dunmarrow",
+   "when": "dream_1",
+   "summary": "There was a woman in my dream, on the ship. She had wings, and she wanted to know what I've got in my chest.",
+   "done": "sabeth_stays",
+   "failed": "left_sabeth",
+   "stages": [
+    {
+     "when": "dream_1",
+     "until": "dream_2",
+     "text": "She said she'd be back.",
+     "hint": "She comes when I sleep. A proper night at the camp, then."
+    },
+    {
+     "when": "dream_2",
+     "until": "joined_sabeth",
+     "text": "She's real, and she's close. She's missing a boot.",
+     "hint": "She said trees, mud, a pond, a horrible bench, and a grave with little stones round it. That's in the wood east of the village.",
+     "area": [
+      928,
+      84,
+      14
+     ]
+    },
+    {
+     "when": "joined_sabeth",
+     "until": "sabeth_lines",
+     "text": "Sabeth walks with me now. So do three imps, when they feel like it.",
+     "hint": "She keeps her gloves on. At the camp I could ask her about the lines on her arm."
+    },
+    {
+     "when": "sabeth_lines",
+     "until": "sabeth_told",
+     "text": "A man holds the other end of her. Every time she disobeys him, she gets another line on her arm, and there isn't much arm left.",
+     "hint": "Crumb is the worst at keeping secrets."
+    },
+    {
+     "when": "sabeth_told",
+     "until": "voss_met",
+     "text": "The Last Vigil lost a prisoner off a ship: me. Warden Voss sent Sabeth to find me, and she told him she hadn't.",
+     "hint": "She was somebody else before he came to the farm. If she trusts me enough, she'll talk about it."
+    },
+    {
+     "when": "voss_met",
+     "until": "voss_gone",
+     "text": "I've met Voss, in my sleep. He has her real name in a lantern, and he knows there are trees where I am.",
+     "hint": "The gate in the north, when it opens. We steal a name off a desk, and she wants to kick him."
+    }
+   ],
+   "done_text": "She could have had the freckles back. She kept the horns.",
+   "failed_text": "She doesn't come any more."
+  }
+ ]
+}

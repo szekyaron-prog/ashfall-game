@@ -124,6 +124,7 @@
  "nettle": {
   "character": {
    "name": "Nettle",
+   "stance": {"clips": ["Stand_Shift", "Stand_Hip", "Stand_Wait"], "walk": "Walk_Plain"},
    "ancestry": "goblin",
    "community": "slyborne",
    "body": "female",
@@ -182,6 +183,7 @@
  "nine": {
   "character": {
    "name": "Nine",
+   "stance": {"clips": ["Stand_Straight", "Stand_Plain"], "walk": "Walk_Slow"},
    "ancestry": "clank",
    "community": "loreborne",
    "body": "male",
@@ -239,6 +241,7 @@
  "cael": {
   "character": {
    "name": "Cael",
+   "stance": {"clips": ["Stand_Easy", "Stand_Proud", "Stand_Graceful"], "walk": "Walk_Slow", "staff": [["Stand_Easy", "staff"], ["Stand_Hip", "staff"]]},
    "ancestry": "infernis",
    "community": "underborne",
    "body": "male",
