@@ -827,6 +827,24 @@
      "#4a3a2e"
     ]
    ],
+   "stance": {
+    "clips": [
+     "Stand_Hip",
+     "Stand_Easy",
+     "Stand_Straight"
+    ],
+    "walk": "Walk_Easy",
+    "blade": [
+     [
+      "Stand_Hip",
+      "shoulder"
+     ],
+     [
+      "Stand_Straight",
+      "planted"
+     ]
+    ]
+   },
    "at_camp": [
     [
      "Hearts/Wrap",
@@ -2333,6 +2351,23 @@
     "Eyes_Upturned": 0.6,
     "Lips_Full": 0.8,
     "Eyes_Large": 0.3
+   },
+   "stance": {
+    "clips": [
+     "Stand_Hip",
+     "Stand_Graceful"
+    ],
+    "walk": "Walk_Graceful",
+    "staff": [
+     [
+      "Stand_Hip",
+      "staff"
+     ],
+     [
+      "Stand_Easy",
+      "staff"
+     ]
+    ]
    },
    "adorn": [
     "brow_chain"

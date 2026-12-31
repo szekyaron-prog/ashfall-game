@@ -41,18 +41,15 @@ static func person(sex: String, cls: String, weapons: Array = [], look: Dictiona
 	var c := {"ancestry": "human", "body": sex, "cls": cls, "skin": CM.SKIN_TONES["default"][1], "hair": CM.HAIR_COLORS[1], "hairStyle": "", "face": {}}
 	c.merge(look, true)
 	var a := create(c, weapons)
-	a._at_ease = true
 	return a
 
 
 var _c := {}
 var _weapons = null
-var _at_ease := false
 
 
 func _ready() -> void:
 	hero = HeroModel.new()
-	hero.at_ease = _at_ease
 	hero.who = rnd
 	add_child(hero)
 	dress(_c, _weapons)
@@ -417,7 +414,7 @@ func _process(dt: float) -> void:
 			position += d * _walk_speed * dt
 			if ground.is_valid():
 				position.y = ground.call(position.x, position.z)
-			anim("Run" if _walk_speed > 2.6 else "Walk")
+			anim("Run" if _walk_speed > 2.3 else "Walk")
 	rotation.y = lerp_angle(rotation.y, facing, minf(1.0, dt * 9.0))
 	for key in face_goal:
 		for mi in hero.face_meshes:

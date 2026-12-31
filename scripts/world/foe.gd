@@ -34,7 +34,7 @@ func ready_stance() -> void:
 	actor._walk_to = null
 	actor.behave("")
 	actor.pose("stand", 0.4)
-	actor.anim(o.get("stance", "Sword_Idle"))
+	actor.anim("Ready")
 
 
 func health() -> int:
@@ -80,7 +80,7 @@ func place(p: Vector2) -> void:
 
 
 func walk(way: PackedVector2Array, speed: float = 0.0) -> void:
-	await walk_actor(actor, way, speed if speed > 0.0 else pace_real, o.get("stance", "Sword_Idle"))
+	await walk_actor(actor, way, speed if speed > 0.0 else pace_real, "Ready")
 
 
 ## The blow or the throw. Returns at the moment it lands.
@@ -99,7 +99,7 @@ func dodge() -> void:
 
 func settle_down() -> void:
 	if not down and actor.hero.current_anim == "Idle":
-		actor.anim(o.get("stance", "Sword_Idle"))
+		actor.anim("Ready")
 
 
 func bleed() -> void:

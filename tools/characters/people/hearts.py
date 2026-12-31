@@ -71,15 +71,15 @@ def make(sex="Female"):
 
     # ---- Ilka
     collar = lambda c: c[:, 1] < neck + .010 - .070 * sm(c[:, 2], -.02, .09) * np.exp(-(c[:, 0] / .05) ** 2)
-    jer = T.shell(lambda c: (ax(c) < sx - .004) & (c[:, 1] > waist - .02) & collar(c), .013, "Leather", 14, .0045, scale=.14, drape=True); T.add("Jerkin", jer)
+    jer = T.shell(lambda c: (ax(c) < sx - .016) & (c[:, 1] > waist - .02) & collar(c), .013, "Leather", 14, .0045, scale=.14, drape=True); T.add("Jerkin", jer)
     T.add("Jerkin", lacing(T, jer[0], .014, bust + .050, waist + .03, 9, .015))
     for s in (1, -1):                                  # seams that follow the body
         y = np.linspace(neck - .075, waist, 26); p = np.stack([s * (.070 - .022 * np.exp(-((y - waist - .04) / .07) ** 2)), y], 1)
         T.add("Jerkin", follow(T, tube(on_front(T, p, .0135), [.0016, .0016], "Leather", 6, .1), jer[0]))
-    T.add("Jerkin", T.skirt(waist + .002, hip - .075, "Leather", .022, 4, .02, grow=.014, slit=.012, ragged=.008, scale=.14))
+    T.add("Jerkin", T.skirt(waist + .002, hip - .075, "Leather", .034, 4, .02, grow=.029, slit=.012, ragged=.008, scale=.14))
     ring = lambda c, a, b: (ax(c) < sx) & (c[:, 1] > a) & (c[:, 1] < b)
-    belt = T.shell(lambda c: ring(c, waist - .026, waist + .022), .021, "Leather", 10, .0030, scale=.10, drape=True); T.add("Belt", belt)
-    c = on_front(T, [[0, waist]], .027)[0]; q = np.linspace(0, 2 * np.pi, 41); p = np.stack([np.cos(q), np.sin(q)], 1); p = np.sign(p) * np.abs(p) ** .45
+    belt = T.shell(lambda c: ring(c, waist - .026, waist + .022), .032, "Leather", 10, .0030, scale=.10, drape=True); T.add("Belt", belt)
+    c = on_front(T, [[0, waist]], .038)[0]; q = np.linspace(0, 2 * np.pi, 41); p = np.stack([np.cos(q), np.sin(q)], 1); p = np.sign(p) * np.abs(p) ** .45
     T.add("Belt", follow(T, tube(np.c_[p[:, 0] * .024, c[1] + p[:, 1] * .027, np.full(41, c[2])], [.0036, .0036], "Brass", 8), belt[0]))
     T.add("Hips", T.skirt(waist - .040, hip - .062, "Wool", .030, 5, .03, grow=.030, n=14, ragged=.012, seed=4)); T.add("Hips", T.skirt(waist - .040, hip - .125, "Wool", .036, 3, .05, grow=.035, n=16, m=40, parts=(.75, 1.75), ragged=.02, seed=9))       # a cloth wound round the hips, over the top of the trousers
     low = T.shell(lambda c: ring(c, waist - .098, waist - .036), .036, "Leather", 8, .0028, scale=.10); T.add("Hips", low)

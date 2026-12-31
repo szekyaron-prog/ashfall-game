@@ -104,6 +104,6 @@ func walk_actor(a: Actor, way: PackedVector2Array, speed: float, stance: String)
 			at += d.normalized() * n
 			to_actor(a, at, w.land)
 			a.facing = atan2(d.x, d.y)
-			a.anim("Run" if speed > 2.6 else "Walk")
+			a.anim("Run" if speed > 2.3 else "Walk")
 	if not down:
 		a.anim(stance)

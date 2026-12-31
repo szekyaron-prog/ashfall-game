@@ -59,7 +59,6 @@ func _work() -> void:
 	while not _want.is_empty():
 		var k: String = _want.keys()[0]
 		var h := HeroModel.new()
-		h.at_ease = true
 		view.add_child(h)
 		h.dress_as({"cls": "", "hairStyle": "", "face": {}}.merged(_want[k][0], true), [], _want[k][1])
 		h.play("Idle")
@@ -74,6 +73,8 @@ func _work() -> void:
 		var at := Vector3(0, h.height * 0.92, 0)
 		if h.skeleton:
 			var i := h.skeleton.find_bone("mixamorig_Head")
+			var see: Vector3 = (h.skeleton.global_transform * h.skeleton.get_bone_global_pose(i)).basis.z
+			h.rotation.y -= atan2(see.x, see.z)      # whichever way they were looking just then
 			at = h.skeleton.global_transform * (h.skeleton.get_bone_global_pose(i) * Vector3(0, 0.07, 0))
 		cam.look_at_from_position(at + Vector3(-0.35, 0.03, 1.45), at + Vector3(0, -0.02, 0))
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
