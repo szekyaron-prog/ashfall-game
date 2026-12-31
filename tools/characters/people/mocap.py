@@ -102,11 +102,11 @@ STANDS = {
     "Stand_Old": ("137_32", 2700, 3850, 9), "Stand_Drunk": ("137_15", 400, 1500, 8), "Stand_Cold": ("79_68", 280, 1100, 6), "Stand_Wait": ("40_10", 2400, 3100, 5),
 }
 TALKS = {"Talk_Explain": ("18_08", 1100, 2000, 7), "Talk_Lively": ("19_08", 200, 1700, 10), "Talk_Tell": ("27_09", 241, 1150, 7), "Talk_Story": ("26_05", 2000, 2900, 7)}
-GUARDS = {"Guard_Long": ("144_14", 380, 900, 3), "Guard_Fists": ("144_13", 330, 860, 3), "Guard_Side": ("02_07", 361, 1100, 6)}
+GUARDS = {"Guard_Long": ("144_14", 380, 900, 3), "Guard_Fists": ("144_13", 330, 860, 3)}
 # how much of a bent back stays (1: all), where the eyes go (degrees above level)
 BACK = {"Stand_Old": .55, "Stand_Cold": .35, "Stand_Drunk": .7}
-EYES = {"Stand_Old": -10, "Stand_Cold": -14, "Stand_Drunk": -14, "Stand_Proud": 2}
-FINGERS = {"Index": .22, "Middle": .32, "Ring": .40, "Pinky": .46, "Thumb": .12}
+EYES = {"Stand_Old": -10, "Stand_Cold": -14, "Stand_Drunk": -14, "Stand_Proud": 2, "Stand_Shift": -9, "Stand_Strong": -4, "Guard_Long": -5, "Guard_Fists": -5}
+FINGERS = {"Index": .22, "Middle": .32, "Ring": .40, "Pinky": .46, "Thumb": .30}
 
 
 def yaw(b, W, T):
@@ -158,6 +158,10 @@ def around(v, a):
     return np.eye(3) + np.sin(a) * k + (1 - np.cos(a)) * k @ k
 
 
+def about_z(a):
+    return around([0, 0, 1], a)
+
+
 def slerped(A, B, t):
     """Turns A taken the part t of the way to B."""
     a, b = np.array([mat_quat(x) for x in A]), np.array([mat_quat(x) for x in B])
@@ -183,6 +187,9 @@ def upright(rig, G, name):
             hang = np.clip((-along[1] - .80) / .15, 0, 1)
             if hang <= 0:
                 continue
+            out = about_z(np.radians(-m * (5.0 if rig.sex == "Female" else 3.0) * hang))      # clear of the hip
+            for n in ("Arm", "ForeArm", "Hand"):
+                G[S + n][f] = out @ G[S + n][f]
             want = np.array([m, 0, -.45]); want -= along * (want @ along); want /= np.linalg.norm(want)
             a = np.arctan2(np.cross(palm, want) @ along, palm @ want) * .8 * hang
             for n, w in (("ForeArm", .5), ("Hand", 1)):
@@ -250,6 +257,31 @@ def plant(rig, G, hips, still=True, straight=.990):
     return hips
 
 
+def on_hips(rig, G, hips):
+    """Hands that rest on the hips rest on these hips: this body's are not where the actor's were."""
+    pos = fk(rig, G, hips)
+    side, up, fro = (.163, .085, .012) if rig.sex == "Female" else (.168, .10, .015)
+    for S, m in (("Left", 1), ("Right", -1)):
+        H = np.array([g @ rig.rest["Hips"][:3, :3].T for g in G["Hips"]])
+        to = pos["Hips"] + H @ np.array([m * side, up, fro])
+        a, b, c = pos[S + "Arm"], pos[S + "ForeArm"], pos[S + "Hand"]
+        d = np.linalg.norm(c - to, axis=1)
+        w = np.clip((.26 - d) / .10, 0, 1); w = smooth((w * w * (3 - 2 * w))[:, None], 7)[:, 0]
+        if w.max() < .05:
+            continue
+        for f in range(len(a)):
+            t = c[f] * (1 - w[f]) + to[f] * w[f]
+            l1, l2 = np.linalg.norm(b[f] - a[f]), np.linalg.norm(c[f] - b[f])
+            D = np.clip(np.linalg.norm(t - a[f]), .1, (l1 + l2) * .998); u = (t - a[f]) / np.linalg.norm(t - a[f])
+            h = b[f] - a[f] + w[f] * np.array([m * .10, 0, -.04]); h -= u * (h @ u); h /= np.linalg.norm(h)
+            x = (l1 ** 2 - l2 ** 2 + D ** 2) / (2 * D); e = a[f] + u * x + h * np.sqrt(max(l1 ** 2 - x ** 2, 0))
+            G[S + "Arm"][f] = turn(b[f] - a[f], e - a[f]) @ G[S + "Arm"][f]
+            G[S + "ForeArm"][f] = turn(c[f] - b[f], a[f] + u * D - e) @ G[S + "ForeArm"][f]
+            y = H[f] @ np.array([-m * .30, -.52, .80]); y /= np.linalg.norm(y)      # fingers forward and down, palm on the hip
+            z = H[f] @ np.array([-m, -.1, 0.0]); z -= y * (z @ y); z /= np.linalg.norm(z)
+            G[S + "Hand"][f] = slerped(G[S + "Hand"][f:f + 1], np.stack([np.cross(y, z), y, z], 1)[None], w[f])[0]
+
+
 def local(rig, G):
     out = {}
     for n in G:
@@ -263,6 +295,20 @@ def local(rig, G):
     return out
 
 
+def thumb_in(rig, S):
+    """How the first joint of the thumb turns to lay it along the forefinger."""
+    h = rig.rest[S + "Hand"]
+    at = lambda b: rig.rest[S + "Hand" + b][:3, 3]
+    m = 1 if S == "Right" else -1
+    tip = at("Thumb3") + (at("Thumb3") - at("Thumb2")) * .9 - at("Thumb1")
+    palm = np.cross(at("Pinky1") - at("Index1"), at("Middle1") - h[:3, 3]); palm *= m / np.linalg.norm(palm)
+    to = at("Index1") * .45 + at("Index2") * .55 + palm * .020 - at("Thumb1")
+    v = np.cross(tip, to); a = np.arctan2(np.linalg.norm(v), tip @ to) * .75
+    w = around(v / np.linalg.norm(v), a)      # in the world of the rest pose
+    p = rig.rest[S + "Hand"][:3, :3]
+    return p.T @ w @ rig.rest[S + "HandThumb1"][:3, :3]
+
+
 def fingers(rig, n):
     out = {}
     for S in ("Left", "Right"):
@@ -272,6 +318,8 @@ def fingers(rig, n):
                 i = rig.index[b]
                 p = rig.names[rig.parents[i]]
                 q = mat_quat(rig.rest[p][:3, :3].T @ rig.rest[b][:3, :3] @ rx(a * w))
+                if f == "Thumb" and j == 0:
+                    q = mat_quat(thumb_in(rig, S))
                 out[i] = np.tile(q, (n, 1))
     return out
 
@@ -310,6 +358,8 @@ def stand(out, rig, name, what):
         G[k] = tidy(G[k])
     upright(rig, G, name)
     hips = plant(rig, G, smooth(hips, 5), straight=.965 if name.startswith("Guard") else .990)
+    if name in ("Stand_Hip", "Stand_Hips", "Stand_Strong"):
+        on_hips(rig, G, hips)
     rots, hips = closed(local(rig, G), hips, n)
     m = len(hips)
     rots.update(fingers(rig, m))

@@ -307,7 +307,7 @@ func _wield(s: Skeleton3D, p: Dictionary, chest: Vector3, cb: Basis) -> void:
 	var plant: float = p["plant"]
 	if plant > 0.01:   # stood on the deck, whatever the body does
 		haft = haft.lerp((p["haft"] as Vector3).normalized(), minf(1.0, plant * 1.5)).normalized()
-		at.y = lerpf(at.y, plant * -haft.y + 0.02, minf(1.0, plant * 1.5))
+		at.y = lerpf(at.y, plant * -haft.y * clampf(k, 0.72, 1.12) + 0.02, minf(1.0, plant * 1.5))
 	_clasp(s, "Right", at, haft, cb * (p["elbow_r"] as Vector3), p["tool"])
 	if p["two"] > 0.01:
 		_clasp(s, "Left", at + haft * float(p["reach"]), haft, cb * (p["elbow_l"] as Vector3), p["tool"] * p["two"])
