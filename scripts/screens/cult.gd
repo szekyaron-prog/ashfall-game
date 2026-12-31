@@ -516,9 +516,11 @@ func _brought() -> void:
 	await _scene("brought")
 	var n := await choose(["\"He is. Go to him.\"", "[Say nothing.]", "\"Linnet, get behind me.\""])
 	if n == 0:
-		await _answer("\"He is. Go to him.\"")
+		await _answer("\"He is. Go to him.\"", "there")
+	elif n == 1:
+		await deed("silent")
 	elif n == 2:
-		await _answer("\"Linnet, get behind me.\"")
+		await _answer("\"Linnet, get behind me.\"", "brave")
 		await _scene("refuse")
 		cams.end()
 		mark("cult_war")
@@ -531,7 +533,7 @@ func _brought() -> void:
 
 
 func _scene(key: String) -> void:
-	await converse(tale["scenes"][key].map(func(l): return [l[0], line(l[1]) if lines.has(l[1]) else l[1]]))
+	await converse(tale["scenes"][key].map(func(l): return [l[0], line(l[1]) if lines.has(l[1]) else l[1]] + l.slice(2)))
 
 
 ## Nothing of it is shown.
@@ -576,6 +578,7 @@ func _supper() -> void:
 	cams.begin(people["server"])
 	await _scene("supper")
 	var ate: bool = await choose(["[Eat.]", "[Put the bowl down.]"]) == 0
+	await deed("sup" if ate else "putback")
 	await converse([["", line("c_ate_her" if ate else "c_not_ate")]])
 	Sfx.play("vision_drone", -8.0)
 	shake = 0.3
